@@ -149,7 +149,10 @@ export default [
         },
       ],
       'jsx-a11y/mouse-events-have-key-events': 'error',
-      'jsx-a11y/no-noninteractive-element-interactions': ['error', { img: ['onLoad', 'onError'] }],
+      'jsx-a11y/no-noninteractive-element-interactions': [
+        'error',
+        { img: ['onLoad', 'onError'], form: ['onKeyDown'] },
+      ],
       'jsx-a11y/no-noninteractive-element-to-interactive-role': [
         'error',
         {
