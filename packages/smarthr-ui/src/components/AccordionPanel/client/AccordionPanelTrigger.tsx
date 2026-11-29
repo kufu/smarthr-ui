@@ -14,7 +14,6 @@ import { tv } from 'tailwind-variants'
 import { getIsInclude } from '../../../libs/map'
 import { Heading } from '../../Heading'
 import { FaCaretDownIcon, FaCaretRightIcon } from '../../Icon'
-import { Cluster } from '../../Layout'
 
 import { AccordionPanelContext } from './AccordionPanel'
 import { AccordionPanelItemContext } from './AccordionPanelItem'
@@ -43,7 +42,10 @@ type Props = ExtendElementPropsWithoutRef<
 const classNameGenerator = tv({
   slots: {
     title: 'shr-grow shr-leading-tight',
-    titleWrapper: 'shr-flex-nowrap',
+    // HINT: 単純な固定レイアウトのため、smarthr-ui/Clusterではなくネイティブ要素に
+    // 直接flexユーティリティクラスを指定している(smarthr/best-practice-for-layoutsの
+    // 「Headingの子孫にレイアウトコンポーネントを置けない」制約を避けるため)
+    titleWrapper: 'shr-flex shr-flex-nowrap shr-items-center shr-gap-x-0.5',
     button: [
       'smarthr-ui-AccordionPanel-trigger',
       'shr-group shr-w-full shr-cursor-pointer shr-appearance-none shr-border-none shr-bg-transparent shr-px-1 shr-py-0.75 shr-text-left shr-text-inherit shr-text-color-inherit',
@@ -154,12 +156,11 @@ const MemoizedHeadingButton = memo<
         onClick={handleClickTrigger}
         onKeyDown={handleKeyDown}
       >
-        {/* eslint-disable-next-line smarthr/best-practice-for-layouts */}
-        <Cluster as="span" align="center" className={classNames.titleWrapper}>
+        <span className={classNames.titleWrapper}>
           {iconPosition === 'left' && <FaCaretRightIcon className={classNames.leftIcon} />}
           <span className={classNames.title}>{children}</span>
           {iconPosition === 'right' && <FaCaretDownIcon className={classNames.rightIcon} />}
-        </Cluster>
+        </span>
       </button>
     </Heading>
   ),
