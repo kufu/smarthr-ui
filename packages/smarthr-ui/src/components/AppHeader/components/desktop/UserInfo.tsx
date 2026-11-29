@@ -232,7 +232,7 @@ const DropdownMenuLabel = memo<
           <img src={accountImageUrl} className={accountImageClassName} aria-labelledby={textId} />
         ) : (
           <span className={placeHolderImageClassName}>
-            <FaUserIcon color="TEXT_GREY" />
+            <FaUserIcon color="TEXT_GREY" aria-labelledby={textId} />
           </span>
         )}
 
