@@ -1,4 +1,4 @@
-import { type FC, type PropsWithChildren, type ReactNode, memo, useMemo } from 'react'
+import { type FC, type PropsWithChildren, type ReactNode, memo, useId, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { Localizer } from '../../../../intl'
@@ -205,6 +205,7 @@ const DropdownMenuLabel = memo<
     accountImageClassName,
     placeHolderImageClassName,
   }) => {
+    const textId = useId()
     const body: ReactNode[] = []
 
     if (currentTenantName) {
@@ -224,15 +225,18 @@ const DropdownMenuLabel = memo<
     return (
       <Cluster as="span" align="flex-start">
         {accountImageUrl ? (
-          // eslint-disable-next-line smarthr/a11y-image-has-alt-attribute, jsx-a11y/alt-text
-          <img src={accountImageUrl} className={accountImageClassName} aria-hidden />
+          // HINT: アクセシブルネームはaria-labelledbyで隣接するTextに紐づけている。
+          // eslint-plugin-smarthrのa11y-image-has-alt-attributeがaria-labelledbyに
+          // 未対応のため、暫定的にこのルールのみ無効化する
+          // eslint-disable-next-line smarthr/a11y-image-has-alt-attribute
+          <img src={accountImageUrl} className={accountImageClassName} aria-labelledby={textId} />
         ) : (
           <span className={placeHolderImageClassName}>
             <FaUserIcon color="TEXT_GREY" />
           </span>
         )}
 
-        <Text size="XS" leading="NORMAL" className="-shr-my-1 shr-text-left">
+        <Text id={textId} size="XS" leading="NORMAL" className="-shr-my-1 shr-text-left">
           {body}
         </Text>
       </Cluster>
