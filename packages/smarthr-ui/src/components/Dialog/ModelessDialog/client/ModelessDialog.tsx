@@ -184,7 +184,10 @@ export const ModelessDialog: FC<Props> = ({
   const wrapperRef = useRef<HTMLElement>(null)
 
   const wrapperPositionRef = useRef<{ top: number; left: number } | undefined>(undefined)
-  const [liveRegionText, setLiveRegionText] = useState<ReactNode>('')
+  const [liveRegionValues, setLiveRegionValues] = useState<{
+    top: string
+    left: string
+  } | null>(null)
   const [centering, setCentering] = useState<{
     top?: number
     left?: number
@@ -212,14 +215,7 @@ export const ModelessDialog: FC<Props> = ({
   })
 
   const functions = useMemo(() => {
-    // HINT: ブラウザ翻訳でテキストノードが書き換えられた後にtop/leftだけが変わっても、
-    // keyが無いとReactはSafeBrowserTranslation自身を再利用し中身のnodeValueのみ
-    // 更新しようとする。だがそのノードは既に翻訳によってDOMから切り離されている可能性があり、
-    // 実際の画面DOMは変化しないためLiveRegionのMutationObserverが検知できず読み上げが
-    // 更新されない。位置を反映したkeyでSafeBrowserTranslation自体を再生成させ、
-    // 実際にDOM挿入が起きるようにする(Localizerにkeyを付けると、切り離されたテキスト
-    // ノードを削除しようとして同じNotFoundErrorが再発するため、wrapper側に付けること)。
-    // ただしkeyを変えるたびにブラウザ翻訳も一度外れる(再翻訳されるまで原文が一瞬見える)ため、
+    // HINT: keyを変えるたびにブラウザ翻訳も一度外れる(再翻訳されるまで原文が一瞬見える)ため、
     // ドラッグ中の高頻度な呼び出し(handleDrag)ではアナウンスを抑制し、操作が確定する
     // タイミング(ドラッグ開始・終了、矢印キー操作)でのみアナウンスする
     const announcePosition = () => {
@@ -229,7 +225,7 @@ export const ModelessDialog: FC<Props> = ({
           : undefined
 
         if (!wrapperPosition) {
-          setLiveRegionText('')
+          setLiveRegionValues(null)
           return
         }
 
@@ -242,22 +238,10 @@ export const ModelessDialog: FC<Props> = ({
           wrapperPosition.top !== oldPosition.top ||
           wrapperPosition.left !== oldPosition.left
         ) {
-          setLiveRegionText(
-            // HINT: stateに保持してから条件付きでレンダーするため、条件分岐の内側には置けない
-            // eslint-disable-next-line smarthr/require-safe-browser-translation
-            <SafeBrowserTranslation
-              key={`${Math.trunc(wrapperPosition.top)}:${Math.trunc(wrapperPosition.left)}`}
-            >
-              <Localizer
-                id="smarthr-ui/ModelessDialog/dialogHandlerLiveRegionText"
-                defaultText="上から{top}px、左から{left}px"
-                values={{
-                  top: Math.trunc(wrapperPosition.top).toString(),
-                  left: Math.trunc(wrapperPosition.left).toString(),
-                }}
-              />
-            </SafeBrowserTranslation>,
-          )
+          setLiveRegionValues({
+            top: Math.trunc(wrapperPosition.top).toString(),
+            left: Math.trunc(wrapperPosition.left).toString(),
+          })
         }
       })
     }
@@ -529,7 +513,22 @@ export const ModelessDialog: FC<Props> = ({
               </div>
             )}
             <LiveRegion visuallyHidden={true} announceDelay={600}>
-              {liveRegionText}
+              {liveRegionValues && (
+                // HINT: ブラウザ翻訳でテキストノードが書き換えられた後にtop/leftだけが変わっても、
+                // keyが無いとReactはSafeBrowserTranslation自身を再利用し中身のnodeValueのみ
+                // 更新しようとする。だがそのノードは既に翻訳によってDOMから切り離されている可能性があり、
+                // 実際の画面DOMは変化しないためLiveRegionのMutationObserverが検知できず読み上げが
+                // 更新されない。位置を反映したkeyでSafeBrowserTranslation自体を再生成させ、
+                // 実際にDOM挿入が起きるようにする(Localizerにkeyを付けると、切り離されたテキスト
+                // ノードを削除しようとして同じNotFoundErrorが再発するため、wrapper側に付けること)
+                <SafeBrowserTranslation key={`${liveRegionValues.top}:${liveRegionValues.left}`}>
+                  <Localizer
+                    id="smarthr-ui/ModelessDialog/dialogHandlerLiveRegionText"
+                    defaultText="上から{top}px、左から{left}px"
+                    values={liveRegionValues}
+                  />
+                </SafeBrowserTranslation>
+              )}
             </LiveRegion>
           </Panel>
         </Draggable>
