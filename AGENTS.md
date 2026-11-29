@@ -476,7 +476,7 @@ grep -c 'styledComponentId' out.js   # 0 なら落ちている
 
 この判断（内容が動的に変わるかどうか、`key` が必要かどうか）は実行時の振る舞いに依存するため ESLint ルールでは機械的に検知できず、レビューで確認する必要がある。
 
-**`SafeBrowserTranslation` は、出入りするテキストを直接囲む位置で使う。** 条件分岐（`&&`・三項演算子・`if` による `return` 等）や `map` メソッドの内側以外にある場合、ESLint ルールが検知する。テキストが出入りしない、もしくは親の要素と一緒に出入りする場合（`<p><SafeBrowserTranslation>text</SafeBrowserTranslation></p>` 等）は不要なため削除し、別の場所の条件分岐によって出入りする場合はその内側に移動する。上記の `useState` に保持するケースのように意図的にその位置で使う場合は、理由を書いた上で `eslint-disable-next-line` する。
+**`SafeBrowserTranslation` は、出入りするテキストを直接囲む位置で使う。** 条件分岐（`&&`・三項演算子・`if` による `return` 等）や `map` メソッドの内側以外にある場合、ESLint ルールが検知する。テキストが出入りしない、もしくは親の要素と一緒に出入りする場合（`<p><SafeBrowserTranslation>text</SafeBrowserTranslation></p>` 等）は不要なため削除し、別の場所の条件分岐によって出入りする場合はその内側に移動する。`useState` 等に `SafeBrowserTranslation` を含む `ReactNode` そのものを保持する必要がある場合（計算が複雑で呼び出し側に委ねられない等）は、`key` に使う値だけをstateに保持しレンダー側で組み立てる形に書き換えられないかをまず検討する。それでもなお意図的にその位置で使う場合は、理由を書いた上で `eslint-disable-next-line` する。
 
 **`SafeBrowserTranslation` に `key` 以外の属性を指定しない。** 「意味づけ・スタイルのための要素ではない」ことを明確にするためのコンポーネントのため、`className` や `aria-*` 等が必要な場合は `span` などの適切な要素を使う。
 

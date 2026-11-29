@@ -184,7 +184,10 @@ export const ModelessDialog: FC<Props> = ({
   const wrapperRef = useRef<HTMLElement>(null)
 
   const wrapperPositionRef = useRef<{ top: number; left: number } | undefined>(undefined)
-  const [liveRegionText, setLiveRegionText] = useState<ReactNode>('')
+  const [liveRegionValues, setLiveRegionValues] = useState<{
+    top: string
+    left: string
+  } | null>(null)
   const [centering, setCentering] = useState<{
     top?: number
     left?: number
@@ -229,7 +232,7 @@ export const ModelessDialog: FC<Props> = ({
           : undefined
 
         if (!wrapperPosition) {
-          setLiveRegionText('')
+          setLiveRegionValues(null)
           return
         }
 
@@ -242,22 +245,10 @@ export const ModelessDialog: FC<Props> = ({
           wrapperPosition.top !== oldPosition.top ||
           wrapperPosition.left !== oldPosition.left
         ) {
-          setLiveRegionText(
-            // HINT: stateに保持してから条件付きでレンダーするため、条件分岐の内側には置けない
-            // eslint-disable-next-line smarthr/require-safe-browser-translation
-            <SafeBrowserTranslation
-              key={`${Math.trunc(wrapperPosition.top)}:${Math.trunc(wrapperPosition.left)}`}
-            >
-              <Localizer
-                id="smarthr-ui/ModelessDialog/dialogHandlerLiveRegionText"
-                defaultText="上から{top}px、左から{left}px"
-                values={{
-                  top: Math.trunc(wrapperPosition.top).toString(),
-                  left: Math.trunc(wrapperPosition.left).toString(),
-                }}
-              />
-            </SafeBrowserTranslation>,
-          )
+          setLiveRegionValues({
+            top: Math.trunc(wrapperPosition.top).toString(),
+            left: Math.trunc(wrapperPosition.left).toString(),
+          })
         }
       })
     }
@@ -529,7 +520,15 @@ export const ModelessDialog: FC<Props> = ({
               </div>
             )}
             <LiveRegion visuallyHidden={true} announceDelay={600}>
-              {liveRegionText}
+              {liveRegionValues && (
+                <SafeBrowserTranslation key={`${liveRegionValues.top}:${liveRegionValues.left}`}>
+                  <Localizer
+                    id="smarthr-ui/ModelessDialog/dialogHandlerLiveRegionText"
+                    defaultText="上から{top}px、左から{left}px"
+                    values={liveRegionValues}
+                  />
+                </SafeBrowserTranslation>
+              )}
             </LiveRegion>
           </Panel>
         </Draggable>
