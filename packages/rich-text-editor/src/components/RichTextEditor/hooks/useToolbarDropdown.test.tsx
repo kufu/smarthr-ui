@@ -561,7 +561,6 @@ const FormHarness: FC = () => {
         キャレットから開く
       </button>
       {renderDropdown(
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
         <form
           aria-label="フォーム"
           onKeyDown={(e) => {
