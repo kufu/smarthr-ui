@@ -179,11 +179,9 @@ const SelectButton = memo<{
   error?: boolean
   handleClick: (e: MouseEvent<HTMLButtonElement>) => void
   className: string
-}>(({ id, label, disabled, error, handleClick, className }) => (
+}>(({ label, error, handleClick, ...rest }) => (
   <Button
-    id={id}
-    disabled={disabled}
-    className={className}
+    {...rest}
     data-error={error || undefined}
     onClick={handleClick}
     prefix={<FaFolderOpenIcon />}
