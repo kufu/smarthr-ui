@@ -61,7 +61,8 @@ type Props = ExtendElementPropsWithoutRef<
     selectButtonLabel?: string
     /** input[type="file"]要素へのref */
     ref?: Ref<HTMLInputElement>
-  }
+  },
+  { omit: 'type' | 'tabIndex' | 'aria-invalid' | 'aria-label' | 'aria-labelledby' | 'onChange' }
 >
 
 const overrideEventDefault = (e: DragEvent<HTMLElement>) => {
