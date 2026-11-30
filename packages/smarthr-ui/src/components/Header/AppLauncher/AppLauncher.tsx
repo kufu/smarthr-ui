@@ -9,7 +9,7 @@ import { FaCaretDownIcon, FaToolboxIcon } from '../../Icon'
 import { Cluster, Stack } from '../../Layout'
 import { TextLink } from '../../TextLink'
 
-import { WrapperNav } from './client'
+import { NavContainer } from './client'
 
 import type { ExtendElementPropsWithoutRef } from '../../../types'
 
@@ -112,8 +112,7 @@ export const AppLauncher: FC<Props> = ({
         className={classNames.appsButton}
       />
       <DropdownContent controllable>
-        {/* eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content -- TODO: navにa11y nameを設定 */}
-        <WrapperNav className={classNames.wrapperNav}>
+        <NavContainer className={classNames.wrapperNav}>
           <Stack gap={1.5}>
             {calculatedApps.base && (
               <Stack as="section" gap={0.5} className={classNames.category}>
@@ -153,7 +152,7 @@ export const AppLauncher: FC<Props> = ({
             </Cluster>
           </Stack>
           <TextLinkToShowAll href={urlToShowAll} className={classNames.footer} />
-        </WrapperNav>
+        </NavContainer>
       </DropdownContent>
     </Dropdown>
   )

@@ -9,7 +9,8 @@ type Props = {
   children: ReactNode
 }
 
-export const WrapperNav: FC<Props> = ({ className, children }) => (
+export const NavContainer: FC<Props> = ({ className, children }) => (
+  // eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content -- TODO: navにa11y nameを設定
   <Stack as="nav" gap={1.5} className={className}>
     {children}
   </Stack>
