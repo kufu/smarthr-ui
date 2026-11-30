@@ -11,7 +11,7 @@
     "eslint-plugin-perfectionist": "^5.14.0",
     "eslint-plugin-storybook": "^10.6.8",
     "husky": "^9.1.7",
-    "knip": "6.27.0",
+    "knip": "^6.48.0",
     "lint-staged": "^17.6.2",
     "prettier": "^3.10.1",
     "prettier-config-smarthr": "^1.0.1",

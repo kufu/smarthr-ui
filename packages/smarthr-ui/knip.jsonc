@@ -45,6 +45,12 @@
     "tslib",
     "typescript-eslint"
   ],
+  // HINT: knip 6.28以降、src/index.ts の再exportに付けた @public が中間バレル(index.ts)の
+  // re-exportへ伝播しなくなった。バレル経由の公開APIが未使用exportと誤検知されるため、
+  // バレルのexports指摘のみ除外する（実体ファイルのexportは引き続き検知される）。
+  "ignoreIssues": {
+    "src/**/index.ts": ["exports", "types"]
+  },
   "ignoreBinaries": [
     "tsc",
     "eslint",
