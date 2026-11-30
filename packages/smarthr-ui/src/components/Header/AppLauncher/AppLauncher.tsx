@@ -113,12 +113,29 @@ export const AppLauncher: FC<Props> = ({
       />
       <DropdownContent controllable>
         <NavContainer className={classNames.wrapperNav}>
-          <Stack gap={1.5}>
-            {calculatedApps.base && (
-              <Stack as="section" gap={0.5} className={classNames.category}>
-                <Heading type="subSubBlockTitle">{calculatedApps.base.heading}</Heading>
-                <Cluster as="ul" gap={1} className={classNames.appList}>
-                  {calculatedApps.base.items.map((item, index) => (
+          {calculatedApps.base && (
+            <Stack as="section" gap={0.5} className={classNames.category}>
+              <Heading type="subSubBlockTitle">{calculatedApps.base.heading}</Heading>
+              <Cluster as="ul" gap={1} className={classNames.appList}>
+                {calculatedApps.base.items.map((item, index) => (
+                  <LinkListItem
+                    key={index}
+                    href={item.url}
+                    target={item.target}
+                    className={classNames.link}
+                  >
+                    {item.label}
+                  </LinkListItem>
+                ))}
+              </Cluster>
+            </Stack>
+          )}
+          <Cluster gap={1.5}>
+            {calculatedApps.others.map(({ heading, items }, i) => (
+              <Stack key={i} as="section" gap={0.5} className={classNames.category}>
+                <Heading type="subSubBlockTitle">{heading}</Heading>
+                <Stack as="ul" gap={0.5} className={classNames.appList}>
+                  {items.map((item, index) => (
                     <LinkListItem
                       key={index}
                       href={item.url}
@@ -128,29 +145,10 @@ export const AppLauncher: FC<Props> = ({
                       {item.label}
                     </LinkListItem>
                   ))}
-                </Cluster>
-              </Stack>
-            )}
-            <Cluster gap={1.5}>
-              {calculatedApps.others.map(({ heading, items }, i) => (
-                <Stack key={i} as="section" gap={0.5} className={classNames.category}>
-                  <Heading type="subSubBlockTitle">{heading}</Heading>
-                  <Stack as="ul" gap={0.5} className={classNames.appList}>
-                    {items.map((item, index) => (
-                      <LinkListItem
-                        key={index}
-                        href={item.url}
-                        target={item.target}
-                        className={classNames.link}
-                      >
-                        {item.label}
-                      </LinkListItem>
-                    ))}
-                  </Stack>
                 </Stack>
-              ))}
-            </Cluster>
-          </Stack>
+              </Stack>
+            ))}
+          </Cluster>
           <TextLinkToShowAll href={urlToShowAll} className={classNames.footer} />
         </NavContainer>
       </DropdownContent>
