@@ -42,7 +42,7 @@ const classNameGenerator = tv({
       'focus-visible:shr-border-transparent focus-visible:shr-bg-transparent',
       'forced-colors:shr-border-shorthand',
     ],
-    wrapperNav: ['smarthr-ui-AppLauncher', 'shr-p-1.5 shr-leading-normal'],
+    navContainer: ['smarthr-ui-AppLauncher', 'shr-p-1.5 shr-leading-normal'],
     category: 'smarthr-ui-AppLauncher-category',
     appList: 'shr-list-none',
     link: 'smarthr-ui-AppLauncher-link',
@@ -90,13 +90,13 @@ export const AppLauncher: FC<Props> = ({
   }, [apps])
 
   const classNames = useMemo(() => {
-    const { appsButton, wrapperNav, category, appList, link, footer } = classNameGenerator()
+    const { appsButton, navContainer, category, appList, link, footer } = classNameGenerator()
 
     return {
       appsButton: appsButton({
         enableNew,
       }),
-      wrapperNav: wrapperNav(),
+      navContainer: navContainer(),
       category: category(),
       appList: appList(),
       link: link(),
@@ -112,7 +112,7 @@ export const AppLauncher: FC<Props> = ({
         className={classNames.appsButton}
       />
       <DropdownContent controllable>
-        <NavContainer className={classNames.wrapperNav}>
+        <NavContainer className={classNames.navContainer}>
           {calculatedApps.base && (
             <Stack as="section" gap={0.5} className={classNames.category}>
               <Heading type="subSubBlockTitle">{calculatedApps.base.heading}</Heading>
