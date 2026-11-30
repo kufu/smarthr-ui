@@ -219,7 +219,6 @@ export const LinkButton: FC<Props> = memo(
         />
         {renderDropdown(
           <div ref={popupRef} role="dialog" className="shr-rte-p-1" aria-label={label}>
-            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
             <form
               noValidate
               onSubmit={functions.handleSubmit}

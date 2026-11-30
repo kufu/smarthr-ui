@@ -80,8 +80,6 @@ export const ImageViewer: FC<ViewerProps> = memo(
           height: viewConfig.wrapperHeight,
         }}
       >
-        {/* imgのload完了時にupdateViewConfigを呼び出さないと適切なサイズが取得できないため */}
-        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
         <img
           ref={callbackRef}
           src={file.url}
