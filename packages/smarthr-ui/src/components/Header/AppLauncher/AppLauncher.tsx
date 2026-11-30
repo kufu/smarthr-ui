@@ -9,6 +9,8 @@ import { FaCaretDownIcon, FaToolboxIcon } from '../../Icon'
 import { Cluster, Stack } from '../../Layout'
 import { TextLink } from '../../TextLink'
 
+import { WrapperNav } from './client'
+
 import type { ExtendElementPropsWithoutRef } from '../../../types'
 
 type AppItem = {
@@ -40,7 +42,7 @@ const classNameGenerator = tv({
       'focus-visible:shr-border-transparent focus-visible:shr-bg-transparent',
       'forced-colors:shr-border-shorthand',
     ],
-    contentWrapper: ['smarthr-ui-AppLauncher', 'shr-p-1.5 shr-leading-normal'],
+    wrapperNav: ['smarthr-ui-AppLauncher', 'shr-p-1.5 shr-leading-normal'],
     category: 'smarthr-ui-AppLauncher-category',
     appList: 'shr-list-none',
     link: 'smarthr-ui-AppLauncher-link',
@@ -88,13 +90,13 @@ export const AppLauncher: FC<Props> = ({
   }, [apps])
 
   const classNames = useMemo(() => {
-    const { appsButton, contentWrapper, category, appList, link, footer } = classNameGenerator()
+    const { appsButton, wrapperNav, category, appList, link, footer } = classNameGenerator()
 
     return {
       appsButton: appsButton({
         enableNew,
       }),
-      contentWrapper: contentWrapper(),
+      wrapperNav: wrapperNav(),
       category: category(),
       appList: appList(),
       link: link(),
@@ -111,7 +113,7 @@ export const AppLauncher: FC<Props> = ({
       />
       <DropdownContent controllable>
         {/* eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content -- TODO: navにa11y nameを設定 */}
-        <Stack as="nav" gap={1.5} className={classNames.contentWrapper}>
+        <WrapperNav className={classNames.wrapperNav}>
           <Stack gap={1.5}>
             {calculatedApps.base && (
               <Stack as="section" gap={0.5} className={classNames.category}>
@@ -151,7 +153,7 @@ export const AppLauncher: FC<Props> = ({
             </Cluster>
           </Stack>
           <TextLinkToShowAll href={urlToShowAll} className={classNames.footer} />
-        </Stack>
+        </WrapperNav>
       </DropdownContent>
     </Dropdown>
   )
