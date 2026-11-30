@@ -76,7 +76,7 @@ export type FormatTimestampProps = {
 
 type FormatRelativeTimeProps = {
   date: Date
-  /** 基準日時。デフォルトは現在日時 */
+  /** 基準日時。デフォルトは現在日時のため、SSR とのずれを避けたい場合や表示を更新したい場合は指定する */
   now?: Date
 }
 
