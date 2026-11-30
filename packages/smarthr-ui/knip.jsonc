@@ -4,6 +4,8 @@
 //
 // includeEntryExportsを有効にすると、内部から一度も参照されないexport（＝公開専用のAPI）も
 // 報告される。それらは src/index.ts 側に /** @public */ を付けて除外する。
+// knip 6.28以降は、中間バレル(components/*/index.ts など)を経由して再exportしている場合、
+// src/index.ts に加えて経由する各バレルのexport文にも /** @public */ が必要。
 //
 // TODO: knipをworkspace単体ではなくルートから全workspace対象で実行するようにしたい。
 // packages/chartsからの参照を追えるようになり、constants.tsなどの@publicが不要になる。
@@ -45,12 +47,6 @@
     "tslib",
     "typescript-eslint"
   ],
-  // HINT: knip 6.28以降、src/index.ts の再exportに付けた @public が中間バレル(index.ts)の
-  // re-exportへ伝播しなくなった。バレル経由の公開APIが未使用exportと誤検知されるため、
-  // バレルのexports指摘のみ除外する（実体ファイルのexportは引き続き検知される）。
-  "ignoreIssues": {
-    "src/**/index.ts": ["exports", "types"]
-  },
   "ignoreBinaries": [
     "tsc",
     "eslint",

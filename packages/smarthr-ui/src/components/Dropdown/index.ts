@@ -1,3 +1,4 @@
+/** @public */
 export {
   Dropdown,
   DropdownContent,
@@ -5,6 +6,8 @@ export {
   DropdownTrigger,
   SortDropdown,
 } from './client'
+/** @public */
 export { DropdownCloser } from './DropdownCloser'
+/** @public */
 export { FilterDropdown } from './FilterDropdown'
 export { DropdownMenuGroup } from './DropdownMenuGroup'
