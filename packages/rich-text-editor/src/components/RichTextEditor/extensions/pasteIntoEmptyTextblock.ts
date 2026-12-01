@@ -30,7 +30,7 @@ export const PasteIntoEmptyTextblock = Extension.create({
           handlePaste: (view, _event, slice) => {
             const { selection } = view.state
             const target = selection.$from.parent
-            const pasted = slice.openStart > 0 ? openStartNode(slice) : null
+            const pasted = openStartNode(slice)
 
             if (
               !selection.empty ||

@@ -96,11 +96,21 @@ describe('空の段落・見出しへの貼り付け', () => {
     expect(attrsOf(editor, '貼り付け').blockBackgroundColor).toBe(BAND)
   })
 
-  it('帯のある空の段落に中央揃えの段落を貼ると、帯は残り、中央揃えが付く', async () => {
+  it.each([
+    ['中央揃えの段落', '<p style="text-align: center">貼り付け</p>'],
+    [
+      'features に無い画像を含む中央揃えの段落',
+      '<p style="text-align: center">貼り付け<img src="https://example.com/a.png"></p>',
+    ],
+    [
+      '全選択でコピーした中央揃えの段落',
+      '<p data-pm-slice="0 0 []" style="text-align: center">貼り付け</p>',
+    ],
+  ])('帯のある空の段落に%sを貼ると、帯は残り、中央揃えが付く', async (_, html) => {
     const editor = await renderEditor([p('前'), p(undefined, { blockBackgroundColor: BAND })])
     caretInFirstEmptyBlock(editor)
 
-    pasteHTML(editor, '<p style="text-align: center">貼り付け</p>')
+    pasteHTML(editor, html)
 
     expect(attrsOf(editor, '貼り付け')).toMatchObject({
       blockBackgroundColor: BAND,
