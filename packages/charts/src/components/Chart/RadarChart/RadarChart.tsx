@@ -1,29 +1,28 @@
 'use client'
 
 import { useId, useMemo, useRef, useState } from 'react'
-import { Line } from 'react-chartjs-2'
+import { Radar } from 'react-chartjs-2'
 import {
-  FaChartLineIcon,
+  FaCircleNodesIcon,
   FaTableIcon,
   SegmentedControl,
   Text,
   VisuallyHiddenText,
 } from 'smarthr-ui'
 
-import { createLineChartOptions, registerChartComponents } from '../../config'
-import { getLineChartColors } from '../../helper'
-import { TableView } from '../internal/TableView/TableView'
+import { createRadarChartOptions, registerChartComponents } from '../../../config'
+import { getRadarChartColors } from '../../../helper'
+import { TableView } from '../../internal/TableView/TableView'
 
-import type { ChartViewType } from '../../helper'
+import type { ChartViewType } from '../../../helper'
 import type { Chart, ChartData, ChartOptions } from 'chart.js'
 
-// Chart.jsのコンポーネントをモジュールレベルで登録
 registerChartComponents()
 
 const VIEW_OPTIONS = [
   {
     value: 'chart',
-    content: <FaChartLineIcon />,
+    content: <FaCircleNodesIcon />,
     ariaLabel: 'グラフ',
   },
   {
@@ -34,16 +33,14 @@ const VIEW_OPTIONS = [
 ]
 
 type Props = {
-  // 色などはpropsで渡せないようにする
-  // TODO:もっと簡単なデータの型を作る
-  data: ChartData<'line'>
+  data: ChartData<'radar'>
   title?: string
-  options?: Partial<ChartOptions<'line'>>
+  options?: Partial<ChartOptions<'radar'>>
   onChangeView?: (value: ChartViewType) => void
   defaultView?: ChartViewType
 }
 
-export const LineChart: React.FC<Props> = ({
+export const RadarChart: React.FC<Props> = ({
   data,
   title,
   options: externalOptions,
@@ -52,20 +49,20 @@ export const LineChart: React.FC<Props> = ({
 }) => {
   const [view, setView] = useState<ChartViewType>(defaultView)
   const chartId = useId()
-  const chartRef = useRef<Chart<'line'>>(null)
+  const chartRef = useRef<Chart<'radar'>>(null)
   const chartColors = useMemo(
-    () => getLineChartColors(data.datasets.length),
+    () => getRadarChartColors(data.datasets.length),
     [data.datasets.length],
   )
 
   const ariaLabel = useMemo(() => {
     const datasetCount = data.datasets.length
-    const pointCount = data.datasets[0].data.length
+    const axisCount = data.datasets[0]?.data.length ?? 0
     const prefix = title ? `${title} ` : ''
-    return `${prefix}線グラフ ${datasetCount}個のデータ ${pointCount}個のポイント`
+    return `${prefix}レーダーチャート ${datasetCount}個のデータ ${axisCount}個の軸`
   }, [title, data])
 
-  const enhancedData: ChartData<'line'> = useMemo(
+  const enhancedData: ChartData<'radar'> = useMemo(
     () => ({
       ...data,
       datasets: data.datasets.map((dataset, index) => ({
@@ -76,13 +73,15 @@ export const LineChart: React.FC<Props> = ({
     [data, chartColors],
   )
 
-  const chartOptions: ChartOptions<'line'> = useMemo(
+  const chartOptions: ChartOptions<'radar'> = useMemo(
     () =>
-      createLineChartOptions({
+      createRadarChartOptions({
         ...externalOptions,
         plugins: {
           ...externalOptions?.plugins,
-          title: { display: false },
+          title: {
+            display: false,
+          },
           keyboardNavigation: {
             ...externalOptions?.plugins?.keyboardNavigation,
             liveRegionId: chartId,
@@ -116,7 +115,7 @@ export const LineChart: React.FC<Props> = ({
       </div>
       <div className="shr-relative shr-min-h-0 shr-flex-1">
         {view === 'chart' ? (
-          <Line
+          <Radar
             ref={chartRef}
             role="application"
             data={enhancedData}

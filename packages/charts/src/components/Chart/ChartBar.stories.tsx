@@ -6,14 +6,14 @@ import {
   stackedGroups,
 } from '../__stories__/testData'
 
-import { BarChart } from './BarChart'
+import { Chart } from './Chart'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { TooltipItem } from 'chart.js'
 
-const meta: Meta<typeof BarChart> = {
-  title: 'Charts/Chart/BarChart',
-  component: BarChart,
+const meta: Meta<typeof Chart> = {
+  title: 'Charts/Chart/Bar',
+  component: Chart,
   decorators: [
     (Story) => (
       <div className="shr-h-[500px]">
@@ -28,10 +28,11 @@ const meta: Meta<typeof BarChart> = {
 
 export default meta
 
-type Story = StoryObj<typeof BarChart>
+type Story = StoryObj<typeof Chart>
 
 export const Playground: Story = {
   args: {
+    type: 'bar',
     data: singleSmall,
     title: 'Bar Chart',
   },
@@ -63,12 +64,14 @@ export const Playground: Story = {
 
 export const Default: Story = {
   args: {
+    type: 'bar',
     data: singleSmall,
   },
 }
 
 export const MultipleDatasets: Story = {
   args: {
+    type: 'bar',
     data: multiSmall,
   },
 }
@@ -76,6 +79,7 @@ export const MultipleDatasets: Story = {
 export const WithoutPattern: Story = {
   name: 'disablePatterns',
   args: {
+    type: 'bar',
     data: multiSmall,
     disablePatterns: true,
   },
@@ -84,6 +88,7 @@ export const WithoutPattern: Story = {
 export const SingleTone: Story = {
   name: 'singleTone',
   args: {
+    type: 'bar',
     data: multiSmall,
     disablePatterns: true,
     singleTone: { from: 0, to: 5 },
@@ -94,6 +99,7 @@ export const SingleTone: Story = {
 export const ToneRange: Story = {
   name: 'singleTone（範囲を狭める）',
   args: {
+    type: 'bar',
     data: multiSmall,
     disablePatterns: true,
     singleTone: { from: 0, to: 2 },
@@ -104,6 +110,7 @@ export const ToneRange: Story = {
 export const DescendingTone: Story = {
   name: 'singleTone（from > to）',
   args: {
+    type: 'bar',
     data: multiSmall,
     disablePatterns: true,
     singleTone: { from: 5, to: 0 },
@@ -112,6 +119,7 @@ export const DescendingTone: Story = {
 
 export const ManyDatasets: Story = {
   args: {
+    type: 'bar',
     data: {
       labels: ['A', 'B', 'C', 'D', 'E'],
       datasets: multi20Datasets,
@@ -122,6 +130,7 @@ export const ManyDatasets: Story = {
 export const Title: Story = {
   name: 'title',
   args: {
+    type: 'bar',
     data: singleSmall,
     title: 'Title',
   },
@@ -135,6 +144,7 @@ export const Title: Story = {
 export const WithChartJsOptions: Story = {
   name: 'with Chart.js options',
   args: {
+    type: 'bar',
     data: {
       labels: [
         'レベル1',
@@ -163,6 +173,7 @@ export const WithChartJsOptions: Story = {
 export const WithAnnotations: Story = {
   name: 'with chartjs-plugin-annotation options',
   args: {
+    type: 'bar',
     data: singleSmall,
     options: {
       plugins: {
@@ -185,6 +196,7 @@ export const WithAnnotations: Story = {
 export const Horizontal: Story = {
   name: 'horizontal',
   args: {
+    type: 'bar',
     data: multiSmall,
     orientation: 'horizontal',
     disablePatterns: true,
@@ -195,6 +207,7 @@ export const Horizontal: Story = {
 export const Stacked: Story = {
   name: 'stacked',
   args: {
+    type: 'bar',
     data: multiSmall,
     stacked: true,
     disablePatterns: true,
@@ -207,6 +220,7 @@ export const Stacked: Story = {
 export const GroupedStacks: Story = {
   name: 'grouped stacks',
   args: {
+    type: 'bar',
     data: stackedGroups,
     stacked: true,
     disablePatterns: true,
@@ -217,6 +231,7 @@ export const GroupedStacks: Story = {
 export const TableView: Story = {
   name: 'default table view',
   args: {
+    type: 'bar',
     data: multiSmall,
     defaultView: 'table',
   },
@@ -232,6 +247,7 @@ const additionalData = {
 export const WithTooltipCallbacks: Story = {
   name: 'with tooltip callbacks options',
   args: {
+    type: 'bar',
     data: singleSmall,
     options: {
       plugins: {

@@ -7,35 +7,36 @@ import {
   singleSmall,
 } from '../__stories__/testData'
 
-import { LineChart } from './LineChart'
+import { Chart } from './Chart'
 
 export default {
-  title: 'Charts/Chart/LineChart/VRT',
+  title: 'Charts/Chart/Line/VRT',
   render: (args) => (
     <Stack {...args}>
       {/* パターン1: 単一データセット、タイトルなし、ラベルなし、標準サイズ、少データ */}
       <div className="shr-h-[400px]">
-        <LineChart data={singleSmall} />
+        <Chart type="line" data={singleSmall} />
       </div>
 
       {/* パターン2: 単一データセット、タイトルあり、ラベルなし、標準サイズ、少データ */}
       <div className="shr-h-[400px]">
-        <LineChart data={singleSmall} title="単一データセット" />
+        <Chart type="line" data={singleSmall} title="単一データセット" />
       </div>
 
       {/* パターン3: 複数データセット(3個)、タイトルあり、ラベルなし、標準サイズ、少データ */}
       <div className="shr-h-[400px]">
-        <LineChart data={multiSmall} title="複数データセット" />
+        <Chart type="line" data={multiSmall} title="複数データセット" />
       </div>
 
       {/* パターン4: 複数データセット(3個)、タイトルなし、ラベルなし、標準サイズ、少データ */}
       <div className="shr-h-[400px]">
-        <LineChart data={multiSmall} />
+        <Chart type="line" data={multiSmall} />
       </div>
 
       {/* パターン5: 単一データセット、タイトルあり、ラベルあり、標準サイズ、少データ */}
       <div className="shr-h-[400px]">
-        <LineChart
+        <Chart
+          type="line"
           data={singleSmall}
           title="データラベル付き"
           options={chartJsOptionsExamples.datalabelsWithBorder}
@@ -44,7 +45,8 @@ export default {
 
       {/* パターン6: 複数データセット(3個)、タイトルあり、ラベルあり、標準サイズ、少データ */}
       <div className="shr-h-[400px]">
-        <LineChart
+        <Chart
+          type="line"
           data={multiSmall}
           title="複数データ・ラベル付き"
           options={chartJsOptionsExamples.datalabelsWithBorder}
@@ -53,17 +55,17 @@ export default {
 
       {/* パターン7: 単一データセット、タイトルあり、ラベルなし、小サイズ(300px)、少データ */}
       <div className="shr-h-[300px]">
-        <LineChart data={singleSmall} title="小サイズ" />
+        <Chart type="line" data={singleSmall} title="小サイズ" />
       </div>
 
       {/* パターン8: 複数データセット(3個)、タイトルあり、ラベルなし、標準サイズ、多データ(12個) */}
       <div className="shr-h-[400px]">
-        <LineChart data={manyPoints} title="多データポイント" />
+        <Chart type="line" data={manyPoints} title="多データポイント" />
       </div>
 
       {/* パターン9: テーブル表示（defaultView='table'） */}
       <div className="shr-h-[400px]">
-        <LineChart data={multiSmall} defaultView="table" title="テーブル表示" />
+        <Chart type="line" data={multiSmall} defaultView="table" title="テーブル表示" />
       </div>
     </Stack>
   ),

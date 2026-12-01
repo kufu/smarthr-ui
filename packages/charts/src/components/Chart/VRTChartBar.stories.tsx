@@ -7,35 +7,36 @@ import {
   singleSmall,
 } from '../__stories__/testData'
 
-import { BarChart } from './BarChart'
+import { Chart } from './Chart'
 
 export default {
-  title: 'Charts/Chart/BarChart/VRT',
+  title: 'Charts/Chart/Bar/VRT',
   render: (args) => (
     <Stack {...args}>
       {/* パターン1: 単一データセット、タイトルなし、ラベルなし、標準サイズ、少データ */}
       <div className="shr-h-[400px]">
-        <BarChart data={singleSmall} />
+        <Chart type="bar" data={singleSmall} />
       </div>
 
       {/* パターン2: 単一データセット、タイトルあり、ラベルなし、標準サイズ、少データ */}
       <div className="shr-h-[400px]">
-        <BarChart data={singleSmall} title="単一データセット" />
+        <Chart type="bar" data={singleSmall} title="単一データセット" />
       </div>
 
       {/* パターン3: 複数データセット(3個)、タイトルあり、ラベルなし、標準サイズ、少データ */}
       <div className="shr-h-[400px]">
-        <BarChart data={multiSmall} title="複数データセット" />
+        <Chart type="bar" data={multiSmall} title="複数データセット" />
       </div>
 
       {/* パターン4: 複数データセット(3個)、タイトルなし、ラベルなし、標準サイズ、少データ */}
       <div className="shr-h-[400px]">
-        <BarChart data={multiSmall} />
+        <Chart type="bar" data={multiSmall} />
       </div>
 
       {/* パターン5: 単一データセット、タイトルあり、ラベルあり、標準サイズ、少データ */}
       <div className="shr-h-[400px]">
-        <BarChart
+        <Chart
+          type="bar"
           data={singleSmall}
           title="データラベル付き"
           options={chartJsOptionsExamples.datalabels}
@@ -44,7 +45,8 @@ export default {
 
       {/* パターン6: 複数データセット(3個)、タイトルあり、ラベルあり、標準サイズ、少データ */}
       <div className="shr-h-[400px]">
-        <BarChart
+        <Chart
+          type="bar"
           data={multiSmall}
           title="複数データ・ラベル付き"
           options={chartJsOptionsExamples.datalabels}
@@ -53,26 +55,33 @@ export default {
 
       {/* パターン7: 単一データセット、タイトルあり、ラベルなし、小サイズ(300px)、少データ */}
       <div className="shr-h-[300px]">
-        <BarChart data={singleSmall} title="小サイズ" />
+        <Chart type="bar" data={singleSmall} title="小サイズ" />
       </div>
 
       {/* パターン8: 複数データセット(3個)、タイトルあり、ラベルなし、標準サイズ、多データ(12個) */}
       <div className="shr-h-[400px]">
-        <BarChart data={manyPoints} title="多データポイント" />
+        <Chart type="bar" data={manyPoints} title="多データポイント" />
       </div>
 
       {/* パターン9: 複数データセット(3個)、タイトルあり、ラベルなし、大サイズ(600px)、多データ(12個)、横並び */}
       <div className="shr-h-[600px]">
-        <BarChart data={manyPoints} disablePatterns orientation="horizontal" title="横並び" />
+        <Chart
+          type="bar"
+          data={manyPoints}
+          disablePatterns
+          orientation="horizontal"
+          title="横並び"
+        />
       </div>
 
       {/* パターン10: 複数データセット(3個)、タイトルあり、ラベルなし、標準サイズ、多データ(12個)、スタック */}
       <div className="shr-h-[400px]">
-        <BarChart data={manyPoints} disablePatterns stacked title="スタック" />
+        <Chart type="bar" data={manyPoints} disablePatterns stacked title="スタック" />
       </div>
       {/* パターン11: 複数データセット(3個)、タイトルあり、ラベルなし、標準サイズ、多データ(12個)、スタック + 横並び */}
       <div className="shr-h-[400px]">
-        <BarChart
+        <Chart
+          type="bar"
           data={manyPoints}
           disablePatterns
           orientation="horizontal"
@@ -83,7 +92,8 @@ export default {
 
       {/* パターン12: chartjs-plugin-annotation options */}
       <div className="shr-h-[400px]">
-        <BarChart
+        <Chart
+          type="bar"
           data={singleSmall}
           title="chartjs-plugin-annotation options"
           options={{
@@ -106,7 +116,7 @@ export default {
 
       {/* パターン13: テーブル表示（defaultView='table'） */}
       <div className="shr-h-[400px]">
-        <BarChart data={multiSmall} defaultView="table" title="テーブル表示" />
+        <Chart type="bar" data={multiSmall} defaultView="table" title="テーブル表示" />
       </div>
     </Stack>
   ),

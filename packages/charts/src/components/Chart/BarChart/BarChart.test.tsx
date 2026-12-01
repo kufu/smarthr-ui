@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { IntlProvider } from 'smarthr-ui'
 import { describe, expect, it, vi } from 'vitest'
 
-import { SINGLE_CHART_COLORS } from '../../helper'
+import { SINGLE_CHART_COLORS } from '../../../helper'
 
 import { BarChart } from './BarChart'
 
