@@ -1,4 +1,4 @@
-'use client'
+'use client' // eslint-disable-line local-rules/require-client
 
 import { type FC, type PropsWithChildren, memo, useCallback, useId, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
@@ -85,7 +85,6 @@ const CLASS_NAMES = (() => {
     mainInner,
     contentHead,
     scrollArea,
-    // eslint-disable-next-line smarthr/best-practice-for-tailwind-variants -- module scopeで定義されており十分にmemo化されている。誤検知
   } = classNameGenerator()
 
   return {
@@ -116,6 +115,7 @@ export const AppLauncher: FC<Props> = ({ features: baseFeatures, loading, error 
     onChangeSearchQuery,
     onClickClearSearchQuery,
     callbackRef,
+    searchInputRef,
   } = useAppLauncher(baseFeatures)
 
   const translated = useLocalize({
@@ -131,19 +131,26 @@ export const AppLauncher: FC<Props> = ({ features: baseFeatures, loading, error 
       id: 'smarthr-ui/AppHeader/Launcher/allModeText',
       defaultText: 'すべてのアプリ',
     },
+    searchResultText: {
+      id: 'smarthr-ui/AppHeader/Launcher/searchResultText',
+      defaultText: '検索結果',
+    },
   })
 
   return (
     <div ref={callbackRef} className={CLASS_NAMES.wrapper}>
       <div className={CLASS_NAMES.searchArea}>
         <SearchInput
+          ref={searchInputRef}
           name="search"
           value={searchQuery}
           title={translated.searchInputTitle}
           width="100%"
           onChange={onChangeSearchQuery}
           tooltipMessage={translated.searchInputTitle}
-          suffix={mode === 'search' && <ClearSearchButton onClick={onClickClearSearchQuery} />}
+          subActionArea={
+            mode === 'search' && <ClearSearchButton onClick={onClickClearSearchQuery} />
+          }
         />
       </div>
 
@@ -159,16 +166,11 @@ export const AppLauncher: FC<Props> = ({ features: baseFeatures, loading, error 
           <Section className={CLASS_NAMES.mainInner}>
             <Cluster align="center" justify="space-between" className={CLASS_NAMES.contentHead}>
               <MemoizedSubSubBlockHeading>
-                {mode === 'search' ? (
-                  <Localizer
-                    id="smarthr-ui/AppHeader/Launcher/searchResultText"
-                    defaultText="検索結果"
-                  />
-                ) : page === 'favorite' ? (
-                  translated.favoriteModeText
-                ) : (
-                  translated.allModeText
-                )}
+                {mode === 'search'
+                  ? translated.searchResultText
+                  : page === 'favorite'
+                    ? translated.favoriteModeText
+                    : translated.allModeText}
               </MemoizedSubSubBlockHeading>
 
               {(mode === 'search' || page === 'all') && (

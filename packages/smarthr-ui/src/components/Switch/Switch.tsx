@@ -42,6 +42,7 @@ const classNameGenerator = tv({
       '[:checked~&]:shr-flex',
     ],
     icon: [
+      'shr-text-[length:theme(fontSize.2xs)]',
       'shr-fill-white',
       'forced-colors:shr-fill-[ButtonText]',
       'forced-colors:[:disabled~.smarthr-ui-Switch-iconWrapper_&]:shr-fill-[GrayText]',
@@ -80,7 +81,7 @@ export const Switch: FC<Props> = ({
   }, [className])
 
   return (
-    <Cluster align="center" className="shr-relative">
+    <Cluster as="span" inline align="center" className="shr-relative">
       <MemoizedLabel htmlFor={inputId} unrecommendedLabelHidden={unrecommendedLabelHidden}>
         {children}
       </MemoizedLabel>
@@ -98,11 +99,11 @@ const MemoizedLabel = memo<
     typeof Text,
     Pick<Props, 'unrecommendedLabelHidden' | 'children'> & { htmlFor: string }
   >
->(({ unrecommendedLabelHidden, htmlFor, children, ...rest }) => {
+>(({ unrecommendedLabelHidden, children, ...rest }) => {
   const Component = unrecommendedLabelHidden ? VisuallyHiddenText : Text
 
   return (
-    <Component {...rest} as="label" htmlFor={htmlFor}>
+    <Component {...rest} as="label">
       {children}
     </Component>
   )
@@ -111,7 +112,7 @@ const MemoizedLabel = memo<
 const MemoizedSuffixIcon = memo<{ classNames: { iconWrapper: string; icon: string } }>(
   ({ classNames }) => (
     <span className={classNames.iconWrapper}>
-      <FaCheckIcon size="XXS" className={classNames.icon} />
+      <FaCheckIcon className={classNames.icon} />
     </span>
   ),
 )

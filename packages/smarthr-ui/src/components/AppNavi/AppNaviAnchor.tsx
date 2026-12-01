@@ -43,30 +43,25 @@ const classNameGenerator = tv({
 
 export const AppNaviAnchor: AppNaviAnchorComponent = <T extends ElementType = 'a'>({
   children,
-  href,
   icon: Icon,
   current,
   elementAs,
   ...rest
 }: AppNaviAnchorProps<T> & ElementProps<T>): ReactElement => {
   const classNames = useMemo(() => {
-    const { wrapper, icon } = classNameGenerator({ active: current })
+    const { wrapper, icon } = classNameGenerator()
+    const variantProps = { active: current }
 
     return {
-      wrapper: wrapper(),
-      icon: icon(),
+      wrapper: wrapper(variantProps),
+      icon: icon(variantProps),
     }
   }, [current])
 
   const Component = elementAs || 'a'
 
   return (
-    <Component
-      {...rest}
-      href={href}
-      className={classNames.wrapper}
-      aria-current={current ? 'page' : undefined}
-    >
+    <Component {...rest} className={classNames.wrapper} aria-current={current ? 'page' : undefined}>
       {Icon && <Icon className={classNames.icon} />}
       {children}
     </Component>

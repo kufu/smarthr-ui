@@ -7,8 +7,7 @@ import {
 } from 'react'
 
 import { useLatest } from '../../../hooks/useLatest'
-import { DialogContent } from '../DialogContent'
-import { DialogPortal } from '../DialogPortal'
+import { DialogContent, DialogPortal } from '../client'
 import { useObjectHeading } from '../useObjectHeading'
 
 import { MessageDialogContent } from './MessageDialogContent'
@@ -44,7 +43,6 @@ export const ControlledMessageDialog: FC<Props> = ({
   onPressEscape = onClickClose,
   contentBgColor,
   contentPadding,
-  className,
   portalParent,
   closeButton,
   id,
@@ -74,7 +72,6 @@ export const ControlledMessageDialog: FC<Props> = ({
       <DialogContent
         {...rest}
         isOpen={isOpen}
-        className={className}
         ariaLabelledby={heading.id}
         onPressEscape={onPressEscape}
       >

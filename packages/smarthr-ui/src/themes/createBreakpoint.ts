@@ -1,4 +1,4 @@
-import { merge } from '../libs/lodash'
+import { merge } from '../libs/merge'
 
 export type BreakpointProperty = {
   SP?: number
@@ -10,6 +10,7 @@ export type CreatedBreakpointTheme = {
   TABLET: number
 }
 
+/** @public */
 export const defaultBreakpoint: CreatedBreakpointTheme = { SP: 599, TABLET: 959 }
 
 export const createBreakpoint = (userBreakpoint?: BreakpointProperty): CreatedBreakpointTheme => {
@@ -17,5 +18,5 @@ export const createBreakpoint = (userBreakpoint?: BreakpointProperty): CreatedBr
     return defaultBreakpoint
   }
 
-  return merge({ ...defaultBreakpoint }, userBreakpoint)
+  return merge(defaultBreakpoint, userBreakpoint)
 }

@@ -42,9 +42,8 @@ const classNameGenerator = tv({
 })
 
 const CLASS_NAMES = {
-  // eslint-disable-next-line smarthr/best-practice-for-tailwind-variants -- module scopeで定義されており十分にmemo化されている。誤検知
   new: classNameGenerator({ new: true }),
-  // eslint-disable-next-line smarthr/best-practice-for-tailwind-variants -- module scopeで定義されており十分にmemo化されている。誤検知
+
   select: classNameGenerator({ new: false }),
 }
 
@@ -76,6 +75,9 @@ export const ItemButton = memo<Props>(({ id, label, disabled, selected, isNew, a
         />
       </Text>
     ) : (
+      // labelは利用者が渡すReactNodeの場合があり、要素で囲むとレイアウトに影響しうる。
+      // また各アイテムのisNewは途中で切り替わらず、buttonの唯一の子でもあるため、要素の出入りによるクラッシュは起きない
+      // eslint-disable-next-line smarthr/require-safe-browser-translation
       label
     )}
   </button>

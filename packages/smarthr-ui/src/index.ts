@@ -119,8 +119,6 @@ export { ControlledTooltip as Balloon } from './components/Tooltip'
 /** @public */
 export { Tooltip } from './components/Tooltip'
 /** @public */
-export { BottomFixedArea } from './components/BottomFixedArea'
-/** @public */
 export {
   ErrorScreen,
   AuthErrorScreen,
@@ -139,8 +137,6 @@ export { MultiCombobox, SingleCombobox } from './components/Combobox'
 export { SideNav, SideNavItemButton, SideNavItemAnchor } from './components/SideNav'
 /** @public */
 export { Text } from './components/Text'
-/** @public */
-export { LineClamp } from './components/LineClamp'
 /** @public */
 export { NotificationBar } from './components/NotificationBar'
 /** @public */
@@ -179,10 +175,14 @@ export { AppHeader } from './components/AppHeader'
 export { Timeline, TimelineItem } from './components/Timeline'
 /** @public */
 export { Scroller } from './components/Scroller'
+/** @public */
+export { SafeBrowserTranslation } from './components/SafeBrowserTranslation'
+/** @public */
+export { List, ListItem, ListItemAnchor } from './components/List'
 
 // layout components
 /** @public */
-export { Center, Cluster, Container, Reel, Stack, Sidebar } from './components/Layout'
+export { Center, Cluster, Container, Reel, Stack } from './components/Layout'
 
 // hooks
 /** @public */
