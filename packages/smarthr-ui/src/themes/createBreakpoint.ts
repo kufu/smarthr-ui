@@ -10,6 +10,7 @@ export type CreatedBreakpointTheme = {
   TABLET: number
 }
 
+/** @public */
 export const defaultBreakpoint: CreatedBreakpointTheme = { SP: 599, TABLET: 959 }
 
 export const createBreakpoint = (userBreakpoint?: BreakpointProperty): CreatedBreakpointTheme => {

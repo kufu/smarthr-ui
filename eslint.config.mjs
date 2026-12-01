@@ -149,7 +149,10 @@ export default [
         },
       ],
       'jsx-a11y/mouse-events-have-key-events': 'error',
-      'jsx-a11y/no-noninteractive-element-interactions': 'error',
+      'jsx-a11y/no-noninteractive-element-interactions': [
+        'error',
+        { img: ['onLoad', 'onError'], form: ['onKeyDown'] },
+      ],
       'jsx-a11y/no-noninteractive-element-to-interactive-role': [
         'error',
         {
@@ -281,6 +284,7 @@ export default [
       'smarthr/best-practice-for-tailwind-variants': 'off',
       'smarthr/require-i18n-text': 'off',
       'local-rules/require-client': 'off',
+      'local-rules/best-practice-for-use-layout-effect-ref': 'off',
       // HINT: javascript: URLのサニタイズ処理を検証するテストでは、無害化されることを
       // 確認するために意図的にjavascript: URLの文字列リテラルを書く必要があるため無効化する
       'no-script-url': 'off',
