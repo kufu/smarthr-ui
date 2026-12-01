@@ -919,6 +919,25 @@ describe('ブロックの操作と帯', () => {
     expect(bands(editor)).toEqual({ top: [GREEN, GREEN, null], nested: 0 })
   })
 
+  it('帯のあるリストを段落にすると、項目の中のコードブロックから行ごとに分かれた段落も、空の行を含めて帯を持つ', () => {
+    const codeBlock = { type: 'codeBlock', content: [{ type: 'text', text: 'x\n\ny' }] }
+    const editor = createEditor(
+      [
+        banded({
+          type: 'bulletList',
+          content: [{ type: 'listItem', content: [paragraph('aa'), codeBlock] }],
+        }),
+        paragraph('zz'),
+      ],
+      BAND_FEATURES,
+    )
+
+    editor.commands.convertBlocks({ range: blockRangeAt(editor.state.doc, 0), to: 'paragraph' })
+
+    expect(outline(editor)).toEqual(['aa', 'x', 'paragraph', 'y', 'zz'])
+    expect(bands(editor)).toEqual({ top: [GREEN, GREEN, GREEN, GREEN, null], nested: 0 })
+  })
+
   it('帯のある箇条書きを番号付きにすると、帯を保つ', () => {
     const editor = createEditor([banded(list(['aa', 'bb']))], BAND_FEATURES)
 

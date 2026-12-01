@@ -43,21 +43,32 @@ const sourcesAround = (doc: PMNode, { from, to, startIndex, endIndex }: BlockRan
   return sources
 }
 
+/** コードブロックを 1 点で済ませないのは、変換で行ごとのブロックに分かれ、2 行目からのブロックが出どころを見つけられないため */
+const lineStarts = (textblock: PMNode, start: number) =>
+  textblock.type.name === 'codeBlock'
+    ? [start, ...[...textblock.textContent.matchAll(/\n/g)].map(({ index }) => start + index + 1)]
+    : [start]
+
 /**
  * 出どころを見分ける位置をブロックの境目にせず段落の中（pos + 1）にするのは、境目は写した先が隣のブロックに寄りうるため。
  * 隣のリストの段落をすべて写さないのは、つながっていれば全体が同じブロックに入り、つながっていなければそのリスト自身に写り、
  * 1 点で足りるため
  */
 const contentPoints = ({ node, pos, role }: Source) => {
-  if (node.isTextblock) return [pos + 1]
+  if (node.isTextblock) return lineStarts(node, pos + 1)
   if (node.isAtom) return [pos]
 
   const points: number[] = []
 
   node.descendants((child, offset) => {
     if (role === 'adjacentList' && points.length > 0) return false
-    if (child.isTextblock || child.isAtom) {
-      points.push(pos + 1 + offset + (child.isTextblock ? 1 : 0))
+    if (child.isAtom) {
+      points.push(pos + 1 + offset)
+
+      return false
+    }
+    if (child.isTextblock) {
+      points.push(...lineStarts(child, pos + 1 + offset + 1))
 
       return false
     }
