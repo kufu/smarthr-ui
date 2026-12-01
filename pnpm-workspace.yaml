@@ -15,6 +15,11 @@ overrides:
   # minimatch@11はCJSのdefault exportを廃止しておりeslint-plugin-import(minimatch@3系依存)が
   # 壊れるため、全体ではなくsucraseが使うglob/minimatchにのみ適用する
   'sucrase>glob': '>=14.0.6'
+  # GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75: minimatch@11.0.0-11.0.7の脆弱性修正。
+  # バージョン範囲指定のため、minimatch@3系(CJS依存先)やminimatch@10系には影響しない
+  'minimatch@>=11.0.0 <=11.0.7': '>=11.0.8'
+  # GHSA-37g9-w4hg-h9qr: ws@<8.23.0のメモリ枯渇DoS脆弱性修正。happy-domが依存先(^8.21.0で互換)
+  'happy-dom>ws': '>=8.23.0'
 auditConfig:
   ignoreGhsas:
     # HINT: braces@<=3.0.3 のスタック枯渇によるDoS。修正版が未リリースで、tailwindcss@3 系の最新版(3.4.19)も
