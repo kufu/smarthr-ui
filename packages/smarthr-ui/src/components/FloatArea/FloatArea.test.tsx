@@ -1,3 +1,4 @@
+/* eslint-disable smarthr/a11y-scroller-has-tabindex -- テスト用のスクロールコンテナのためoff */
 import { render, screen } from '@testing-library/react'
 
 import { Button } from '../Button'
@@ -16,7 +17,6 @@ describe('FloatArea', () => {
 
   it('スクロールコンテナ内に配置された場合、data-sticky-to-viewport属性が付与されないこと', () => {
     render(
-      // eslint-disable-next-line smarthr/a11y-scroller-has-tabindex -- テスト用のスクロールコンテナ
       <div className="shr-overflow-y-auto">
         <div>
           <FloatArea primaryButton={<Button variant="primary">保存</Button>} />
@@ -39,14 +39,12 @@ describe('FloatArea', () => {
 
   it('再レンダリングされても、判定結果が維持されること', () => {
     const { rerender } = render(
-      // eslint-disable-next-line smarthr/a11y-scroller-has-tabindex -- テスト用のスクロールコンテナ
       <div className="shr-overflow-y-auto">
         <FloatArea primaryButton={<Button variant="primary">保存</Button>} />
       </div>,
     )
 
     rerender(
-      // eslint-disable-next-line smarthr/a11y-scroller-has-tabindex -- テスト用のスクロールコンテナ
       <div className="shr-overflow-y-auto">
         <FloatArea bottom={1} primaryButton={<Button variant="primary">保存</Button>} />
       </div>,
