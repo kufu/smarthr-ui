@@ -225,10 +225,7 @@ const DropdownMenuLabel = memo<
     return (
       <Cluster as="span" align="flex-start">
         {accountImageUrl ? (
-          // HINT: アクセシブルネームはaria-labelledbyで隣接するTextに紐づけている。
-          // eslint-plugin-smarthrのa11y-image-has-alt-attributeがaria-labelledbyに
-          // 未対応のため、暫定的にこのルールのみ無効化する
-          // eslint-disable-next-line smarthr/a11y-image-has-alt-attribute
+          // HINT: アクセシブルネームはaria-labelledbyで隣接するTextに紐づけている
           <img src={accountImageUrl} className={accountImageClassName} aria-labelledby={textId} />
         ) : (
           <span className={placeHolderImageClassName}>
