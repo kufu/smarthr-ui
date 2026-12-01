@@ -38,12 +38,12 @@ const h = (text: string, color?: string): JSONContent => ({
 })
 const list =
   (type: 'bulletList' | 'orderedList') =>
-  (items: Array<string | JSONContent>, color?: string): JSONContent => ({
+  (items: Array<string | JSONContent | JSONContent[]>, color?: string): JSONContent => ({
     ...band(color),
     type,
     content: items.map((item) => ({
       type: 'listItem',
-      content: [typeof item === 'string' ? p(item) : item],
+      content: Array.isArray(item) ? item : [typeof item === 'string' ? p(item) : item],
     })),
   })
 const ul = list('bulletList')
@@ -138,6 +138,13 @@ const textPos = (editor: Editor, text: string) => {
 
 const caretIn = (editor: Editor, text: string, offset = text.length) => {
   editor.commands.setTextSelection(textPos(editor, text) + offset)
+}
+
+// keyboardShortcut を使わないのは、捕まえたステップを先のステップのぶんまでずらして写し直し、帯を付け直す位置が文字に当たるため
+const pressKey = (editor: Editor, key: string) => {
+  editor.view.someProp('handleKeyDown', (handle) =>
+    handle(editor.view, new KeyboardEvent('keydown', { key })),
+  )
 }
 
 const caretInBlock = (editor: Editor, index: number) => {
@@ -431,6 +438,39 @@ describe('キー操作', () => {
       `bulletList(項目2) ${GREEN}`,
     ])
   })
+
+  it.each([
+    [
+      '先頭',
+      [p('前'), ul([[p('項目1'), ul(['入れ子'])], '項目2'], GREEN)],
+      [
+        'paragraph(前)',
+        'paragraph(項目1)',
+        `bulletList(入れ子) ${GREEN}`,
+        `bulletList(項目2) ${GREEN}`,
+      ],
+    ],
+    [
+      '途中',
+      [ul(['項目0', [p('項目1'), ul(['入れ子'])], '項目2'], GREEN)],
+      [
+        `bulletList(項目0) ${GREEN}`,
+        'paragraph(項目1)',
+        `bulletList(入れ子) ${GREEN}`,
+        `bulletList(項目2) ${GREEN}`,
+      ],
+    ],
+  ])(
+    '帯のあるリストの%sの項目の先頭で Backspace すると、抜けた段落は帯を持たず、項目の中の入れ子のリストは帯を保つ',
+    (_, content, expected) => {
+      const editor = createEditor(content)
+      caretIn(editor, '項目1', 0)
+
+      pressKey(editor, 'Backspace')
+
+      expect(outline(editor)).toEqual(expected)
+    },
+  )
 
   it('帯のあるリストの項目で Tab すると、入れ子のリストは帯を持たない', () => {
     const editor = createEditor([ul(['項目1', '項目2'], GREEN), p('後')])

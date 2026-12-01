@@ -1,4 +1,4 @@
-import { InputRule } from '@tiptap/core'
+import { InputRule, commands as coreCommands } from '@tiptap/core'
 
 import { type BlockRange, blockRangeAt } from '../Block/blockRange'
 import { isList } from '../blockCatalog'
@@ -18,7 +18,9 @@ import type { Mappable } from '@tiptap/pm/transform'
 
 type Source = { node: PMNode; pos: number; role: 'selected' | 'adjacentList' }
 
-type CarryInput = { before: PMNode; range: BlockRange; mapping: Mappable }
+type CarryOptions = { listsOnly?: boolean }
+
+type CarryInput = { before: PMNode; range: BlockRange; mapping: Mappable } & CarryOptions
 
 const sourcesAround = (doc: PMNode, { from, to, startIndex, endIndex }: BlockRange) => {
   const sources: Source[] = []
@@ -70,7 +72,10 @@ const contentPoints = ({ node, pos, role }: Source) => {
  * 選択の中のブロックの帯をつながった隣のリストの帯より優先しないのは、選択していないブロックの見た目が変わるため。
  * 色の違うリストを分け直さず属性だけを付け直すのは、帯の有無で文書の形（リストの数・番号）が変わらないようにするため
  */
-const planCarriedBlockBackground = (after: PMNode, { before, range, mapping }: CarryInput) => {
+const planCarriedBlockBackground = (
+  after: PMNode,
+  { before, range, mapping, listsOnly }: CarryInput,
+) => {
   const sources = sourcesAround(before, range)
 
   if (sources.every(({ node }) => blockBackgroundOf(node) === null)) return []
@@ -97,7 +102,7 @@ const planCarriedBlockBackground = (after: PMNode, { before, range, mapping }: C
   after.forEach((target, pos, index) => {
     const list = contributors.get(index)
 
-    if (!list || !isBlockBackgroundType(target.type.name)) return
+    if (!list || !isBlockBackgroundType(target.type.name) || (listsOnly && !isList(target))) return
 
     const decisive = list.find(({ role }) => role === 'adjacentList') ?? list[0]
     const color = blockBackgroundOf(decisive.node)
@@ -128,7 +133,7 @@ const touchedBlockRange = (doc: PMNode, { $from, $to }: Selection) => {
 }
 
 /** undefined を失敗とみなさないのは、入力ルールが成功しても undefined を返すため */
-const carryBlockBackground = <R>(tr: Transaction, run: () => R): R => {
+const carryBlockBackground = <R>(tr: Transaction, run: () => R, options?: CarryOptions): R => {
   const { doc: before, selection } = tr
   const steps = tr.steps.length
   const result = run()
@@ -136,6 +141,7 @@ const carryBlockBackground = <R>(tr: Transaction, run: () => R): R => {
   if (result === false || result === null || tr.steps.length === steps) return result
 
   applyCarriedBlockBackground(tr, {
+    ...options,
     before,
     range: touchedBlockRange(before, selection),
     mapping: tr.mapping.slice(steps),
@@ -151,7 +157,7 @@ const carryBlockBackground = <R>(tr: Transaction, run: () => R): R => {
  * Tiptap が属性を写す setHeading と setParagraph を外さないのは、写すのが 1 つのブロックの中だけで、
  * 複数のブロックにまたがると写さないため。
  *
- * listKeymap の Backspace や空の項目での Enter を包まないのは、リストから抜けた段落を、
+ * 空の項目での Enter を包まず、Backspace が通る liftListItem でリストにしか写さないのは、リストから抜けた段落を、
  * 段落の末尾の Enter で帯が続かないのと同じく帯なしにするため
  */
 const CARRIED_COMMANDS = {
@@ -164,12 +170,12 @@ const CARRIED_COMMANDS = {
 type RawCommand = (...rest: never[]) => (props: CommandProps) => boolean
 
 const carryCommand =
-  (command: RawCommand): RawCommand =>
+  (command: RawCommand, options?: CarryOptions): RawCommand =>
   (...rest) =>
   (props) =>
     // 空打ち（dispatch なし）で付け直さないのは、ツールバーが毎トランザクション can() で押せるかを調べるため
     props.dispatch
-      ? carryBlockBackground(props.tr, () => command(...rest)(props))
+      ? carryBlockBackground(props.tr, () => command(...rest)(props), options)
       : command(...rest)(props)
 
 const carryInputRule = (rule: InputRule) =>
@@ -182,6 +188,18 @@ const carryInputRule = (rule: InputRule) =>
 /** serializer の拡張一覧に通さないのは、schema を変えないため */
 export const patchBlockBackgroundCarry = (extension: AnyExtension): AnyExtension => {
   const { name } = extension
+
+  if (name === 'listItem') {
+    return extension.extend({
+      addCommands() {
+        return {
+          ...this.parent?.(),
+          // listKeymap の Backspace を包まないのは、中で別のトランザクションを dispatch し、操作の前の文書を受け取れないため
+          liftListItem: carryCommand(coreCommands.liftListItem, { listsOnly: true }),
+        }
+      },
+    })
+  }
 
   if (!isBlockBackgroundType(name)) return extension
 
