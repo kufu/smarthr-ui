@@ -81,6 +81,7 @@ const contentPoints = ({ node, pos, role }: Source) => {
 
 /**
  * 選択の中のブロックの帯をつながった隣のリストの帯より優先しないのは、選択していないブロックの見た目が変わるため。
+ * 前後のリストがともにつながったときに帯の無い方へ合わせないのは、付けた帯が触っていないリストから消えるため。
  * 色の違うリストを分け直さず属性だけを付け直すのは、帯の有無で文書の形（リストの数・番号）が変わらないようにするため
  */
 const planCarriedBlockBackground = (
@@ -115,7 +116,11 @@ const planCarriedBlockBackground = (
 
     if (!list || !isBlockBackgroundType(target.type.name) || (listsOnly && !isList(target))) return
 
-    const decisive = list.find(({ role }) => role === 'adjacentList') ?? list[0]
+    const adjacentLists = list.filter(({ role }) => role === 'adjacentList')
+    const decisive =
+      adjacentLists.find(({ node }) => blockBackgroundOf(node) !== null) ??
+      adjacentLists[0] ??
+      list[0]
     const color = blockBackgroundOf(decisive.node)
 
     if (!hasBlockBackground(target, color)) patches.push({ pos, color })

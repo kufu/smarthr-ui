@@ -556,6 +556,27 @@ describe('リストの切り替えと帯', () => {
       [`bulletList(本文|項目) ${GREEN}`],
     ],
     [
+      '帯の無い箇条書きと帯のある箇条書きのあいだの段落で前後をつなげると、帯のある方の帯になる',
+      [ul(['項目1']), p('本文'), ul(['項目2'], GREEN)],
+      (editor) => caretIn(editor, '本文'),
+      'toggleBulletList',
+      [`bulletList(項目1|本文|項目2) ${GREEN}`],
+    ],
+    [
+      '帯のある箇条書きと帯の無い箇条書きのあいだの段落で前後をつなげると、帯のある方の帯になる',
+      [ul(['項目1'], GREEN), p('本文'), ul(['項目2'])],
+      (editor) => caretIn(editor, '本文'),
+      'toggleBulletList',
+      [`bulletList(項目1|本文|項目2) ${GREEN}`],
+    ],
+    [
+      '帯の違う箇条書きのあいだの段落で前後をつなげると、前のリストの帯になる',
+      [ul(['項目1'], GREEN), p('本文'), ul(['項目2'], BLUE)],
+      (editor) => caretIn(editor, '本文'),
+      'toggleBulletList',
+      [`bulletList(項目1|本文|項目2) ${GREEN}`],
+    ],
+    [
       '帯の違う 2 つの段落をまとめてリストにすると、先頭の段落の帯になる',
       [p('本文1', GREEN), p('本文2', BLUE), p('後')],
       (editor) => selectTexts(editor, '本文1', '本文2'),
