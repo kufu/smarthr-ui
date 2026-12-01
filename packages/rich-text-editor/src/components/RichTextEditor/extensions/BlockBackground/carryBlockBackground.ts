@@ -188,13 +188,17 @@ export const patchBlockBackgroundCarry = (extension: AnyExtension): AnyExtension
   return extension.extend({
     addCommands() {
       const parent = (this.parent?.() ?? {}) as Partial<Record<string, RawCommand>>
-      const carried = CARRIED_COMMANDS[name].flatMap((command) => {
+      const commands = { ...parent }
+
+      for (const command of CARRIED_COMMANDS[name]) {
         const original = parent[command]
 
-        return original ? [[command, carryCommand(original)] as const] : []
-      })
+        if (original) {
+          commands[command] = carryCommand(original)
+        }
+      }
 
-      return { ...parent, ...Object.fromEntries(carried) }
+      return commands
     },
     addInputRules() {
       return (this.parent?.() ?? []).map(carryInputRule)

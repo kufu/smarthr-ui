@@ -87,16 +87,15 @@ export const configureExtensions = ({
       addExtensions() {
         // patch を restrict より先に通す。features にリストが無いとき restrict が
         // addKeyboardShortcuts を空にするので、差し替えた Shift-Tab もそこで消える。
-        return (
-          (this.parent?.() ?? [])
-            .map(patchLinkTitle)
-            .map(patchListItemShiftTab)
-            .map(patchTrailingNode)
-            .map(limitHeading)
-            // limitHeading より前に通さないのは、limitHeading が入力ルールを this.parent() を呼ばずに作り直し、包んだものが消えるため
-            .map(patchBlockBackgroundCarry)
-            .map((extension) => restrict(extension))
-        )
+        return (this.parent?.() ?? []).map((extension) => {
+          let converted = patchLinkTitle(extension)
+          converted = patchListItemShiftTab(converted)
+          converted = patchTrailingNode(converted)
+          converted = limitHeading(converted)
+          // limitHeading より前に通さないのは、limitHeading が入力ルールを this.parent() を呼ばずに作り直し、包んだものが消えるため
+          converted = patchBlockBackgroundCarry(converted)
+          return restrict(converted)
+        })
       },
     }),
     restrict(
