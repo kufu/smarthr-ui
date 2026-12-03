@@ -20,6 +20,11 @@ overrides:
   'minimatch@>=11.0.0 <=11.0.7': '>=11.0.9'
   # GHSA-37g9-w4hg-h9qr: ws@<8.23.0のメモリ枯渇DoS脆弱性修正。happy-domが依存先(^8.21.0で互換)
   'happy-dom>ws': '>=8.23.0'
+  # GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c: glob@13.0.6(AbortSignal bypass、ignore patternsの
+  # braceExpandMax未適用)の脆弱性修正。sucrase>globと同様パス指定にし、minimatch@3系には影響しない
+  '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.6'
+  # GHSA-ghv9-86vm-4v8m: cross-spawn@<7.1.0のWindows上でのコマンドインジェクション脆弱性修正
+  'cross-spawn@>=7.0.0 <7.1.0': '>=7.1.0'
 auditConfig:
   ignoreGhsas:
     # HINT: braces@<=3.0.3 のスタック枯渇によるDoS。修正版が未リリースで、tailwindcss@3 系の最新版(3.4.19)も
@@ -43,3 +48,7 @@ minimumReleaseAgeExclude:
   # minimumReleaseAge(7日)の待機を一時解除する(7日経過後にこのエントリ自体は削除可)
   - eslint-config-smarthr@14.21.0
   - eslint-plugin-smarthr@6.35.0
+  # cross-spawn@7.1.0: GHSA-ghv9-86vm-4v8m(critical)修正版。2026-11-28公開のため
+  # minimumReleaseAge(7日)未経過だが、脆弱性対応のため待機を一時解除する
+  # (2026-12-05以降はminimumReleaseAgeを自然に満たすため、このエントリ自体は削除可)
+  - cross-spawn@7.1.0
