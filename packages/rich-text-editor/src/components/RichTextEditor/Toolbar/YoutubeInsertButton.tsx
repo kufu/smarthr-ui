@@ -20,6 +20,7 @@ import { normalizeYoutubeUrl } from '../extensions/youtubeUrl'
 import { useToolbarDropdown } from '../hooks/useToolbarDropdown'
 
 import { ToolbarButton } from './ToolbarButton'
+import { useInsertDialogOpener } from './useInsertDialogOpener'
 
 import type { RovingButtonProps } from '../hooks/useRovingToolbar'
 
@@ -32,9 +33,10 @@ export const YoutubeInsertButton: FC<Props> = memo(
   ({ tabIndex = -1, disabled, onKeyDown: onKeyDownProp, onFocus: onFocusProp, ref: refProp }) => {
     const { editor } = useRichTextEditorContext()
     const { localize } = useIntl()
-    const { isOpen, setIsOpen, triggerRef, renderDropdown } = useToolbarDropdown({
-      disabled,
-    })
+    const { isOpen, setIsOpen, openFrom, restoreFocus, triggerRef, renderDropdown } =
+      useToolbarDropdown({
+        disabled,
+      })
     const mergedTriggerRef = useMergeRefs(triggerRef, refProp)
     const [url, setUrl] = useState('')
     const [error, setError] = useState('')
@@ -67,21 +69,23 @@ export const YoutubeInsertButton: FC<Props> = memo(
     })
 
     const latest = useLatest({
+      editor,
       url,
       requiredMessage,
       invalidMessage,
-      triggerRef,
       onKeyDown: onKeyDownProp,
+      setIsOpen,
+      restoreFocus,
     })
 
     const functions = useMemo(() => {
       const closePopup = () => {
-        setIsOpen(false)
-        latest.triggerRef.current?.focus()
+        latest.setIsOpen(false)
+        latest.restoreFocus()
       }
 
       return {
-        handleTriggerClick: () => setIsOpen((prev) => !prev),
+        handleTriggerClick: () => latest.setIsOpen((prev) => !prev),
         handleSubmit: (e: FormEvent<HTMLFormElement>) => {
           e.preventDefault()
           e.stopPropagation()
@@ -95,8 +99,8 @@ export const YoutubeInsertButton: FC<Props> = memo(
             setError(latest.invalidMessage)
             return
           }
-          editor.chain().focus().setYoutubeVideo(normalized).run()
-          setIsOpen(false)
+          latest.editor.chain().focus().setYoutubeVideo(normalized).run()
+          latest.setIsOpen(false)
         },
         handlePopupKeyDown: (e: KeyboardEvent) => {
           if (e.key === 'Escape') {
@@ -112,14 +116,16 @@ export const YoutubeInsertButton: FC<Props> = memo(
             case 'ArrowDown':
               e.preventDefault()
               e.stopPropagation()
-              setIsOpen(true)
+              latest.setIsOpen(true)
               break
             default:
               latest.onKeyDown?.(e)
           }
         },
       }
-    }, [editor, setIsOpen, latest])
+    }, [latest])
+
+    useInsertDialogOpener(editor, 'youtube', openFrom)
 
     // ポップアップ表示時にURL Inputへフォーカス、閉じたら入力をリセット
     useEffect(() => {
@@ -149,7 +155,6 @@ export const YoutubeInsertButton: FC<Props> = memo(
         />
         {renderDropdown(
           <div ref={popupRef} role="dialog" className="shr-rte-p-1" aria-label={label}>
-            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
             <form
               noValidate
               onSubmit={functions.handleSubmit}

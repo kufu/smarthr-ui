@@ -7,6 +7,9 @@ import { TextAlign } from '@tiptap/extension-text-align'
 import { BackgroundColor, FontSize, TextStyle } from '@tiptap/extension-text-style'
 import { StarterKit } from '@tiptap/starter-kit'
 
+import { BlockActions } from './Block/BlockActions'
+import { BlockBackground } from './BlockBackground/BlockBackground'
+import { patchBlockBackgroundCarry } from './BlockBackground/carryBlockBackground'
 import { CustomYoutube } from './CustomYoutube'
 import { CustomImage } from './Image/CustomImage'
 import { createImagePasteExtension } from './Image/imagePaste'
@@ -16,15 +19,20 @@ import { uploadAndInsertImage } from './Image/uploadAndInsertImage'
 import { LineHeight } from './LineHeight'
 import { LinkShortcut } from './LinkShortcut'
 import { MediaToolbarShortcut } from './MediaToolbarShortcut'
+import { SlashCommand } from './Slash/SlashCommand'
 import { CellAppearance } from './Table/CellAppearance'
 import { CustomTable } from './Table/CustomTable'
 import { SafeTableCell, SafeTableHeader } from './Table/SafeTableCell'
+import { CustomVideo } from './Video/CustomVideo'
 import {
   type HeadingLevel,
   SUPPORTED_HEADING_LEVELS,
   createHeadingOperationLimiter,
 } from './configureHeading'
+import { InsertDialogs } from './insertDialogs'
 import { patchListItemShiftTab } from './listItemShiftTab'
+import { PasteIntoEmptyTextblock } from './pasteIntoEmptyTextblock'
+import { PlayerIsolation } from './playerIsolation'
 import { createOperationRestrictor } from './restrictOperations'
 import { NO_RUNTIME_OPTIONS } from './runtimeOptions'
 import {
@@ -79,12 +87,15 @@ export const configureExtensions = ({
       addExtensions() {
         // patch を restrict より先に通す。features にリストが無いとき restrict が
         // addKeyboardShortcuts を空にするので、差し替えた Shift-Tab もそこで消える。
-        return (this.parent?.() ?? [])
-          .map(patchLinkTitle)
-          .map(patchListItemShiftTab)
-          .map(patchTrailingNode)
-          .map(limitHeading)
-          .map((extension) => restrict(extension))
+        return (this.parent?.() ?? []).map((extension) => {
+          let converted = patchLinkTitle(extension)
+          converted = patchListItemShiftTab(converted)
+          converted = patchTrailingNode(converted)
+          converted = limitHeading(converted)
+          // limitHeading より前に通さないのは、limitHeading が入力ルールを this.parent() を呼ばずに作り直し、包んだものが消えるため
+          converted = patchBlockBackgroundCarry(converted)
+          return restrict(converted)
+        })
       },
     }),
     restrict(
@@ -114,7 +125,11 @@ export const configureExtensions = ({
     ),
     // features に無い間も登録しておく。後から足せないため、操作の可否は実行時に判定する。
     restrict(LinkShortcut),
+    restrict(SlashCommand),
+    restrict(BlockActions.configure({ getFeatures, getAllowedHeadingLevels })),
+    InsertDialogs,
     MediaToolbarShortcut,
+    PlayerIsolation,
     // アップロード中プレースホルダ（ドキュメント非汚染の Decoration）
     Extension.create({
       name: 'imageUploadPlaceholder',
@@ -141,6 +156,7 @@ export const configureExtensions = ({
       },
     }),
     createImagePasteExtension({ getRuntimeOptions: getOptions }),
+    PasteIntoEmptyTextblock,
   ]
 
   extensions.push(
@@ -149,6 +165,12 @@ export const configureExtensions = ({
         ...YOUTUBE_OPTIONS,
         // ドラッグリサイズは NodeView 側の機能なので、操作を剥がすだけでは止まらない
         isResizable: () => getFeatures().includes('youtube'),
+      }),
+    ),
+    restrict(
+      CustomVideo.configure({
+        // ドラッグリサイズは NodeView 側の機能なので、操作を剥がすだけでは止まらない
+        isResizable: () => getFeatures().includes('video'),
       }),
     ),
     restrict(
@@ -170,6 +192,7 @@ export const configureExtensions = ({
     restrict(BackgroundColor.configure()),
     restrict(FontSize.configure()),
     restrict(LineHeight.configure({ types: BLOCK_STYLE_TYPES })),
+    BlockBackground.configure({ getFeatures }),
   )
 
   extensions.push(
@@ -182,26 +205,32 @@ export const configureExtensions = ({
   return extensions
 }
 
+const FEATURE_SET = {
+  bold: true,
+  italic: true,
+  strike: true,
+  underline: true,
+  code: true,
+  codeBlock: true,
+  bulletList: true,
+  orderedList: true,
+  blockquote: true,
+  horizontalRule: true,
+  link: true,
+  heading: true,
+  color: true,
+  backgroundColor: true,
+  blockBackgroundColor: true,
+  fontSize: true,
+  lineHeight: true,
+  textAlign: true,
+  image: true,
+  youtube: true,
+  video: true,
+  table: true,
+  slashCommand: true,
+  blockActions: true,
+} as const satisfies Record<RichTextFeature, true>
+
 /** すべての feature */
-export const ALL_FEATURES: readonly RichTextFeature[] = [
-  'bold',
-  'italic',
-  'strike',
-  'underline',
-  'code',
-  'codeBlock',
-  'bulletList',
-  'orderedList',
-  'blockquote',
-  'horizontalRule',
-  'link',
-  'heading',
-  'color',
-  'backgroundColor',
-  'fontSize',
-  'lineHeight',
-  'textAlign',
-  'image',
-  'youtube',
-  'table',
-] as const
+export const ALL_FEATURES = Object.keys(FEATURE_SET) as readonly RichTextFeature[]

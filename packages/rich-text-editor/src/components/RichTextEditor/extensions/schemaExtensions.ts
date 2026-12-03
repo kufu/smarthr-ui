@@ -5,11 +5,13 @@ import { BackgroundColor, FontSize, TextStyle } from '@tiptap/extension-text-sty
 import { StarterKit } from '@tiptap/starter-kit'
 
 import { AlignedYoutube } from './AlignedYoutube'
+import { BlockBackgroundAttribute } from './BlockBackground/blockBackgroundAttribute'
 import { SafeImage } from './Image/SafeImage'
 import { LineHeight } from './LineHeight'
 import { CellAppearance } from './Table/CellAppearance'
 import { SafeTable } from './Table/SafeTable'
 import { SafeTableCell, SafeTableHeader } from './Table/SafeTableCell'
+import { Video } from './Video/Video'
 import { SUPPORTED_HEADING_LEVELS } from './configureHeading'
 import {
   YOUTUBE_DEFAULT_SIZE,
@@ -79,6 +81,7 @@ export const createSchemaExtensions = (): AnyExtension[] => [
   TextAlign.configure({ types: BLOCK_STYLE_TYPES }),
   SafeImage.configure(IMAGE_OPTIONS),
   AlignedYoutube.configure(YOUTUBE_OPTIONS),
+  Video,
   SafeTable.configure(TABLE_OPTIONS),
   TableRow,
   CellAppearance,
@@ -91,4 +94,5 @@ export const createSchemaExtensions = (): AnyExtension[] => [
   BackgroundColor,
   FontSize,
   LineHeight.configure({ types: BLOCK_STYLE_TYPES }),
+  BlockBackgroundAttribute,
 ]

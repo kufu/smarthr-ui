@@ -22,8 +22,10 @@ import { useToolbarDropdown } from '../hooks/useToolbarDropdown'
 
 import { ImageUrlPopover } from './ImageUrlPopover'
 import { ToolbarButton } from './ToolbarButton'
+import { useInsertDialogOpener } from './useInsertDialogOpener'
 
 import type { RovingButtonProps } from '../hooks/useRovingToolbar'
+import type { DropdownAnchor } from '../hooks/useToolbarDropdown'
 
 const classNameGenerator = tv({
   slots: {
@@ -57,39 +59,50 @@ export const ImageInsertButton: FC<Props> = memo(
       useRichTextEditorContext()
     const { localize } = useIntl()
     const [view, setView] = useState<'menu' | 'url'>('menu')
-    const { isOpen, setIsOpen, triggerRef, renderDropdown } = useToolbarDropdown({
-      layoutKey: view,
-      disabled,
-    })
+    const { isOpen, setIsOpen, openFrom, restoreFocus, triggerRef, renderDropdown } =
+      useToolbarDropdown({
+        layoutKey: view,
+        disabled,
+      })
     const mergedTriggerRef = useMergeRefs(triggerRef, refProp)
     const fileInputRef = useRef<HTMLInputElement>(null)
     const menuRef = useRef<HTMLDivElement>(null)
 
     const mimeTypes = acceptedMimeTypes ?? DEFAULT_MIME_TYPES
 
-    const latest = useLatest({ mimeTypes, isOpen, view, triggerRef, onKeyDown })
+    const latest = useLatest({
+      editor,
+      mimeTypes,
+      isOpen,
+      view,
+      onKeyDown,
+      getImageUploadHandlers,
+      setIsOpen,
+      openFrom,
+      restoreFocus,
+    })
 
     const functions = useMemo(() => {
-      const focusTrigger = () => {
-        const trigger = latest.triggerRef.current
-
-        // 外れた/無効なトリガーへ戻すとフォーカスが body へ落ちる
-        if (trigger?.isConnected && !trigger.matches(':disabled')) trigger.focus()
+      const focusFirstItem = () => {
+        requestAnimationFrame(() => {
+          menuRef.current?.querySelector<HTMLButtonElement>('button')?.focus()
+        })
       }
-      const openMenu = (focusFirstItem: boolean) => {
+      const openMenu = (focusFirst: boolean) => {
         setView('menu')
-        setIsOpen(true)
+        latest.setIsOpen(true)
 
-        if (focusFirstItem) {
-          requestAnimationFrame(() => {
-            menuRef.current?.querySelector<HTMLButtonElement>('button')?.focus()
-          })
-        }
+        if (focusFirst) focusFirstItem()
       }
 
       return {
+        openFromAnchor: (anchor: DropdownAnchor) => {
+          setView('menu')
+          latest.openFrom(anchor)
+          focusFirstItem()
+        },
         handleClick: () => {
-          if (latest.isOpen) setIsOpen(false)
+          if (latest.isOpen) latest.setIsOpen(false)
           else openMenu(false)
         },
         handleTriggerKeyDown: (e: KeyboardEvent) => {
@@ -97,7 +110,7 @@ export const ImageInsertButton: FC<Props> = memo(
             e.preventDefault()
             e.stopPropagation()
 
-            if (latest.isOpen && latest.view === 'url') setIsOpen(false)
+            if (latest.isOpen && latest.view === 'url') latest.setIsOpen(false)
             else openMenu(true)
 
             return
@@ -106,7 +119,8 @@ export const ImageInsertButton: FC<Props> = memo(
           latest.onKeyDown?.(e)
         },
         handleUploadClick: () => {
-          setIsOpen(false)
+          latest.setIsOpen(false)
+          latest.restoreFocus()
           fileInputRef.current?.click()
         },
         handleUrlClick: () => {
@@ -114,33 +128,33 @@ export const ImageInsertButton: FC<Props> = memo(
         },
         handleFileChange: (e: ChangeEvent<HTMLInputElement>) => {
           const file = e.target.files?.[0]
-          const { onImageUpload, onImageUploadError } = getImageUploadHandlers()
+          const { onImageUpload, onImageUploadError } = latest.getImageUploadHandlers()
           // accept 属性はダイアログの絞り込みヒントでしかなく利用者が回避できるため、
           // D&D・貼り付けと同じく選ばれたファイルの MIME type を確認する。
           // ダイアログはドロップダウンを閉じてから開くので、disabled で閉じる仕組みでは止まらない
           if (
             file &&
             onImageUpload &&
-            editor.isEditable &&
+            latest.editor.isEditable &&
             matchesMimeType(file.type, latest.mimeTypes)
           ) {
-            uploadAndInsertImage(editor, file, null, onImageUpload, onImageUploadError)
+            uploadAndInsertImage(latest.editor, file, null, onImageUpload, onImageUploadError)
           }
           if (e.target) {
             e.target.value = ''
           }
         },
         handleUrlInsert: (src: string) => {
-          editor
+          latest.editor
             .chain()
             .focus()
             .insertContent({ type: 'image', attrs: { src, alt: '' } })
             .run()
-          setIsOpen(false)
+          latest.setIsOpen(false)
         },
         handleUrlCancel: () => {
-          setIsOpen(false)
-          focusTrigger()
+          latest.setIsOpen(false)
+          latest.restoreFocus()
         },
         handleMenuKeyDown: (e: KeyboardEvent) => {
           const buttons = menuRef.current?.querySelectorAll<HTMLButtonElement>('button')
@@ -163,13 +177,15 @@ export const ImageInsertButton: FC<Props> = memo(
             case 'Tab':
               e.preventDefault()
               e.stopPropagation()
-              setIsOpen(false)
-              focusTrigger()
+              latest.setIsOpen(false)
+              latest.restoreFocus()
               break
           }
         },
       }
-    }, [editor, getImageUploadHandlers, setIsOpen, latest])
+    }, [latest])
+
+    useInsertDialogOpener(editor, 'image', functions.openFromAnchor)
 
     const label = localize({ id: 'smarthr-ui/RichTextEditor/image', defaultText: '画像を挿入' })
     const uploadLabel = localize({

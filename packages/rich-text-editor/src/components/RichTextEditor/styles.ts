@@ -5,8 +5,18 @@
  * クラス名を動的に組み立ててはならない。両方のバリエーションを静的に保持する。
  */
 
+/** [&_…] で書かないのは、エディタのリストの字下げ（.c .ProseMirror ul）に負けるため */
+const blockBackgroundClasses = [
+  '[&&_[data-block-background]]:shr-rte-px-1 [&&_[data-block-background]]:shr-rte-py-[0.5em]',
+  // リストの左の余白を他の帯と同じ px-1 のままにしないのは、記号が li の箱の外に描かれ、帯の左端からはみ出すため
+  '[&&_:is(ul,ol)[data-block-background]]:shr-rte-pl-[calc(theme(spacing[1])+theme(spacing[1.5]))]',
+  '[&&_[data-block-background]:has(+[data-block-background])]:shr-rte-mb-0',
+] as const
+
 /** RichTextEditor 用: ProseMirror 内の要素向けスタイル */
 export const editorContentClasses = [
+  ...blockBackgroundClasses,
+  '[&&_[data-block-background]+[data-block-background]]:shr-rte-mt-0',
   // lists
   '[&_.ProseMirror_ul]:shr-rte-my-0.5 [&_.ProseMirror_ul]:shr-rte-list-disc [&_.ProseMirror_ul]:shr-rte-pl-1.5',
   '[&_.ProseMirror_ol]:shr-rte-my-0.5 [&_.ProseMirror_ol]:shr-rte-list-decimal [&_.ProseMirror_ol]:shr-rte-pl-1.5',
@@ -62,6 +72,16 @@ export const editorContentClasses = [
   '[&_.ProseMirror[contenteditable=true]_[data-resize-container].ProseMirror-selectednode>[data-resize-wrapper]>div[data-youtube-video]>iframe]:shr-rte-pointer-events-auto',
   '[&_.ProseMirror_div[data-youtube-video].ProseMirror-selectednode]:shr-rte-outline [&_.ProseMirror_div[data-youtube-video].ProseMirror-selectednode]:shr-rte-outline-2 [&_.ProseMirror_div[data-youtube-video].ProseMirror-selectednode]:shr-rte-outline-offset-2',
   '[&_.ProseMirror_[data-resize-container].ProseMirror-selectednode_div[data-youtube-video]]:shr-rte-outline [&_.ProseMirror_[data-resize-container].ProseMirror-selectednode_div[data-youtube-video]]:shr-rte-outline-2 [&_.ProseMirror_[data-resize-container].ProseMirror-selectednode_div[data-youtube-video]]:shr-rte-outline-offset-2',
+  // video
+  '[&_.ProseMirror_div[data-video]]:shr-rte-my-0.5 [&_.ProseMirror_div[data-video]]:shr-rte-block [&_.ProseMirror_div[data-video]]:shr-rte-w-fit [&_.ProseMirror_div[data-video]]:shr-rte-max-w-full [&_.ProseMirror_div[data-video]]:shr-rte-rounded-m',
+  '[&_.ProseMirror_div[data-video]_video]:shr-rte-block [&_.ProseMirror_div[data-video]_video]:shr-rte-h-auto [&_.ProseMirror_div[data-video]_video]:shr-rte-max-w-full [&_.ProseMirror_div[data-video]_video]:shr-rte-rounded-m',
+  '[&_.ProseMirror[contenteditable=true]_div[data-video]_video]:shr-rte-pointer-events-none',
+  '[&_.ProseMirror_[data-resize-container]_div[data-video]]:shr-rte-my-0',
+  '[&_.ProseMirror_[data-resize-container][data-node=video]_[data-resize-wrapper]]:shr-rte-min-w-0',
+  '[&_.ProseMirror[contenteditable=true]_div[data-video].ProseMirror-selectednode>video]:shr-rte-pointer-events-auto',
+  '[&_.ProseMirror[contenteditable=true]_[data-resize-container].ProseMirror-selectednode>[data-resize-wrapper]>div[data-video]>video]:shr-rte-pointer-events-auto',
+  '[&_.ProseMirror_div[data-video].ProseMirror-selectednode]:shr-rte-outline [&_.ProseMirror_div[data-video].ProseMirror-selectednode]:shr-rte-outline-2 [&_.ProseMirror_div[data-video].ProseMirror-selectednode]:shr-rte-outline-offset-2',
+  '[&_.ProseMirror_[data-resize-container].ProseMirror-selectednode_div[data-video]]:shr-rte-outline [&_.ProseMirror_[data-resize-container].ProseMirror-selectednode_div[data-video]]:shr-rte-outline-2 [&_.ProseMirror_[data-resize-container].ProseMirror-selectednode_div[data-video]]:shr-rte-outline-offset-2',
   // table（resizable のため tableWrapper で囲まれる）
   // 列幅の変更は table-fixed でないと効かない。周りの余白は表の操作 UI の分
   // （上: 列ハンドル、左: 行ハンドル、右・下: +列/+行 バー）
@@ -105,7 +125,7 @@ export const editorContentClasses = [
 /** RichTextViewer 用: gap を指定しないときのブロックの縦の余白。editorContentClasses と同じ値にする */
 export const staticBlockSpacingClasses = [
   // 要素ごとのセレクタにしないのは、詳細度が下の先頭・末尾の余白を消す指定を上回るため
-  '[&_:where(ul,ol,blockquote,h1,h2,h3,h4,pre,img,div[data-youtube-video])]:shr-rte-my-0.5',
+  '[&_:where(ul,ol,blockquote,h1,h2,h3,h4,pre,img,div[data-youtube-video],div[data-video])]:shr-rte-my-0.5',
   '[&_:where(hr)]:shr-rte-my-1',
   // 隣り合う表をエディタのように広げないのは、エディタで広げる理由が操作 UI の帯を重ねないためで、表示には帯が無いため
   '[&_:where(.tableWrapper)]:shr-rte-my-2',
@@ -114,6 +134,12 @@ export const staticBlockSpacingClasses = [
 
 /** RichTextViewer 用: 直下の要素向けスタイル */
 export const staticContentClasses = [
+  ...blockBackgroundClasses,
+  // エディタと同じ [&&_…] にしないのは、gap（space-y）に勝ち、gap を指定した利用者の「直下のブロックをこの間隔で並べる」を
+  // 帯の間で破るため。後ろを :where で包んでも、gap を指定しないときの :where の余白には勝つので帯はつながる
+  '[&_[data-block-background]+:where([data-block-background])]:shr-rte-mt-0',
+  // min-height で高さを足さないのは、1 行の高さが文字の大きさと行送りの指定で変わるため
+  String.raw`[&_[data-block-background]:empty::after]:shr-rte-content-['\200B']`,
   // lists
   '[&_ul]:shr-rte-list-disc [&_ul]:shr-rte-pl-1.5',
   '[&_ol]:shr-rte-list-decimal [&_ol]:shr-rte-pl-1.5',
@@ -138,6 +164,8 @@ export const staticContentClasses = [
   '[&_img]:shr-rte-block [&_img]:shr-rte-max-w-full',
   // youtube iframe
   '[&_iframe]:shr-rte-block [&_iframe]:shr-rte-max-w-full [&_iframe]:shr-rte-rounded-m',
+  // video
+  '[&_video]:shr-rte-block [&_video]:shr-rte-h-auto [&_video]:shr-rte-max-w-full [&_video]:shr-rte-rounded-m',
   // table (renderWrapper: true で <div class="tableWrapper"> が出力されるので、その内側に table)
   // 表自身には inline style で width が付くため、横スクロールは wrapper 側で持つ
   '[&_.tableWrapper]:shr-rte-max-w-full [&_.tableWrapper]:shr-rte-overflow-x-auto',

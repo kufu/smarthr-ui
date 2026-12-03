@@ -2,6 +2,7 @@ import smarthr from 'eslint-config-smarthr'
 import perfectionist from 'eslint-plugin-perfectionist'
 import storybook from 'eslint-plugin-storybook'
 
+import bestPracticeForFunctionsDeps from './eslint-local-rules/best-practice-for-functions-deps.js'
 import bestPracticeForUseLatest from './eslint-local-rules/best-practice-for-use-latest.js'
 import bestPracticeForUseLayoutEffectRef from './eslint-local-rules/best-practice-for-use-layout-effect-ref.js'
 import requireClient from './eslint-local-rules/require-client.js'
@@ -16,6 +17,7 @@ export default [
     plugins: {
       'local-rules': {
         rules: {
+          'best-practice-for-functions-deps': bestPracticeForFunctionsDeps,
           'best-practice-for-use-latest': bestPracticeForUseLatest,
           'best-practice-for-use-layout-effect-ref': bestPracticeForUseLayoutEffectRef,
           'require-client': requireClient,
@@ -24,6 +26,7 @@ export default [
       perfectionist,
     },
     rules: {
+      'local-rules/best-practice-for-functions-deps': 'error',
       'local-rules/best-practice-for-use-latest': 'error',
       'local-rules/best-practice-for-use-layout-effect-ref': 'error',
       'local-rules/require-client': 'error',
@@ -146,7 +149,10 @@ export default [
         },
       ],
       'jsx-a11y/mouse-events-have-key-events': 'error',
-      'jsx-a11y/no-noninteractive-element-interactions': 'error',
+      'jsx-a11y/no-noninteractive-element-interactions': [
+        'error',
+        { img: ['onLoad', 'onError'], form: ['onKeyDown'] },
+      ],
       'jsx-a11y/no-noninteractive-element-to-interactive-role': [
         'error',
         {
@@ -216,10 +222,6 @@ export default [
           additionalInteractiveComponentRegex: ['RichTextEditor'],
         },
       ],
-      // 'smarthr/best-practice-for-consecutive-definition-list': 'off',
-      // 'smarthr/best-practice-for-default-props': 'off',
-      // 'smarthr/best-practice-for-prohibit-import-smarthr-ui-local': 'off',
-      // 'smarthr/design-system-guideline-bulk-action-row-button': 'off',
       'smarthr/best-practice-for-tailwind-variants': 'error',
       'smarthr/best-practice-for-rest-parameters': 'error',
       'smarthr/best-practice-for-unnesessary-early-return': 'error',
@@ -249,12 +251,9 @@ export default [
           maxComplexity: 3,
         },
       ],
-    },
-  },
-  {
-    files: ['**/ja.ts'],
-    rules: {
-      'smarthr/require-i18n-translation-sync': 'error',
+      // HINT: eslint-config-smarthrはTODOとしてwarn導入中(2026/11)だが、smarthr-ui独自では
+      // ブラウザの自動翻訳機能によるクラッシュ対策として重要なためerrorに引き上げる
+      'smarthr/require-safe-browser-translation': 'error',
     },
   },
   {
@@ -285,6 +284,10 @@ export default [
       'smarthr/best-practice-for-tailwind-variants': 'off',
       'smarthr/require-i18n-text': 'off',
       'local-rules/require-client': 'off',
+      'local-rules/best-practice-for-use-layout-effect-ref': 'off',
+      // HINT: javascript: URLのサニタイズ処理を検証するテストでは、無害化されることを
+      // 確認するために意図的にjavascript: URLの文字列リテラルを書く必要があるため無効化する
+      'no-script-url': 'off',
     },
   },
   {
@@ -293,6 +296,16 @@ export default [
       'smarthr/a11y-form-control-in-form': 'off',
       'smarthr/a11y-heading-in-sectioning-content': 'off',
       'smarthr/a11y-input-in-form-control': 'off',
+    },
+  },
+  {
+    // HINT: VRT(視覚回帰テスト)のstories・テストファイルは全パターンを網羅して
+    // 検証する目的上、通常は冗長になる記法(デフォルト値と同じ値の明示、単一キーのみの
+    // object指定等)をあえて使う必要があるため、記法チェック系ルールのみ対象外にする
+    files: ['**/VRT*.stories.tsx', '**/*.test.tsx'],
+    rules: {
+      'smarthr/best-practice-for-default-props': 'off',
+      'smarthr/best-practice-for-object-props': 'off',
     },
   },
 ]

@@ -1,15 +1,6 @@
 'use client'
 
-import {
-  type FC,
-  Fragment,
-  type ReactNode,
-  memo,
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { type FC, Fragment, type ReactNode, memo, useMemo, useRef, useState } from 'react'
 import {
   FaArrowRotateLeftIcon,
   FaArrowRotateRightIcon,
@@ -43,6 +34,7 @@ import { TableInsertDropdown } from './TableInsertDropdown'
 import { TextAlignDropdown } from './TextAlignDropdown'
 import { ToolbarButton } from './ToolbarButton'
 import { ToolbarWrapToggle } from './ToolbarWrapToggle'
+import { VideoInsertButton } from './VideoInsertButton'
 import { YoutubeInsertButton } from './YoutubeInsertButton'
 
 import type { RichTextFeature } from '../types'
@@ -72,6 +64,7 @@ type CustomItem = {
     | 'backgroundColor'
     | 'image'
     | 'youtube'
+    | 'video'
     | 'link'
     | 'textAlign'
     | 'table'
@@ -161,7 +154,7 @@ const CLASS_NAMES = (() => {
 })()
 
 export const RichTextEditorToolbar: FC = memo(() => {
-  const { editor, features, disabled } = useRichTextEditorContext()
+  const { editor, features, disabled, hasVideoSource } = useRichTextEditorContext()
   const [isWrapped, setIsWrapped] = useState(false)
   const [isOverflowing, setIsOverflowing] = useState(false)
   const toolbarRef = useRef<HTMLDivElement>(null)
@@ -389,6 +382,9 @@ export const RichTextEditorToolbar: FC = memo(() => {
         getDisabled: (s) => s.isNodeSelected,
       })
     }
+    if (has('video') && hasVideoSource) {
+      insertion.push({ type: 'video', key: 'video-insert', getDisabled: (s) => s.isNodeSelected })
+    }
 
     // features で全項目が外れたグループは区切り線も含めて描画しない
     // satisfies で ToolbarGroup[] の形を検証しつつ、id のリテラル型を維持する
@@ -403,7 +399,7 @@ export const RichTextEditorToolbar: FC = memo(() => {
     ).filter((group) => group.items.length > 0)
 
     return filled
-  }, [features, editor, localize])
+  }, [features, hasVideoSource, editor, localize])
 
   const groups = useMemo<ToolbarGroup[]>(
     () =>
@@ -415,7 +411,7 @@ export const RichTextEditorToolbar: FC = memo(() => {
   )
 
   // トグルの表示を溢れで決めているのは、押しても何も起きないボタンを見せないため
-  const latest = useLatest({ isWrapped })
+  const latest = useLatest({ isWrapped, editor })
 
   const functions = useMemo(
     () => ({
@@ -436,6 +432,12 @@ export const RichTextEditorToolbar: FC = memo(() => {
           toolbar.clientWidth - (parseFloat(paddingLeft) || 0) - (parseFloat(paddingRight) || 0)
 
         setIsOverflowing(row.scrollWidth > innerWidth)
+      },
+      handleEscape: () => {
+        latest.editor.commands.focus()
+      },
+      handleToggleClick: () => {
+        setIsWrapped((prev) => !prev)
       },
     }),
     [latest],
@@ -473,14 +475,6 @@ export const RichTextEditorToolbar: FC = memo(() => {
     }
   }, [isWrapped, functions])
 
-  const handleEscape = useCallback(() => {
-    editor.commands.focus()
-  }, [editor])
-
-  const handleToggleClick = useCallback(() => {
-    setIsWrapped((prev) => !prev)
-  }, [])
-
   // 区切り線をフォーカス対象に含めないため、ボタンの通し番号は描画前に確定させる。
   // JSX の中でカウンタを進めると描画が副作用を持つため useMemo の中で振る。
   // 順番は DOM 順（段の項目 → トグル）に合わせる。これで左右キーの移動が見た目と一致する。
@@ -510,7 +504,11 @@ export const RichTextEditorToolbar: FC = memo(() => {
   )
 
   const count = disabledFlags.length
-  const { getButtonProps } = useRovingToolbar({ count, disabledKeys, onEscape: handleEscape })
+  const { getButtonProps } = useRovingToolbar({
+    count,
+    disabledKeys,
+    onEscape: functions.handleEscape,
+  })
 
   const toolbarLabel = localize({
     id: 'smarthr-ui/RichTextEditor/toolbarLabel',
@@ -544,6 +542,9 @@ export const RichTextEditorToolbar: FC = memo(() => {
     }
     if (item.type === 'youtube') {
       return <YoutubeInsertButton {...rovingProps} key={item.key} disabled={item.disabled} />
+    }
+    if (item.type === 'video') {
+      return <VideoInsertButton {...rovingProps} key={item.key} disabled={item.disabled} />
     }
     if (item.type === 'link') {
       return <LinkButton {...rovingProps} key={item.key} disabled={item.disabled} />
@@ -595,7 +596,7 @@ export const RichTextEditorToolbar: FC = memo(() => {
             {...getButtonProps(toggleIndex)}
             disabled={disabled}
             wrapped={isWrapped}
-            handleClick={handleToggleClick}
+            handleClick={functions.handleToggleClick}
           />
         </div>
       )}
