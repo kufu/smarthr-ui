@@ -1,3 +1,5 @@
+import { Fragment } from 'react'
+
 import { Button } from '../../Button'
 import { Cluster, Stack } from '../../Layout'
 import { BulkActionRow } from '../BulkActionRow'
@@ -52,21 +54,24 @@ export default {
                           <Button size="S">操作</Button>
                         </Td>
                       )}
-                      <TdCheckbox
-                        name="tbody_checkbox"
-                        checked={i % 2 === 0}
-                        // eslint-disable-next-line smarthr/a11y-aria-labelledby
-                        aria-labelledby={`td_${fixed}_${borderType}_${i + 1}_1`}
-                      />
-                      {[...Array(10)].map((__, j) => (
-                        <Td
-                          key={j}
-                          id={`td_${fixed}_${borderType}_${i + 1}_${j + 1}`}
-                          align={j === 2 ? 'right' : undefined}
-                        >
-                          表データ{i + 1}-{j + 1}
-                        </Td>
-                      ))}
+                      {[...Array(10)].map((__, j) => {
+                        const ariaLabelledby = `td_${fixed}_${borderType}_${i + 1}_${j + 1}`
+
+                        return (
+                          <Fragment key={j}>
+                            {j === 0 && (
+                              <TdCheckbox
+                                name="tbody_checkbox"
+                                checked={i % 2 === 0}
+                                aria-labelledby={ariaLabelledby}
+                              />
+                            )}
+                            <Td id={ariaLabelledby} align={j === 2 ? 'right' : undefined}>
+                              表データ{i + 1}-{j + 1}
+                            </Td>
+                          </Fragment>
+                        )
+                      })}
                       {fixed === 'right' && (
                         <Td fixed={fixed}>
                           <Button size="S">操作</Button>
@@ -81,21 +86,24 @@ export default {
                           <Button size="S">操作</Button>
                         </Td>
                       )}
-                      <TdRadioButton
-                        name={`tbody_radio--${fixed}--${borderType}`}
-                        checked={i === 0}
-                        // eslint-disable-next-line smarthr/a11y-aria-labelledby
-                        aria-labelledby={`td_${fixed}_${borderType}_${i + 1}_1`}
-                      />
-                      {[...Array(10)].map((__, j) => (
-                        <Td
-                          key={j}
-                          id={`td_${fixed}_${borderType}_${i + 1}_${j + 1}`}
-                          align={j === 2 ? 'right' : undefined}
-                        >
-                          表データ{i + 1}-{j + 1}
-                        </Td>
-                      ))}
+                      {[...Array(10)].map((__, j) => {
+                        const ariaLabelledby = `td_${fixed}_${borderType}_${i + 1}_${j + 1}`
+
+                        return (
+                          <Fragment key={j}>
+                            {j === 0 && (
+                              <TdRadioButton
+                                name={`tbody_radio--${fixed}--${borderType}`}
+                                checked={i === 0}
+                                aria-labelledby={ariaLabelledby}
+                              />
+                            )}
+                            <Td id={ariaLabelledby} align={j === 2 ? 'right' : undefined}>
+                              表データ{i + 1}-{j + 1}
+                            </Td>
+                          </Fragment>
+                        )
+                      })}
                       {fixed === 'right' && (
                         <Td fixed={fixed}>
                           <Button size="S">操作</Button>

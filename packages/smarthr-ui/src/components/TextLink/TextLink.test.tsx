@@ -1,3 +1,5 @@
+/* eslint-disable smarthr/a11y-anchor-has-href-attribute -- href未指定時の挙動を検証するテストのため */
+
 import { render, screen } from '@testing-library/react'
 
 import { IntlProvider } from '../../intl'
@@ -10,7 +12,6 @@ describe('TextLink', () => {
     it('href未指定時に無効化色・カーソルのクラスが付与される', () => {
       render(
         <IntlProvider locale="ja">
-          {/* eslint-disable-next-line smarthr/a11y-anchor-has-href-attribute */}
           <TextLink>リンク</TextLink>
         </IntlProvider>,
       )
@@ -23,7 +24,6 @@ describe('TextLink', () => {
     it('固定colorを持つprefixアイコンでも、href未指定時に無効化色へ揃えるクラスが付与される', () => {
       render(
         <IntlProvider locale="ja">
-          {/* eslint-disable-next-line smarthr/a11y-anchor-has-href-attribute */}
           <TextLink prefix={<FaCircleInfoIcon color="MAIN" />}>リンク</TextLink>
         </IntlProvider>,
       )
@@ -35,7 +35,6 @@ describe('TextLink', () => {
     it('onClickのみ指定時は空文字のhrefが設定され、無効化扱いにならない(既存挙動の確認)', () => {
       render(
         <IntlProvider locale="ja">
-          {/* eslint-disable-next-line smarthr/a11y-anchor-has-href-attribute */}
           <TextLink onClick={() => {}}>リンク</TextLink>
         </IntlProvider>,
       )
