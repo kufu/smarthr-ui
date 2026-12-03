@@ -32,7 +32,7 @@ export const locale = {
   'smarthr-ui/AppHeader/Launcher/sortDropdownOrderDefault': 'デフォルト',
   'smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameAsc': 'アプリ名の昇順',
   'smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameDesc': 'アプリ名の降順',
-  'smarthr-ui/AppLauncher/navAriaLabel': 'アプリ一覧',
+  'smarthr-ui/AppLauncher/navigationLabel': 'アプリ一覧',
   'smarthr-ui/AppLauncher/showAllText': 'すべて見る',
   'smarthr-ui/AppLauncher/triggerLabel': 'アプリ',
   'smarthr-ui/Browser/notFoundDescription': '別の条件を試してください。',

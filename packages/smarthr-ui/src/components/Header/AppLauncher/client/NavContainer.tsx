@@ -11,16 +11,15 @@ type Props = {
 }
 
 export const NavContainer: FC<Props> = ({ className, children }) => {
-  const { navAriaLabel } = useLocalize({
-    navAriaLabel: {
-      id: 'smarthr-ui/AppLauncher/navAriaLabel',
+  const { navigationLabel } = useLocalize({
+    navigationLabel: {
+      id: 'smarthr-ui/AppLauncher/navigationLabel',
       defaultText: 'アプリ一覧',
     },
   })
 
   return (
-    // eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content -- aria-labelを設定しているが、Stackへのas="nav"指定はこのルールのnav向け救済(aria-label/aria-labelledbyがあれば許容)の対象外のため無効化が必要
-    <Stack as="nav" gap={1.5} className={className} aria-label={navAriaLabel}>
+    <Stack as="nav" gap={1.5} className={className} aria-label={navigationLabel}>
       {children}
     </Stack>
   )
