@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { EnvironmentProvider } from '../../hooks/client/useEnvironment'
@@ -6,6 +6,14 @@ import { IntlProvider } from '../../intl'
 import { FormControl } from '../FormGroup'
 
 import { InputFile } from './InputFile'
+
+// HINT: userEvent.upload()はinput.filesをgetterのみ(setter無し)のプロパティで
+// 上書きするため、削除時にDataTransfer経由でinput.filesへ再代入する実装がエラーになる。
+// fireEvent.changeのtarget.filesはwritableなデータプロパティとして定義されるため、
+// input.filesへの再代入を伴う挙動を検証するテストではこちらを使う
+const uploadFiles = (input: HTMLInputElement, files: File[]) => {
+  fireEvent.change(input, { target: { files } })
+}
 
 const mockFileViewer = vi.fn(() => null)
 
@@ -73,28 +81,27 @@ describe('InputFile', () => {
     expect(onChange).toHaveBeenCalledWith([file1, file2])
   })
 
-  // FIXME: DataTransferで落ちるので修正が必要
-  // it('multiple.appendableでファイル選択時にonChangeが発火すること', async () => {
-  //   const onChange = vi.fn()
-  //   await render(
-  //     <IntlProvider locale="ja">
-  //       <form>
-  //         <FormControl label="input file">
-  //           <InputFile
-  //             name="test"
-  //             label="input file"
-  //             multiple={{ appendable: true }}
-  //             onChange={onChange}
-  //           />
-  //         </FormControl>
-  //       </form>
-  //     </IntlProvider>,
-  //   )
-  //   const input = screen.getByLabelText('input file')
-  //   await userEvent.upload(input, file1)
-  //   expect(onChange).toHaveBeenCalledOnce()
-  //   expect(onChange).toHaveBeenCalledWith([file1])
-  // })
+  it('multiple.appendableでファイル選択時にonChangeが発火すること', async () => {
+    const onChange = vi.fn()
+    await render(
+      <IntlProvider locale="ja">
+        <form>
+          <FormControl label="input file">
+            <InputFile
+              name="test"
+              multiple={{ appendable: true }}
+              onChange={onChange}
+              label="input file"
+            />
+          </FormControl>
+        </form>
+      </IntlProvider>,
+    )
+    const input = screen.getByLabelText('input file')
+    uploadFiles(input, [file1])
+    expect(onChange).toHaveBeenCalledOnce()
+    expect(onChange).toHaveBeenCalledWith([file1])
+  })
 
   it('ファイル選択後、ファイルリストが表示されること', async () => {
     await render(
@@ -113,8 +120,7 @@ describe('InputFile', () => {
     expect(screen.getByText(file1.name)).toBeInTheDocument()
   })
 
-  // FIXME: DataTransferで落ちるので修正が必要
-  it.skip('ファイル選択後、削除するとinputのvalueには存在しないこと', async () => {
+  it('ファイル選択後、削除するとinputのvalueには存在しないこと', async () => {
     await render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
@@ -127,15 +133,14 @@ describe('InputFile', () => {
       </IntlProvider>,
     )
     const input: HTMLInputElement = screen.getByLabelText('input file')
-    await userEvent.upload(input, file1)
+    uploadFiles(input, [file1])
     expect(input.files).toHaveLength(1)
     const deleteButton = screen.getByRole('button', { name: '削除' })
     await userEvent.click(deleteButton)
     expect(input.files).toHaveLength(0)
   })
 
-  // FIXME: DataTransferで落ちるので修正が必要
-  it.skip('multipleで複数ファイル選択後、1つ削除すると削除したもののみinputのvalueには存在しないこと', async () => {
+  it('multipleで複数ファイル選択後、1つ削除すると削除したもののみinputのvalueには存在しないこと', async () => {
     await render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
@@ -148,15 +153,14 @@ describe('InputFile', () => {
       </IntlProvider>,
     )
     const input: HTMLInputElement = screen.getByLabelText('input file')
-    await userEvent.upload(input, [file1, file2])
+    uploadFiles(input, [file1, file2])
     expect(input.files).toHaveLength(2)
     const deleteButton = screen.getAllByRole('button', { name: '削除' })[0]
     await userEvent.click(deleteButton)
     expect(input.files).toHaveLength(1)
   })
 
-  // FIXME: DataTransferで落ちるので修正が必要
-  it.skip('ファイル削除後、ファイルリストに存在しないこと', async () => {
+  it('ファイル削除後、ファイルリストに存在しないこと', async () => {
     await render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
@@ -168,8 +172,8 @@ describe('InputFile', () => {
         </EnvironmentProvider>
       </IntlProvider>,
     )
-    const input = screen.getByLabelText('input file')
-    await userEvent.upload(input, file1)
+    const input: HTMLInputElement = screen.getByLabelText('input file')
+    uploadFiles(input, [file1])
     expect(screen.getByText(file1.name)).toBeInTheDocument()
     const deleteButton = screen.getByRole('button', { name: '削除' })
     await userEvent.click(deleteButton)
