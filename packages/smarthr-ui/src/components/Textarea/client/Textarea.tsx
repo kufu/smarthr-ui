@@ -162,7 +162,6 @@ const MaxLettersTextarea: FC<
 
         return () => {
           associatedForm?.removeEventListener('reset', handleReset)
-          latest.resetFrame.cancel()
         }
       },
     }
@@ -171,6 +170,11 @@ const MaxLettersTextarea: FC<
   useEffect(() => {
     functions.updateCount(value ?? '')
   }, [value, functions])
+
+  // HINT: resetCallbackRefのcleanupはuseMergeRefsによるref再接続(外部refのidentity変化)でも
+  // 発火するため、そこでresetFrame.cancel()を呼ぶと予約済みのカウンタ更新を誤って取り消してしまう。
+  // 真のアンマウント時のみキャンセルされるよう、別のeffectとして切り出す
+  useEffect(() => resetFrame.cancel, [resetFrame.cancel])
 
   const mergedRef = useMergeRefs(functions.resetCallbackRef, ref)
 

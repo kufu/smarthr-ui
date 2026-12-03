@@ -96,6 +96,12 @@ describe('Textarea', () => {
         container.querySelector('form')!.reset()
       })
 
+      // HINT: resetFrame(requestAnimationFrame)によるカウンタ更新は次フレームまで遅延されるため、
+      // フレームを待ってから検証する
+      await act(async () => {
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+      })
+
       expect(textarea).toHaveProperty('value', 'テキスト')
       expect(screen.getAllByText(/あと6文字/)[0]).toBeInTheDocument()
     })
