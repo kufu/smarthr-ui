@@ -70,6 +70,14 @@ export const ModelessRight: StoryObj<typeof ControlledDrawer> = {
   ),
 }
 
+export const Resizable: StoryObj<typeof ControlledDrawer> = {
+  render: () => (
+    <ControlledDrawer isOpen position="right" resizable size="XS">
+      {drawerChildren(() => {})}
+    </ControlledDrawer>
+  ),
+}
+
 const sizeStory = (
   size: DrawerSize,
   position: DrawerPosition = 'right',

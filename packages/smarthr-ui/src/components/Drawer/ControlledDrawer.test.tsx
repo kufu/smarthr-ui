@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { type FC, useRef, useState } from 'react'
 
@@ -1157,5 +1157,263 @@ describe('ControlledDrawer（portalParent で画面の下にはみ出した分�
     })
     fireEvent.scroll(window)
     expect(dialog.style.getPropertyValue('--smarthr-ui-drawer-hidden-bottom')).toBe('')
+  })
+})
+
+describe('ControlledDrawer resizable', () => {
+  const Template: FC<{ position?: DrawerPosition; resizable?: boolean }> = ({
+    position = 'right',
+    resizable = true,
+  }) => {
+    const [isOpen, setIsOpen] = useState(true)
+
+    return (
+      <>
+        <Button onClick={() => setIsOpen((v) => !v)}>toggle</Button>
+        <ControlledDrawer
+          isOpen={isOpen}
+          position={position}
+          resizable={resizable}
+          ariaLabel="幅可変"
+        >
+          <p>content</p>
+          <Button>本文のボタン</Button>
+        </ControlledDrawer>
+      </>
+    )
+  }
+
+  const getHandle = () => screen.getByRole('separator', { name: 'ドロワーの幅' })
+  const getDialog = () => screen.getByRole('dialog', { name: '幅可変' })
+
+  let initialWidth: number
+  let maxWidth: number
+  let resizeCallbacks: ResizeObserverCallback[]
+
+  beforeEach(() => {
+    initialWidth = 500
+    maxWidth = 1000
+    resizeCallbacks = []
+
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          resizeCallbacks.push(callback)
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+
+    const getComputedStyle = window.getComputedStyle.bind(window)
+
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+      const style = getComputedStyle(el, pseudo)
+
+      if (!(el instanceof HTMLElement) || el.getAttribute('role') !== 'dialog') return style
+
+      const width = Math.min(parseFloat(el.style.width) || initialWidth, maxWidth)
+
+      return Object.defineProperty(style, 'width', { value: `${width}px` })
+    })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it('resizable を指定しなければ、つまみを出さないこと', () => {
+    renderWithIntl(<Template resizable={false} />)
+    expect(screen.queryByRole('separator')).toBeNull()
+  })
+
+  it('bottom では resizable を指定しても、つまみを出さないこと', () => {
+    renderWithIntl(<Template position="bottom" />)
+    expect(screen.queryByRole('separator')).toBeNull()
+  })
+
+  it('幅を測れないときは、つまみの値を NaN にせず、キーでも幅を変えないこと', () => {
+    vi.mocked(window.getComputedStyle).mockRestore()
+    const consoleError = vi.spyOn(console, 'error')
+
+    renderWithIntl(<Template />)
+
+    const handle = getHandle()
+
+    fireEvent.keyDown(handle, { key: 'ArrowLeft' })
+
+    expect(getDialog().style.width).toBe('')
+    expect(handle.getAttribute('aria-valuenow')).not.toBe('NaN')
+    expect(handle.getAttribute('aria-valuemin')).not.toBe('NaN')
+    expect(consoleError).not.toHaveBeenCalled()
+  })
+
+  it('つまみが今の幅と変えられる範囲を伝えること', () => {
+    renderWithIntl(<Template />)
+
+    const handle = getHandle()
+
+    expect(handle).toHaveAttribute('aria-orientation', 'vertical')
+    expect(handle).toHaveAttribute('aria-controls', getDialog().id)
+    expect(getDialog().id).not.toBe('')
+    expect(handle).toHaveAttribute('aria-valuenow', '500')
+    expect(handle).toHaveAttribute('aria-valuemin', '424')
+    expect(handle).toHaveAttribute('aria-valuemax', '1000')
+  })
+
+  it.each<{ position: DrawerPosition; widen: string; narrow: string }>([
+    { position: 'right', widen: 'ArrowLeft', narrow: 'ArrowRight' },
+    { position: 'left', widen: 'ArrowRight', narrow: 'ArrowLeft' },
+  ])('$position では $widen で広がり、$narrow で狭まること', ({ position, widen, narrow }) => {
+    renderWithIntl(<Template position={position} />)
+
+    fireEvent.keyDown(getHandle(), { key: widen })
+    expect(getDialog().style.width).toBe('520px')
+    expect(getHandle()).toHaveAttribute('aria-valuenow', '520')
+
+    fireEvent.keyDown(getHandle(), { key: narrow })
+    fireEvent.keyDown(getHandle(), { key: narrow })
+    expect(getDialog().style.width).toBe('480px')
+    expect(getHandle()).toHaveAttribute('aria-valuenow', '480')
+  })
+
+  it.each<DrawerPosition>(['right', 'left'])(
+    '%s でも、Tab ではつまみより先に中身へ届くこと',
+    async (position) => {
+      renderWithIntl(<Template position={position} />)
+
+      await waitFor(() => {
+        expect(getDialog().contains(document.activeElement)).toBe(true)
+      })
+
+      await userEvent.tab()
+      expect(screen.getByRole('button', { name: '本文のボタン' })).toHaveFocus()
+
+      await userEvent.tab()
+      expect(getHandle()).toHaveFocus()
+    },
+  )
+
+  it.each(['altKey', 'ctrlKey', 'metaKey'])(
+    '%s と一緒に押した矢印キーは、幅を変えずブラウザのショートカットに任せること',
+    (modifier) => {
+      renderWithIntl(<Template />)
+
+      expect(fireEvent.keyDown(getHandle(), { key: 'ArrowLeft', [modifier]: true })).toBe(true)
+      expect(getDialog().style.width).toBe('')
+    },
+  )
+
+  it('Home で最小の幅、End で最大の幅になり、最大より広がらないこと', () => {
+    renderWithIntl(<Template />)
+
+    fireEvent.keyDown(getHandle(), { key: 'Home' })
+    expect(getDialog().style.width).toBe('424px')
+
+    fireEvent.keyDown(getHandle(), { key: 'End' })
+    expect(getDialog().style.width).toBe('1000px')
+
+    fireEvent.keyDown(getHandle(), { key: 'ArrowLeft' })
+    expect(getDialog().style.width).toBe('1000px')
+    expect(getHandle()).toHaveAttribute('aria-valuenow', '1000')
+  })
+
+  it('元の幅が XS より狭いときは、元の幅まで狭められ、狭める操作で広がらないこと', () => {
+    initialWidth = 300
+    renderWithIntl(<Template />)
+
+    expect(getHandle()).toHaveAttribute('aria-valuemin', '300')
+
+    fireEvent.keyDown(getHandle(), { key: 'ArrowRight' })
+    expect(getDialog().style.width).toBe('300px')
+
+    fireEvent.keyDown(getHandle(), { key: 'ArrowLeft' })
+    fireEvent.keyDown(getHandle(), { key: 'Home' })
+    expect(getDialog().style.width).toBe('300px')
+  })
+
+  it.each<{ position: DrawerPosition; direction: string; clientX: number }>([
+    { position: 'right', direction: '左', clientX: 400 },
+    { position: 'left', direction: '右', clientX: 600 },
+  ])(
+    '$position では、つまみを$directionへドラッグした分だけ広がり、離したあとは動かさないこと',
+    ({ position, clientX }) => {
+      renderWithIntl(<Template position={position} />)
+
+      const handle = getHandle()
+
+      fireEvent.pointerDown(handle, { pointerId: 1, button: 0, isPrimary: true, clientX: 500 })
+      fireEvent.pointerMove(handle, { pointerId: 1, isPrimary: true, clientX })
+      expect(getDialog().style.width).toBe('600px')
+
+      fireEvent.pointerUp(handle, { pointerId: 1, isPrimary: true, clientX })
+      fireEvent.pointerMove(handle, { pointerId: 1, isPrimary: true, clientX: 500 })
+      expect(getDialog().style.width).toBe('600px')
+    },
+  )
+
+  it('閉じて開き直すと、元の幅に戻ること', async () => {
+    renderWithIntl(<Template />)
+
+    fireEvent.keyDown(getHandle(), { key: 'ArrowLeft' })
+    expect(getDialog().style.width).toBe('520px')
+
+    await userEvent.click(screen.getByRole('button', { name: 'toggle' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: '幅可変' })).toBeNull()
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'toggle' }))
+
+    expect(getDialog().style.width).toBe('')
+    expect(getHandle()).toHaveAttribute('aria-valuenow', '500')
+  })
+
+  it('閉じるアニメーションの途中で開き直しても、元の幅に戻ること', () => {
+    renderWithIntl(<Template />)
+
+    fireEvent.keyDown(getHandle(), { key: 'ArrowLeft' })
+    expect(getDialog().style.width).toBe('520px')
+
+    fireEvent.click(screen.getByRole('button', { name: 'toggle' }))
+    fireEvent.click(screen.getByRole('button', { name: 'toggle' }))
+
+    expect(getDialog().style.width).toBe('')
+  })
+
+  it('画面やコンテナの大きさが変わって上限が変わると、伝える幅と上限を測り直すこと', () => {
+    renderWithIntl(<Template />)
+
+    fireEvent.keyDown(getHandle(), { key: 'End' })
+    expect(getHandle()).toHaveAttribute('aria-valuenow', '1000')
+
+    maxWidth = 600
+    act(() => {
+      resizeCallbacks.forEach((callback) => callback([], {} as ResizeObserver))
+    })
+
+    expect(getHandle()).toHaveAttribute('aria-valuenow', '600')
+    expect(getHandle()).toHaveAttribute('aria-valuemax', '600')
+  })
+
+  it('ドラッグ中に上限が変わっても、離したあとに伝える幅と上限を測り直すこと', () => {
+    renderWithIntl(<Template />)
+
+    const handle = getHandle()
+
+    fireEvent.keyDown(handle, { key: 'End' })
+    fireEvent.pointerDown(handle, { pointerId: 1, button: 0, isPrimary: true, clientX: 500 })
+
+    maxWidth = 600
+    act(() => {
+      resizeCallbacks.forEach((callback) => callback([], {} as ResizeObserver))
+    })
+
+    fireEvent.pointerUp(handle, { pointerId: 1, isPrimary: true, clientX: 500 })
+
+    expect(handle).toHaveAttribute('aria-valuenow', '600')
+    expect(handle).toHaveAttribute('aria-valuemax', '600')
   })
 })

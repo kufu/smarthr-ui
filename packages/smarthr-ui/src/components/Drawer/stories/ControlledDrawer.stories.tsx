@@ -59,6 +59,9 @@ export default {
       control: 'radio',
       options: ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'FULL'],
     },
+    resizable: {
+      control: 'boolean',
+    },
     portalParent: {
       control: false,
     },
@@ -97,6 +100,17 @@ export const IsOpen: StoryObj<typeof ControlledDrawer> = {
         </ControlledDrawer>
       </>
     )
+  },
+}
+
+/**
+ * `resizable` を指定すると、内側の端のつまみをドラッグするか矢印キーで幅を変えられる。閉じると元の幅に戻る。
+ */
+export const Resizable: StoryObj<typeof ControlledDrawer> = {
+  name: 'resizable',
+  args: {
+    resizable: true,
+    size: 'XS',
   },
 }
 

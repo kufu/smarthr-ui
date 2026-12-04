@@ -4,10 +4,14 @@ import {
   type CSSProperties,
   type FC,
   type MouseEvent,
+  type FocusEvent as ReactFocusEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
   type RefObject,
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 import { tv } from 'tailwind-variants'
@@ -16,7 +20,10 @@ import { useBodyScrollLock } from '../../../hooks/client/useBodyScrollLock'
 import { useEscapeCallbackRef } from '../../../hooks/client/useEscapeCallbackRef'
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
 import { useLatest } from '../../../hooks/useLatest'
+import { useIntl } from '../../../intl'
+import { defaultWidth } from '../../../themes'
 import { FocusTrap } from '../../FocusTrap'
+import { FaGripVerticalIcon } from '../../Icon'
 import { drawerSize } from '../drawerSize'
 
 import { DrawerContext } from './DrawerContext'
@@ -32,6 +39,8 @@ type Props = ExtendElementPropsWithRef<
     position?: DrawerPosition
     /** right/left の幅。bottom では無視される */
     size?: DrawerSize
+    /** right/left で、内側の端のつまみをドラッグするか矢印キーで幅を変えられるようにする。閉じると元の幅に戻る */
+    resizable?: boolean
     /**
      * モーダル/非モーダルの切り替え。既定は 'modal'。
      * 'modeless' ではオーバーレイ無し・背後操作可（スクロールロック無し・Tab の循環無し・aria-modal 無し）。
@@ -81,11 +90,17 @@ const classNameGenerator = tv({
     ],
     // FocusTrap の div がボックスを作ると inner の flex コンテキストが途切れる
     focusTrap: 'shr-contents',
+    resizeHandle: [
+      'smarthr-ui-Drawer-resizeHandle',
+      'shr-absolute shr-inset-y-0 shr-box-border shr-flex shr-w-1.5 shr-items-center shr-justify-center',
+      'shr-cursor-col-resize shr-touch-none shr-select-none shr-text-grey',
+      'focus-visible:shr-focus-indicator',
+    ],
   },
   variants: {
     position: {
-      right: {},
-      left: {},
+      right: { resizeHandle: 'shr-border-r-shorthand shr-left-0' },
+      left: { resizeHandle: 'shr-border-l-shorthand shr-right-0' },
       bottom: {
         inner: 'shr-border-shorthand shr-absolute shr-inset-x-0 shr-bottom-0 shr-rounded-t-l',
       },
@@ -114,6 +129,9 @@ const classNameGenerator = tv({
         inner:
           'shr-sticky shr-top-0 shr-h-[min(100%,100dvh)] shr-max-w-[calc(100%-theme(spacing.2))]',
       },
+    },
+    resizable: {
+      true: {},
     },
   },
   // パネルの上限は fixed ならビューポート、absolute ならコンテナが基準。間違えると親からはみ出す。
@@ -152,6 +170,22 @@ const classNameGenerator = tv({
       position: 'left',
       stickyInContainer: true,
       class: { inner: 'shr-border-r-shorthand shr-mr-auto' },
+    },
+    { position: 'right', resizable: true, class: { inner: 'shr-pl-1.5' } },
+    { position: 'left', resizable: true, class: { inner: 'shr-pr-1.5' } },
+    // max-w を据え置く案は、つまみの padding の分だけ画面やコンテナの端との隙間が狭まるため採らない
+    {
+      layoutPosition: 'fixed',
+      resizable: true,
+      class: {
+        inner:
+          'shr-max-w-[calc(100dvw-theme(spacing.2)-theme(spacing[1.5])-env(safe-area-inset-left)-env(safe-area-inset-right))]',
+      },
+    },
+    {
+      stickyInContainer: true,
+      resizable: true,
+      class: { inner: 'shr-max-w-[calc(100%-theme(spacing.2)-theme(spacing[1.5]))]' },
     },
     {
       position: 'bottom',
@@ -228,9 +262,44 @@ const closedTransform: Record<DrawerPosition, string> = {
   bottom: 'translateY(100%)',
 }
 
+const RESIZE_STEP = 20
+const MIN_RESIZE_WIDTH = parseFloat(defaultWidth.col3)
+
+type WidthRange = { current: number; min: number; max: number }
+
+const RESIZE_KEYS: Partial<Record<string, (range: WidthRange, step: number) => number>> = {
+  ArrowLeft: ({ current }, step) => current + step,
+  ArrowRight: ({ current }, step) => current - step,
+  Home: ({ min }) => min,
+  End: ({ max }) => max,
+}
+
+// JS で上限を計算する案は、safe area とコンテナ基準の切り替えを CSS と二重に持つため採らない
+const measureWidthRange = (handle: HTMLElement): WidthRange | null => {
+  const panel = handle.closest<HTMLElement>('[role="dialog"]')!
+  const measure = (width: string) => {
+    panel.style.width = width
+
+    return parseFloat(getComputedStyle(panel).width)
+  }
+  const resized = panel.style.width
+  const initial = measure('')
+  const max = measure('100000px')
+  const range = {
+    current: measure(resized),
+    min: Math.min(MIN_RESIZE_WIDTH, initial, max),
+    max,
+  }
+
+  return Object.values(range).every(Number.isFinite) ? range : null
+}
+
+const clampWidth = (width: number, { min, max }: WidthRange) => Math.min(Math.max(width, min), max)
+
 export const DrawerContent: FC<Props> = ({
   position = 'right',
   size,
+  resizable,
   isOpen,
   onClickClose,
   onClickOverlay,
@@ -246,23 +315,58 @@ export const DrawerContent: FC<Props> = ({
   ...rest
 }) => {
   const autoHeadingId = useId()
+  const panelId = useId()
 
   // 常に autoHeadingId を指すと、ヘッダ無しのときに参照先が存在しない属性になる
   const [registeredHeadingId, setRegisteredHeadingId] = useState<string | undefined>(undefined)
 
   const layoutPosition = modality === 'modeless' && hasPortalParent ? 'absolute' : 'fixed'
   const isStickyInContainer = layoutPosition === 'absolute' && position !== 'bottom'
+  const isResizable = Boolean(resizable) && position !== 'bottom'
+
+  const { localize } = useIntl()
+
+  const [resizeState, setResizeState] = useState<WidthRange & { width: number | null }>({
+    width: null,
+    current: 0,
+    min: 0,
+    max: 0,
+  })
+  const resizeDragRef = useRef<{ pointerId: number; startX: number; range: WidthRange } | null>(
+    null,
+  )
 
   const latest = useLatest({
     isOpen,
+    position,
     onPressEscape,
     onClickClose,
     onClickOverlay,
   })
 
   // 閉じアニメーション中も DOM に残るため、isOpen を見ないと再度コールバックが走る
-  const functions = useMemo(
-    () => ({
+  const functions = useMemo(() => {
+    const updateRange = (handle: HTMLElement) => {
+      const range = measureWidthRange(handle)
+
+      if (range) {
+        setResizeState((prev) =>
+          prev.current === range.current && prev.min === range.min && prev.max === range.max
+            ? prev
+            : { ...prev, ...range },
+        )
+      }
+
+      return range
+    }
+
+    const resize = (width: number, range: WidthRange) => {
+      const next = clampWidth(width, range)
+
+      setResizeState({ ...range, width: next, current: next })
+    }
+
+    return {
       handleClickClose: (e?: MouseEvent<HTMLButtonElement>) => {
         if (latest.isOpen) {
           latest.onClickClose?.(e)
@@ -278,12 +382,70 @@ export const DrawerContent: FC<Props> = ({
           latest.onClickOverlay?.()
         }
       },
-    }),
-    [latest],
-  )
+      resizeHandleCallbackRef: (node: HTMLDivElement | null) => {
+        if (!node) return
+
+        updateRange(node)
+
+        const panel = node.closest<HTMLElement>('[role="dialog"]')!
+        const observer = new ResizeObserver(() => {
+          if (!resizeDragRef.current) {
+            updateRange(node)
+          }
+        })
+
+        observer.observe(panel)
+        // パネルだけを見張る案は、画面やコンテナが広がってもパネルの幅は変わらず、上限を測り直せないため採らない
+        observer.observe(panel.parentElement!)
+
+        return () => observer.disconnect()
+      },
+      handleResizeFocus: (e: ReactFocusEvent<HTMLDivElement>) => {
+        updateRange(e.currentTarget)
+      },
+      handleResizeKeyDown: (e: ReactKeyboardEvent<HTMLDivElement>) => {
+        const toWidth = RESIZE_KEYS[e.key]
+
+        if (!latest.isOpen || !toWidth || e.altKey || e.ctrlKey || e.metaKey) return
+
+        const range = measureWidthRange(e.currentTarget)
+
+        if (!range) return
+
+        e.preventDefault()
+        resize(toWidth(range, latest.position === 'right' ? RESIZE_STEP : -RESIZE_STEP), range)
+      },
+      handleResizePointerDown: (e: ReactPointerEvent<HTMLDivElement>) => {
+        if (!latest.isOpen || e.button !== 0 || !e.isPrimary) return
+
+        const range = updateRange(e.currentTarget)
+
+        if (!range) return
+
+        resizeDragRef.current = { pointerId: e.pointerId, startX: e.clientX, range }
+        e.currentTarget.setPointerCapture?.(e.pointerId)
+      },
+      handleResizePointerMove: (e: ReactPointerEvent<HTMLDivElement>) => {
+        const drag = resizeDragRef.current
+
+        if (!latest.isOpen || drag?.pointerId !== e.pointerId) return
+
+        const delta =
+          latest.position === 'right' ? drag.startX - e.clientX : e.clientX - drag.startX
+
+        resize(drag.range.current + delta, drag.range)
+      },
+      handleResizePointerEnd: (e: ReactPointerEvent<HTMLDivElement>) => {
+        if (resizeDragRef.current?.pointerId === e.pointerId) {
+          resizeDragRef.current = null
+          updateRange(e.currentTarget)
+        }
+      },
+    }
+  }, [latest])
 
   const classNames = useMemo(() => {
-    const { layout, overlay, inner, focusTrap } = classNameGenerator()
+    const { layout, overlay, inner, focusTrap, resizeHandle } = classNameGenerator()
     const appliedSize = position === 'bottom' ? undefined : size
 
     return {
@@ -295,11 +457,13 @@ export const DrawerContent: FC<Props> = ({
         modality,
         layoutPosition,
         stickyInContainer: isStickyInContainer,
+        resizable: isResizable,
         className,
       }),
       focusTrap: focusTrap(),
+      resizeHandle: resizeHandle({ position }),
     }
-  }, [position, size, modality, layoutPosition, isStickyInContainer, className])
+  }, [position, size, modality, layoutPosition, isStickyInContainer, isResizable, className])
 
   // react-transition-group は状態遷移が不安定だったため自前で制御する
   const [shouldMount, setShouldMount] = useState(isOpen)
@@ -307,6 +471,9 @@ export const DrawerContent: FC<Props> = ({
 
   useEffect(() => {
     if (isOpen) {
+      // つまみのアンマウント時に戻す案は、閉じるアニメーション中に開き直すとアンマウントされず戻らないため採らない
+      resizeDragRef.current = null
+      setResizeState((prev) => (prev.width === null ? prev : { ...prev, width: null }))
       setShouldMount(true)
       setEntered(false)
       let rafId = requestAnimationFrame(() => {
@@ -320,12 +487,14 @@ export const DrawerContent: FC<Props> = ({
     return () => clearTimeout(closeTimer)
   }, [isOpen])
 
+  const resizedWidth = isResizable ? resizeState.width : null
   const innerStyle = useMemo<CSSProperties>(
     () => ({
       transform: entered ? 'translateY(0)' : closedTransform[position],
       transition: TRANSITION_TRANSFORM,
+      width: resizedWidth === null ? undefined : `${resizedWidth}px`,
     }),
-    [entered, position],
+    [entered, position, resizedWidth],
   )
 
   const overlayStyle = useMemo<CSSProperties>(
@@ -367,6 +536,7 @@ export const DrawerContent: FC<Props> = ({
         {...rest}
         ref={mergedRef}
         role="dialog"
+        id={panelId}
         className={classNames.inner}
         style={innerStyle}
         aria-modal={modality === 'modal' || undefined}
@@ -387,6 +557,34 @@ export const DrawerContent: FC<Props> = ({
           className={classNames.focusTrap}
         >
           <DrawerContext.Provider value={contextValue}>{children}</DrawerContext.Provider>
+          {isResizable && (
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, smarthr/a11y-scroller-has-tabindex, smarthr/best-practice-for-interactive-element -- Window Splitter の separator はフォーカスして操作する
+            <div
+              ref={functions.resizeHandleCallbackRef}
+              role="separator"
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Window Splitter の separator はフォーカスして操作する
+              tabIndex={0}
+              className={classNames.resizeHandle}
+              aria-orientation="vertical"
+              aria-controls={panelId}
+              aria-valuenow={Math.round(resizeState.current)}
+              aria-valuemin={Math.round(resizeState.min)}
+              aria-valuemax={Math.round(resizeState.max)}
+              aria-label={localize({
+                id: 'smarthr-ui/Drawer/resizeHandleAriaLabel',
+                defaultText: 'ドロワーの幅',
+              })}
+              onFocus={functions.handleResizeFocus}
+              onKeyDown={functions.handleResizeKeyDown}
+              onPointerDown={functions.handleResizePointerDown}
+              onPointerMove={functions.handleResizePointerMove}
+              onPointerUp={functions.handleResizePointerEnd}
+              onPointerCancel={functions.handleResizePointerEnd}
+              onLostPointerCapture={functions.handleResizePointerEnd}
+            >
+              <FaGripVerticalIcon />
+            </div>
+          )}
         </FocusTrap>
       </div>
     </div>

@@ -1,6 +1,9 @@
 import { locales } from '../../intl'
 
-const KEYS = ['smarthr-ui/Drawer/closeButtonIconAlt'] as const
+const KEYS = [
+  'smarthr-ui/Drawer/closeButtonIconAlt',
+  'smarthr-ui/Drawer/resizeHandleAriaLabel',
+] as const
 
 describe('Drawer i18n', () => {
   it('ja に日本語が入っていること', () => {

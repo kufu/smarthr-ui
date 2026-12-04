@@ -56,6 +56,9 @@ export default {
       control: 'radio',
       options: ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'FULL'],
     },
+    resizable: {
+      control: 'boolean',
+    },
     portalParent: {
       control: false,
     },
