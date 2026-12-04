@@ -11,7 +11,6 @@ import {
 import { tv } from 'tailwind-variants'
 
 import { Scroller } from '../Scroller'
-import { Nav } from '../SectioningContent'
 import { StatusLabel } from '../StatusLabel'
 
 import { AppNaviAnchor, type AppNaviAnchorProps } from './AppNaviAnchor'
@@ -81,7 +80,7 @@ export const AppNavi: FC<Props> = ({
   return (
     <Scroller
       {...rest}
-      as={Nav}
+      as="nav"
       direction="horizontal"
       className={wrapperClassName}
       aria-labelledby={labelId}
