@@ -61,7 +61,7 @@ export const DrawerHeader: FC<Props> = ({ title, subtitle, id, className, ...res
     return { wrapper: wrapper({ className }), closeButton: closeButton() }
   }, [className])
 
-  const headingTitle = (
+  const titleElement = (
     <Text id={actualHeadingId} size="L" leading="TIGHT">
       {title}
     </Text>
@@ -76,10 +76,10 @@ export const DrawerHeader: FC<Props> = ({ title, subtitle, id, className, ...res
             <Text size="S" leading="TIGHT" color="TEXT_GREY">
               {subtitle}
             </Text>
-            {headingTitle}
+            {titleElement}
           </Stack>
         ) : (
-          headingTitle
+          titleElement
         )}
       </Heading>
       <CloseButton className={classNames.closeButton} onClick={handleClickClose} />
