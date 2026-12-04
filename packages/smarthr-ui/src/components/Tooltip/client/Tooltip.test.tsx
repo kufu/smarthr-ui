@@ -180,5 +180,15 @@ describe('Tooltip', () => {
 
       expect(getPopup()).toHaveAttribute('aria-hidden', 'true')
     })
+
+    it('ポインタがトリガの上にあるとき、ツールチップの中へフォーカスが移っても閉じない', () => {
+      const { trigger, wrapper } = renderTooltip()
+
+      fireEvent.pointerEnter(wrapper)
+      fireEvent.focus(trigger)
+      fireEvent.blur(trigger, { relatedTarget: getPopup() })
+
+      expect(getPopup()).toHaveAttribute('aria-hidden', 'false')
+    })
   })
 })
