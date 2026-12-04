@@ -130,4 +130,55 @@ describe('Tooltip', () => {
       }
     })
   })
+  describe('フォーカスが外れたときの開閉', () => {
+    const renderTooltip = () => {
+      render(
+        <>
+          <Tooltip message="説明">
+            <Button>ボタン</Button>
+          </Tooltip>
+          <Button>外のボタン</Button>
+        </>,
+      )
+      const trigger = screen.getByRole('button', { name: 'ボタン' })
+      const wrapper = trigger.closest('.smarthr-ui-Tooltip')!
+
+      return { trigger, wrapper }
+    }
+    const getPopup = () => document.querySelector<HTMLElement>('.smarthr-ui-Tooltip-popup')!
+
+    it('ポインタがトリガの外にあるとき、フォーカスが外れると閉じる', () => {
+      const { trigger } = renderTooltip()
+
+      fireEvent.focus(trigger)
+      expect(getPopup()).toHaveAttribute('aria-hidden', 'false')
+
+      fireEvent.blur(trigger, { relatedTarget: null })
+      expect(getPopup()).toHaveAttribute('aria-hidden', 'true')
+    })
+
+    it('ポインタがトリガの上にあるとき、フォーカスの移り先が無ければ閉じない', () => {
+      const { trigger, wrapper } = renderTooltip()
+
+      fireEvent.pointerEnter(wrapper)
+      fireEvent.focus(trigger)
+      // ツールチップ内の文字を選択しようとクリックしたときは、フォーカスの移り先が無い
+      fireEvent.blur(trigger, { relatedTarget: null })
+
+      expect(getPopup()).toHaveAttribute('aria-hidden', 'false')
+    })
+
+    it('ポインタがトリガの上にあっても、トリガとツールチップの外の要素へフォーカスが移ると閉じる', () => {
+      const { trigger, wrapper } = renderTooltip()
+
+      fireEvent.pointerEnter(wrapper)
+      fireEvent.focus(trigger)
+      // トリガのクリックで開いたDropdownのメニューなどへフォーカスが移ったとき
+      fireEvent.blur(trigger, {
+        relatedTarget: screen.getByRole('button', { name: '外のボタン' }),
+      })
+
+      expect(getPopup()).toHaveAttribute('aria-hidden', 'true')
+    })
+  })
 })

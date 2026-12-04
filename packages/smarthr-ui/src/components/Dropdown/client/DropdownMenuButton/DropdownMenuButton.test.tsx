@@ -79,4 +79,29 @@ describe('DropdownMenuButton', () => {
       )
     })
   })
+
+  describe('trigger.onlyIcon を指定した場合', () => {
+    it('クリックでメニューを開くと、トリガのツールチップが閉じる', async () => {
+      const user = userEvent.setup()
+      render(
+        <IntlProvider locale="ja">
+          <DropdownMenuButton trigger={{ text: 'その他の操作', onlyIcon: true }}>
+            <Button>操作1</Button>
+          </DropdownMenuButton>
+        </IntlProvider>,
+      )
+      const trigger = screen.getByRole('button', { name: 'その他の操作' })
+      const getTooltip = () => document.querySelector<HTMLElement>('.smarthr-ui-Tooltip-popup')!
+
+      await user.hover(trigger)
+      expect(getTooltip()).toHaveAttribute('aria-hidden', 'false')
+
+      // ポインタはトリガの上に置いたまま
+      await user.click(trigger)
+      await waitForAnimationFrame()
+
+      expect(trigger).toHaveAttribute('aria-expanded', 'true')
+      expect(getTooltip()).toHaveAttribute('aria-hidden', 'true')
+    })
+  })
 })
