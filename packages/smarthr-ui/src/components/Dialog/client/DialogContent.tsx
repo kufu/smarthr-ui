@@ -8,6 +8,7 @@ import { useEscapeCallbackRef } from '../../../hooks/client/useEscapeCallbackRef
 import { useLatest } from '../../../hooks/useLatest'
 import { dialogSize } from '../../../tailwind'
 import { FocusTrap } from '../../FocusTrap'
+import { Scroller } from '../../Scroller'
 
 import { DialogOverlapCenter } from './DialogOverlapCenter'
 
@@ -75,7 +76,6 @@ const classNameGenerator = tv({
       'shr-box-content',
       'shr-border-shorthand shr-relative shr-z-1 shr-rounded-m shr-bg-white shr-shadow-layer-3',
       'shr-max-h-[calc(100dvh-theme(spacing.2)-env(safe-area-inset-top)-env(safe-area-inset-bottom))]',
-      'shr-overflow-y-auto',
       'contrast-more:shr-border-high-contrast',
     ],
     background: ['smarthr-ui-Dialog-background', 'shr-absolute shr-inset-0 shr-bg-scrim'],
@@ -146,7 +146,7 @@ export const DialogContent: FC<Props> = ({
           className={classNames.background}
           handleClickOverlay={isOpen ? functions.handleClickOverlay : undefined}
         />
-        <div
+        <Scroller
           {...rest}
           role="dialog"
           className={classNames.inner}
@@ -157,7 +157,7 @@ export const DialogContent: FC<Props> = ({
           <FocusTrap ref={focusTrapRef} firstFocusTarget={firstFocusTarget}>
             {children}
           </FocusTrap>
-        </div>
+        </Scroller>
       </div>
     </DialogOverlapCenter>
   )

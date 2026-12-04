@@ -2,6 +2,53 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [105.1.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v105.0.0...smarthr-ui-v105.1.0) (2026-12-03)
+
+
+### Features
+
+* **SideNav:** 背景色を指定するbgColor propsを追加 ([#7534](https://github.com/kufu/smarthr-ui/issues/7534)) ([8f2d5d3](https://github.com/kufu/smarthr-ui/commit/8f2d5d31ccc9601f8d119732973551d8de6096c2))
+
+
+### Bug Fixes
+
+* **Calendar:** 年切り替え時に選べる月を表示する ([#7652](https://github.com/kufu/smarthr-ui/issues/7652)) ([fb0adb1](https://github.com/kufu/smarthr-ui/commit/fb0adb162edc6bf6e5f434bea2a9a8fc90b5d4db))
+* **Table:** VRTTable.stories.tsxのFragmentにkeyを付与する ([#7679](https://github.com/kufu/smarthr-ui/issues/7679)) ([df5a624](https://github.com/kufu/smarthr-ui/commit/df5a624470bfa7ae30aa823cc3aa575f8d0d6f0c))
+* **test:** InputFile.test.tsxのDataTransfer関連FIXMEを解消する ([#7683](https://github.com/kufu/smarthr-ui/issues/7683)) ([d976a3d](https://github.com/kufu/smarthr-ui/commit/d976a3d73b527e04d70de10737cd367fe578d5b2))
+* **Textarea:** onResetでpreventDefault()された場合も文字数カウンタが変化してしまう不具合を修正する ([#7556](https://github.com/kufu/smarthr-ui/issues/7556)) ([5901133](https://github.com/kufu/smarthr-ui/commit/59011334aa895d97a9bfe469a8a8ef148dd20739))
+* **Tooltip:** トリガからツールチップへポインタを移すと閉じてしまう問題を修正する ([#7649](https://github.com/kufu/smarthr-ui/issues/7649)) ([34441a6](https://github.com/kufu/smarthr-ui/commit/34441a6996a43b408f5107adca35f2943032d152))
+* **Tooltip:** 中身の変更で位置を再計算・中身をスクロール可能にする ([#7648](https://github.com/kufu/smarthr-ui/issues/7648)) ([031a07a](https://github.com/kufu/smarthr-ui/commit/031a07a37995f1b75a857a980ebeecbcd6e6d083))
+
+
+### Performance Improvements
+
+* ビルドの並列度を下げてCIのOOM killを防ぐ ([#7659](https://github.com/kufu/smarthr-ui/issues/7659)) ([b28636a](https://github.com/kufu/smarthr-ui/commit/b28636a7134af2eece5878613803f323400a507e))
+
+## [105.0.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v104.0.0...smarthr-ui-v105.0.0) (2026-11-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* Reactの最低要求バージョンを19.2.0に引き上げる ([#7590](https://github.com/kufu/smarthr-ui/issues/7590))
+
+### Features
+
+* **List:** dividerで最後のアイテムの区切り線を引くかを選べるようにする ([#7645](https://github.com/kufu/smarthr-ui/issues/7645)) ([5de2605](https://github.com/kufu/smarthr-ui/commit/5de2605da1dbfe8a01d72f306387378cd2ec32a0))
+* **List:** Listコンポーネントを追加 ([#6391](https://github.com/kufu/smarthr-ui/issues/6391)) ([9f12350](https://github.com/kufu/smarthr-ui/commit/9f123504271180d6721f31ca3107d4c9730711c3))
+* **TabBar:** grow props を追加して TabItem を均等配置できるようにする ([#7626](https://github.com/kufu/smarthr-ui/issues/7626)) ([cef0e39](https://github.com/kufu/smarthr-ui/commit/cef0e397d1e12ee928d2d147849dc55b2aba52b5))
+
+
+### Bug Fixes
+
+* **DisclosureContent:** StrictMode で初回の isOpen が反映されない問題を修正する ([#7581](https://github.com/kufu/smarthr-ui/issues/7581)) ([89347bd](https://github.com/kufu/smarthr-ui/commit/89347bdc797276bb197aa97b53312f2a276f2aa6))
+* **Table:** roundedを指定しても横スクロール時やtheadが無いときに角が丸まらない不具合を修正する ([#7594](https://github.com/kufu/smarthr-ui/issues/7594)) ([62d1f2f](https://github.com/kufu/smarthr-ui/commit/62d1f2f88e7f8bb69c7780dc6f6db45f4ccdfe2a))
+* ブラウザの自動翻訳機能によるクラッシュを防ぐSafeBrowserTranslationとそれを検知するESLintルールを追加する ([#7642](https://github.com/kufu/smarthr-ui/issues/7642)) ([9ee78d9](https://github.com/kufu/smarthr-ui/commit/9ee78d98c82ea6c8af3e581738635f06184cd3e6))
+
+
+### Miscellaneous Chores
+
+* Reactの最低要求バージョンを19.2.0に引き上げる ([#7590](https://github.com/kufu/smarthr-ui/issues/7590)) ([0be6e21](https://github.com/kufu/smarthr-ui/commit/0be6e217ab2b6530abbfed786fa81db476037121))
+
 ## [104.0.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v103.1.1...smarthr-ui-v104.0.0) (2026-11-19)
 
 

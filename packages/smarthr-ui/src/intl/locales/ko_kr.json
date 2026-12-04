@@ -30,6 +30,7 @@
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderDefault": "디폴트",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameAsc": "앱 이름의 오름차순",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameDesc": "앱 이름의 내림차순",
+  "smarthr-ui/AppLauncher/navigationLabel": "",
   "smarthr-ui/AppLauncher/showAllText": "모든 보기",
   "smarthr-ui/AppLauncher/triggerLabel": "앱",
   "smarthr-ui/Browser/notFoundDescription": "다른 조건을 시도해 주세요.",

@@ -30,6 +30,7 @@
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderDefault": "默认",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameAsc": "按应用名称升序",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameDesc": "按应用名称降序",
+  "smarthr-ui/AppLauncher/navigationLabel": "",
   "smarthr-ui/AppLauncher/showAllText": "查看全部",
   "smarthr-ui/AppLauncher/triggerLabel": "应用",
   "smarthr-ui/Browser/notFoundDescription": "请尝试其他条件。",

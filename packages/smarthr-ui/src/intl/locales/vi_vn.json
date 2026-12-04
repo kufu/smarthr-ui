@@ -1,5 +1,5 @@
 {
-  "smarthr-ui/common/language": "Tiếng Nhật",
+  "smarthr-ui/common/language": "Tiếng Việt",
   "smarthr-ui/ActionDialog/closeButtonLabel": "Hủy",
   "smarthr-ui/AppHeader/school": "Lớp học",
   "smarthr-ui/AppHeader/help": "Hỗ trợ",
@@ -30,6 +30,7 @@
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderDefault": "Mặc định",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameAsc": "Tên tính năng (A→Z）",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameDesc": "Tên tính năng (Z→A）",
+  "smarthr-ui/AppLauncher/navigationLabel": "",
   "smarthr-ui/AppLauncher/showAllText": "Xem tất cả",
   "smarthr-ui/AppLauncher/triggerLabel": "Tính năng",
   "smarthr-ui/Browser/notFoundDescription": "Hãy thử một điều kiện khác.",
