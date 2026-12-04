@@ -42,7 +42,7 @@ export const keyboardNavigationPlugin = {
       const { datasets, labels } = chart.data
 
       // 棒グラフが何本か
-      const dataLength = datasets[0].data.length
+      const dataLength = datasets[0]?.data.length ?? 0
 
       let nextDatasetIndex = activeElements.length > 0 ? activeElements[0].datasetIndex : -1
       let nextDataIndex = activeElements.length > 0 ? activeElements[0].index : -1
