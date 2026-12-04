@@ -56,6 +56,25 @@ const ON_SUBMIT = (e: FormEvent) => {
   e.preventDefault()
 }
 
+const selectFieldByLabel = (fields: SortFieldType[], label: string) =>
+  fields.map((field) => {
+    if (field.label === label) {
+      if (!field.selected) {
+        return {
+          ...field,
+          selected: true,
+        }
+      }
+    } else if (field.selected) {
+      return {
+        ...field,
+        selected: false,
+      }
+    }
+
+    return field
+  })
+
 export const SortDropdown: FC<Props> = ({
   sortFields,
   defaultOrder,
@@ -83,6 +102,8 @@ export const SortDropdown: FC<Props> = ({
   const [innerCheckedOrder, setCheckedInnerOrder] = useState<Props['defaultOrder']>(defaultOrder)
 
   const latest = useLatest({
+    selectedLabel,
+    checkedOrder,
     innerCheckedOrder,
     innerFields,
     innerSelectedField,
@@ -97,26 +118,13 @@ export const SortDropdown: FC<Props> = ({
         const select = e.currentTarget
         const newLabel = select.options[select.selectedIndex].label
 
-        setInnerFields((currentFields) =>
-          currentFields.map((field) => {
-            if (field.label === newLabel) {
-              if (!field.selected) {
-                return {
-                  ...field,
-                  selected: true,
-                }
-              }
-            } else if (field.selected) {
-              return {
-                ...field,
-                selected: false,
-              }
-            }
-
-            return field
-          }),
-        )
+        setInnerFields((currentFields) => selectFieldByLabel(currentFields, newLabel))
         setInnerSelectedField(newLabel)
+      },
+      handleClose: () => {
+        setInnerFields((currentFields) => selectFieldByLabel(currentFields, latest.selectedLabel))
+        setInnerSelectedField(latest.selectedLabel)
+        setCheckedInnerOrder(latest.checkedOrder)
       },
       handleApply: () => {
         setSelectedLabel(latest.innerSelectedField)
@@ -148,7 +156,7 @@ export const SortDropdown: FC<Props> = ({
   )
 
   return (
-    <Dropdown>
+    <Dropdown onClose={functions.handleClose}>
       <DropdownTrigger>
         <Button {...rest} suffix={<SortIcon />}>
           {selectedLabel}（{checkedOrder === 'asc' ? actualAscLabel : actualDescLabel}）
