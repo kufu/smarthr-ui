@@ -14,6 +14,7 @@ import type { ExtendElementPropsWithRef } from '../../../types'
 const classNameGenerator = tv({
   base: [
     DROPDOWN_CONTENT_CLASS_NAME,
+    // eslint-disable-next-line smarthr/a11y-scroller-has-tabindex -- Dropdown.tsxが独自のTabキー制御(tabbable(node)のnodeはこの要素自身)を持っており、外枠にtabIndexを追加すると干渉するリスクがある。中の各項目(ボタン等)へのTab移動でスクロールは実用上成立する
     'shr-absolute shr-z-overlap-base shr-overflow-y-auto shr-break-words shr-rounded-m shr-bg-white shr-shadow-layer-3',
     'forced-colors:shr-outline forced-colors:shr-outline-1',
     'shr-invisible data-[dropdown-mounted]:shr-visible',
