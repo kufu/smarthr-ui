@@ -1,12 +1,12 @@
 import { multi20Datasets, radarMultiSmall, radarSingleSmall } from '../__stories__/testData'
 
-import { RadarChart } from './RadarChart'
+import { Chart } from './Chart'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-const meta: Meta<typeof RadarChart> = {
-  title: 'Charts/Chart/RadarChart',
-  component: RadarChart,
+const meta: Meta<typeof Chart> = {
+  title: 'Charts/Chart/Radar',
+  component: Chart,
   decorators: [
     (Story) => (
       <div className="shr-h-[500px]">
@@ -21,10 +21,11 @@ const meta: Meta<typeof RadarChart> = {
 
 export default meta
 
-type Story = StoryObj<typeof RadarChart>
+type Story = StoryObj<typeof Chart>
 
 export const Playground: Story = {
   args: {
+    type: 'radar',
     data: radarSingleSmall,
     title: 'Radar Chart',
   },
@@ -43,18 +44,21 @@ export const Playground: Story = {
 
 export const Default: Story = {
   args: {
+    type: 'radar',
     data: radarSingleSmall,
   },
 }
 
 export const MultipleDatasets: Story = {
   args: {
+    type: 'radar',
     data: radarMultiSmall,
   },
 }
 
 export const ManyDatasets: Story = {
   args: {
+    type: 'radar',
     data: {
       labels: ['企画力', '実行力', '協調性', '分析力', 'コミュニケーション'],
       datasets: multi20Datasets,
@@ -65,6 +69,7 @@ export const ManyDatasets: Story = {
 export const Title: Story = {
   name: 'title',
   args: {
+    type: 'radar',
     data: radarSingleSmall,
     title: 'Title',
   },
@@ -78,6 +83,7 @@ export const Title: Story = {
 export const WithCustomRScale: Story = {
   name: 'with custom r scale',
   args: {
+    type: 'radar',
     data: radarMultiSmall,
     title: 'カスタムスケール',
     options: {
@@ -97,6 +103,7 @@ export const WithCustomRScale: Story = {
 export const TableView: Story = {
   name: 'default table view',
   args: {
+    type: 'radar',
     data: radarMultiSmall,
     defaultView: 'table',
   },

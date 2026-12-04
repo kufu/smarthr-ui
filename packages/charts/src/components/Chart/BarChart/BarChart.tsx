@@ -11,11 +11,11 @@ import {
   VisuallyHiddenText,
 } from 'smarthr-ui'
 
-import { createBarChartOptions, registerChartComponents } from '../../config'
-import { getChartColors } from '../../helper'
-import { TableView } from '../internal/TableView/TableView'
+import { createBarChartOptions, registerChartComponents } from '../../../config'
+import { getChartColors } from '../../../helper'
+import { TableView } from '../../internal/TableView/TableView'
 
-import type { ChartViewType, SingleToneLevel } from '../../helper'
+import type { ChartViewType, SingleToneLevel } from '../../../helper'
 import type { Chart, ChartData, ChartOptions } from 'chart.js'
 
 // Chart.jsのコンポーネントをモジュールレベルで登録
