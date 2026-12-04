@@ -1,5 +1,5 @@
 export { ControlledDrawer } from './ControlledDrawer'
-export { Drawer, DrawerCloser, DrawerForm, DrawerHeader } from './client'
+export { Drawer, DrawerCloser, DrawerHeader } from './client'
 export { DrawerBody } from './DrawerBody'
 export { DrawerFooter } from './DrawerFooter'
 export { RemoteDrawerTrigger } from './RemoteDrawerTrigger'

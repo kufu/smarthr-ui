@@ -55,7 +55,6 @@ export {
   DrawerBody,
   DrawerCloser,
   DrawerFooter,
-  DrawerForm,
   DrawerHeader,
   RemoteDrawerTrigger,
 } from './components/Drawer'

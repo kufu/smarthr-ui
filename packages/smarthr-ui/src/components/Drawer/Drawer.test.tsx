@@ -9,7 +9,7 @@ import { ControlledDrawer } from './ControlledDrawer'
 import { DrawerBody } from './DrawerBody'
 import { DrawerFooter } from './DrawerFooter'
 import { RemoteDrawerTrigger } from './RemoteDrawerTrigger'
-import { Drawer, DrawerCloser, DrawerForm, DrawerHeader } from './client'
+import { Drawer, DrawerCloser, DrawerHeader } from './client'
 
 import type { ComponentPropsWithRef, ReactElement, ReactNode } from 'react'
 
@@ -217,90 +217,5 @@ describe('DrawerCloser', () => {
     await userEvent.click(screen.getByRole('button', { name: 'キャンセル' }))
 
     await waitForClosed()
-  })
-})
-
-describe('DrawerForm', () => {
-  const renderFormDrawer = (onSubmit: ComponentPropsWithRef<typeof DrawerForm>['onSubmit']) =>
-    renderDrawer(
-      {},
-      {
-        children: (
-          <DrawerForm onSubmit={onSubmit}>
-            <DrawerBody>
-              <input name="name" defaultValue="山田" aria-label="氏名" />
-            </DrawerBody>
-            <DrawerFooter>
-              <Button type="submit">適用</Button>
-            </DrawerFooter>
-          </DrawerForm>
-        ),
-      },
-    )
-
-  it('送信しても、close を呼ぶまで閉じないこと', async () => {
-    const onSubmit = vi.fn()
-    renderFormDrawer(onSubmit)
-
-    await userEvent.click(openButton())
-    await userEvent.click(screen.getByRole('button', { name: '適用' }))
-
-    expect(onSubmit).toHaveBeenCalledTimes(1)
-    expect(drawer()).toBeInTheDocument()
-  })
-
-  it('非同期の処理のあとに close を呼ぶと閉じること', async () => {
-    renderFormDrawer((_, { close }) => {
-      setTimeout(close, 0)
-    })
-
-    await userEvent.click(openButton())
-    await userEvent.click(screen.getByRole('button', { name: '適用' }))
-
-    await waitForClosed()
-  })
-
-  it('入力値を送信時のイベントから読めること', async () => {
-    let name: FormDataEntryValue | null = null
-    renderFormDrawer((e) => {
-      name = new FormData(e.currentTarget).get('name')
-    })
-
-    await userEvent.click(openButton())
-    await userEvent.click(screen.getByRole('button', { name: '適用' }))
-
-    expect(name).toBe('山田')
-  })
-
-  it('閉じるアニメーション中に続けて送信しても、onSubmit は1回だけ呼ばれること', async () => {
-    const onSubmit = vi.fn((_: unknown, { close }: { close: () => void }) => close())
-    renderFormDrawer(onSubmit)
-
-    await userEvent.click(openButton())
-    const submitButton = screen.getByRole('button', { name: '適用' })
-    await userEvent.click(submitButton)
-    await userEvent.click(submitButton)
-
-    expect(onSubmit).toHaveBeenCalledTimes(1)
-  })
-
-  it('close では onClickClose を経由しないこと', async () => {
-    const onClickClose = vi.fn()
-    renderDrawer(
-      { onClickClose },
-      {
-        children: (
-          <DrawerForm onSubmit={(_, { close }) => close()}>
-            <Button type="submit">適用</Button>
-          </DrawerForm>
-        ),
-      },
-    )
-
-    await userEvent.click(openButton())
-    await userEvent.click(screen.getByRole('button', { name: '適用' }))
-
-    await waitForClosed()
-    expect(onClickClose).not.toHaveBeenCalled()
   })
 })

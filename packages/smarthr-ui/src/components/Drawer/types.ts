@@ -23,7 +23,7 @@ export type ControlledDrawerProps = ExtendElementPropsWithRef<
      */
     portalParent?: HTMLElement
   },
-  { omit: 'hasPortalParent' | 'handleClose' }
+  { omit: 'hasPortalParent' }
 >
 
 export type DrawerProps = ExtendProps<

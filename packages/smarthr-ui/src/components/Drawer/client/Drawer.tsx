@@ -46,7 +46,6 @@ export const Drawer: FC<DrawerProps> = ({
         onClickClose={handleClickClose}
         onPressEscape={handlePressEscape}
         onClickOverlay={handleClickOverlay}
-        handleClose={close}
       />
     </DialogPortal>
   )
