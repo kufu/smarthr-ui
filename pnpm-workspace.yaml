@@ -44,10 +44,10 @@ auditConfig:
     # picomatch の修正版がリリースされるか、tailwindcss v4 へ移行したタイミングで削除する
     - GHSA-fc5q-39xc-vjpf
 minimumReleaseAgeExclude:
-  # eslint-config-smarthr@14.21.0とその依存のeslint-plugin-smarthr@6.35.0: ユーザー指示により
-  # minimumReleaseAge(7日)の待機を一時解除する(7日経過後にこのエントリ自体は削除可)
-  - eslint-config-smarthr@14.21.0
-  - eslint-plugin-smarthr@6.35.0
+  # eslint-config-smarthr@14.22.0とその依存のeslint-plugin-smarthr@6.36.0: ユーザー指示により
+  # minimumReleaseAge(7日)の待機を一時解除する(2026-12-11以降は自然に満たすため、このエントリ自体は削除可)
+  - eslint-config-smarthr@14.22.0
+  - eslint-plugin-smarthr@6.36.0
   # cross-spawn@7.1.0: GHSA-ghv9-86vm-4v8m(critical)修正版。2026-11-28公開のため
   # minimumReleaseAge(7日)未経過だが、脆弱性対応のため待機を一時解除する
   # (2026-12-05以降はminimumReleaseAgeを自然に満たすため、このエントリ自体は削除可)
