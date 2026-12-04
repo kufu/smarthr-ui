@@ -136,8 +136,9 @@ const classNameGenerator = tv({
       FULL: { wrapper: dialogSize.FULL },
     } satisfies Record<NonNullable<Props['size']>, { wrapper: string }>,
     resizable: {
+      // HINT: overflowはPanelのoverflow="auto" propで常時指定済みのため、ここではresize属性のみ指定する
       true: {
-        wrapper: 'shr-resize shr-overflow-auto',
+        wrapper: 'shr-resize',
       },
       false: {},
     },

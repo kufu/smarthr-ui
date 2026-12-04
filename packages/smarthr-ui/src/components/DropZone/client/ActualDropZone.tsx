@@ -7,6 +7,7 @@ import {
   type MouseEvent,
   type Ref,
   memo,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -60,7 +61,8 @@ type Props = ExtendElementPropsWithoutRef<
     selectButtonLabel?: string
     /** input[type="file"]要素へのref */
     ref?: Ref<HTMLInputElement>
-  }
+  },
+  { omit: 'type' | 'tabIndex' | 'aria-invalid' | 'aria-label' | 'aria-labelledby' | 'onChange' }
 >
 
 const overrideEventDefault = (e: DragEvent<HTMLElement>) => {
@@ -81,6 +83,7 @@ export const ActualDropZone: FC<Props> = ({
   const [filesDraggedOver, setFilesDraggedOver] = useState(false)
   // Safari 15.3 以下において、input.files への直接代入時に onChange が発火することを防ぐためのフラグ
   const isUpdatingFilesRef = useRef(false)
+  const selectButtonId = useId()
 
   const classNames = useMemo(() => {
     const { wrapper, button } = classNameGenerator()
@@ -145,6 +148,7 @@ export const ActualDropZone: FC<Props> = ({
     >
       {children}
       <SelectButton
+        id={selectButtonId}
         disabled={disabled}
         error={error}
         className={classNames.button}
@@ -152,8 +156,6 @@ export const ActualDropZone: FC<Props> = ({
         label={selectButtonLabel}
       />
       <VisuallyHiddenText>
-        {/* TODO: この input にアクセシブルネームが設定されていない。VisuallyHiddenText で視覚的に隠されているが aria-hidden ではないためアクセシビリティツリーに残る。aria-label 等で適切なラベルを付与する必要がある */}
-        {/* eslint-disable-next-line smarthr/a11y-input-in-form-control */}
         <input
           {...rest}
           type="file"
@@ -161,6 +163,7 @@ export const ActualDropZone: FC<Props> = ({
           multiple={multiple}
           tabIndex={-1}
           aria-invalid={errorAttr}
+          aria-labelledby={selectButtonId}
           data-smarthr-ui-input-error={errorAttr}
           data-smarthr-ui-input="true"
           onChange={functions.handleChange}
@@ -171,15 +174,15 @@ export const ActualDropZone: FC<Props> = ({
 }
 
 const SelectButton = memo<{
+  id: string
   label?: string
   disabled?: boolean
   error?: boolean
   handleClick: (e: MouseEvent<HTMLButtonElement>) => void
   className: string
-}>(({ label, disabled, error, handleClick, className }) => (
+}>(({ label, error, handleClick, ...rest }) => (
   <Button
-    disabled={disabled}
-    className={className}
+    {...rest}
     data-error={error || undefined}
     onClick={handleClick}
     prefix={<FaFolderOpenIcon />}

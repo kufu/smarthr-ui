@@ -298,4 +298,14 @@ export default [
       'smarthr/a11y-input-in-form-control': 'off',
     },
   },
+  {
+    // HINT: VRT(視覚回帰テスト)のstories・テストファイルは全パターンを網羅して
+    // 検証する目的上、通常は冗長になる記法(デフォルト値と同じ値の明示、単一キーのみの
+    // object指定等)をあえて使う必要があるため、記法チェック系ルールのみ対象外にする
+    files: ['**/VRT*.stories.tsx', '**/*.test.tsx'],
+    rules: {
+      'smarthr/best-practice-for-default-props': 'off',
+      'smarthr/best-practice-for-object-props': 'off',
+    },
+  },
 ]

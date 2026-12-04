@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/kufu/smarthr-ui/compare/rich-text-editor-v0.2.0...rich-text-editor-v0.2.1) (2026-12-03)
+
+
+### Features
+
+* **RichTextEditor:** 段落・見出し・リストに幅全体の背景色を付けられるようにする ([#7656](https://github.com/kufu/smarthr-ui/issues/7656)) ([ddb47de](https://github.com/kufu/smarthr-ui/commit/ddb47def1ea3b7b45ef09ce037feea39fd160c11))
+
 ## [0.2.0](https://github.com/kufu/smarthr-ui/compare/rich-text-editor-v0.1.2...rich-text-editor-v0.2.0) (2026-11-26)
 
 

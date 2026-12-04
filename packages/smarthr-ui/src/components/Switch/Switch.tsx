@@ -95,7 +95,6 @@ export const Switch: FC<Props> = ({
 
 const MemoizedLabel = memo<
   ExtendElementPropsWithRef<
-    // TODO: 本来はlabelを指定したい
     typeof Text,
     Pick<Props, 'unrecommendedLabelHidden' | 'children'> & { htmlFor: string }
   >
