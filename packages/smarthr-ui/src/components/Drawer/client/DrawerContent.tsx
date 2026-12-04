@@ -4,12 +4,10 @@ import {
   type CSSProperties,
   type FC,
   type MouseEvent,
-  type PointerEvent,
   type RefObject,
   useEffect,
   useId,
   useMemo,
-  useRef,
   useState,
 } from 'react'
 import { tv } from 'tailwind-variants'
@@ -22,8 +20,6 @@ import { FocusTrap } from '../../FocusTrap'
 import { drawerSize } from '../drawerSize'
 
 import { DrawerContext } from './DrawerContext'
-import { decayVelocity, shouldCloseOnDragEnd } from './drawerDrag'
-import { DRAWER_TRANSITION_DURATION } from './drawerTransition'
 
 import type { ExtendElementPropsWithRef } from '../../../types'
 import type { DrawerSize } from '../drawerSize'
@@ -45,7 +41,7 @@ type Props = ExtendElementPropsWithRef<
     modality?: DrawerModality
     /** 開いているかどうか */
     isOpen: boolean
-    /** DrawerHeader の閉じるボタン押下時と、bottom の grabber をドラッグして閉じたとき */
+    /** DrawerHeader の閉じるボタンと DrawerCloser の押下時 */
     onClickClose?: (e?: MouseEvent<HTMLButtonElement>) => void
     /** オーバーレイクリック時 */
     onClickOverlay?: () => void
@@ -73,6 +69,7 @@ type Props = ExtendElementPropsWithRef<
 
 // Tailwind の子孫セレクタ方式が効かなかったため、transform/opacity は JS 側で当てる
 const EASING = 'cubic-bezier(0.32, 0.72, 0, 1)'
+const DRAWER_TRANSITION_DURATION = 400
 const TRANSITION_TRANSFORM = `transform ${DRAWER_TRANSITION_DURATION}ms ${EASING}`
 const TRANSITION_OPACITY = `opacity ${DRAWER_TRANSITION_DURATION}ms ${EASING}`
 
@@ -87,11 +84,6 @@ const classNameGenerator = tv({
       'shr-group/drawer shr-pointer-events-auto shr-flex shr-flex-col shr-bg-white shr-shadow-layer-3',
       'contrast-more:shr-border-high-contrast',
     ],
-    handleArea: [
-      'smarthr-ui-Drawer-handle',
-      'shr-flex shr-min-h-[1.75rem] shr-w-full shr-shrink-0 shr-cursor-row-resize shr-touch-none shr-select-none shr-items-center shr-justify-center',
-    ],
-    handleBar: ['shr-h-0.25 shr-w-[2.5rem] shr-rounded-full shr-bg-border'],
     // FocusTrap の div がボックスを作ると inner の flex コンテキストが途切れる
     focusTrap: 'shr-contents',
   },
@@ -260,25 +252,9 @@ export const DrawerContent: FC<Props> = ({
   ...rest
 }) => {
   const autoHeadingId = useId()
-  const innerRef = useRef<HTMLDivElement>(null)
 
   // 常に autoHeadingId を指すと、ヘッダ無しのときに参照先が存在しない属性になる
   const [registeredHeadingId, setRegisteredHeadingId] = useState<string | undefined>(undefined)
-
-  // ref で持たないのは、ドラッグ中はトランジションを切った再描画で指に追従させるため
-  const [dragOffset, setDragOffset] = useState(0)
-  const [isDragging, setIsDragging] = useState(false)
-  // pointerdown のたびに測り直すパネルの実寸(px)。
-  // ビューポートの回転やコンテナのリサイズで全開サイズは変わるため、開いた瞬間の値では足りない。
-  const fullSizeRef = useRef(0)
-  const restoreTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const pointerRef = useRef<{
-    pointerId: number
-    startCoord: number
-    lastCoord: number
-    lastTime: number
-    velocity: number
-  } | null>(null)
 
   const layoutPosition = modality === 'modeless' && hasPortalParent ? 'absolute' : 'fixed'
   const isStickyInContainer = layoutPosition === 'absolute' && position !== 'bottom'
@@ -292,31 +268,13 @@ export const DrawerContent: FC<Props> = ({
   })
 
   // 閉じアニメーション中も DOM に残るため、isOpen を見ないと再度コールバックが走る
-  const functions = useMemo(() => {
-    const handleClickClose = (e?: MouseEvent<HTMLButtonElement>) => {
-      if (latest.isOpen) {
-        latest.onClickClose?.(e)
-      }
-    }
-    const clearRestoreTimer = () => {
-      if (restoreTimerRef.current) {
-        clearTimeout(restoreTimerRef.current)
-        restoreTimerRef.current = null
-      }
-    }
-    const endDragging = (offset = 0) => {
-      pointerRef.current = null
-      setIsDragging(false)
-      setDragOffset(offset)
-    }
-    const cancelDragging = (e: PointerEvent<HTMLDivElement>) => {
-      if (pointerRef.current?.pointerId === e.pointerId) {
-        endDragging()
-      }
-    }
-
-    return {
-      handleClickClose,
+  const functions = useMemo(
+    () => ({
+      handleClickClose: (e?: MouseEvent<HTMLButtonElement>) => {
+        if (latest.isOpen) {
+          latest.onClickClose?.(e)
+        }
+      },
       getIsOpen: () => latest.isOpen,
       close: () => {
         if (latest.isOpen) {
@@ -324,8 +282,6 @@ export const DrawerContent: FC<Props> = ({
           close?.()
         }
       },
-      clearRestoreTimer,
-      endDragging,
       handlePressEscape: (e: KeyboardEvent) => {
         if (latest.isOpen) {
           latest.onPressEscape?.(e)
@@ -336,75 +292,12 @@ export const DrawerContent: FC<Props> = ({
           latest.onClickOverlay?.()
         }
       },
-      handlePointerDown: (e: PointerEvent<HTMLDivElement>) => {
-        if (latest.isOpen && e.button === 0 && e.isPrimary) {
-          clearRestoreTimer()
-          fullSizeRef.current = innerRef.current?.getBoundingClientRect().height ?? 0
-          pointerRef.current = {
-            pointerId: e.pointerId,
-            startCoord: e.clientY,
-            lastCoord: e.clientY,
-            lastTime: e.timeStamp,
-            velocity: 0,
-          }
-          setIsDragging(true)
-          e.currentTarget.setPointerCapture?.(e.pointerId)
-        }
-      },
-      handlePointerMove: (e: PointerEvent<HTMLDivElement>) => {
-        const pointer = pointerRef.current
-
-        if (pointer?.pointerId !== e.pointerId) return
-
-        const coord = e.clientY
-        const dt = e.timeStamp - pointer.lastTime || 1
-        // 閉じ方向の速度(px/ms)。閉じる動き = サイズ減少なので velocity を負にする
-        pointer.velocity = -(coord - pointer.lastCoord) / dt
-        pointer.lastCoord = coord
-        pointer.lastTime = e.timeStamp
-
-        setDragOffset(Math.min(fullSizeRef.current, Math.max(0, coord - pointer.startCoord)))
-      },
-      handlePointerUp: (e: PointerEvent<HTMLDivElement>) => {
-        const pointer = pointerRef.current
-
-        if (pointer?.pointerId !== e.pointerId) return
-
-        const fullSize = fullSizeRef.current
-        // 最後の pointermove の座標を使わないのは、pointermove がまとめて届き、離した位置が pointerup にしか無い場合があるため
-        const offset = Math.min(fullSize, Math.max(0, e.clientY - pointer.startCoord))
-        const shouldClose = shouldCloseOnDragEnd({
-          fullSize,
-          currentSize: fullSize - offset,
-          velocity: decayVelocity({
-            velocity: pointer.velocity,
-            idleMs: e.timeStamp - pointer.lastTime,
-          }),
-        })
-
-        if (!shouldClose) {
-          endDragging()
-
-          return
-        }
-
-        // isOpen が false になるのを待つだけにしないのは、onClickClose を受けて閉じるかは利用者次第で、
-        // 閉じなかった場合にパネルが画面外に居座って操作できなくなるため
-        endDragging(fullSize)
-        clearRestoreTimer()
-        restoreTimerRef.current = setTimeout(() => {
-          restoreTimerRef.current = null
-          setDragOffset(0)
-        }, DRAWER_TRANSITION_DURATION)
-        handleClickClose()
-      },
-      handlePointerCancel: cancelDragging,
-      handleLostPointerCapture: cancelDragging,
-    }
-  }, [latest])
+    }),
+    [latest],
+  )
 
   const classNames = useMemo(() => {
-    const { layout, overlay, inner, handleArea, handleBar, focusTrap } = classNameGenerator()
+    const { layout, overlay, inner, focusTrap } = classNameGenerator()
     const appliedSize = position === 'bottom' ? undefined : size
 
     return {
@@ -418,50 +311,36 @@ export const DrawerContent: FC<Props> = ({
         stickyInContainer: isStickyInContainer,
         className,
       }),
-      handleArea: handleArea(),
-      handleBar: handleBar(),
       focusTrap: focusTrap(),
     }
   }, [position, size, modality, layoutPosition, isStickyInContainer, className])
-
-  const openedTransform = useMemo(() => {
-    if (position !== 'bottom' || dragOffset === 0) return 'translateY(0)'
-    return `translateY(${dragOffset}px)`
-  }, [position, dragOffset])
 
   // react-transition-group は状態遷移が不安定だったため自前で制御する
   const [shouldMount, setShouldMount] = useState(isOpen)
   const [entered, setEntered] = useState(false)
 
   useEffect(() => {
-    functions.endDragging()
-
     if (isOpen) {
       setShouldMount(true)
       setEntered(false)
       let rafId = requestAnimationFrame(() => {
         rafId = requestAnimationFrame(() => setEntered(true))
       })
-      return () => {
-        cancelAnimationFrame(rafId)
-        functions.clearRestoreTimer()
-      }
+      return () => cancelAnimationFrame(rafId)
     }
 
     setEntered(false)
     const closeTimer = setTimeout(() => setShouldMount(false), DRAWER_TRANSITION_DURATION)
     return () => clearTimeout(closeTimer)
-  }, [isOpen, functions])
+  }, [isOpen])
 
-  const innerStyle = useMemo<CSSProperties>(() => {
-    if (isDragging) {
-      return { transform: openedTransform, transition: 'none' }
-    }
-    return {
-      transform: entered ? openedTransform : closedTransform[position],
+  const innerStyle = useMemo<CSSProperties>(
+    () => ({
+      transform: entered ? 'translateY(0)' : closedTransform[position],
       transition: TRANSITION_TRANSFORM,
-    }
-  }, [isDragging, openedTransform, entered, position])
+    }),
+    [entered, position],
+  )
 
   const overlayStyle = useMemo<CSSProperties>(
     () => ({ opacity: entered ? 1 : 0, transition: TRANSITION_OPACITY }),
@@ -469,11 +348,10 @@ export const DrawerContent: FC<Props> = ({
   )
 
   const escapeCallbackRef = useEscapeCallbackRef(functions.handlePressEscape)
-  const mergedRef = useMergeRefs(innerRef, hiddenBottomCallbackRef, ref)
+  const mergedRef = useMergeRefs(hiddenBottomCallbackRef, ref)
 
   useBodyScrollLock(isOpen && modality === 'modal')
 
-  // ドラッグ中は毎フレーム再レンダーされるため、作り直すと DrawerHeader まで巻き込む
   const contextValue = useMemo(
     () => ({
       handleClickClose: functions.handleClickClose,
@@ -490,25 +368,6 @@ export const DrawerContent: FC<Props> = ({
   // ネイティブの属性と同じく、ariaLabel より ariaLabelledby を優先する
   const resolvedLabelledby = ariaLabelledby ?? (ariaLabel ? undefined : registeredHeadingId)
 
-  const handleElement = (
-    <div
-      className={classNames.handleArea}
-      aria-hidden="true"
-      onLostPointerCapture={functions.handleLostPointerCapture}
-      onPointerCancel={functions.handlePointerCancel}
-      onPointerDown={functions.handlePointerDown}
-      onPointerMove={functions.handlePointerMove}
-      onPointerUp={functions.handlePointerUp}
-    >
-      <span className={classNames.handleBar} />
-    </div>
-  )
-  const drawerBody = (
-    <DrawerContext.Provider value={contextValue}>
-      {position === 'bottom' && handleElement}
-      {children}
-    </DrawerContext.Provider>
-  )
   return (
     <div ref={escapeCallbackRef} className={classNames.layout}>
       {modality === 'modal' && (
@@ -543,7 +402,7 @@ export const DrawerContent: FC<Props> = ({
           preventScroll
           className={classNames.focusTrap}
         >
-          {drawerBody}
+          <DrawerContext.Provider value={contextValue}>{children}</DrawerContext.Provider>
         </FocusTrap>
       </div>
     </div>

@@ -16,8 +16,7 @@ type Props = ExtendElementPropsWithRef<
   { omit: 'as' | 'direction' | 'styleType' }
 >
 
-// DialogBody とほぼ同一だが、Drawer 側は今後 bottom のドラッグ連動で責務が変わる
-// 見込みがあり、共通化すると Dialog 側の変更が波及するため複製に留めている。
+// DialogBody とほぼ同一だが、Dialog 側の変更が波及しないよう共有せず複製している
 const classNameGenerator = tv({
   base: [
     'smarthr-ui-Drawer-body',

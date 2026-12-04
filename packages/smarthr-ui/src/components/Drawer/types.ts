@@ -39,7 +39,7 @@ export type DrawerProps = ExtendProps<
      */
     portalParent?: HTMLElement
     /**
-     * DrawerHeader の閉じるボタン押下時と、bottom の grabber をドラッグして閉じたとき。
+     * DrawerHeader の閉じるボタンと DrawerCloser の押下時。
      * 未指定なら閉じる。指定すると、渡された close を呼ぶまで閉じない
      */
     onClickClose?: (close: () => void) => void
