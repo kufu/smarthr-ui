@@ -64,7 +64,7 @@ type Props = ExtendElementPropsWithRef<
 
 // Tailwind の子孫セレクタ方式が効かなかったため、transform/opacity は JS 側で当てる
 const EASING = 'cubic-bezier(0.32, 0.72, 0, 1)'
-const DRAWER_TRANSITION_DURATION = 400
+const DRAWER_TRANSITION_DURATION = 200
 const TRANSITION_TRANSFORM = `transform ${DRAWER_TRANSITION_DURATION}ms ${EASING}`
 const TRANSITION_OPACITY = `opacity ${DRAWER_TRANSITION_DURATION}ms ${EASING}`
 
