@@ -106,7 +106,6 @@ export const useListbox = <T,>({
     top: 0,
     left: 0,
   })
-  // HINT: calculateRectで同時に計算するとwidthの幅が変更されるタイミングの問題でlistBoxHeightが変化する場合がある
   const [triggerWidth, setTriggerWidth] = useState(0)
 
   const [activeOption, setActiveOption] = useState<ComboboxOption<T> | null>(null)
@@ -135,6 +134,7 @@ export const useListbox = <T,>({
     activeOption,
     options,
     triggerRef,
+    triggerWidth,
     theme,
     getSafeAreaInsets,
     addFrame,
@@ -182,6 +182,12 @@ export const useListbox = <T,>({
         }
 
         const rect = latest.triggerRef.current.getBoundingClientRect()
+        // HINT: 候補の折り返しで高さが変わるため、リストボックスに幅を反映してから計測する
+        if (rect.width !== latest.triggerWidth) {
+          setTriggerWidth(rect.width)
+          return
+        }
+
         // HINT: safe areaに重ならない領域を、リストボックスを表示できる範囲とする
         const safeAreaInsets = latest.getSafeAreaInsets()
         const bottomSpace = window.innerHeight - safeAreaInsets.bottom - rect.bottom
@@ -239,7 +245,6 @@ export const useListbox = <T,>({
           left,
           height,
         })
-        setTriggerWidth(rect.width)
       },
       handleKeyDownListBox: (e: KeyboardEvent<HTMLElement>) => {
         setNavigationType('key')
@@ -335,7 +340,7 @@ export const useListbox = <T,>({
     }
     // HINT: optionsが変わる場合メニューのサイズが変わる可能性がある
     // eslint-disable-next-line smarthr/best-practice-for-unstable-dependencies
-  }, [isExpanded, options, functions])
+  }, [isExpanded, options, functions, triggerWidth])
 
   return {
     listBoxProps: {

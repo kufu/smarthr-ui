@@ -1,7 +1,8 @@
 import { act, render, screen } from '@testing-library/react'
+import { useRef } from 'react'
 import { vi } from 'vitest'
 
-import { ListBox } from '../useListbox'
+import { ListBox, useListbox } from '../useListbox'
 
 class MockIntersectionObserver {
   static instances: MockIntersectionObserver[] = []
@@ -25,6 +26,41 @@ const buildOptions = (count: number) =>
     isNew: false,
     item: { label: `option${i}`, value: `value-${i}` },
   }))
+
+describe('ListBox の表示位置', () => {
+  const options = buildOptions(3)
+
+  const Fixture = ({ isExpanded }: { isExpanded: boolean }) => {
+    const triggerRef = useRef<HTMLButtonElement>(null)
+    const { listBoxProps } = useListbox({ options, onSelect: () => {}, isExpanded, triggerRef })
+
+    return (
+      <>
+        <button ref={triggerRef} type="button">
+          候補を開く
+        </button>
+        <ListBox {...listBoxProps} />
+      </>
+    )
+  }
+
+  it('幅確定後に候補が収まる場合は初回から入力欄の下に表示する', () => {
+    const { rerender } = render(<Fixture isExpanded={false} />)
+    const trigger = screen.getByRole('button', { name: '候補を開く' })
+    const bottom = window.innerHeight - 160
+    trigger.getBoundingClientRect = () => new DOMRect(50, bottom - 40, 240, 40)
+
+    const listbox = screen.getByRole('listbox', { hidden: true })
+    listbox.style.maxHeight = '300px'
+    Object.defineProperty(listbox, 'scrollHeight', {
+      get: () => (listbox.style.width === '240px' ? 120 : 300),
+    })
+
+    rerender(<Fixture isExpanded />)
+
+    expect(listbox.parentElement).toHaveStyle({ top: `${bottom - 2}px` })
+  })
+})
 
 describe('ListBox - Intersection(スクロール末端検知による追加読み込み)', () => {
   const options = buildOptions(OPTION_COUNT)
