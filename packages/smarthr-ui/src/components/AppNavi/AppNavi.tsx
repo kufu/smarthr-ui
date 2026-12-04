@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { tv } from 'tailwind-variants'
 
+import { Scroller } from '../Scroller'
 import { Nav } from '../SectioningContent'
 import { StatusLabel } from '../StatusLabel'
 
@@ -78,7 +79,13 @@ export const AppNavi: FC<Props> = ({
   const wrapperClassName = useMemo(() => wrapper({ className }), [className])
 
   return (
-    <Nav {...rest} className={wrapperClassName} aria-labelledby={labelId}>
+    <Scroller
+      {...rest}
+      as={Nav}
+      direction="horizontal"
+      className={wrapperClassName}
+      aria-labelledby={labelId}
+    >
       <MemoizedStatusLabel id={labelId}>{label}</MemoizedStatusLabel>
       <ul className={classNames.buttonsEl}>
         {buttons &&
@@ -99,7 +106,7 @@ export const AppNavi: FC<Props> = ({
       </ul>
 
       {additionalArea && <div className={classNames.additionalAreaEl}>{additionalArea}</div>}
-    </Nav>
+    </Scroller>
   )
 }
 
