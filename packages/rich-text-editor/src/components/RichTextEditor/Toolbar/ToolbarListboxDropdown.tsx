@@ -1,7 +1,7 @@
 'use client'
 
 import { type KeyboardEvent, type ReactNode, useMemo, useRef } from 'react'
-import { FaCaretDownIcon, FaCheckIcon } from 'smarthr-ui'
+import { FaCaretDownIcon, FaCheckIcon, Scroller } from 'smarthr-ui'
 
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
 import { useLatest } from '../../../hooks/useLatest'
@@ -29,7 +29,7 @@ const classNameGenerator = tv({
   variants: {
     appearance: {
       list: {
-        listbox: 'shr-rte-max-h-[20em] shr-rte-overflow-y-auto shr-rte-py-0.25',
+        listbox: 'shr-rte-max-h-[20em] shr-rte-py-0.25',
         option:
           'shr-rte-w-full shr-rte-gap-0.5 shr-rte-border-none shr-rte-px-0.75 shr-rte-py-0.5 shr-rte-text-left',
       },
@@ -226,9 +226,11 @@ export const ToolbarListboxDropdown = ({
         </button>
       </ToolbarTooltip>
       {renderDropdown(
-        <div
+        <Scroller
+          as="div"
           ref={listboxRef}
           role="listbox"
+          direction={isHorizontal ? 'horizontal' : 'vertical'}
           className={classNames.listbox}
           aria-label={label}
           aria-orientation={isHorizontal ? 'horizontal' : undefined}
@@ -274,7 +276,7 @@ export const ToolbarListboxDropdown = ({
               </button>
             )
           })}
-        </div>,
+        </Scroller>,
       )}
     </>
   )
