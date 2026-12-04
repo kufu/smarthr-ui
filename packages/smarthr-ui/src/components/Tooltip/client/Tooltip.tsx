@@ -185,10 +185,10 @@ export const Tooltip: FC<Props> = ({
         // ツールチップ内のクリックでトリガがblurする。ポインタがトリガかツールチップの上にある間は閉じず、
         // pointerleaveで閉じる。ただしトリガのクリックでDropdownのメニューなど外の要素へフォーカスが
         // 移った場合は、ポインタがトリガの上にあっても閉じる
-        const isFocusMovedOutside =
-          e.relatedTarget !== null && !isInTriggerOrTooltip(e.relatedTarget)
-
-        if (!isPointerInside || isFocusMovedOutside) {
+        if (
+          !isPointerInside ||
+          (e.relatedTarget !== null && !isInTriggerOrTooltip(e.relatedTarget))
+        ) {
           toCloseAction()
         }
       },
