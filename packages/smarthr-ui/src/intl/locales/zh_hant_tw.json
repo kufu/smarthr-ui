@@ -30,6 +30,7 @@
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderDefault": "預設",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameAsc": "以功能名稱遞增",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameDesc": "以功能名稱遞減",
+  "smarthr-ui/AppLauncher/navigationLabel": "",
   "smarthr-ui/AppLauncher/showAllText": "查看全部",
   "smarthr-ui/AppLauncher/triggerLabel": "功能",
   "smarthr-ui/Browser/notFoundDescription": "請嘗試其他條件。",
