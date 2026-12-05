@@ -38,7 +38,7 @@ const classNameGenerator = tv({
   slots: {
     wrapper: [
       'smarthr-ui-Drawer-header',
-      'shr-border-b-shorthand shr-flex shr-flex-[0_0_auto] shr-items-start shr-justify-between shr-gap-1 shr-px-1.5 shr-py-1',
+      'shr-border-b-shorthand shr-flex shr-flex-[0_0_auto] shr-items-center shr-justify-between shr-gap-1 shr-px-1.5 shr-py-1',
     ],
     closeButton: 'smarthr-ui-Drawer-closeButton shr-shrink-0',
   },
