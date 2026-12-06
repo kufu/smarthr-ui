@@ -223,7 +223,7 @@ export const Tooltip: FC<Props> = ({
   // HINT: childrenがfocusableな場合はlayoutEffectRef内でchildren自体に直接設定するため対象外。
   // ariaDescribedbyTarget==='wrapper'(デフォルト)の場合はwrapper側(ariaDescribedby)で担うため対象外
   const innerAriaDescribedby =
-    !isLabel && !isFocusableChild && ariaDescribedbyTarget === 'inner' ? messageId : undefined
+    isLabel || isFocusableChild || ariaDescribedbyTarget !== 'inner' ? undefined : messageId
 
   return (
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
