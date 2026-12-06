@@ -218,12 +218,19 @@ export const Tooltip: FC<Props> = ({
     [tabIndex, isLabel, messageId],
   )
 
-  const ariaDescribedby =
-    isLabel || isFocusableChild || ariaDescribedbyTarget === 'inner' ? undefined : messageId
+  let ariaDescribedby: string | undefined = undefined
+  let innerAriaDescribedby: string | undefined = undefined
+
   // HINT: childrenがfocusableな場合はlayoutEffectRef内でchildren自体に直接設定するため対象外。
-  // ariaDescribedbyTarget==='wrapper'(デフォルト)の場合はwrapper側(ariaDescribedby)で担うため対象外
-  const innerAriaDescribedby =
-    isLabel || isFocusableChild || ariaDescribedbyTarget !== 'inner' ? undefined : messageId
+  // ariaDescribedbyTarget==='inner'の場合はinner側(innerAriaDescribedby)で担うため、
+  // wrapper側(ariaDescribedby)の設定対象外にする
+  if (!isLabel && !isFocusableChild) {
+    if (ariaDescribedbyTarget === 'inner') {
+      innerAriaDescribedby = messageId
+    } else {
+      ariaDescribedby = messageId
+    }
+  }
 
   return (
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
