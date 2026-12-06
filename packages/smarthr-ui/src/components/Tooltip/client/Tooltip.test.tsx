@@ -65,6 +65,32 @@ describe('Tooltip', () => {
         screen.getByRole('button', { name: 'ボタン', description: '説明テキスト' }),
       ).toBeInTheDocument()
     })
+
+    it('children が non-focusable かつ ariaDescribedbyTarget="inner" の場合、inner要素にaria-describedbyが付与される', () => {
+      render(
+        <Tooltip ariaDescribedbyTarget="inner" message="説明テキスト">
+          テキスト
+        </Tooltip>,
+      )
+      const inner = screen.getByText('テキスト').closest('.smarthr-ui-Tooltip-content')!
+      expect(inner).toHaveAttribute('aria-describedby')
+      const describedbyId = inner.getAttribute('aria-describedby')!
+      expect(document.getElementById(describedbyId)).toHaveTextContent('説明テキスト')
+      // wrapper側には設定されない(inner側のみで関連付けを担う)
+      const wrapper = inner.closest('.smarthr-ui-Tooltip')!
+      expect(wrapper).not.toHaveAttribute('aria-describedby')
+    })
+
+    it('children が focusable かつ ariaDescribedbyTarget="inner" の場合でも children の accessible description になる', () => {
+      render(
+        <Tooltip ariaDescribedbyTarget="inner" message="説明テキスト">
+          <Button>ボタン</Button>
+        </Tooltip>,
+      )
+      expect(
+        screen.getByRole('button', { name: 'ボタン', description: '説明テキスト' }),
+      ).toBeInTheDocument()
+    })
   })
 
   describe('type="label"', () => {
