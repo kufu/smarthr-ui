@@ -13,7 +13,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { Button, FaMagnifyingGlassIcon, Input } from 'smarthr-ui'
+import { Button, FaMagnifyingGlassIcon, Input, Scroller } from 'smarthr-ui'
 
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
 import { useLatest } from '../../../hooks/useLatest'
@@ -38,7 +38,7 @@ const classNameGenerator = tv({
       'shr-rte-flex shr-rte-min-h-0 shr-rte-w-[22rem] shr-rte-max-w-full shr-rte-flex-col shr-rte-gap-0.75 shr-rte-p-1',
     body: 'shr-rte-flex shr-rte-min-h-0 shr-rte-flex-col shr-rte-gap-0.5',
     status: 'shr-rte-m-0 shr-rte-py-0.5 shr-rte-text-sm shr-rte-text-grey empty:shr-rte-p-0',
-    list: 'shr-rte-m-0 shr-rte-max-h-[18rem] shr-rte-list-none shr-rte-overflow-y-auto shr-rte-p-0',
+    list: 'shr-rte-m-0 shr-rte-max-h-[18rem] shr-rte-list-none shr-rte-p-0',
     option: [
       'shr-rte-grid shr-rte-w-full shr-rte-cursor-pointer shr-rte-grid-cols-[auto_1fr] shr-rte-items-center shr-rte-gap-x-0.75',
       'shr-rte-rounded-m shr-rte-border-none shr-rte-bg-transparent shr-rte-p-0.5 shr-rte-text-left shr-rte-text-black',
@@ -163,7 +163,8 @@ const VideoPickerPanel: FC<PickerPanelProps> = ({ label, handleDismiss, handleIn
   }, [attempt, latest])
 
   const searchInputRef = useRef<HTMLInputElement>(null)
-  const listRef = useRef<HTMLUListElement>(null)
+  // HINT: ScrollerのProps型は常にdivベースのため、as="ul"にしてもref/イベントの型は変わらない
+  const listRef = useRef<HTMLDivElement>(null)
 
   const functions = useMemo(
     () => ({
@@ -181,7 +182,7 @@ const VideoPickerPanel: FC<PickerPanelProps> = ({ label, handleDismiss, handleIn
         setLoad({ status: 'loading' })
         setAttempt((prev) => prev + 1)
       },
-      handleDelegateClick: (e: MouseEvent<HTMLUListElement>) => {
+      handleDelegateClick: (e: MouseEvent<HTMLDivElement>) => {
         const option = findDelegateTarget<HTMLButtonElement>(e, 'button[id]')
         const entry =
           option && latest.load.status === 'loaded'
@@ -296,8 +297,13 @@ const VideoPickerPanel: FC<PickerPanelProps> = ({ label, handleDismiss, handleIn
           </Button>
         )}
         {matched.length > 0 && (
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
-          <ul ref={listRef} className={CLASS_NAMES.list} onClick={functions.handleDelegateClick}>
+           
+          <Scroller
+            as="ul"
+            ref={listRef}
+            className={CLASS_NAMES.list}
+            onClick={functions.handleDelegateClick}
+          >
             {matched.map(({ id, video, duration, posterStyle }) => (
               <li key={id}>
                 <button type="button" id={id} className={CLASS_NAMES.option}>
@@ -309,7 +315,7 @@ const VideoPickerPanel: FC<PickerPanelProps> = ({ label, handleDismiss, handleIn
                 </button>
               </li>
             ))}
-          </ul>
+          </Scroller>
         )}
       </div>
     </div>
