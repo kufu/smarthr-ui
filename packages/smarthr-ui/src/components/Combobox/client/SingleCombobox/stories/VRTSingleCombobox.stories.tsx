@@ -223,12 +223,16 @@ const firstOpenItems = [
 ]
 
 const createPlayOnFirstOpen =
-  (direction: 'up' | 'down') =>
+  (direction: 'up' | 'down', query?: string) =>
   async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const canvas = within(canvasElement)
     const textbox = await canvas.findByRole('combobox')
 
     await userEvent.click(textbox)
+
+    if (query) {
+      await userEvent.type(textbox, query)
+    }
 
     const body = canvasElement.ownerDocument.body
     const listbox = await within(body).findByRole('listbox')
@@ -278,4 +282,46 @@ export const VRTOpenUpwardOnFirstOpen: StoryObj<SingleComboboxType> = {
 export const VRTOpenDownwardOnFirstOpen: StoryObj<SingleComboboxType> = {
   render: renderOnFirstOpen('220px'),
   play: createPlayOnFirstOpen('down'),
+}
+
+const createShortViewportParameters = (height: number) => {
+  const name = `vrtShort${height}`
+
+  return {
+    globals: {
+      viewport: { value: name },
+    },
+    parameters: {
+      viewport: {
+        options: {
+          [name]: {
+            name: `VRT Short (${height}px)`,
+            styles: { width: '1200px', height: `${height}px` },
+          },
+        },
+      },
+      chromatic: {
+        modes: {
+          [name]: { viewport: name },
+        },
+      },
+    },
+  }
+}
+
+// 上下どちらにも max-height 分の空きがないが、上の空きは実際の高さより大きい場合に、
+// 初回に開いたときもトリガーとの間に隙間を空けずに上側に表示されることを確認する
+// (幅0で測った高さで一度縮めて表示した後、縮めた高さが残ったまま測り直すと隙間ができていた)
+export const VRTOpenUpwardInShortViewportOnFirstOpen: StoryObj<SingleComboboxType> = {
+  ...createShortViewportParameters(340),
+  render: renderOnFirstOpen('100px'),
+  play: createPlayOnFirstOpen('up'),
+}
+
+// 上下どちらにも実際の高さ分の空きがなく縮めて表示した状態から、入力して候補を減らした場合に、
+// トリガーとの間に隙間を空けずに上側に表示されることを確認する
+export const VRTFilterAfterShrinkOnFirstOpen: StoryObj<SingleComboboxType> = {
+  ...createShortViewportParameters(280),
+  render: renderOnFirstOpen('100px'),
+  play: createPlayOnFirstOpen('up', 'option 1'),
 }
