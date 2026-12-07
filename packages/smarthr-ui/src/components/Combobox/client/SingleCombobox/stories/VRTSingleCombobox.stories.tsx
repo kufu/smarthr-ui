@@ -1,4 +1,4 @@
-import { userEvent, within } from 'storybook/test'
+import { expect, userEvent, within } from 'storybook/test'
 
 import { Cluster, Stack } from '../../../../Layout'
 import { SingleCombobox } from '../SingleCombobox'
@@ -214,4 +214,68 @@ export const VRTNoResult: StoryObj<SingleComboboxType> = {
     </div>
   ),
   play: playNoResult,
+}
+
+const firstOpenItems = [
+  defaultItems['option 1'],
+  defaultItems['option 2'],
+  defaultItems['option 4'],
+]
+
+const createPlayOnFirstOpen =
+  (direction: 'up' | 'down') =>
+  async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement)
+    const textbox = await canvas.findByRole('combobox')
+
+    await userEvent.click(textbox)
+
+    const body = canvasElement.ownerDocument.body
+    const listbox = await within(body).findByRole('listbox')
+    const helpMessage = await within(body).findByText(
+      '入力でフィルタリングできます。選択肢が見つからない場合は、管理者に問い合わせてください。',
+    )
+    await userEvent.click(helpMessage) // カーソルの点滅によるVRTのフレーキーを避けるためにフォーカスを移動する
+
+    const triggerRect = textbox.closest('[role="group"]')!.getBoundingClientRect()
+    const listboxRect = listbox.getBoundingClientRect()
+    // リストボックスはトリガーと2px重なるように配置される
+    const gap =
+      direction === 'up'
+        ? triggerRect.top - listboxRect.bottom
+        : listboxRect.top - triggerRect.bottom
+
+    await expect(Math.round(gap)).toBe(-2)
+  }
+
+const renderOnFirstOpen =
+  (bottomSpace: string): StoryObj<SingleComboboxType>['render'] =>
+  (args) => (
+    <div
+      className="shr-box-border shr-flex shr-h-screen shr-items-end"
+      style={{ paddingBottom: bottomSpace }}
+    >
+      <SingleCombobox
+        {...args}
+        name="firstOpen"
+        selectedItem={null}
+        width="25rem"
+        items={firstOpenItems}
+        dropdownHelpMessage="入力でフィルタリングできます。選択肢が見つからない場合は、管理者に問い合わせてください。"
+      />
+    </div>
+  )
+
+// 下の空きがリストボックスのmax-heightより小さく、実際の高さより小さい場合に、
+// 初回に開いたときもトリガーとの間に隙間を空けずに上側に表示されることを確認する
+export const VRTOpenUpwardOnFirstOpen: StoryObj<SingleComboboxType> = {
+  render: renderOnFirstOpen('100px'),
+  play: createPlayOnFirstOpen('up'),
+}
+
+// 下の空きがリストボックスのmax-heightより小さく、実際の高さより大きい場合に、
+// 初回に開いたときも下側に表示されることを確認する
+export const VRTOpenDownwardOnFirstOpen: StoryObj<SingleComboboxType> = {
+  render: renderOnFirstOpen('220px'),
+  play: createPlayOnFirstOpen('down'),
 }
