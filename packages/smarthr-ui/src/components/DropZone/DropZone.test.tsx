@@ -258,6 +258,94 @@ describe('DropZone', () => {
         expect.objectContaining({ length: 1 }),
       )
     })
+
+    it('ドラッグ&ドロップで accept に一致する MIME タイプ完全一致(image/png)のファイルのみ onSelectFiles に渡される', () => {
+      const onSelectFiles = vi.fn()
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <DropZone name="test_file" accept="image/png" onSelectFiles={onSelectFiles}>
+            ファイルをドロップ
+          </DropZone>
+        </IntlProvider>,
+      )
+
+      const dropZone = container.querySelector('.smarthr-ui-DropZone')
+      if (!dropZone) throw new Error('DropZone not found')
+
+      const pngFile = new File(['content'], 'test.png', { type: 'image/png' })
+      const jpegFile = new File(['content'], 'test.jpg', { type: 'image/jpeg' })
+      const dataTransfer = {
+        files: createFileList([pngFile, jpegFile]),
+        types: ['Files'],
+      }
+
+      fireEvent.drop(dropZone, { dataTransfer })
+
+      expect(onSelectFiles).toHaveBeenCalledTimes(1)
+      expect(onSelectFiles).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ length: 1 }),
+      )
+    })
+
+    it('accept・ファイルの拡張子・MIME タイプの大文字小文字が異なっていても一致する', () => {
+      const onSelectFiles = vi.fn()
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <DropZone name="test_file" accept=".PDF,IMAGE/PNG" onSelectFiles={onSelectFiles}>
+            ファイルをドロップ
+          </DropZone>
+        </IntlProvider>,
+      )
+
+      const dropZone = container.querySelector('.smarthr-ui-DropZone')
+      if (!dropZone) throw new Error('DropZone not found')
+
+      const pdfFile = new File(['content'], 'test.PDF', { type: 'application/pdf' })
+      const pngFile = new File(['content'], 'test.png', { type: 'image/png' })
+      const dataTransfer = {
+        files: createFileList([pdfFile, pngFile]),
+        types: ['Files'],
+      }
+
+      fireEvent.drop(dropZone, { dataTransfer })
+
+      expect(onSelectFiles).toHaveBeenCalledTimes(1)
+      expect(onSelectFiles).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ length: 2 }),
+      )
+    })
+
+    it('カンマ区切りで複数パターンを指定した場合、いずれかに一致するファイルが onSelectFiles に渡される', () => {
+      const onSelectFiles = vi.fn()
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <DropZone name="test_file" accept=".pdf,image/*" onSelectFiles={onSelectFiles}>
+            ファイルをドロップ
+          </DropZone>
+        </IntlProvider>,
+      )
+
+      const dropZone = container.querySelector('.smarthr-ui-DropZone')
+      if (!dropZone) throw new Error('DropZone not found')
+
+      const pdfFile = new File(['content'], 'test.pdf', { type: 'application/pdf' })
+      const imageFile = new File(['content'], 'test.png', { type: 'image/png' })
+      const textFile = new File(['content'], 'test.txt', { type: 'text/plain' })
+      const dataTransfer = {
+        files: createFileList([pdfFile, imageFile, textFile]),
+        types: ['Files'],
+      }
+
+      fireEvent.drop(dropZone, { dataTransfer })
+
+      expect(onSelectFiles).toHaveBeenCalledTimes(1)
+      expect(onSelectFiles).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ length: 2 }),
+      )
+    })
   })
 
   describe('multiple={{ appendable: true }} の場合', () => {
@@ -374,6 +462,37 @@ describe('DropZone', () => {
 
       expect(onSelectFiles).toHaveBeenCalledTimes(1)
       expect(onSelectFiles).toHaveBeenCalledWith(expect.anything(), [existingFile, newFile])
+    })
+
+    it('ドロップしたファイルのうち accept に一致しないものは、選択済みのファイルと結合されずに onSelectFiles に渡される', () => {
+      const onSelectFiles = vi.fn()
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <DropZone
+            name="test_file"
+            accept=".pdf"
+            multiple={{ appendable: true }}
+            files={[existingFile]}
+            onSelectFiles={onSelectFiles}
+          >
+            ファイルをドロップ
+          </DropZone>
+        </IntlProvider>,
+      )
+
+      const dropZone = container.querySelector('.smarthr-ui-DropZone')
+      if (!dropZone) throw new Error('DropZone not found')
+
+      const invalidFile = new File(['content'], 'test.msg', {
+        type: 'application/vnd.ms-outlook',
+      })
+
+      fireEvent.drop(dropZone, {
+        dataTransfer: { files: createFileList([invalidFile]), types: ['Files'] },
+      })
+
+      expect(onSelectFiles).toHaveBeenCalledTimes(1)
+      expect(onSelectFiles).toHaveBeenCalledWith(expect.anything(), [existingFile])
     })
   })
 })

@@ -49,7 +49,7 @@ type Props = ExtendElementPropsWithoutRef<
     /**
      * 許可するファイル型を表す1つ以上の固有ファイル型指定子
      * （カンマ区切りで拡張子・MIMEタイプ・MIMEタイプの大分類を指定する input[accept] と同じ構文。
-     * ドラッグ&ドロップで追加したファイルにも適用されます）
+     * 大文字・小文字は区別しません。ドラッグ&ドロップで追加したファイルにも適用されます）
      */
     accept?: string
     /** 複数ファイルを選択できるかどうか */
@@ -72,13 +72,19 @@ const overrideEventDefault = (e: DragEvent<HTMLElement>) => {
 }
 
 const matchesAcceptPattern = (file: File, pattern: string) => {
-  if (pattern.startsWith('.')) {
-    return file.name.toLowerCase().endsWith(pattern.toLowerCase())
+  // HINT: accept属性の値はHTML仕様上case-insensitiveに扱うべきもの
+  const lowerPattern = pattern.toLowerCase()
+
+  if (lowerPattern.startsWith('.')) {
+    return file.name.toLowerCase().endsWith(lowerPattern)
   }
-  if (pattern.endsWith('/*')) {
-    return file.type.startsWith(pattern.slice(0, -1))
+
+  const fileType = file.type.toLowerCase()
+
+  if (lowerPattern.endsWith('/*')) {
+    return fileType.startsWith(lowerPattern.slice(0, -1))
   }
-  return file.type === pattern
+  return fileType === lowerPattern
 }
 
 // HINT: input[accept]はファイル選択ダイアログのフィルタとしてのみ機能し、ドラッグ&ドロップには
