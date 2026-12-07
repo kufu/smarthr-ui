@@ -1,5 +1,6 @@
 'use client'
 
+import attrAccept from 'attr-accept'
 import {
   type ChangeEvent,
   type DragEvent,
@@ -71,38 +72,17 @@ const overrideEventDefault = (e: DragEvent<HTMLElement>) => {
   e.stopPropagation()
 }
 
-const matchesAcceptPattern = (file: File, pattern: string) => {
-  // HINT: accept属性の値はHTML仕様上case-insensitiveに扱うべきもの
-  const lowerPattern = pattern.toLowerCase()
-
-  if (lowerPattern.startsWith('.')) {
-    return file.name.toLowerCase().endsWith(lowerPattern)
-  }
-
-  const fileType = file.type.toLowerCase()
-
-  if (lowerPattern.endsWith('/*')) {
-    return fileType.startsWith(lowerPattern.slice(0, -1))
-  }
-  return fileType === lowerPattern
-}
-
 // HINT: input[accept]はファイル選択ダイアログのフィルタとしてのみ機能し、ドラッグ&ドロップには
 // ブラウザが適用しないため、同じ構文(カンマ区切りの拡張子/MIMEタイプ/MIMEタイプの大分類)を
-// ここで解釈してドロップされたファイルにも同等のフィルタをかける
+// attr-acceptで解釈してドロップされたファイルにも同等のフィルタをかける
 const filterFilesByAccept = (files: FileList, accept: string | undefined): FileList => {
-  const patterns = (accept ?? '')
-    .split(',')
-    .map((pattern) => pattern.trim())
-    .filter(Boolean)
-
-  if (patterns.length === 0) {
+  if (!accept) {
     return files
   }
 
   const buff = new DataTransfer()
   Array.from(files)
-    .filter((file) => patterns.some((pattern) => matchesAcceptPattern(file, pattern)))
+    .filter((file) => attrAccept(file, accept))
     .forEach((file) => buff.items.add(file))
 
   return buff.files
