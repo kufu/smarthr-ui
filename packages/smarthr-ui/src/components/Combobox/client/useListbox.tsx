@@ -186,10 +186,15 @@ export const useListbox = <T,>({
         const safeAreaInsets = latest.getSafeAreaInsets()
         const bottomSpace = window.innerHeight - safeAreaInsets.bottom - rect.bottom
         const topSpace = rect.top - safeAreaInsets.top
+        // HINT: 前回縮めて表示した高さがstyleに残っていると、scrollHeightがその高さ未満にならず本来の高さを測れない。
+        // 測るあいだだけ指定を外し、描画上の高さはReactが次のレンダリングで反映するまで元の値に戻しておく
+        const prevHeight = listBox.style.height
+        listBox.style.height = ''
         const listBoxHeight = Math.min(
           listBox.scrollHeight,
           parseInt(getComputedStyle(listBox).maxHeight, 10),
         )
+        listBox.style.height = prevHeight
         const offset = 2
 
         let top = 0
