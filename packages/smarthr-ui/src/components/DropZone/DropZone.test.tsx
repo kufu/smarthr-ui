@@ -494,5 +494,37 @@ describe('DropZone', () => {
       expect(onSelectFiles).toHaveBeenCalledTimes(1)
       expect(onSelectFiles).toHaveBeenCalledWith(expect.anything(), [existingFile])
     })
+
+    it('ドロップした複数ファイルのうち accept に一致するものだけが、選択済みのファイルと結合されて onSelectFiles に渡される', () => {
+      const onSelectFiles = vi.fn()
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <DropZone
+            name="test_file"
+            accept=".pdf"
+            multiple={{ appendable: true }}
+            files={[existingFile]}
+            onSelectFiles={onSelectFiles}
+          >
+            ファイルをドロップ
+          </DropZone>
+        </IntlProvider>,
+      )
+
+      const dropZone = container.querySelector('.smarthr-ui-DropZone')
+      if (!dropZone) throw new Error('DropZone not found')
+
+      const validFile = new File(['content'], 'test.pdf', { type: 'application/pdf' })
+      const invalidFile = new File(['content'], 'test.msg', {
+        type: 'application/vnd.ms-outlook',
+      })
+
+      fireEvent.drop(dropZone, {
+        dataTransfer: { files: createFileList([validFile, invalidFile]), types: ['Files'] },
+      })
+
+      expect(onSelectFiles).toHaveBeenCalledTimes(1)
+      expect(onSelectFiles).toHaveBeenCalledWith(expect.anything(), [existingFile, validFile])
+    })
   })
 })
