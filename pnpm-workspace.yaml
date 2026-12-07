@@ -24,7 +24,7 @@ overrides:
   # braceExpandMax未適用)の脆弱性修正。sucrase>globと同様パス指定にし、minimatch@3系には影響しない
   '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.6'
   # GHSA-ghv9-86vm-4v8m: cross-spawn@<7.1.0のWindows上でのコマンドインジェクション脆弱性修正
-  'cross-spawn@>=7.0.0 <7.1.0': '>=7.1.0'
+  'cross-spawn@>=7.0.0 <7.1.0': '>=7.1.2'
 auditConfig:
   ignoreGhsas:
     # HINT: braces@<=3.0.3 のスタック枯渇によるDoS。修正版が未リリースで、tailwindcss@3 系の最新版(3.4.19)も
