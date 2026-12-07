@@ -218,12 +218,19 @@ export const Tooltip: FC<Props> = ({
     [tabIndex, isLabel, messageId],
   )
 
-  // TODO: ariaDescribedbyTarget==='inner'かつchildrenが非focusableの場合、
-  // inner span(children直下のラッパー)側にaria-describedbyを設定するロジックが無く、
-  // メッセージとの関連付けが失われる。今回のリファクタリング以前から存在する既存の課題であり、
-  // 別途対応する
-  const ariaDescribedby =
-    isLabel || isFocusableChild || ariaDescribedbyTarget === 'inner' ? undefined : messageId
+  let ariaDescribedby: string | undefined = undefined
+  let innerAriaDescribedby: string | undefined = undefined
+
+  // HINT: childrenがfocusableな場合はlayoutEffectRef内でchildren自体に直接設定するため対象外。
+  // ariaDescribedbyTarget==='inner'の場合はinner側(innerAriaDescribedby)で担うため、
+  // wrapper側(ariaDescribedby)の設定対象外にする
+  if (!isLabel && !isFocusableChild) {
+    if (ariaDescribedbyTarget === 'inner') {
+      innerAriaDescribedby = messageId
+    } else {
+      ariaDescribedby = messageId
+    }
+  }
 
   return (
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
@@ -252,7 +259,11 @@ export const Tooltip: FC<Props> = ({
         isIcon={isIcon}
         message={message}
       />
-      <span ref={layoutEffectRef} className="smarthr-ui-Tooltip-content shr-contents">
+      <span
+        ref={layoutEffectRef}
+        className="smarthr-ui-Tooltip-content shr-contents"
+        aria-describedby={innerAriaDescribedby}
+      >
         {children}
       </span>
     </span>
