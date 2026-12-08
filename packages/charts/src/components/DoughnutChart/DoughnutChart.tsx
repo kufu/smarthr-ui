@@ -15,7 +15,7 @@ import { doughnutSegmentDividerPlugin } from '../../plugins'
 import { DoughnutCenterContent, useChartAreaTracker } from '../DoughnutCenterContent'
 import { TableView } from '../internal/TableView/TableView'
 
-import type { ChartViewType } from '../../helper'
+import type { ChartViewType, SingleToneLevel } from '../../helper'
 import type { Chart, ChartData, ChartDataset, ChartOptions, Plugin } from 'chart.js'
 
 // Chart.jsのコンポーネントをモジュールレベルで登録
@@ -34,6 +34,19 @@ const VIEW_OPTIONS = [
   },
 ]
 
+/**
+ * 濃淡の範囲。第一系列を from、最終系列を to の濃さにして、間を均等に配分する。
+ * from > to にすれば第一系列を濃くでき、範囲を狭めれば濃淡差を抑えられる。
+ * 範囲の段数より系列が多いと色が重複するので、そのときは柄で見分ける。
+ * 系列が1つのときは from と to の濃い側を使う。系列数が変わっても強調される系列の
+ * 色が変わらないようにするためで、1系列のときの色を確定させたい場合は
+ * from と to を同じ値にする
+ */
+export type SingleToneRange = {
+  from: SingleToneLevel
+  to: SingleToneLevel
+}
+
 type Props = {
   // 色などはpropsで渡せないようにする
   data: ChartData<'doughnut'>
@@ -49,6 +62,11 @@ type Props = {
    * ドーナツグラフの柄を無効化するか
    */
   disablePatterns?: boolean
+  /**
+   * 指定すると、系列の色をカテゴリ配色ではなく同系色の濃淡
+   * （SINGLE_CHART_COLORS）にする。値は濃淡の範囲
+   */
+  singleTone?: SingleToneRange
 }
 
 export const DoughnutChart: React.FC<Props> = ({
@@ -61,15 +79,27 @@ export const DoughnutChart: React.FC<Props> = ({
   disablePatterns,
   onChangeView,
   defaultView = 'chart',
+  singleTone,
 }) => {
   const [view, setView] = useState<ChartViewType>(defaultView)
   const chartId = useId()
   const chartRef = useRef<Chart<'doughnut'>>(null)
   const segmentCount = data.labels?.length ?? data.datasets[0]?.data.length ?? 0
+
+  const hasSingleTone = Boolean(singleTone)
+  const singleToneFrom = singleTone?.from
+  const singleToneTo = singleTone?.to
   const chartColors = useMemo(
-    () => getChartColors<'doughnut'>(segmentCount, { disablePatterns }),
-    [segmentCount, disablePatterns],
+    () =>
+      getChartColors<'doughnut'>(segmentCount, {
+        disablePatterns,
+        singleTone: hasSingleTone,
+        toneFrom: singleToneFrom,
+        toneTo: singleToneTo,
+      }),
+    [segmentCount, disablePatterns, hasSingleTone, singleToneFrom, singleToneTo],
   )
+
   const { chartArea, chartAreaPlugin } = useChartAreaTracker()
 
   const ariaLabel = useMemo(() => {

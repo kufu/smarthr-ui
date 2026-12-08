@@ -37,6 +37,7 @@ export const Playground: Story = {
     thickness: { control: 'radio', options: ['S', 'M', 'L'] },
     options: { control: 'object' },
     disablePatterns: { control: 'boolean' },
+    singleTone: { control: 'object' },
   },
 }
 
@@ -76,6 +77,15 @@ export const WithCenterContent: Story = {
         </Text>
       </>
     ),
+  },
+}
+
+export const SingleTone: Story = {
+  name: 'singleTone',
+  args: {
+    data: doughnutSmall,
+    disablePatterns: true,
+    singleTone: { from: 0, to: 5 },
   },
 }
 
