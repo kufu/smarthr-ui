@@ -16,6 +16,22 @@ type Props = ExtendElementPropsWithRef<
     dateLabel?: string
     /** 時刻のフォーマット */
     timeFormat?: 'HH:mm:ss' | 'HH:mm' | 'none'
+    /**
+     * 日付・時刻の表示に使うタイムゾーン（IANA タイムゾーン名。例: `"Asia/Tokyo"`, `"UTC"`）。
+     * 指定しない場合は実行環境のタイムゾーンで表示する。
+     *
+     * サーバーサイドレンダリングとブラウザでタイムゾーンが異なる環境（例: サーバーが UTC で
+     * 動いている場合）では、指定しないとサーバーが出力した HTML とブラウザでの表示が食い違い、
+     * ハイドレーションエラーの原因にもなる。表示するタイムゾーンをプロダクト側で固定したい場合は
+     * このプロパティを指定する。
+     *
+     * ⚠️ `datetime` にタイムゾーン情報を含まない日時文字列（例: `"2024-06-15T03:30:45"`）を
+     * 渡した場合、その文字列自体が実行環境のタイムゾーンで解釈されるため、`timeZone` を指定しても
+     * 環境に依らない表示にはならない。環境に依らない表示を保証するには、`datetime` に
+     * タイムゾーン情報を含む文字列（例: 末尾が `Z` または `+09:00` などの ISO 8601 文字列）か
+     * `Date` オブジェクトを渡すこと
+     */
+    timeZone?: string
     /** 日付のサフィックス領域 */
     dateSuffixArea?: ReactNode
     /** サイドアクション領域 */
@@ -25,6 +41,35 @@ type Props = ExtendElementPropsWithRef<
   },
   { omit: 'aria-current' }
 >
+
+// HINT: dayjsのformatは実行環境のタイムゾーンに固定され、timeZoneを指定できない。
+// Intl.DateTimeFormatはtimeZoneを指定でき、ロケールに関わらずformatToPartsで各要素を
+// 個別に取り出せるため、これを使ってYYYY/MM/DD・HH:mm(:ss)の決め打ちの並びを組み立てる
+const getDateTimeParts = (date: Date, timeZone: string | undefined) => {
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    // HINT: hourCycleを明示しないと、timeZone指定時に深夜0時が"24"になる実装がある
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  })
+  const parts = formatter.formatToParts(date)
+  const getPart = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? ''
+
+  return {
+    year: getPart('year'),
+    month: getPart('month'),
+    day: getPart('day'),
+    hour: getPart('hour'),
+    minute: getPart('minute'),
+    second: getPart('second'),
+  }
+}
 
 const classNameGenerator = tv({
   slots: {
@@ -61,6 +106,7 @@ export const TimelineItem: FC<Props> = ({
   datetime,
   dateLabel,
   timeFormat = 'HH:mm',
+  timeZone,
   dateSuffixArea,
   sideActionArea,
   children,
@@ -79,12 +125,16 @@ export const TimelineItem: FC<Props> = ({
 
   const { date, time, isoString } = useMemo(() => {
     const d = dayjs(datetime)
+    const { year, month, day, hour, minute, second } = getDateTimeParts(d.toDate(), timeZone)
+
     return {
-      date: d.format('YYYY/MM/DD'),
-      time: timeFormat !== 'none' && d.format(timeFormat),
+      date: `${year}/${month}/${day}`,
+      time:
+        timeFormat !== 'none' &&
+        (timeFormat === 'HH:mm:ss' ? `${hour}:${minute}:${second}` : `${hour}:${minute}`),
       isoString: d.toISOString(),
     }
-  }, [datetime, timeFormat])
+  }, [datetime, timeFormat, timeZone])
 
   const id = useId()
   const timeContent = (

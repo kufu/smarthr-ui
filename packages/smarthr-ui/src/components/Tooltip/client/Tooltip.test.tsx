@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 
 import { Button } from '../../Button'
 import { FaPencilIcon } from '../../Icon'
@@ -32,6 +33,102 @@ describe('Tooltip', () => {
       )
       const wrapper = screen.getByRole('button', { name: 'ボタン' }).closest('.smarthr-ui-Tooltip')!
       expect(wrapper).toHaveAttribute('tabindex', '-1')
+    })
+
+    describe('children が動的に変わる場合(MutationObserverによる再計算)', () => {
+      const DynamicChildren = ({ focusable }: { focusable: boolean }) => {
+        const [isFocusable, setIsFocusable] = useState(focusable)
+
+        return (
+          <>
+            <button type="button" onClick={() => setIsFocusable((prev) => !prev)}>
+              切り替え
+            </button>
+            <Tooltip message="説明テキスト">
+              {isFocusable ? <Button>対象</Button> : <span>対象</span>}
+            </Tooltip>
+          </>
+        )
+      }
+
+      it('非focusableからfocusableな要素に差し替わると、tabIndexがchildren側に移り、children が accessible description を持つ', async () => {
+        render(<DynamicChildren focusable={false} />)
+
+        const wrapperBefore = screen.getByText('対象').closest('.smarthr-ui-Tooltip')!
+
+        expect(wrapperBefore).toHaveAttribute('tabindex', '0')
+
+        await act(async () => {
+          fireEvent.click(screen.getByRole('button', { name: '切り替え' }))
+        })
+
+        const wrapperAfter = screen
+          .getByRole('button', { name: '対象' })
+          .closest('.smarthr-ui-Tooltip')!
+
+        expect(wrapperAfter).not.toHaveAttribute('tabindex')
+        expect(
+          screen.getByRole('button', { name: '対象', description: '説明テキスト' }),
+        ).toBeInTheDocument()
+      })
+
+      it('focusableから非focusableな要素に差し替わると、tabIndexがwrapper側に戻り、以前設定したaria-describedbyが残らない', async () => {
+        render(<DynamicChildren focusable={true} />)
+
+        const buttonBefore = screen.getByRole('button', { name: '対象' })
+
+        expect(buttonBefore).toHaveAttribute('aria-describedby')
+
+        await act(async () => {
+          fireEvent.click(screen.getByRole('button', { name: '切り替え' }))
+        })
+
+        const wrapperAfter = screen.getByText('対象').closest('.smarthr-ui-Tooltip')!
+
+        expect(wrapperAfter).toHaveAttribute('tabindex', '0')
+        expect(wrapperAfter).toHaveAttribute('aria-describedby')
+        // 以前focusableだった要素(今はDOMから消えているが、念のため残留が無いことを確認)
+        expect(buttonBefore).not.toHaveAttribute('aria-describedby')
+      })
+
+      it('ネイティブのdisabled属性を持つ要素は非focusable、disabledが外れるとfocusableとして扱われる', async () => {
+        const NativeDisabledButton = () => {
+          const [disabled, setDisabled] = useState(true)
+
+          return (
+            <>
+              <button type="button" onClick={() => setDisabled((prev) => !prev)}>
+                切り替え
+              </button>
+              <Tooltip message="説明テキスト">
+                <button type="button" disabled={disabled}>
+                  対象
+                </button>
+              </Tooltip>
+            </>
+          )
+        }
+
+        render(<NativeDisabledButton />)
+
+        const wrapperBefore = screen.getByText('対象').closest('.smarthr-ui-Tooltip')!
+
+        expect(wrapperBefore).toHaveAttribute('tabindex', '0')
+        expect(screen.getByText('対象')).not.toHaveAttribute('aria-describedby')
+
+        await act(async () => {
+          fireEvent.click(screen.getByRole('button', { name: '切り替え' }))
+        })
+
+        const wrapperAfter = screen
+          .getByRole('button', { name: '対象' })
+          .closest('.smarthr-ui-Tooltip')!
+
+        expect(wrapperAfter).not.toHaveAttribute('tabindex')
+        expect(
+          screen.getByRole('button', { name: '対象', description: '説明テキスト' }),
+        ).toBeInTheDocument()
+      })
     })
   })
 
