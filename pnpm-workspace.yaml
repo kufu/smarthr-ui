@@ -22,7 +22,7 @@ overrides:
   'happy-dom>ws': '>=8.23.1'
   # GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c: glob@13.0.6(AbortSignal bypass、ignore patternsの
   # braceExpandMax未適用)の脆弱性修正。sucrase>globと同様パス指定にし、minimatch@3系には影響しない
-  '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.6'
+  '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.7'
   # GHSA-ghv9-86vm-4v8m, GHSA-w3gc-668g-rf8f: cross-spawn@<7.1.1のWindows上での
   # コマンドインジェクション脆弱性修正。cross-spawn@8はESM化されdefault exportが
   # 廃止されており、CJSでrequireするnpm-run-all2が壊れるため8系は除外する
