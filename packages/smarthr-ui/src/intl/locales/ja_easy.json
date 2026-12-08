@@ -72,7 +72,7 @@
   "smarthr-ui/Loader/alt": "処理している",
   "smarthr-ui/MessageDialog/closeButtonLabel": "閉じる",
   "smarthr-ui/DraggableArea/closeButtonIconAlt": "閉じる",
-  "smarthr-ui/DraggableArea/handlerAriaLabel": "ダイアログの　場所",
+  "smarthr-ui/DraggableArea/handlerAriaLabel": "エリアの　場所",
   "smarthr-ui/DraggableArea/handlerAriaRoleDescription": "押したまま　うごかせます",
   "smarthr-ui/DraggableArea/handlerDescription": "やじるしキーで　上・下・左・右に　うごかせます",
   "smarthr-ui/DraggableArea/handlerLiveRegionText": "上から{top}px、左から{left}px",

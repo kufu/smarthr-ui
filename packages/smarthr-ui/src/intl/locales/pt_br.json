@@ -72,7 +72,7 @@
   "smarthr-ui/Loader/alt": "Processando",
   "smarthr-ui/MessageDialog/closeButtonLabel": "Fechar",
   "smarthr-ui/DraggableArea/closeButtonIconAlt": "Fechar",
-  "smarthr-ui/DraggableArea/handlerAriaLabel": "Posição do diálogo",
+  "smarthr-ui/DraggableArea/handlerAriaLabel": "Posição da área",
   "smarthr-ui/DraggableArea/handlerAriaRoleDescription": "Possível arrastar",
   "smarthr-ui/DraggableArea/handlerDescription": "Possível mover na horizontal e na vertical pressionando as teclas de seta",
   "smarthr-ui/DraggableArea/handlerLiveRegionText": "{top} px da parte de cima, {left} px da parte de baixo",

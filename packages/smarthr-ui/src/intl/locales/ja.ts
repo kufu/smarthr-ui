@@ -74,7 +74,7 @@ export const locale = {
   'smarthr-ui/Loader/alt': '処理中',
   'smarthr-ui/MessageDialog/closeButtonLabel': '閉じる',
   'smarthr-ui/DraggableArea/closeButtonIconAlt': '閉じる',
-  'smarthr-ui/DraggableArea/handlerAriaLabel': 'ダイアログの位置',
+  'smarthr-ui/DraggableArea/handlerAriaLabel': 'エリアの位置',
   'smarthr-ui/DraggableArea/handlerAriaRoleDescription': 'ドラッグ可能',
   'smarthr-ui/DraggableArea/handlerDescription': '矢印キーを押して上下左右に移動できます',
   'smarthr-ui/DraggableArea/handlerLiveRegionText': '上から{top}px、左から{left}px',

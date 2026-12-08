@@ -72,7 +72,7 @@
   "smarthr-ui/Loader/alt": "처리중",
   "smarthr-ui/MessageDialog/closeButtonLabel": "닫기",
   "smarthr-ui/DraggableArea/closeButtonIconAlt": "닫기",
-  "smarthr-ui/DraggableArea/handlerAriaLabel": "다이얼로그의 위치",
+  "smarthr-ui/DraggableArea/handlerAriaLabel": "영역의 위치",
   "smarthr-ui/DraggableArea/handlerAriaRoleDescription": "드래그 가능",
   "smarthr-ui/DraggableArea/handlerDescription": "화살표 키를 눌러 상하좌우로 이동할 수 있습니다",
   "smarthr-ui/DraggableArea/handlerLiveRegionText": "위에서 {top}px, 왼쪽에서{left}px",

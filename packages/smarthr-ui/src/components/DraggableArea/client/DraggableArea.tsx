@@ -3,6 +3,7 @@
 import {
   type FC,
   type MouseEvent,
+  type PropsWithChildren,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type SetStateAction,
@@ -13,6 +14,7 @@ import {
   useState,
 } from 'react'
 import Draggable from 'react-draggable'
+import { CSSTransition } from 'react-transition-group'
 import { tv } from 'tailwind-variants'
 
 import { useAnimationFrame } from '../../../hooks/client/useAnimationFrame'
@@ -22,7 +24,7 @@ import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
 import { useSafeAreaInsets } from '../../../hooks/client/useSafeAreaInsets'
 import { useLatest } from '../../../hooks/useLatest'
 import { Localizer, useIntl } from '../../../intl'
-import { backgroundColor, dialogSize, paddingBlock, paddingInline } from '../../../tailwind'
+import { backgroundColor, paddingBlock, paddingInline } from '../../../tailwind'
 import { Button } from '../../Button'
 import { Heading } from '../../Heading'
 import { FaGripIcon, FaXmarkIcon } from '../../Icon'
@@ -30,8 +32,8 @@ import { LiveRegion } from '../../LiveRegion'
 import { Panel } from '../../Panel'
 import { SafeBrowserTranslation } from '../../SafeBrowserTranslation'
 import { Scroller } from '../../Scroller'
+import { Section } from '../../SectioningContent'
 
-import { Overlap } from './Overlap'
 import { Portal } from './Portal'
 
 import type { ExtendElementPropsWithRef, Gap } from '../../../types'
@@ -132,13 +134,13 @@ const classNameGenerator = tv({
   },
   variants: {
     size: {
-      XS: { wrapper: dialogSize.XS },
-      S: { wrapper: dialogSize.S },
-      M: { wrapper: dialogSize.M },
-      L: { wrapper: dialogSize.L },
-      XL: { wrapper: dialogSize.XL },
-      XXL: { wrapper: dialogSize.XXL },
-      FULL: { wrapper: dialogSize.FULL },
+      XS: { wrapper: 'shr-w-col3' },
+      S: { wrapper: 'shr-w-col4' },
+      M: { wrapper: 'shr-w-col5' },
+      L: { wrapper: 'shr-w-col6' },
+      XL: { wrapper: 'shr-w-col7' },
+      XXL: { wrapper: 'shr-w-col8' },
+      FULL: { wrapper: 'shr-w-full' },
     } satisfies Record<NonNullable<Props['size']>, { wrapper: string }>,
     resizable: {
       // HINT: overflowはPanelのoverflow="auto" propで常時指定済みのため、ここではresize属性のみ指定する
@@ -189,6 +191,48 @@ const Body: FC<
     <Scroller {...rest} className={actualClassName}>
       {children}
     </Scroller>
+  )
+}
+
+const overlapClassNameGenerator = tv({
+  base: [
+    'shr-fixed shr-z-overlap-base',
+    '[&.shr-draggable-area-transition-enter]:shr-opacity-0',
+    '[&.shr-draggable-area-transition-enter-active]:shr-transition-opacity',
+    '[&.shr-draggable-area-transition-enter-active]:shr-duration-300',
+    '[&.shr-draggable-area-transition-enter-active]:shr-ease-in-out',
+    // enter と enter-active は同時に付与されるので、enter-active を強める
+    '[&&.shr-draggable-area-transition-enter-active]:shr-opacity-100',
+    '[&.shr-draggable-area-transition-exit]:shr-opacity-100',
+    '[&.shr-draggable-area-transition-exit-active]:shr-transition-opacity',
+    '[&.shr-draggable-area-transition-exit-active]:shr-duration-300',
+    '[&.shr-draggable-area-transition-exit-active]:shr-ease-in-out',
+    // exit と exit-active は同時に付与されるので、exit-active を強める
+    '[&&.shr-draggable-area-transition-exit-active]:shr-opacity-0',
+  ],
+})
+
+const OVERLAP_CLASS_NAME = overlapClassNameGenerator()
+
+const Overlap: FC<PropsWithChildren<{ isOpen: boolean }>> = ({ isOpen, children }) => {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const childrenBuffer = useMemo(() => children, [isOpen])
+
+  const nodeRef = useRef<HTMLElement>(null)
+
+  return (
+    <CSSTransition
+      nodeRef={nodeRef}
+      in={isOpen}
+      timeout={300}
+      unmountOnExit
+      classNames="shr-draggable-area-transition"
+    >
+      {/* eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content -- Headingはchildren(DraggableArea本体のJSX)に含まれる */}
+      <Section ref={nodeRef} className={OVERLAP_CLASS_NAME}>
+        {isOpen ? children : childrenBuffer}
+      </Section>
+    </CSSTransition>
   )
 }
 
@@ -600,7 +644,7 @@ const Handler = memo<{
         type="button"
         aria-label={localize({
           id: 'smarthr-ui/DraggableArea/handlerAriaLabel',
-          defaultText: 'ダイアログの位置',
+          defaultText: 'エリアの位置',
         })}
         aria-roledescription={localize({
           id: 'smarthr-ui/DraggableArea/handlerAriaRoleDescription',

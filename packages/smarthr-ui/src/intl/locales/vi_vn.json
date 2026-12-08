@@ -72,7 +72,7 @@
   "smarthr-ui/Loader/alt": "Đang xử lý",
   "smarthr-ui/MessageDialog/closeButtonLabel": "Đóng",
   "smarthr-ui/DraggableArea/closeButtonIconAlt": "Đóng",
-  "smarthr-ui/DraggableArea/handlerAriaLabel": "Vị trí của hộp thoại",
+  "smarthr-ui/DraggableArea/handlerAriaLabel": "Vị trí của vùng",
   "smarthr-ui/DraggableArea/handlerAriaRoleDescription": "Có thể kéo",
   "smarthr-ui/DraggableArea/handlerDescription": "Có thể di chuyển lên xuống trái phải bằng phím mũi tên",
   "smarthr-ui/DraggableArea/handlerLiveRegionText": "Từ trên xuống {top}px, từ trái sang {left}px",

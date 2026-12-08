@@ -72,7 +72,7 @@
   "smarthr-ui/Loader/alt": "處理中",
   "smarthr-ui/MessageDialog/closeButtonLabel": "關閉",
   "smarthr-ui/DraggableArea/closeButtonIconAlt": "關閉",
-  "smarthr-ui/DraggableArea/handlerAriaLabel": "對話框位置",
+  "smarthr-ui/DraggableArea/handlerAriaLabel": "區域位置",
   "smarthr-ui/DraggableArea/handlerAriaRoleDescription": "可拖曳",
   "smarthr-ui/DraggableArea/handlerDescription": "可以按箭頭鍵上下左右移動",
   "smarthr-ui/DraggableArea/handlerLiveRegionText": "距離上方{top}px，距離左側{left}px",
