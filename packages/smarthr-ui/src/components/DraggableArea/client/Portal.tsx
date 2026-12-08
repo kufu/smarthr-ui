@@ -1,18 +1,13 @@
 'use client'
 
-import { type FC, useLayoutEffect, useState } from 'react'
+import { type FC, type PropsWithChildren, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-import type { ExtendElementPropsWithRef } from '../../../types'
+type Props = PropsWithChildren<{
+  parent?: HTMLElement
+}>
 
-type Props = ExtendElementPropsWithRef<
-  'div',
-  {
-    parent?: HTMLElement
-  }
->
-
-export const Portal: FC<Props> = ({ parent, children, ...rest }) => {
+export const Portal: FC<Props> = ({ parent, children }) => {
   const [isMounted, setIsMounted] = useState(false)
 
   // HINT: document.bodyへのアクセスはこのeffect内、およびisMounted=true確定後の
@@ -33,5 +28,5 @@ export const Portal: FC<Props> = ({ parent, children, ...rest }) => {
     return null
   }
 
-  return createPortal(<div {...rest}>{children}</div>, parent || document.body)
+  return createPortal(<div>{children}</div>, parent || document.body)
 }

@@ -14,6 +14,7 @@ export default {
     left: 10,
     right: 10,
     bottom: 10,
+    width: '20em',
     height: '10em',
     size: 'M',
     resizable: true,

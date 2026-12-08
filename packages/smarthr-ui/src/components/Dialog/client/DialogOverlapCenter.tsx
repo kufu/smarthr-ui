@@ -12,8 +12,7 @@ type Props = ExtendElementPropsWithoutRef<
   'div',
   {
     isOpen: boolean
-  },
-  { as: true }
+  }
 >
 
 const classNameGenerator = tv({

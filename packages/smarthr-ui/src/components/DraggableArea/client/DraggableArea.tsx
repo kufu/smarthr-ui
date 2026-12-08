@@ -31,7 +31,7 @@ import { Panel } from '../../Panel'
 import { SafeBrowserTranslation } from '../../SafeBrowserTranslation'
 import { Scroller } from '../../Scroller'
 
-import { OverlapCenter } from './OverlapCenter'
+import { Overlap } from './Overlap'
 import { Portal } from './Portal'
 
 import type { ExtendElementPropsWithRef, Gap } from '../../../types'
@@ -105,7 +105,6 @@ type Props = ExtendElementPropsWithRef<
 
 const classNameGenerator = tv({
   slots: {
-    overlap: 'shr-inset-[unset]',
     // TODO: smarthr-ui-ModelessDialog は ModelessDialog のaliasが削除されてから消す
     wrapper: [
       'smarthr-ui-DraggableArea smarthr-ui-ModelessDialog shr-fixed shr-flex shr-flex-col',
@@ -123,7 +122,7 @@ const classNameGenerator = tv({
       'has-[.smarthr-ui-DraggableArea-handle:focus-visible]:shr-duration-100',
       'has-[.smarthr-ui-DraggableArea-handle:focus-visible]:shr-ease-in-out',
     ],
-    dialogHandler: [
+    handler: [
       'smarthr-ui-DraggableArea-handle smarthr-ui-ModelessDialog-handle',
       'shr-absolute shr-inset-x-0 shr-bottom-0 shr-top-[2px]',
       'shr-m-auto shr-flex shr-justify-center shr-rounded-tl-s shr-rounded-tr-s shr-border-none',
@@ -152,7 +151,8 @@ const classNameGenerator = tv({
 })
 
 const bodyClassNameGenerator = tv({
-  base: ['smarthr-ui-DraggableArea-body', 'shr-relative', 'shr-flex-auto'],
+  // TODO: smarthr-ui-Dialog-body は ModelessDialog のaliasが削除されてから消す
+  base: ['smarthr-ui-DraggableArea-body smarthr-ui-Dialog-body', 'shr-relative', 'shr-flex-auto'],
   variants: {
     paddingBlock,
     paddingInline,
@@ -219,13 +219,12 @@ export const DraggableArea: FC<Props> = ({
   const [defaultPosition, setDefaultPosition] = useState(() => ({ top, left, right, bottom }))
 
   const classNames = useMemo(() => {
-    const { overlap, wrapper, headerEl, dialogHandler } = classNameGenerator()
+    const { wrapper, headerEl, handler } = classNameGenerator()
 
     return {
-      overlap: overlap(),
       wrapper: wrapper({ className, size, resizable }),
       header: headerEl(),
-      dialogHandler: dialogHandler(),
+      handler: handler(),
     }
   }, [className, size, resizable])
 
@@ -501,7 +500,7 @@ export const DraggableArea: FC<Props> = ({
 
   return (
     <Portal parent={portalParent}>
-      <OverlapCenter as="section" isOpen={isOpen} className={classNames.overlap}>
+      <Overlap isOpen={isOpen}>
         <Draggable
           {...Draggable.defaultProps}
           nodeRef={wrapperRef}
@@ -535,11 +534,12 @@ export const DraggableArea: FC<Props> = ({
             <div tabIndex={-1} className="smarthr-ui-DraggableArea-firstFocusTarget" />
             <div className={classNames.header}>
               <Handler
-                className={classNames.dialogHandler}
+                className={classNames.handler}
                 handleArrowKeyDown={functions.handleArrowKeyDown}
                 handleArrowKeyUp={functions.handleArrowKeyUp}
               />
               <div id={labelId} className="shr-my-1 shr-me-1 shr-min-w-0">
+                {/* eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content -- Overlap内のSectionでラップされている */}
                 <Heading>{heading}</Heading>
               </div>
               <CloseButton
@@ -571,7 +571,7 @@ export const DraggableArea: FC<Props> = ({
                 // ノードを削除しようとして同じNotFoundErrorが再発するため、wrapper側に付けること)
                 <SafeBrowserTranslation key={`${liveRegionValues.top}:${liveRegionValues.left}`}>
                   <Localizer
-                    id="smarthr-ui/DraggableArea/dialogHandlerLiveRegionText"
+                    id="smarthr-ui/DraggableArea/handlerLiveRegionText"
                     defaultText="上から{top}px、左から{left}px"
                     values={liveRegionValues}
                   />
@@ -580,7 +580,7 @@ export const DraggableArea: FC<Props> = ({
             </LiveRegion>
           </Panel>
         </Draggable>
-      </OverlapCenter>
+      </Overlap>
     </Portal>
   )
 }
@@ -599,11 +599,11 @@ const Handler = memo<{
         {...rest}
         type="button"
         aria-label={localize({
-          id: 'smarthr-ui/DraggableArea/dialogHandlerAriaLabel',
+          id: 'smarthr-ui/DraggableArea/handlerAriaLabel',
           defaultText: 'ダイアログの位置',
         })}
         aria-roledescription={localize({
-          id: 'smarthr-ui/DraggableArea/dialogHandlerAriaRoleDescription',
+          id: 'smarthr-ui/DraggableArea/handlerAriaRoleDescription',
           defaultText: 'ドラッグ可能',
         })}
         aria-describedby={handlerDescriptionId}
@@ -614,7 +614,7 @@ const Handler = memo<{
       </button>
       <div id={handlerDescriptionId} className="shr-hidden">
         <Localizer
-          id="smarthr-ui/DraggableArea/dialogHandlerDescription"
+          id="smarthr-ui/DraggableArea/handlerDescription"
           defaultText="矢印キーを押して上下左右に移動できます"
         />
       </div>

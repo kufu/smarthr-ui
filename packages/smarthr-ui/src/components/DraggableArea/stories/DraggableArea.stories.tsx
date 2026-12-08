@@ -60,6 +60,13 @@ export const OnPressEscape: StoryObj<typeof DraggableArea> = {
   },
 }
 
+export const Width: StoryObj<typeof DraggableArea> = {
+  name: 'width（非推奨）',
+  args: {
+    width: '20em',
+  },
+}
+
 export const Size: StoryObj<typeof DraggableArea> = {
   name: 'size',
   args: {

@@ -1,24 +1,18 @@
 'use client'
 
-import { type FC, useMemo, useRef } from 'react'
+import { type FC, type PropsWithChildren, useMemo, useRef } from 'react'
 import { CSSTransition } from 'react-transition-group'
 import { tv } from 'tailwind-variants'
 
-import { Center } from '../../Layout'
+import { Section } from '../../SectioningContent'
 
-import type { ExtendElementPropsWithoutRef } from '../../../types'
-
-type Props = ExtendElementPropsWithoutRef<
-  'div',
-  {
-    isOpen: boolean
-  },
-  { as: true }
->
+type Props = PropsWithChildren<{
+  isOpen: boolean
+}>
 
 const classNameGenerator = tv({
   base: [
-    'shr-fixed shr-inset-0 shr-z-overlap-base',
+    'shr-fixed shr-z-overlap-base',
     '[&.shr-draggable-area-transition-enter]:shr-opacity-0',
     '[&.shr-draggable-area-transition-enter-active]:shr-transition-opacity',
     '[&.shr-draggable-area-transition-enter-active]:shr-duration-300',
@@ -34,13 +28,13 @@ const classNameGenerator = tv({
   ],
 })
 
-export const OverlapCenter: FC<Props> = ({ isOpen, className, children, ...rest }) => {
-  const actualClassName = useMemo(() => classNameGenerator({ className }), [className])
+const CLASS_NAME = classNameGenerator()
 
+export const Overlap: FC<Props> = ({ isOpen, children }) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const childrenBuffer = useMemo(() => children, [isOpen])
 
-  const nodeRef = useRef<HTMLDivElement>(null)
+  const nodeRef = useRef<HTMLElement>(null)
 
   return (
     <CSSTransition
@@ -50,9 +44,10 @@ export const OverlapCenter: FC<Props> = ({ isOpen, className, children, ...rest 
       unmountOnExit
       classNames="shr-draggable-area-transition"
     >
-      <Center {...rest} ref={nodeRef} verticalCentering className={actualClassName}>
+      {/* eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content -- Headingはchildren(DraggableArea本体)に含まれる */}
+      <Section ref={nodeRef} className={CLASS_NAME}>
         {isOpen ? children : childrenBuffer}
-      </Center>
+      </Section>
     </CSSTransition>
   )
 }
