@@ -2,20 +2,20 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { type FC, useState } from 'react'
 
-import { IntlProvider } from '../../../../intl'
-import { Button } from '../../../Button'
+import { IntlProvider } from '../../../intl'
+import { Button } from '../../Button'
 
-import { ModelessDialog } from './ModelessDialog'
+import { DraggableArea, ModelessDialog } from './DraggableArea'
 
 const NO_SAFE_AREA_INSETS = { top: 0, right: 0, bottom: 0, left: 0 }
 
 const getSafeAreaInsets = vi.hoisted(() => vi.fn(() => ({ top: 0, right: 0, bottom: 0, left: 0 })))
 
-vi.mock('../../../../hooks/client/useSafeAreaInsets', () => ({
+vi.mock('../../../hooks/client/useSafeAreaInsets', () => ({
   useSafeAreaInsets: () => getSafeAreaInsets,
 }))
 
-describe('ModelessDialog', () => {
+describe('DraggableArea', () => {
   afterEach(() => {
     vi.restoreAllMocks()
   })
@@ -24,27 +24,23 @@ describe('ModelessDialog', () => {
     const [isOpen, setIsOpen] = useState<boolean>(false)
     return (
       <IntlProvider locale="ja">
-        <Button onClick={() => setIsOpen(true)}>ModelessDialog</Button>
-        <ModelessDialog
-          isOpen={isOpen}
-          onClickClose={() => setIsOpen(false)}
-          heading="座標指定表示"
-        >
-          <p>ダイアログの中身</p>
-        </ModelessDialog>
+        <Button onClick={() => setIsOpen(true)}>DraggableArea</Button>
+        <DraggableArea isOpen={isOpen} onClickClose={() => setIsOpen(false)} heading="座標指定表示">
+          <p>エリアの中身</p>
+        </DraggableArea>
       </IntlProvider>
     )
   }
-  it('ダイアログが開閉できること', async () => {
+  it('エリアが開閉できること', async () => {
     render(<DialogTemplate />)
 
-    // トリガ押下でダイアログが開くこと
-    expect(screen.queryByRole('dialog', { name: 'ModelessDialog' })).toBeNull()
+    // トリガ押下でエリアが開くこと
+    expect(screen.queryByRole('dialog', { name: 'DraggableArea' })).toBeNull()
     await userEvent.tab()
     await userEvent.keyboard('{enter}')
     expect(screen.getByRole('dialog', { name: '座標指定表示' })).toBeVisible()
 
-    // 裏側をクリックしてもダイアログが閉じないこと
+    // 裏側をクリックしてもエリアが閉じないこと
     await userEvent.click(document.body)
     await waitFor(
       () => {
@@ -53,7 +49,7 @@ describe('ModelessDialog', () => {
       { timeout: 1000 },
     )
 
-    // 閉じるボタン押下でダイアログが閉じること
+    // 閉じるボタン押下でエリアが閉じること
     await act(() => screen.getByRole('button', { name: '閉じる' }).click())
     await waitFor(
       () => {
@@ -67,9 +63,9 @@ describe('ModelessDialog', () => {
     const handleClickClose = vi.fn()
     render(
       <IntlProvider locale="ja">
-        <ModelessDialog isOpen onClickClose={handleClickClose} heading="座標指定表示">
-          <p>ダイアログの中身</p>
-        </ModelessDialog>
+        <DraggableArea isOpen onClickClose={handleClickClose} heading="座標指定表示">
+          <p>エリアの中身</p>
+        </DraggableArea>
       </IntlProvider>,
     )
 
@@ -83,14 +79,14 @@ describe('ModelessDialog', () => {
     const handlePressEscape = vi.fn()
     render(
       <IntlProvider locale="ja">
-        <ModelessDialog
+        <DraggableArea
           isOpen
           onClickClose={() => {}}
           onPressEscape={handlePressEscape}
           heading="座標指定表示"
         >
-          <p>ダイアログの中身</p>
-        </ModelessDialog>
+          <p>エリアの中身</p>
+        </DraggableArea>
       </IntlProvider>,
     )
 
@@ -114,9 +110,9 @@ describe('ModelessDialog', () => {
 
     render(
       <IntlProvider locale="ja">
-        <ModelessDialog isOpen onClickClose={() => {}} heading="初回マウント表示">
-          <p>ダイアログの中身</p>
-        </ModelessDialog>
+        <DraggableArea isOpen onClickClose={() => {}} heading="初回マウント表示">
+          <p>エリアの中身</p>
+        </DraggableArea>
       </IntlProvider>,
     )
 
@@ -127,7 +123,7 @@ describe('ModelessDialog', () => {
   })
 
   it('画面の上端より上へはドラッグできないこと', async () => {
-    // HINT: jsdomにはレイアウトが無いため、style.topとドラッグ量から画面上の位置を算出して返す。
+    // HINT: jsdomにはレイアウトが無いため、style.topとドラッグ量から画面上の位置を算出して返す
     // ドラッグ量はreact-draggableがtransformのtranslateとして書き込む
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: HTMLElement,
@@ -174,15 +170,15 @@ describe('ModelessDialog', () => {
           >
             開く
           </Button>
-          <ModelessDialog
+          <DraggableArea
             isOpen={isOpen}
             top={top}
             left={100}
             onClickClose={() => setIsOpen(false)}
             heading="位置指定"
           >
-            <p>ダイアログの中身</p>
-          </ModelessDialog>
+            <p>エリアの中身</p>
+          </DraggableArea>
         </IntlProvider>
       )
     }
@@ -212,7 +208,7 @@ describe('ModelessDialog', () => {
     expect(screen.getByRole('dialog', { name: '位置指定' }).getBoundingClientRect().top).toBe(0)
   })
 
-  test('ダイアログを閉じると、そのダイアログを開いたボタンにフォーカスが戻る', async () => {
+  test('エリアを閉じると、そのエリアを開いたボタンにフォーカスが戻る', async () => {
     const user = userEvent.setup()
 
     const Test: FC = () => {
@@ -220,23 +216,19 @@ describe('ModelessDialog', () => {
       return (
         <IntlProvider locale="ja">
           <Button onClick={() => setIsOpen(true)}>開く</Button>
-          <ModelessDialog
-            isOpen={isOpen}
-            onClickClose={() => setIsOpen(false)}
-            heading="ダイアログ"
-          />
+          <DraggableArea isOpen={isOpen} onClickClose={() => setIsOpen(false)} heading="エリア" />
         </IntlProvider>
       )
     }
     render(<Test />)
 
     await user.click(screen.getByRole('button', { name: '開く' }))
-    expect(screen.getByRole('dialog', { name: 'ダイアログ' })).toBeVisible()
+    expect(screen.getByRole('dialog', { name: 'エリア' })).toBeVisible()
     await user.click(screen.getByRole('button', { name: '閉じる' }))
     expect(screen.getByRole('button', { name: '開く' })).toHaveFocus()
   })
 
-  test('ダイアログを開いてから、ダイアログの外で作業し、そのあと閉じると、最後にフォーカスされた要素にフォーカスが戻る', async () => {
+  test('エリアを開いてから、エリアの外で作業し、そのあと閉じると、最後にフォーカスされた要素にフォーカスが戻る', async () => {
     const user = userEvent.setup()
 
     const Test: FC = () => {
@@ -245,18 +237,14 @@ describe('ModelessDialog', () => {
         <IntlProvider locale="ja">
           <Button onClick={() => setIsOpen(true)}>開く</Button>
           <Button>関係ないボタン</Button>
-          <ModelessDialog
-            isOpen={isOpen}
-            onClickClose={() => setIsOpen(false)}
-            heading="ダイアログ"
-          />
+          <DraggableArea isOpen={isOpen} onClickClose={() => setIsOpen(false)} heading="エリア" />
         </IntlProvider>
       )
     }
     render(<Test />)
 
     await user.click(screen.getByRole('button', { name: '開く' }))
-    expect(screen.getByRole('dialog', { name: 'ダイアログ' })).toBeVisible()
+    expect(screen.getByRole('dialog', { name: 'エリア' })).toBeVisible()
     await user.click(screen.getByRole('button', { name: '関係ないボタン' }))
     await user.click(screen.getByRole('button', { name: '閉じる' }))
     expect(screen.getByRole('button', { name: '関係ないボタン' })).toHaveFocus()
@@ -307,9 +295,9 @@ describe('ModelessDialog', () => {
     const renderDialog = (top: number) =>
       render(
         <IntlProvider locale="ja">
-          <ModelessDialog isOpen top={top} left={100} onClickClose={() => {}} heading="位置指定">
-            <p>ダイアログの中身</p>
-          </ModelessDialog>
+          <DraggableArea isOpen top={top} left={100} onClickClose={() => {}} heading="位置指定">
+            <p>エリアの中身</p>
+          </DraggableArea>
         </IntlProvider>,
       )
 
@@ -323,15 +311,15 @@ describe('ModelessDialog', () => {
 
       render(
         <IntlProvider locale="ja">
-          <ModelessDialog isOpen onClickClose={() => {}} heading="中央寄せ">
-            <p>ダイアログの中身</p>
-          </ModelessDialog>
+          <DraggableArea isOpen onClickClose={() => {}} heading="中央寄せ">
+            <p>エリアの中身</p>
+          </DraggableArea>
         </IntlProvider>,
       )
 
       const dialog = screen.getByRole('dialog', { name: '中央寄せ' })
 
-      // safe areaの上端 59 + safe areaを除いた高さの半分 - ダイアログの高さの半分
+      // safe areaの上端 59 + safe areaを除いた高さの半分 - エリアの高さの半分
       expect(dialog.style.top).toBe(`${59 + (window.innerHeight - 59 - 34) / 2 - 50}px`)
       expect(dialog.style.left).toBe(`${window.innerWidth / 2 - 100}px`)
     })
@@ -353,6 +341,23 @@ describe('ModelessDialog', () => {
       dragVertically(-100)
 
       expect(screen.getByRole('dialog', { name: '位置指定' }).getBoundingClientRect().top).toBe(20)
+    })
+  })
+
+  describe('ModelessDialog(非推奨alias)', () => {
+    it('DraggableAreaと同じ動作をする', async () => {
+      const handleClickClose = vi.fn()
+      render(
+        <IntlProvider locale="ja">
+          <ModelessDialog isOpen onClickClose={handleClickClose} heading="座標指定表示">
+            <p>エリアの中身</p>
+          </ModelessDialog>
+        </IntlProvider>,
+      )
+
+      expect(screen.getByRole('dialog', { name: '座標指定表示' })).toBeVisible()
+      await userEvent.click(screen.getByRole('button', { name: '閉じる' }))
+      expect(handleClickClose).toHaveBeenCalledTimes(1)
     })
   })
 })
