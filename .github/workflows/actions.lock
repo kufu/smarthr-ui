@@ -5,10 +5,10 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/crowdinPullTranslations.yml':
         - 'actions/checkout@v7.0.1'
-        - 'crowdin/github-action@v3.6.0'
+        - 'crowdin/github-action@v3.6.1'
     '.github/workflows/crowdinPushSources.yml':
         - 'actions/checkout@v7.0.1'
-        - 'crowdin/github-action@v3.6.0'
+        - 'crowdin/github-action@v3.6.1'
     '.github/workflows/labelExternalPR.yml': []
     '.github/workflows/previewRelease.yml':
         - 'actions/checkout@v7.0.1'
@@ -43,9 +43,9 @@ dependencies:
         commit: 'sha1-276087d9a4f06398b3e04825487805e2d7375888'
         owner_id: 36412122
         repo_id: 181782286
-    'crowdin/github-action@v3.6.0':
-        ref: 'v3.6.0'
-        commit: 'sha1-d651c77756acbe11a31d77a6fb79d8a239e1e05a'
+    'crowdin/github-action@v3.6.1':
+        ref: 'v3.6.1'
+        commit: 'sha1-c056ce8775da27bb0648edc1b2164349b2a25cc0'
         owner_id: 861398
         repo_id: 258521306
     'googleapis/release-please-action@v5.0.0':
