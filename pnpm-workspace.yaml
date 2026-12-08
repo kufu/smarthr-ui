@@ -26,7 +26,7 @@ overrides:
   # GHSA-ghv9-86vm-4v8m, GHSA-w3gc-668g-rf8f: cross-spawn@<7.1.1のWindows上での
   # コマンドインジェクション脆弱性修正。cross-spawn@8はESM化されdefault exportが
   # 廃止されており、CJSでrequireするnpm-run-all2が壊れるため8系は除外する
-  'cross-spawn@>=7.0.0 <8.0.0': '^7.1.1'
+  'cross-spawn@>=7.0.0 <8.0.0': '^7.1.2'
 auditConfig:
   ignoreGhsas:
     # HINT: braces@<=3.0.3 のスタック枯渇によるDoS。修正版が未リリースで、tailwindcss@3 系の最新版(3.4.19)も
