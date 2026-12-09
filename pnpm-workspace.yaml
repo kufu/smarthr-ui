@@ -11,7 +11,7 @@ allowBuilds:
 overrides:
   js-yaml@>=4.0.0 <=5.2.1: '>=5.5.0'
   # react-docgen が Babel 8 に未対応のため、Babel 7 を使用する（reactjs/react-docgen#1102）
-  'react-docgen>@babel/core': '^7.29.16'
+  'react-docgen>@babel/core': '^7.29.17'
   # minimatch@11はCJSのdefault exportを廃止しておりeslint-plugin-import(minimatch@3系依存)が
   # 壊れるため、全体ではなくsucraseが使うglob/minimatchにのみ適用する
   'sucrase>glob': '>=14.0.7'
