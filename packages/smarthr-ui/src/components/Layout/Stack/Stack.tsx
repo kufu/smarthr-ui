@@ -1,4 +1,4 @@
-import { type FC, useMemo } from 'react'
+import { type ElementType, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { useSectionWrapper } from '../../SectioningContent'
@@ -7,8 +7,8 @@ import type { ExtendElementPropsWithRef, PositiveGap } from '../../../types'
 
 type AlignType = 'start' | 'flex-start' | 'end' | 'flex-end' | 'center' | 'baseline' | 'stretch'
 
-type Props = ExtendElementPropsWithRef<
-  'div',
+type Props<T extends ElementType> = ExtendElementPropsWithRef<
+  T,
   {
     inline?: boolean
     gap?: PositiveGap
@@ -60,15 +60,16 @@ const classNameGenerator = tv({
   },
 })
 
-export const Stack: FC<Props> = ({
-  as: Component = 'div',
+export const Stack = <T extends ElementType = 'div'>({
+  as,
   inline = false,
   gap = 1,
   align,
   className,
   children,
   ...rest
-}) => {
+}: Props<T>) => {
+  const Component: ElementType = as || 'div'
   const actualClassName = useMemo(
     () => classNameGenerator({ inline, align, gap, className }),
     [align, className, gap, inline],

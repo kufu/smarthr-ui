@@ -1,4 +1,4 @@
-import { type FC, type ReactNode, useId, useMemo } from 'react'
+import { type ElementType, type FC, type ReactNode, useId, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { RadioButton } from '../RadioButton'
@@ -11,8 +11,9 @@ type Props = ExtendElementPropsWithRef<
   typeof RadioButton,
   {
     label: ReactNode
-  },
-  { as: true }
+    /** 外側のパネルとして描画する要素 */
+    as?: ElementType
+  }
 >
 
 const classNameGenerator = tv({

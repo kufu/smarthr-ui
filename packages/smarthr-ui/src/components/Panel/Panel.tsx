@@ -1,4 +1,4 @@
-import { type FC, useMemo } from 'react'
+import { type ElementType, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { backgroundColor, paddingBlock, paddingInline } from '../../tailwind'
@@ -9,8 +9,8 @@ import type { ExtendElementPropsWithRef, Gap } from '../../types'
 type Overflow = 'visible' | 'hidden' | 'clip' | 'scroll' | 'auto'
 type BgColor = 'WHITE' | 'OVER_BACKGROUND'
 
-type Props = ExtendElementPropsWithRef<
-  'div',
+type Props<T extends ElementType> = ExtendElementPropsWithRef<
+  T,
   {
     /** 角丸の大きさ */
     radius?: 's' | 'm'
@@ -39,7 +39,7 @@ export const panelClassNameGenerator = tv({
     radius: {
       s: 'shr-rounded-m',
       m: 'shr-rounded-l',
-    } satisfies Record<NonNullable<Props['radius']>, string>,
+    } satisfies Record<NonNullable<Props<'div'>['radius']>, string>,
     /* eslint-disable smarthr/a11y-scroller-has-tabindex -- overflowはPanel利用側が指定するpropsのため、tabIndexの設定もスクロール可能にする利用側の責務とする */
     overflowBlock: {
       visible: 'shr-overflow-y-visible',
@@ -62,21 +62,22 @@ export const panelClassNameGenerator = tv({
       2: 'shr-shadow-layer-2',
       3: 'shr-shadow-layer-3',
       4: 'shr-shadow-layer-4',
-    } satisfies Record<NonNullable<Props['layer']>, string>,
+    } satisfies Record<NonNullable<Props<'div'>['layer']>, string>,
   },
 })
 
-export const Panel: FC<Props> = ({
+export const Panel = <T extends ElementType = 'div'>({
   padding,
   radius,
   overflow,
   layer,
   bgColor,
-  as: Component = 'div',
+  as,
   className,
   children,
   ...rest
-}) => {
+}: Props<T>) => {
+  const Component: ElementType = as || 'div'
   const actualClassName = useMemo(() => {
     const actualPadding = padding instanceof Object ? padding : { block: padding, inline: padding }
     const actualOverflow = overflow instanceof Object ? overflow : { x: overflow, y: overflow }

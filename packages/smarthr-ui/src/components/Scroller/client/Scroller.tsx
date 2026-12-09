@@ -14,7 +14,7 @@ type Props<T extends ElementType> = ExtendElementPropsWithRef<
     direction?: 'horizontal' | 'vertical' | 'both'
     styleType?: 'auto' | 'scroll'
   },
-  { as: 'element'; omit: 'tabIndex' }
+  { as: true; omit: 'tabIndex' }
 >
 
 const classNameGenerator = tv({

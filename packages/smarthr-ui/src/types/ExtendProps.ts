@@ -8,12 +8,14 @@ import type {
 // HINT: as: true は as に任意の要素名・コンポーネントを許容する(型は連動しない)。
 // as: 'element' はBaseの要素型をasの型にもする。ExtendElementPropsWith(out)Refでのみ指定でき、
 // ref・イベントの型がasで指定した要素に連動する
-type OptionsType = { as?: boolean | 'element'; omit?: PropertyKey }
+type OptionsType = { as?: boolean | 'legacy'; omit?: PropertyKey }
 
 type OmitKey<Options> = Options extends { omit: infer K extends PropertyKey } ? K : never
-type AsOmitKey<Options> = Options extends { as: true } ? 'as' : never
+type AsOmitKey<Options> = Options extends { as: 'legacy' } ? 'as' : never
 
-type AsProp<Options> = Options extends { as: true } ? { as?: string | ComponentType<any> } : object
+type AsProp<Options> = Options extends { as: 'legacy' }
+  ? { as?: string | ComponentType<any> }
+  : object
 
 // HINT: 標準のOmit(Pick<T, Exclude<keyof T, K>>)はkeyof Tがunion型の共通キーしか
 // 見ないため、Baseがdiscriminated unionの場合に各メンバー固有のプロパティを失ってしまう。
@@ -32,7 +34,7 @@ export type ExtendElementPropsWithRef<
   Options extends OptionsType = object,
 > = ExtendProps<
   ComponentPropsWithRef<Base>,
-  Options extends { as: 'element' } ? Override & { as?: Base } : Override,
+  Options extends { as: true } ? Override & { as?: Base } : Override,
   Options
 >
 
@@ -42,6 +44,6 @@ export type ExtendElementPropsWithoutRef<
   Options extends OptionsType = object,
 > = ExtendProps<
   ComponentPropsWithoutRef<Base>,
-  Options extends { as: 'element' } ? Override & { as?: Base } : Override,
+  Options extends { as: true } ? Override & { as?: Base } : Override,
   Options
 >

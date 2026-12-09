@@ -16,6 +16,8 @@ type Props = ExtendProps<
   CommonProps,
   {
     ref: Ref<HTMLDivElement>
+    /** 描画する要素。fieldsetの場合はaria-describedbyを設定する */
+    as?: 'div' | 'fieldset'
     /** グループのラベル名 */
     label: Omit<ObjectLabelType, 'id' | 'htmlFor'> &
       Required<Pick<ObjectLabelType, 'id' | 'htmlFor'>>
@@ -27,7 +29,7 @@ type Props = ExtendProps<
       childrenWrapper: string
     }
   },
-  { as: true; omit: 'className' }
+  { omit: 'className' }
 >
 
 // HINT: errorMessagesの利用方法とReactNodeのためuseMemoでは適切にmemo化しにくい
