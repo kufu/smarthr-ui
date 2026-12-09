@@ -11,12 +11,10 @@ import type { ExtendElementPropsWithRef } from '../../../types'
 type Props<T extends ElementType> = ExtendElementPropsWithRef<
   T,
   {
-    /** スクロール領域として描画する要素。指定した要素に応じてrefやイベントの型が決まる */
-    as?: T
     direction?: 'horizontal' | 'vertical' | 'both'
     styleType?: 'auto' | 'scroll'
   },
-  { omit: 'tabIndex' }
+  { as: 'element'; omit: 'tabIndex' }
 >
 
 const classNameGenerator = tv({

@@ -5,7 +5,10 @@ import type {
   ElementType,
 } from 'react'
 
-type OptionsType = { as?: boolean; omit?: PropertyKey }
+// HINT: as: true は as に任意の要素名・コンポーネントを許容する(型は連動しない)。
+// as: 'element' はBaseの要素型をasの型にもする。ExtendElementPropsWith(out)Refでのみ指定でき、
+// ref・イベントの型がasで指定した要素に連動する
+type OptionsType = { as?: boolean | 'element'; omit?: PropertyKey }
 
 type OmitKey<Options> = Options extends { omit: infer K extends PropertyKey } ? K : never
 type AsOmitKey<Options> = Options extends { as: true } ? 'as' : never
@@ -27,10 +30,18 @@ export type ExtendElementPropsWithRef<
   Base extends ElementType,
   Override,
   Options extends OptionsType = object,
-> = ExtendProps<ComponentPropsWithRef<Base>, Override, Options>
+> = ExtendProps<
+  ComponentPropsWithRef<Base>,
+  Options extends { as: 'element' } ? Override & { as?: Base } : Override,
+  Options
+>
 
 export type ExtendElementPropsWithoutRef<
   Base extends ElementType,
   Override,
   Options extends OptionsType = object,
-> = ExtendProps<ComponentPropsWithoutRef<Base>, Override, Options>
+> = ExtendProps<
+  ComponentPropsWithoutRef<Base>,
+  Options extends { as: 'element' } ? Override & { as?: Base } : Override,
+  Options
+>
