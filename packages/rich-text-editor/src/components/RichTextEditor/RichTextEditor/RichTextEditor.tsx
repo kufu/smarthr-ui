@@ -64,6 +64,7 @@ const classNameGenerator = tv({
       // editor area
       // 高さは content div の CSS 変数から受ける。未指定なら auto に解決されるため、
       // min-h との併用で「下限は常に 8em」が prop でもドラッグでも同じ経路で担保される。
+      // eslint-disable-next-line smarthr/a11y-scroller-has-tabindex -- .ProseMirrorはTiptapが生成するcontenteditable要素で、仕様上デフォルトでフォーカス可能なためtabIndexが無くても既にキーボードで到達・スクロール操作ができる
       '[&_.ProseMirror]:shr-rte-h-[var(--shr-rte-editor-height,auto)] [&_.ProseMirror]:shr-rte-min-h-[8em] [&_.ProseMirror]:shr-rte-overflow-y-auto [&_.ProseMirror]:shr-rte-px-0.75 [&_.ProseMirror]:shr-rte-py-0.5 [&_.ProseMirror]:shr-rte-text-base [&_.ProseMirror]:shr-rte-leading-normal [&_.ProseMirror]:shr-rte-text-black [&_.ProseMirror]:shr-rte-outline-none',
       // placeholder
       '[&_.ProseMirror_p.is-editor-empty:first-child::before]:shr-rte-pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:shr-rte-float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:shr-rte-h-0 [&_.ProseMirror_p.is-editor-empty:first-child::before]:shr-rte-text-grey [&_.ProseMirror_p.is-editor-empty:first-child::before]:shr-rte-content-[attr(data-placeholder)]',
