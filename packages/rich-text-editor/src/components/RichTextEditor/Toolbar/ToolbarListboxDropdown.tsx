@@ -168,7 +168,7 @@ export const ToolbarListboxDropdown = ({
       // 溢れた listbox は Scroller により tabIndex を持ち、自身にフォーカスできる。このとき option の処理にも
       // 共有処理(自分のポータル配下の Escape は各コンポーネントが処理する)にも届かないため、ここで閉じる。
       // option からバブリングしたイベントは handleOptionKeyDown が処理済みなので、listbox 自身が対象のときだけ扱う
-      handleListboxKeyDown: (e: KeyboardEvent) => {
+      handleDelegateListboxKeyDown: (e: KeyboardEvent) => {
         if (e.target !== e.currentTarget) return
 
         switch (e.key) {
@@ -249,7 +249,7 @@ export const ToolbarListboxDropdown = ({
           className={classNames.listbox}
           aria-label={label}
           aria-orientation={isHorizontal ? 'horizontal' : undefined}
-          onKeyDown={functions.handleListboxKeyDown}
+          onKeyDown={functions.handleDelegateListboxKeyDown}
         >
           {options.map((option, index) => {
             const isSelected = index === selectedIndex
