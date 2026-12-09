@@ -11,20 +11,22 @@ allowBuilds:
 overrides:
   js-yaml@>=4.0.0 <=5.2.1: '>=5.5.0'
   # react-docgen が Babel 8 に未対応のため、Babel 7 を使用する（reactjs/react-docgen#1102）
-  'react-docgen>@babel/core': '^7.29.13'
+  'react-docgen>@babel/core': '^7.29.16'
   # minimatch@11はCJSのdefault exportを廃止しておりeslint-plugin-import(minimatch@3系依存)が
   # 壊れるため、全体ではなくsucraseが使うglob/minimatchにのみ適用する
-  'sucrase>glob': '>=14.0.6'
-  # GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75: minimatch@11.0.0-11.0.7の脆弱性修正。
-  # バージョン範囲指定のため、minimatch@3系(CJS依存先)やminimatch@10系には影響しない
-  'minimatch@>=11.0.0 <=11.0.7': '>=11.0.9'
+  'sucrase>glob': '>=14.0.7'
+  # GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75, GHSA-3924-r96c-gp9w: minimatch@11.0.0-11.0.9の
+  # 脆弱性修正。バージョン範囲指定のため、minimatch@3系(CJS依存先)やminimatch@10系には影響しない
+  'minimatch@>=11.0.0 <=11.0.9': '>=11.0.10'
   # GHSA-37g9-w4hg-h9qr: ws@<8.23.0のメモリ枯渇DoS脆弱性修正。happy-domが依存先(^8.21.0で互換)
-  'happy-dom>ws': '>=8.23.0'
+  'happy-dom>ws': '>=8.23.1'
   # GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c: glob@13.0.6(AbortSignal bypass、ignore patternsの
   # braceExpandMax未適用)の脆弱性修正。sucrase>globと同様パス指定にし、minimatch@3系には影響しない
-  '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.6'
-  # GHSA-ghv9-86vm-4v8m: cross-spawn@<7.1.0のWindows上でのコマンドインジェクション脆弱性修正
-  'cross-spawn@>=7.0.0 <7.1.0': '>=7.1.0'
+  '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.7'
+  # GHSA-ghv9-86vm-4v8m, GHSA-w3gc-668g-rf8f: cross-spawn@<7.1.1のWindows上での
+  # コマンドインジェクション脆弱性修正。cross-spawn@8はESM化されdefault exportが
+  # 廃止されており、CJSでrequireするnpm-run-all2が壊れるため8系は除外する
+  'cross-spawn@>=7.0.0 <8.0.0': '^7.1.2'
 auditConfig:
   ignoreGhsas:
     # HINT: braces@<=3.0.3 のスタック枯渇によるDoS。修正版が未リリースで、tailwindcss@3 系の最新版(3.4.19)も
@@ -43,12 +45,19 @@ auditConfig:
     # パターンのみを扱い、HTTPリクエスト等の外部入力を直接処理しないためignoreする。
     # picomatch の修正版がリリースされるか、tailwindcss v4 へ移行したタイミングで削除する
     - GHSA-fc5q-39xc-vjpf
+    # HINT: GHSA-c6wh-w8c3-cv3g: glob@<=14.0.5(absolute ignore patternのバイパス)。
+    # 経路は rimraf@2.6.3(temp経由、@storybook/cli・@storybook/codemodのcodemod機能からのみ使用) が
+    # 依存する glob@7.2.3。rimraf@2.6.3はCJSの古いAPI(関数として直接呼び出す形)でglobに依存しており、
+    # 修正版のglob@14はAPIが全く異なる(Promiseベース)ため、overrideで上げるとrimraf自体が壊れる。
+    # このリポジトリではjscodeshift/codemod機能を一切使用していない(package.jsonにスクリプトが無い)ため、
+    # 実害がないと判断しignoreする。rimrafの依存更新か@storybook/cliの実装変更で解消されたタイミングで削除する
+    - GHSA-c6wh-w8c3-cv3g
 minimumReleaseAgeExclude:
   # eslint-config-smarthr@14.21.0とその依存のeslint-plugin-smarthr@6.35.0: ユーザー指示により
-  # minimumReleaseAge(7日)の待機を一時解除する(7日経過後にこのエントリ自体は削除可)
+  # minimumReleaseAge(7日)の待機を一時解除する(2026-12-07以降は自然に満たすため、このエントリ自体は削除可)
   - eslint-config-smarthr@14.21.0
   - eslint-plugin-smarthr@6.35.0
-  # cross-spawn@7.1.0: GHSA-ghv9-86vm-4v8m(critical)修正版。2026-11-28公開のため
+  # minimatch@11.0.10: GHSA-3924-r96c-gp9w(low)修正版。2026-11-30公開のため
   # minimumReleaseAge(7日)未経過だが、脆弱性対応のため待機を一時解除する
-  # (2026-12-05以降はminimumReleaseAgeを自然に満たすため、このエントリ自体は削除可)
-  - cross-spawn@7.1.0
+  # (2026-12-07以降は自然に満たすため、このエントリ自体は削除可)
+  - minimatch@11.0.10

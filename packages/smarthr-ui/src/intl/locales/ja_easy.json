@@ -30,6 +30,7 @@
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderDefault": "普通",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameAsc": "アプリの名前（上から）",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameDesc": "アプリの名前（下から）",
+  "smarthr-ui/AppLauncher/navigationLabel": "",
   "smarthr-ui/AppLauncher/showAllText": "すべて　見る",
   "smarthr-ui/AppLauncher/triggerLabel": "アプリ",
   "smarthr-ui/Browser/notFoundDescription": "別の内容を　入れて　もう一度　ためしてください。",

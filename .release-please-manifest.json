@@ -1,5 +1,5 @@
 {
-  "packages/smarthr-ui": "105.1.0",
-  "packages/charts": "0.5.1",
+  "packages/smarthr-ui": "105.2.0",
+  "packages/charts": "0.6.0",
   "packages/rich-text-editor": "0.2.1"
 }

@@ -23,7 +23,7 @@ const setup = (
   const chart = {
     canvas,
     data: {
-      labels: datasets[0].data.map((_, index) => `項目${index}`),
+      labels: (datasets[0]?.data ?? []).map((_, index) => `項目${index}`),
       datasets,
     },
     getActiveElements: () => active,
@@ -107,5 +107,28 @@ describe('keyboardNavigationPlugin', () => {
     const pressStacked = setup({ stacked: true, skipZero: true }, datasets)
     expect(pressStacked('ArrowLeft')).toBeUndefined()
     expect(pressStacked('ArrowDown')).toBeUndefined()
+  })
+
+  describe.each([
+    { name: '系列が0件', datasets: [] },
+    { name: '系列はあるがデータ点が0件', datasets: [{ label: '商品A', data: [] }] },
+  ])('$nameのとき', ({ datasets }) => {
+    it.each([{}, { stacked: true }, { horizontal: true }, { stacked: true, horizontal: true }])(
+      'キーを押しても例外にならず、未選択のままにする（%o）',
+      (options) => {
+        const press = setup(options, datasets)
+        for (const key of [
+          'ArrowRight',
+          'ArrowLeft',
+          'ArrowUp',
+          'ArrowDown',
+          'Escape',
+          'Tab',
+          'a',
+        ]) {
+          expect(press(key)).toBeUndefined()
+        }
+      },
+    )
   })
 })

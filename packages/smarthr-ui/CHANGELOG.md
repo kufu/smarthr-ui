@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [105.2.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v105.1.0...smarthr-ui-v105.2.0) (2026-12-08)
+
+
+### Features
+
+* **TimelineItem:** 日付・時刻の表示タイムゾーンを指定できるようにする ([#7709](https://github.com/kufu/smarthr-ui/issues/7709)) ([84a2aee](https://github.com/kufu/smarthr-ui/commit/84a2aee2055277e25a2ee534a5ae6552c3e97287))
+
+
+### Bug Fixes
+
+* **AppHeader:** UserInfoのavatar画像をaria-labelledbyでTextに紐づける ([#7662](https://github.com/kufu/smarthr-ui/issues/7662)) ([ca33747](https://github.com/kufu/smarthr-ui/commit/ca337470d58aab0b577147c2f3fe76948122ded8))
+* **AppLauncher:** navにアクセシブルネームを設定する ([#7672](https://github.com/kufu/smarthr-ui/issues/7672)) ([a6b8a58](https://github.com/kufu/smarthr-ui/commit/a6b8a58850ccc3a484d9c337b38a773d9df0f63a))
+* **AppNavi:** 横スクロール領域をScrollerコンポーネントに置き換える ([#7693](https://github.com/kufu/smarthr-ui/issues/7693)) ([29ce29f](https://github.com/kufu/smarthr-ui/commit/29ce29fe39d4335526bd7d5bf2da51200845f46d))
+* **DialogContent:** overflow領域をScrollerコンポーネントに置き換える ([#7689](https://github.com/kufu/smarthr-ui/issues/7689)) ([5572ae6](https://github.com/kufu/smarthr-ui/commit/5572ae6200d129cda6c82e0245c1bc5a8b6d047d))
+* **DropZone:** ドラッグ&ドロップ時にもacceptによる拡張子/MIMEタイプ制限を適用する ([#7705](https://github.com/kufu/smarthr-ui/issues/7705)) ([6528a2e](https://github.com/kufu/smarthr-ui/commit/6528a2ee87370b6c9ca11a351931929db07e7332))
+* **DropZone:** 隠しinputにアクセシブルネームを設定する ([#7667](https://github.com/kufu/smarthr-ui/issues/7667)) ([24f91c3](https://github.com/kufu/smarthr-ui/commit/24f91c3bbd879e50a49bed6402ad9a0d940969c3))
+* **Heading:** SectioningContentに囲まれていない場合、h1ではなくh2になるよう修正する ([#7685](https://github.com/kufu/smarthr-ui/issues/7685)) ([e3d9404](https://github.com/kufu/smarthr-ui/commit/e3d94048102db396af78cbfae567255fadc8e0a1))
+* **InputFile:** form.reset()後にファイルリストの表示が残留する問題を修正する ([#7555](https://github.com/kufu/smarthr-ui/issues/7555)) ([daa4deb](https://github.com/kufu/smarthr-ui/commit/daa4debf096a5d30cb858ff910366e539eb8bfbf))
+* **ModelessDialog:** resizable時のoverflow-autoクラスの重複指定を解消する ([#7690](https://github.com/kufu/smarthr-ui/issues/7690)) ([0793c8a](https://github.com/kufu/smarthr-ui/commit/0793c8a1d0bf87dc8ff72c663060f24d94739a55))
+* **SortDropdown:** 適用せずに閉じたとき、編集中の並べ替え項目と並び順を適用済みの値に戻す ([#7678](https://github.com/kufu/smarthr-ui/issues/7678)) ([063cda7](https://github.com/kufu/smarthr-ui/commit/063cda7545d80a8b4965a5303c154b666975d963))
+* **Tooltip:** ariaDescribedbyTarget="inner"かつchildrenが非focusableの場合にaria-describedbyが失われる不具合を修正する ([#7699](https://github.com/kufu/smarthr-ui/issues/7699)) ([3228ff5](https://github.com/kufu/smarthr-ui/commit/3228ff5b69517a34af030983143ce5f1b6de79cc))
+* **Tooltip:** childrenが動的に変わってもfocusable判定が追従するようにする ([#7702](https://github.com/kufu/smarthr-ui/issues/7702)) ([0e85bd9](https://github.com/kufu/smarthr-ui/commit/0e85bd932adf211a431462fc97d8efcb6ab69d34))
+* **Tooltip:** トリガのクリックでDropdownのメニューを開いてもツールチップが閉じない問題を修正する ([#7695](https://github.com/kufu/smarthr-ui/issues/7695)) ([3ee1f4e](https://github.com/kufu/smarthr-ui/commit/3ee1f4e2b9fc2edc7eb87f478e4691f99fe429a9))
+
 ## [105.1.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v105.0.0...smarthr-ui-v105.1.0) (2026-12-03)
 
 

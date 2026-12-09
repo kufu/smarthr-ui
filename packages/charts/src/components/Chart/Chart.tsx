@@ -1,13 +1,12 @@
 'use client'
 
-import { type ComponentPropsWithoutRef, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
-
 import { registerChartComponents } from '../../config'
 
 import { BarChart } from './BarChart'
 import { LineChart } from './LineChart'
 import { RadarChart } from './RadarChart'
+
+import type { ComponentPropsWithoutRef } from 'react'
 
 registerChartComponents()
 
@@ -24,19 +23,11 @@ type RadarProps = BaseProps<'radar'> & ComponentPropsWithoutRef<typeof RadarChar
 
 type Props = BarProps | LineProps | RadarProps
 
-const classNameGenerator = tv({
-  base: 'shr-h-[500px]',
-})
-
-export const Chart: React.FC<Props> = ({ className, ...rest }) => {
-  const classNames = useMemo(() => classNameGenerator({ className }), [className])
-
-  return (
-    <div className={classNames}>
-      <InnerChart {...rest} />
-    </div>
-  )
-}
+export const Chart: React.FC<Props> = ({ className, ...rest }) => (
+  <div className={className}>
+    <InnerChart {...rest} />
+  </div>
+)
 
 const InnerChart: React.FC<Props> = (props) => {
   switch (props.type) {
