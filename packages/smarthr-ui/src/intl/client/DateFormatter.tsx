@@ -4,14 +4,14 @@
 // 利用側へ境界を移せない。
 import dayjs from 'dayjs'
 
-import { type FormatDateProps, useDateFormat } from './useDateFormat'
+import { type FormatDateProps, type FormatRelativeTimeProps, useDateFormat } from './useDateFormat'
 
 type AbsoluteProps = Omit<FormatDateProps, 'date'> & {
   notation?: 'absolute'
   date: string | Date
 }
 
-type RelativeProps = {
+type RelativeProps = Omit<FormatRelativeTimeProps, 'date' | 'now'> & {
   notation: 'relative'
   date: string | Date
   now?: string | Date
