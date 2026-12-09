@@ -39,6 +39,7 @@ const classNameGenerator = tv({
   slots: {
     popup:
       'shr-rte-border-shorthand shr-rte-absolute shr-rte-z-overlap-base shr-rte-box-border shr-rte-w-[16rem] shr-rte-overflow-clip shr-rte-rounded-m shr-rte-bg-white shr-rte-shadow-layer-3',
+    // eslint-disable-next-line smarthr/a11y-scroller-has-tabindex -- aria-activedescendantパターンのためoption自体はフォーカスされず、アクティブ項目が変わるたびにscrollIntoView({block:'nearest'})で明示的にスクロールさせている(411-412行目)
     listbox: 'shr-rte-max-h-[20rem] shr-rte-min-h-0 shr-rte-overflow-y-auto shr-rte-py-0.25',
     groupLabel:
       'shr-rte-px-0.75 shr-rte-pb-0.25 shr-rte-pt-0.5 shr-rte-text-sm shr-rte-font-bold shr-rte-text-grey',
