@@ -1,4 +1,4 @@
-import { type FC, useMemo } from 'react'
+import { type ElementType, type FC, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { Scroller } from '../../Scroller'
@@ -92,7 +92,12 @@ export const Reel: FC<Props> = ({
 
   const Wrapper = useSectionWrapper(Component)
   const body = (
-    <Scroller {...rest} as={Component} direction="horizontal" className={actualClassName}>
+    <Scroller
+      {...rest}
+      as={Component as ElementType}
+      direction="horizontal"
+      className={actualClassName}
+    >
       {children}
     </Scroller>
   )

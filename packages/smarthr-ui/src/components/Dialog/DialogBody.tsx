@@ -7,13 +7,13 @@ import { Scroller } from '../Scroller'
 import type { ExtendElementPropsWithRef, Gap } from '../../types'
 
 type Props = ExtendElementPropsWithRef<
-  typeof Scroller,
+  'div',
   {
     /** コンテンツ部分の背景色 */
     contentBgColor?: keyof typeof backgroundColor
     contentPadding?: Gap | { block?: Gap; inline?: Gap }
   },
-  { omit: 'as' | 'direction' | 'styleType' }
+  { omit: 'as' | 'direction' | 'styleType' | 'tabIndex' }
 >
 
 const classNameGenerator = tv({

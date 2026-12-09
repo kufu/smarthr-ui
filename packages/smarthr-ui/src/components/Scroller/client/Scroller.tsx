@@ -1,6 +1,6 @@
 'use client'
 
-import { type FC, useCallback, useMemo } from 'react'
+import { type ElementType, useCallback, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
@@ -8,13 +8,15 @@ import { useSectionWrapper } from '../../SectioningContent'
 
 import type { ExtendElementPropsWithRef } from '../../../types'
 
-type Props = ExtendElementPropsWithRef<
-  'div',
+type Props<T extends ElementType> = ExtendElementPropsWithRef<
+  T,
   {
+    /** スクロール領域として描画する要素。指定した要素に応じてrefやイベントの型が決まる */
+    as?: T
     direction?: 'horizontal' | 'vertical' | 'both'
     styleType?: 'auto' | 'scroll'
   },
-  { as: true; omit: 'tabIndex' }
+  { omit: 'tabIndex' }
 >
 
 const classNameGenerator = tv({
@@ -24,11 +26,11 @@ const classNameGenerator = tv({
       horizontal: '',
       vertical: '',
       both: '',
-    } satisfies Record<NonNullable<Props['direction']>, string>,
+    } satisfies Record<'horizontal' | 'vertical' | 'both', string>,
     styleType: {
       auto: '',
       scroll: '',
-    } satisfies Record<NonNullable<Props['styleType']>, string>,
+    } satisfies Record<'auto' | 'scroll', string>,
   },
   compoundVariants: [
     {
@@ -64,15 +66,16 @@ const classNameGenerator = tv({
   ],
 })
 
-export const Scroller: FC<Props> = ({
-  as: Component = 'div',
+export const Scroller = <T extends ElementType = 'div'>({
+  as,
   direction = 'vertical',
   styleType = 'auto',
   className,
   children,
   ref,
   ...rest
-}) => {
+}: Props<T>) => {
+  const Component: ElementType = as || 'div'
   const actualClassName = useMemo(
     () =>
       classNameGenerator({
