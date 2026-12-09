@@ -1,5 +1,6 @@
 'use client'
 
+import attrAccept from 'attr-accept'
 import {
   type ChangeEvent,
   type DragEvent,
@@ -48,7 +49,8 @@ type Props = ExtendElementPropsWithoutRef<
     ) => void
     /**
      * 許可するファイル型を表す1つ以上の固有ファイル型指定子
-     * （ドラッグ&ドロップの挙動には影響しません）
+     * （カンマ区切りで拡張子・MIMEタイプ・MIMEタイプの大分類を指定する input[accept] と同じ構文。
+     * 大文字・小文字は区別しません。ドラッグ&ドロップで追加したファイルにも適用されます）
      */
     accept?: string
     /** 複数ファイルを選択できるかどうか */
@@ -70,6 +72,22 @@ const overrideEventDefault = (e: DragEvent<HTMLElement>) => {
   e.stopPropagation()
 }
 
+// HINT: input[accept]はファイル選択ダイアログのフィルタとしてのみ機能し、ドラッグ&ドロップには
+// ブラウザが適用しないため、同じ構文(カンマ区切りの拡張子/MIMEタイプ/MIMEタイプの大分類)を
+// attr-acceptで解釈してドロップされたファイルにも同等のフィルタをかける
+const filterFilesByAccept = (files: FileList, accept: string | undefined): FileList => {
+  if (!accept) {
+    return files
+  }
+
+  const buff = new DataTransfer()
+  Array.from(files)
+    .filter((file) => attrAccept(file, accept))
+    .forEach((file) => buff.items.add(file))
+
+  return buff.files
+}
+
 export const ActualDropZone: FC<Props> = ({
   children,
   onSelectFiles,
@@ -78,6 +96,7 @@ export const ActualDropZone: FC<Props> = ({
   error,
   selectButtonLabel,
   className,
+  accept,
   ...rest
 }) => {
   const [filesDraggedOver, setFilesDraggedOver] = useState(false)
@@ -93,7 +112,7 @@ export const ActualDropZone: FC<Props> = ({
     }
   }, [className])
 
-  const latest = useLatest({ onSelectFiles })
+  const latest = useLatest({ onSelectFiles, accept })
 
   const functions = useMemo(() => {
     const inputFileSelector = 'input[type="file"][data-smarthr-ui-input="true"]'
@@ -104,14 +123,15 @@ export const ActualDropZone: FC<Props> = ({
         setFilesDraggedOver(false)
 
         if (e.dataTransfer.types.includes('Files')) {
+          const acceptedFiles = filterFilesByAccept(e.dataTransfer.files, latest.accept)
           const input = e.currentTarget.querySelector<HTMLInputElement>(inputFileSelector)
 
           if (input) {
             isUpdatingFilesRef.current = true
-            input.files = e.dataTransfer.files
+            input.files = acceptedFiles
             isUpdatingFilesRef.current = false
           }
-          latest.onSelectFiles(e, e.dataTransfer.files)
+          latest.onSelectFiles(e, acceptedFiles)
         }
       },
       handleDragOver: (e: DragEvent<HTMLElement>) => {
@@ -160,6 +180,7 @@ export const ActualDropZone: FC<Props> = ({
           {...rest}
           type="file"
           disabled={disabled}
+          accept={accept}
           multiple={multiple}
           tabIndex={-1}
           aria-invalid={errorAttr}

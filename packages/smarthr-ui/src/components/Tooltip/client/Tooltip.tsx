@@ -20,8 +20,10 @@ import { TooltipPortal } from './TooltipPortal'
 
 import type { ExtendElementPropsWithoutRef } from '../../../types'
 
+// HINT: smarthr-ui/Buttonはaria-disabledを使いdisabled属性を持たないため影響しないが、
+// childrenにsmarthr-ui外のネイティブなdisabled属性付き要素が渡される場合もあるため除外する
 const FOCUSABLE_SELECTOR =
-  'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
 type Props = ExtendElementPropsWithoutRef<
   'span',
@@ -195,35 +197,74 @@ export const Tooltip: FC<Props> = ({
     }
   }, [latest])
 
-  // TODO: childrenが変わった場合にfocusable判定が再実行されない。また、focusableから
-  // 非focusableに変わった場合、以前設定したaria-labelledby/aria-describedbyが残り続ける。
-  // どちらも今回のリファクタリング以前から存在する既存の課題であり、別途対応する
+  // HINT: childrenはReactの再レンダリングで同じDOM要素のまま属性だけ変わることも、
+  // 別の要素に差し替わることもある。disabled理由表示のような静的なケースでは問題にならないが、
+  // Tourのように後からfocusable(href/tabindex付与、別要素への差し替えなど)になるケースに備え、
+  // MutationObserverでchildren配下の変化を監視し、都度focusable判定をやり直す
   const layoutEffectRef = useLayoutEffectRef(
     (node: HTMLElement | null) => {
       if (!node) {
         return
       }
 
-      const childElement = node.firstElementChild as HTMLElement | undefined
-      const focusable = Boolean(childElement?.matches(FOCUSABLE_SELECTOR))
+      let previousFocusableElement: HTMLElement | undefined
 
-      setIsFocusableChild(focusable)
-      setActualTabIndex(tabIndex !== undefined ? tabIndex : focusable ? undefined : 0)
+      const applyFocusableState = () => {
+        const childElement = node.firstElementChild as HTMLElement | undefined
+        const focusable = Boolean(childElement?.matches(FOCUSABLE_SELECTOR))
 
-      // focusableな要素に直接aria属性を設定
-      if (focusable) {
-        childElement?.setAttribute(isLabel ? 'aria-labelledby' : 'aria-describedby', messageId)
+        // 以前focusableとして属性を設定した要素が、対象外(非focusableになった、または
+        // 別の要素に差し替わった)なら、残り続けるaria属性を取り除く
+        if (
+          previousFocusableElement &&
+          previousFocusableElement !== (focusable ? childElement : undefined)
+        ) {
+          previousFocusableElement.removeAttribute(isLabel ? 'aria-labelledby' : 'aria-describedby')
+        }
+
+        setIsFocusableChild(focusable)
+        setActualTabIndex(tabIndex !== undefined ? tabIndex : focusable ? undefined : 0)
+
+        // focusableな要素に直接aria属性を設定
+        if (focusable) {
+          childElement?.setAttribute(isLabel ? 'aria-labelledby' : 'aria-describedby', messageId)
+        }
+
+        previousFocusableElement = focusable ? childElement : undefined
       }
+
+      applyFocusableState()
+
+      const observer = new MutationObserver(applyFocusableState)
+
+      // HINT: attributeFilterはFOCUSABLE_SELECTORが参照する属性のみに絞る。
+      // 絞らないと、applyFocusableState自身が設定するaria-labelledby/aria-describedbyの
+      // 変更をobserverが検知し、コールバックを再度呼び出して無限ループになる
+      observer.observe(node, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['href', 'tabindex', 'disabled'],
+      })
+
+      return () => observer.disconnect()
     },
     [tabIndex, isLabel, messageId],
   )
 
-  // TODO: ariaDescribedbyTarget==='inner'かつchildrenが非focusableの場合、
-  // inner span(children直下のラッパー)側にaria-describedbyを設定するロジックが無く、
-  // メッセージとの関連付けが失われる。今回のリファクタリング以前から存在する既存の課題であり、
-  // 別途対応する
-  const ariaDescribedby =
-    isLabel || isFocusableChild || ariaDescribedbyTarget === 'inner' ? undefined : messageId
+  let ariaDescribedby: string | undefined = undefined
+  let innerAriaDescribedby: string | undefined = undefined
+
+  // HINT: childrenがfocusableな場合はlayoutEffectRef内でchildren自体に直接設定するため対象外。
+  // ariaDescribedbyTarget==='inner'の場合はinner側(innerAriaDescribedby)で担うため、
+  // wrapper側(ariaDescribedby)の設定対象外にする
+  if (!isLabel && !isFocusableChild) {
+    if (ariaDescribedbyTarget === 'inner') {
+      innerAriaDescribedby = messageId
+    } else {
+      ariaDescribedby = messageId
+    }
+  }
 
   return (
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
@@ -252,7 +293,11 @@ export const Tooltip: FC<Props> = ({
         isIcon={isIcon}
         message={message}
       />
-      <span ref={layoutEffectRef} className="smarthr-ui-Tooltip-content shr-contents">
+      <span
+        ref={layoutEffectRef}
+        className="smarthr-ui-Tooltip-content shr-contents"
+        aria-describedby={innerAriaDescribedby}
+      >
         {children}
       </span>
     </span>
