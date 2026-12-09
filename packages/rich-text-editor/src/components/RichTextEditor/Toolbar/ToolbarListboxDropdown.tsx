@@ -242,7 +242,6 @@ export const ToolbarListboxDropdown = ({
       </ToolbarTooltip>
       {renderDropdown(
         <Scroller
-          as="div"
           ref={listboxRef}
           role="listbox"
           direction={isHorizontal ? 'horizontal' : 'vertical'}
