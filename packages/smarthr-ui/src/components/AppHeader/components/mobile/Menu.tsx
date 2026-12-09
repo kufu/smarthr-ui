@@ -31,8 +31,6 @@ const classNameGenerator = tv({
   base: ['shr-border-t-shorthand shr-py-1', 'first:shr-border-t-0 first:shr-pt-0'],
 })
 
-let scrollPosition = 0
-
 type Props = {
   appName: ReactNode
   tenantSelector: ReactNode
@@ -46,10 +44,16 @@ export const Menu: FC<Props> = ({ appName, tenantSelector, additionalContent }) 
   const close = useCallback(() => setIsOpen(false), [])
 
   useEffect(() => {
-    if (isOpen) {
-      scrollPosition = window.scrollY
-      document.body.style.overflow = 'hidden'
-    } else {
+    // HINT: 初回マウント時など、一度も開いていない状態では何もしない
+    // 閉じたときの復元はcleanupで行うことで、開いた後にだけ実行されるようにする
+    if (!isOpen) {
+      return
+    }
+
+    const scrollPosition = window.scrollY
+    document.body.style.overflow = 'hidden'
+
+    return () => {
       document.body.style.overflow = 'auto'
       setTimeout(() => window.scrollTo(0, scrollPosition), 0)
     }
