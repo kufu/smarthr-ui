@@ -184,7 +184,7 @@ settings:
 overrides:
   js-yaml@>=4.0.0 <=5.2.1: '>=5.5.0'
   react-docgen>@babel/core: ^7.29.16
-  sucrase>glob: '>=14.0.6'
+  sucrase>glob: '>=14.0.7'
   minimatch@>=11.0.0 <=11.0.9: '>=11.0.10'
   happy-dom>ws: '>=8.23.1'
   '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.7'
@@ -10564,7 +10564,7 @@ snapshots:
     dependencies:
       '@jridgewell/gen-mapping': 0.3.13
       commander: 4.1.1
-      glob: 14.0.6
+      glob: 14.0.7
       lines-and-columns: 1.2.4
       mz: 2.7.0
       pirates: 4.0.7

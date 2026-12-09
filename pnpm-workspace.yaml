@@ -14,7 +14,7 @@ overrides:
   'react-docgen>@babel/core': '^7.29.16'
   # minimatch@11はCJSのdefault exportを廃止しておりeslint-plugin-import(minimatch@3系依存)が
   # 壊れるため、全体ではなくsucraseが使うglob/minimatchにのみ適用する
-  'sucrase>glob': '>=14.0.6'
+  'sucrase>glob': '>=14.0.7'
   # GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75, GHSA-3924-r96c-gp9w: minimatch@11.0.0-11.0.9の
   # 脆弱性修正。バージョン範囲指定のため、minimatch@3系(CJS依存先)やminimatch@10系には影響しない
   'minimatch@>=11.0.0 <=11.0.9': '>=11.0.10'
