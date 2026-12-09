@@ -7,7 +7,7 @@ import { Scroller } from '../Scroller'
 import type { ExtendElementPropsWithRef, Gap } from '../../types'
 
 type Props = ExtendElementPropsWithRef<
-  'div',
+  typeof Scroller<'div'>,
   {
     /** コンテンツ部分の背景色 */
     contentBgColor?: keyof typeof backgroundColor
