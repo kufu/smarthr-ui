@@ -47,6 +47,7 @@ const classNameGenerator = tv({
     // HINT: 中身をスクロール可能にすると inline-block の baseline が下端になり、下に行の余白ができるため上揃えにする
     balloon: 'shr-max-w-full shr-align-top [&&&]:shr-whitespace-normal',
     // HINT: 高さを制限する場合は、吹き出しの中身をスクロールさせて吹き出し自体が制限した高さに収まるようにする
+    // eslint-disable-next-line smarthr/a11y-scroller-has-tabindex -- tooltipはhover/フォーカスで表示される一時的な要素で、中身にフォーカスを移す操作は想定していないため対象外とする
     balloonText: 'shr-m-0 shr-box-border shr-overflow-y-auto shr-px-1 shr-py-0.5',
   },
 })

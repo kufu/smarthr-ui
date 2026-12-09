@@ -32,6 +32,7 @@ const classNameGenerator = tv({
       scroll: '',
     } satisfies Record<'auto' | 'scroll', string>,
   },
+  /* eslint-disable smarthr/a11y-scroller-has-tabindex -- Scroller自身がResizeObserverでスクロール可能かどうかを判定し、必要な場合のみtabIndex={0}をJSで動的に設定するため(callbackRef参照)、静的解析では検知できない */
   compoundVariants: [
     {
       direction: 'vertical',
@@ -64,6 +65,7 @@ const classNameGenerator = tv({
       className: 'shr-overflow-scroll',
     },
   ],
+  /* eslint-enable smarthr/a11y-scroller-has-tabindex */
 })
 
 export const Scroller = <T extends ElementType = 'div'>({
