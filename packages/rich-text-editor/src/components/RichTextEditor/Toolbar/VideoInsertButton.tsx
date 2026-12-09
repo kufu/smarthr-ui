@@ -6,7 +6,6 @@ import {
   type FC,
   type KeyboardEvent,
   type MouseEvent,
-  type RefObject,
   memo,
   useEffect,
   useId,
@@ -164,9 +163,6 @@ const VideoPickerPanel: FC<PickerPanelProps> = ({ label, handleDismiss, handleIn
   }, [attempt, latest])
 
   const searchInputRef = useRef<HTMLInputElement>(null)
-  // HINT: 実体はas="ul"のHTMLUListElement。ScrollerのProps型はasに連動せず常にdivベースのため、
-  // Scrollerへ渡すrefだけHTMLDivElementとして扱う(Scrollerのasが要素の型に連動するようになれば、
-  // ここのキャストを外せる)。このコンポーネントはul固有のAPIを使っていない
   const listRef = useRef<HTMLUListElement>(null)
 
   const functions = useMemo(
@@ -185,7 +181,7 @@ const VideoPickerPanel: FC<PickerPanelProps> = ({ label, handleDismiss, handleIn
         setLoad({ status: 'loading' })
         setAttempt((prev) => prev + 1)
       },
-      handleDelegateClick: (e: MouseEvent<HTMLElement>) => {
+      handleDelegateClick: (e: MouseEvent<HTMLUListElement>) => {
         const option = findDelegateTarget<HTMLButtonElement>(e, 'button[id]')
         const entry =
           option && latest.load.status === 'loaded'
@@ -203,7 +199,7 @@ const VideoPickerPanel: FC<PickerPanelProps> = ({ label, handleDismiss, handleIn
           .run()
         latest.handleInserted()
       },
-      handleDelegateKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+      handleDelegateKeyDown: (e: KeyboardEvent<HTMLDivElement>) => {
         if (e.nativeEvent.isComposing) return
 
         if (e.key === 'Escape') {
@@ -302,7 +298,7 @@ const VideoPickerPanel: FC<PickerPanelProps> = ({ label, handleDismiss, handleIn
         {matched.length > 0 && (
           <Scroller
             as="ul"
-            ref={listRef as unknown as RefObject<HTMLDivElement>}
+            ref={listRef}
             className={CLASS_NAMES.list}
             onClick={functions.handleDelegateClick}
           >
