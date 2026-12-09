@@ -651,6 +651,15 @@ describe('intl', () => {
       )
       expect(time).toHaveTextContent('3日前')
     })
+
+    it.each([
+      ['absolute', <DateFormatter key="absolute" date="invalid" />],
+      ['relative', <DateFormatter key="relative" date="invalid" notation="relative" now={now} />],
+    ])('%s で不正な日付を渡してもクラッシュせず Invalid Date を表示する', (_, ui) => {
+      const time = renderInJa(ui)
+      expect(time).toHaveTextContent('Invalid Date')
+      expect(time).not.toHaveAttribute('datetime')
+    })
   })
 
   describe('convertLang', () => {

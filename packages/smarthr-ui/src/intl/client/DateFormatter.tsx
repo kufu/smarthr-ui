@@ -19,6 +19,8 @@ type RelativeProps = {
 
 type Props = AbsoluteProps | RelativeProps
 
+const toDateTime = (date: Date) => (dayjs(date).isValid() ? date.toISOString() : undefined)
+
 /**
  * 日付を現在のロケールに応じてフォーマットして表示するコンポーネント
  * time要素でラップされ、ISO形式の日付文字列がdateTime属性に設定されます
@@ -75,10 +77,10 @@ export const DateFormatter = (props: Props) => {
     const { date: orgDate, now: orgNow } = props
     const date = dayjs(orgDate).toDate()
     const now = orgNow === undefined ? undefined : dayjs(orgNow).toDate()
-    return <time dateTime={date.toISOString()}>{formatRelativeTime({ date, now })}</time>
+    return <time dateTime={toDateTime(date)}>{formatRelativeTime({ date, now })}</time>
   }
 
   const { date: orgDate, notation: _notation, ...rest } = props
   const date = dayjs(orgDate).toDate()
-  return <time dateTime={date.toISOString()}>{formatDate({ ...rest, date })}</time>
+  return <time dateTime={toDateTime(date)}>{formatDate({ ...rest, date })}</time>
 }
