@@ -297,7 +297,6 @@ const VideoPickerPanel: FC<PickerPanelProps> = ({ label, handleDismiss, handleIn
           </Button>
         )}
         {matched.length > 0 && (
-           
           <Scroller
             as="ul"
             ref={listRef}
