@@ -30,7 +30,7 @@
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderDefault": "Default order",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameAsc": "App name (A→Z)",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameDesc": "App name (Z→A)",
-  "smarthr-ui/AppLauncher/navigationLabel": "App list",
+  "smarthr-ui/AppLauncher/navigationLabel": "App List",
   "smarthr-ui/AppLauncher/showAllText": "View all",
   "smarthr-ui/AppLauncher/triggerLabel": "Apps",
   "smarthr-ui/Browser/notFoundDescription": "Try changing the filter criteria.",
