@@ -1,5 +1,8 @@
+import { Cluster, Stack, Text } from 'smarthr-ui'
+
 import {
   chartJsOptionsExamples,
+  monthlyByDepartment,
   multi20Datasets,
   multiSmall,
   singleSmall,
@@ -219,6 +222,30 @@ export const TableView: Story = {
   args: {
     data: multiSmall,
     defaultView: 'table',
+  },
+}
+
+export const NarrowContainer: Story = {
+  name: '狭いコンテナでのテーブル表示の比較',
+  render: (args) => (
+    <Cluster gap={2}>
+      <Stack gap={0.5}>
+        <Text styleType="subBlockTitle">その場で切り替え</Text>
+        <div className="shr-h-[240px] shr-w-[320px] shr-border shr-border-solid shr-border-default">
+          <BarChart {...args} defaultView="table" tableDisplay="toggle" />
+        </div>
+      </Stack>
+      <Stack gap={0.5}>
+        <Text styleType="subBlockTitle">ダイアログで表示</Text>
+        <div className="shr-h-[240px] shr-w-[320px] shr-border shr-border-solid shr-border-default">
+          <BarChart {...args} tableDisplay="dialog" />
+        </div>
+      </Stack>
+    </Cluster>
+  ),
+  args: {
+    data: monthlyByDepartment,
+    title: '部署別の入社人数',
   },
 }
 

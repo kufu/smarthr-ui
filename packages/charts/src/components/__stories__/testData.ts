@@ -63,6 +63,15 @@ export const stackedGroups = {
  * 少データポイント（5個）- 多数データセット（20個）の datasets 部分
  * labels はチャート種別ごとに story 側で付与する
  */
+// 狭いコンテナでテーブルが溢れる程度の行数・列数を持つデータ
+export const monthlyByDepartment = {
+  labels: Array.from({ length: 12 }, (_, i) => `${i + 1}月`),
+  datasets: ['営業部', '開発部'].map((label, datasetIndex) => ({
+    label,
+    data: Array.from({ length: 12 }, (_, i) => ((i * 7 + datasetIndex * 13) % 40) + 10),
+  })),
+}
+
 export const multi20Datasets = [
   [12, 19, 3, 5, 2],
   [8, 4, 15, 11, 17],

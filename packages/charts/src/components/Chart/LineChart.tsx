@@ -3,8 +3,12 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import { Line } from 'react-chartjs-2'
 import {
+  Button,
+  Cluster,
+  ControlledMessageDialog,
   FaChartLineIcon,
   FaTableIcon,
+  FaTableListIcon,
   SegmentedControl,
   Text,
   VisuallyHiddenText,
@@ -41,6 +45,8 @@ type Props = {
   options?: Partial<ChartOptions<'line'>>
   onChangeView?: (value: ChartViewType) => void
   defaultView?: ChartViewType
+  /** TODO: 比較検証用の仮prop。テーブルの表示方法が決まったら削除する */
+  tableDisplay?: 'toggle' | 'dialog' | 'both'
 }
 
 export const LineChart: React.FC<Props> = ({
@@ -49,8 +55,10 @@ export const LineChart: React.FC<Props> = ({
   options: externalOptions,
   onChangeView,
   defaultView = 'chart',
+  tableDisplay = 'both',
 }) => {
   const [view, setView] = useState<ChartViewType>(defaultView)
+  const [isTableDialogOpen, setIsTableDialogOpen] = useState(false)
   const chartId = useId()
   const chartRef = useRef<Chart<'line'>>(null)
   const chartColors = useMemo(
@@ -97,6 +105,9 @@ export const LineChart: React.FC<Props> = ({
     onChangeView?.(value as ChartViewType)
   }
 
+  const handleOpenTableDialog = () => setIsTableDialogOpen(true)
+  const handleCloseTableDialog = () => setIsTableDialogOpen(false)
+
   return (
     <div className="shr-flex shr-h-full shr-w-full shr-flex-col">
       <VisuallyHiddenText as="output" role="status" id={chartId}></VisuallyHiddenText>
@@ -106,13 +117,23 @@ export const LineChart: React.FC<Props> = ({
             {title}
           </Text>
         )}
-        <SegmentedControl
-          value={view}
-          size="S"
-          className="shr-col-start-3 shr-justify-self-end"
-          onClickOption={handleViewChange}
-          options={VIEW_OPTIONS}
-        />
+        <Cluster inline align="center" className="shr-col-start-3 shr-justify-self-end">
+          {tableDisplay !== 'dialog' && (
+            <SegmentedControl
+              value={view}
+              size="S"
+              onClickOption={handleViewChange}
+              options={VIEW_OPTIONS}
+            />
+          )}
+          {tableDisplay !== 'toggle' && (
+            <Button size="S" onClick={handleOpenTableDialog}>
+              {/* TODO: smarthr-ui-charts自身が翻訳プロバイダーを持ったら翻訳する */}
+              {/* eslint-disable-next-line smarthr/require-i18n-text */}
+              <FaTableListIcon alt="テーブルで表示" />
+            </Button>
+          )}
+        </Cluster>
       </div>
       <div className="shr-relative shr-min-h-0 shr-flex-1">
         {view === 'chart' ? (
@@ -128,6 +149,14 @@ export const LineChart: React.FC<Props> = ({
           <TableView data={enhancedData} caption={title} options={chartOptions} />
         )}
       </div>
+      <ControlledMessageDialog
+        isOpen={isTableDialogOpen}
+        size="L"
+        onClickClose={handleCloseTableDialog}
+        heading={title ?? 'テーブル'}
+      >
+        <TableView data={enhancedData} caption={title} options={chartOptions} />
+      </ControlledMessageDialog>
     </div>
   )
 }
