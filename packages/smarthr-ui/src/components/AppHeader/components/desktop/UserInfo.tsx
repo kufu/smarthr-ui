@@ -277,19 +277,18 @@ const UserSummaryStack = memo<
   </Stack>
 ))
 
-const DropdownContentButton = memo<PropsWithChildren<{ href?: string | null; className: string }>>(
-  ({ href, children, className }) =>
-    href && (
-      <AnchorButton
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={className}
-        prefix={<FaGearIcon />}
-      >
-        {children}
-      </AnchorButton>
-    ),
+const DropdownContentButton = memo<PropsWithChildren<{ href: string; className: string }>>(
+  ({ href, children, className }) => (
+    <AnchorButton
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+      prefix={<FaGearIcon />}
+    >
+      {children}
+    </AnchorButton>
+  ),
 )
 
 const DisplayNameDropdownTrigger = memo<PropsWithChildren<{ className: string }>>(
