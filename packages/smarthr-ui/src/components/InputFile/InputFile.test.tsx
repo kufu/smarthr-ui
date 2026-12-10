@@ -160,8 +160,7 @@ describe('InputFile', () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith([])
   })
 
-  // FIXME: DataTransferで落ちるので修正が必要
-  it.skip('multiple.appendableでファイル選択後、form.reset()を呼ぶとファイルリストが消え、onChangeが空配列で呼ばれること', async () => {
+  it('multiple.appendableでファイル選択後、form.reset()を呼ぶとファイルリストが消え、onChangeが空配列で呼ばれること', async () => {
     vi.spyOn(window, 'requestAnimationFrame').mockRestore()
 
     const onChange = vi.fn()
@@ -182,7 +181,7 @@ describe('InputFile', () => {
       </IntlProvider>,
     )
     const input = screen.getByLabelText('input file')
-    await userEvent.upload(input, file1)
+    uploadFiles(input, [file1])
     expect(screen.getByText(file1.name)).toBeInTheDocument()
 
     onChange.mockClear()
