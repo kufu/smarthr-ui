@@ -1,8 +1,13 @@
-export { IntlProvider } from './IntlProvider'
-export { useIntl } from './useIntl'
-export { Localizer } from './Localizer'
-export { DateFormatter } from './DateFormatter'
-export { TimeFormatter } from './TimeFormatter'
-export { TimestampFormatter } from './TimestampFormatter'
+export {
+  TimeFormatter,
+  Localizer,
+  DateFormatter,
+  IntlProvider,
+  useAvailableLocales,
+  TimestampFormatter,
+  useDateFormat,
+  useIntl,
+  useLocalize,
+} from './client'
 export { locales } from './locales'
-export { localeMap, type Locale } from './localeMap'
+export { convertLang, localeMap, type Locale } from './localeMap'

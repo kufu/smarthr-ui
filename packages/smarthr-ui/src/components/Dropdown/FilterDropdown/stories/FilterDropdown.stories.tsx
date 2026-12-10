@@ -3,7 +3,7 @@ import { action } from 'storybook/actions'
 import { Stack } from '../../../Layout'
 import { FilterDropdown } from '../FilterDropdown'
 
-import type { Meta, StoryObj } from '@storybook/react-webpack5'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
 export default {
   title: 'Components/Dropdown/FilterDropdown',
@@ -70,10 +70,10 @@ export const Filtered: StoryObj<typeof FilterDropdown> = {
   },
 }
 export const FilteredIconAlt: StoryObj<typeof FilterDropdown> = {
-  name: 'filtered.iconAlt',
+  name: 'filtered.alt',
   args: {
     filtered: {
-      iconAlt: 'icon alt',
+      alt: 'icon alt',
     },
   },
 }

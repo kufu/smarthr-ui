@@ -2,10 +2,9 @@ import { action } from 'storybook/actions'
 
 import { Button } from '../../../Button'
 import { StepFormDialogItem } from '../../ControlledStepFormDialog'
-import { RemoteDialogTrigger } from '../RemoteDialogTrigger'
-import { StepFormDialog } from '../StepFormDialog'
+import { RemoteDialogTrigger, StepFormDialog } from '../client'
 
-import type { Meta, StoryObj } from '@storybook/react-webpack5'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
 /** props は [StepFormDialog](./?path=/docs/dialog（ダイアログ）-dialog-stepformdialog--docs) を参照してください。 */
 export default {
@@ -19,9 +18,7 @@ export default {
       <StepFormDialog
         {...args}
         id="remote-dialog"
-        heading="ステップフォームダイアログ"
         stepLength={2}
-        submitButton="保存"
         firstStep={{ id: 'step-1', stepNumber: 1 }}
         onSubmit={(e, { currentStep, goto, close }) => {
           action('onSubmit')(e, currentStep)
@@ -32,6 +29,8 @@ export default {
             goto({ id: 'step-2', stepNumber: 2 })
           }
         }}
+        heading="ステップフォームダイアログ"
+        submitButton="保存"
       >
         <StepFormDialogItem id="step-1" stepNumber={1}>
           <p>ステップ1のコンテンツです。</p>

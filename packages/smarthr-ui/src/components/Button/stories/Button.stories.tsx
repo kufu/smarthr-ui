@@ -2,9 +2,9 @@ import { FaCaretDownIcon, FaCirclePlusIcon } from '../../Icon'
 import { Stack } from '../../Layout'
 import { AnchorButton } from '../AnchorButton'
 import { Button } from '../Button'
-import { UnstyledButton } from '../UnstyledButton'
+import { UnstyledButton } from '../client'
 
-import type { Meta, StoryObj } from '@storybook/react-webpack5'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
 export default {
   title: 'Components/Button',
@@ -27,7 +27,7 @@ export default {
 const childrens = { 文字列: 'ボタン', アイコン: <FaCirclePlusIcon /> }
 const prefixes = { なし: '', あり: <FaCirclePlusIcon /> }
 const suffixes = { なし: '', あり: <FaCaretDownIcon /> }
-const disabledReasons = { なし: undefined, あり: { message: 'ボタンが無効な理由' } }
+const disabledReasons = { なし: undefined, あり: { text: 'ボタンが無効な理由' } }
 
 export const ButtonControl: StoryObj<typeof Button> = {
   name: 'Playground',
@@ -102,7 +102,7 @@ export const DisabledReason: StoryObj<typeof Button> = {
   name: 'disabledReason',
   args: {
     disabled: true,
-    disabledReason: { message: 'ボタンが無効な理由' },
+    disabledReason: { text: 'ボタンが無効な理由' },
   },
 }
 
@@ -118,6 +118,14 @@ export const Loading: StoryObj<typeof Button> = {
   args: {
     loading: true,
   },
+}
+export const OnlyIconLoading: StoryObj<typeof Button> = {
+  name: 'loading(only Icon)',
+  render: () => (
+    <Button loading={true}>
+      <FaCirclePlusIcon />
+    </Button>
+  ),
 }
 
 export const Prefix: StoryObj<typeof Button> = {

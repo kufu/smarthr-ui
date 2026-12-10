@@ -1,3 +1,5 @@
+'use client' // eslint-disable-line local-rules/require-client
+
 import { type FC, useState } from 'react'
 
 import { Header } from '../../../Header'
@@ -10,11 +12,15 @@ import { ReleaseNoteContext } from './ReleaseNoteContext'
 import { TenantSelector } from './TenantSelector'
 import { UserInfo } from './UserInfo'
 
-import type { HeaderProps, NavigationGroup } from '../../types'
+import type { InternalHeaderProps, NavigationGroup } from '../../types'
 
-export const MobileHeader: FC<HeaderProps> = ({
+export const MobileHeader: FC<InternalHeaderProps> = ({
   navigations,
   features,
+  isAppLauncherAvailable,
+  featuresLoading,
+  featuresError,
+  handleOpenAppLauncher,
   releaseNote,
   className = '',
   tenants,
@@ -42,6 +48,10 @@ export const MobileHeader: FC<HeaderProps> = ({
     <AppLauncherContext.Provider
       value={{
         features,
+        isAppLauncherAvailable,
+        featuresLoading,
+        featuresError,
+        handleOpenAppLauncher,
         isAppLauncherSelected,
         setIsAppLauncherSelected,
       }}
@@ -62,8 +72,10 @@ export const MobileHeader: FC<HeaderProps> = ({
         >
           <Header
             {...rest}
-            className={`${className} min-[752px]:!shr-hidden`}
+            currentTenantId={isMenuAvailable ? undefined : currentTenantId}
             tenants={isMenuAvailable ? undefined : tenants}
+            className={`${className} min-[752px]:!shr-hidden`}
+            onTenantSelect={isMenuAvailable ? undefined : onTenantSelect}
           >
             {children}
 
@@ -76,8 +88,8 @@ export const MobileHeader: FC<HeaderProps> = ({
                 appName={appName}
                 tenantSelector={
                   <TenantSelector
-                    tenants={tenants}
                     currentTenantId={currentTenantId}
+                    tenants={tenants}
                     onTenantSelect={onTenantSelect}
                   />
                 }

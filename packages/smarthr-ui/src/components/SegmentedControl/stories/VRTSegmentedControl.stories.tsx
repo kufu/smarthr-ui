@@ -2,9 +2,12 @@ import { userEvent } from 'storybook/test'
 
 import { FaChartAreaIcon, FaChartBarIcon, FaChartLineIcon } from '../../Icon'
 import { Stack } from '../../Layout'
-import { type Option, SegmentedControl } from '../SegmentedControl'
+import { SegmentedControl } from '../client'
 
-import type { StoryObj } from '@storybook/react-webpack5'
+import type { StoryObj } from '@storybook/react-vite'
+import type { ComponentPropsWithRef } from 'react'
+
+type Option = ComponentPropsWithRef<typeof SegmentedControl>['options'][number]
 
 const chartBarIcon = <FaChartBarIcon />
 const chartAreaIcon = <FaChartAreaIcon />
@@ -35,13 +38,16 @@ export default {
   // icon            false                   1       s
   render: () => (
     <Stack>
-      <SegmentedControl options={iconOptions(true)} value={null} size="M" />
-      <SegmentedControl options={textOptions(false)} value={null} size="S" />
-      <SegmentedControl options={textOptions(true)} value="3" size="S" />
-      <SegmentedControl options={textOptions(false)} value="1" size="M" />
-      <SegmentedControl options={iconOptions(false)} value="3" size="M" />
-      <SegmentedControl options={iconOptions(true)} value="1" size="S" />
-      <SegmentedControl options={iconOptions(false)} value="1" size="S" />
+      {/* eslint-disable-next-line smarthr/best-practice-for-default-props -- ペアワイズ表のsize列との対応を明示するため */}
+      <SegmentedControl value={null} size="M" options={iconOptions(true)} />
+      <SegmentedControl value={null} size="S" options={textOptions(false)} />
+      <SegmentedControl value="3" size="S" options={textOptions(true)} />
+      {/* eslint-disable-next-line smarthr/best-practice-for-default-props -- ペアワイズ表のsize列との対応を明示するため */}
+      <SegmentedControl value="1" size="M" options={textOptions(false)} />
+      {/* eslint-disable-next-line smarthr/best-practice-for-default-props -- ペアワイズ表のsize列との対応を明示するため */}
+      <SegmentedControl value="3" size="M" options={iconOptions(false)} />
+      <SegmentedControl value="1" size="S" options={iconOptions(true)} />
+      <SegmentedControl value="1" size="S" options={iconOptions(false)} />
     </Stack>
   ),
   parameters: {

@@ -1,21 +1,45 @@
-'use client'
+import { type ElementType, useMemo } from 'react'
+import { tv } from 'tailwind-variants'
 
-import {
-  type ComponentPropsWithoutRef,
-  type ElementType,
-  type ForwardedRef,
-  type PropsWithChildren,
-  useMemo,
-} from 'react'
-import { type VariantProps, tv } from 'tailwind-variants'
-
-import { genericsForwardRef } from '../../../libs/util'
 import { useSectionWrapper } from '../../SectioningContent'
 
-import type { Gap, SeparateGap } from '../../../types'
+import type { ExtendElementPropsWithRef, PositiveGap, SeparatePositiveGap } from '../../../types'
+
+type AlignType = 'start' | 'flex-start' | 'end' | 'flex-end' | 'center' | 'baseline' | 'stretch'
+type JustifyType =
+  | 'normal'
+  | 'start'
+  | 'flex-start'
+  | 'end'
+  | 'flex-end'
+  | 'center'
+  | 'space-between'
+  | 'space-around'
+  | 'space-evenly'
+  | 'stretch'
+
+type Props<T extends ElementType> = ExtendElementPropsWithRef<
+  T,
+  {
+    as?: T
+    gap?: PositiveGap | SeparatePositiveGap
+    inline?: boolean
+    align?: AlignType
+    justify?: JustifyType
+    /**
+     * 先頭(`start`)または末尾(`end`)の要素を伸ばし、残りの幅を埋める。
+     * 対象の要素には `min-width: 50%` が設定される
+     */
+    grow?: 'start' | 'end'
+  }
+>
 
 export const clusterClassNameGenerator = tv({
-  base: 'shr-flex-wrap [&:empty]:shr-gap-0',
+  base: [
+    'shr-flex-wrap [&:empty]:shr-gap-0',
+    '[&[data-grow="start"]_>_:first-child]:shr-min-w-[50%] [&[data-grow="start"]_>_:first-child]:shr-grow-[999] [&[data-grow="start"]_>_:first-child]:shr-basis-0',
+    '[&[data-grow="end"]_>_:last-child]:shr-min-w-[50%] [&[data-grow="end"]_>_:last-child]:shr-grow-[999] [&[data-grow="end"]_>_:last-child]:shr-basis-0',
+  ],
   variants: {
     inline: {
       true: 'shr-inline-flex',
@@ -45,7 +69,7 @@ export const clusterClassNameGenerator = tv({
       XL: 'shr-gap-y-3',
       XXL: 'shr-gap-y-3.5',
       X3L: 'shr-gap-y-4',
-    } as { [key in Gap]: string },
+    } satisfies Record<PositiveGap, string>,
     columnGap: {
       0: 'shr-gap-x-0',
       0.25: 'shr-gap-x-0.25',
@@ -69,7 +93,7 @@ export const clusterClassNameGenerator = tv({
       XL: 'shr-gap-x-3',
       XXL: 'shr-gap-x-3.5',
       X3L: 'shr-gap-x-4',
-    } as { [key in Gap]: string },
+    } satisfies Record<PositiveGap, string>,
     align: {
       start: 'shr-items-start',
       'flex-start': 'shr-items-start',
@@ -78,7 +102,7 @@ export const clusterClassNameGenerator = tv({
       center: 'shr-items-center',
       baseline: 'shr-items-baseline',
       stretch: 'shr-items-stretch',
-    },
+    } satisfies Record<AlignType, string>,
     justify: {
       normal: 'shr-justify-normal',
       start: 'shr-justify-start',
@@ -90,49 +114,47 @@ export const clusterClassNameGenerator = tv({
       'space-around': 'shr-justify-around',
       'space-evenly': 'shr-justify-evenly',
       stretch: 'shr-justify-stretch',
-    },
+    } satisfies Record<JustifyType, string>,
   },
 })
 
-type Props<T extends ElementType> = PropsWithChildren<
-  Omit<VariantProps<typeof clusterClassNameGenerator>, 'rowGap' | 'columnGap'> & {
-    as?: T
-    gap?: Gap | SeparateGap
-  }
-> &
-  ComponentPropsWithoutRef<T>
+export const Cluster = <T extends ElementType = 'div'>({
+  as,
+  gap = 0.5,
+  inline = false,
+  align,
+  justify,
+  grow,
+  className,
+  children,
+  ...rest
+}: Props<T>) => {
+  const actualClassName = useMemo(() => {
+    const gaps =
+      gap instanceof Object
+        ? gap
+        : {
+            row: gap,
+            column: gap,
+          }
 
-const ActualCluster = <T extends ElementType = 'div'>(
-  { as, gap = 0.5, inline = false, align, justify, className, ...rest }: Props<T>,
-  ref: ForwardedRef<HTMLDivElement>,
-) => {
-  const gaps = useMemo(() => {
-    if (gap instanceof Object) {
-      return gap
-    }
-
-    return {
-      row: gap,
-      column: gap,
-    }
-  }, [gap])
-
-  const actualClassName = useMemo(
-    () =>
-      clusterClassNameGenerator({
-        inline,
-        rowGap: gaps.row,
-        columnGap: gaps.column,
-        align,
-        justify,
-        className,
-      }),
-    [inline, gaps.row, gaps.column, align, justify, className],
-  )
+    return clusterClassNameGenerator({
+      inline,
+      rowGap: gaps.row,
+      columnGap: gaps.column,
+      align,
+      justify,
+      className,
+    })
+  }, [gap, inline, align, justify, className])
 
   const Component = as || 'div'
   const Wrapper = useSectionWrapper(Component)
-  const body = <Component {...rest} ref={ref} className={actualClassName} />
+  const body = (
+    <Component {...rest} className={actualClassName} data-grow={grow}>
+      {children}
+    </Component>
+  )
 
   if (Wrapper) {
     return <Wrapper>{body}</Wrapper>
@@ -140,5 +162,3 @@ const ActualCluster = <T extends ElementType = 'div'>(
 
   return body
 }
-
-export const Cluster = genericsForwardRef(ActualCluster)

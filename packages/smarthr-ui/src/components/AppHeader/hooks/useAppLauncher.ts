@@ -1,4 +1,6 @@
-import { type ChangeEvent, useCallback, useEffect, useState } from 'react'
+import { type ChangeEvent, useCallback, useEffect, useRef, useState } from 'react'
+
+import { useAnimationFrame } from '../../../hooks/client/useAnimationFrame'
 
 import type { Launcher } from '../types'
 
@@ -50,12 +52,30 @@ export const useAppLauncher = (baseFeatures: Array<Launcher['feature']>) => {
     (e: ChangeEvent<HTMLInputElement>) => changeSearchQuery(e.currentTarget.value),
     [changeSearchQuery],
   )
+
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  const clearSearchQueryFrame = useAnimationFrame()
+
   const onClickClearSearchQuery = useCallback(() => {
+    // HINT: Inputのwrapper要素はsubActionArea内のクリックをフォーカス委譲の対象外としているため、
+    // ここで明示的に検索欄へフォーカスを戻す
+    searchInputRef.current?.focus()
+
     // HINT: 別のスレッドにしないとドロップダウンが閉じてしまう
-    requestAnimationFrame(() => {
+    clearSearchQueryFrame.request(() => {
       changeSearchQuery('')
     })
-  }, [changeSearchQuery])
+  }, [changeSearchQuery, clearSearchQueryFrame])
+
+  const callbackRef = useCallback(
+    (node: HTMLElement | null) => {
+      if (!node) {
+        clearSearchQueryFrame.cancel()
+      }
+    },
+    [clearSearchQueryFrame],
+  )
 
   return {
     features,
@@ -67,6 +87,8 @@ export const useAppLauncher = (baseFeatures: Array<Launcher['feature']>) => {
     setSortType,
     onChangeSearchQuery,
     onClickClearSearchQuery,
+    callbackRef,
+    searchInputRef,
   }
 }
 
@@ -119,7 +141,7 @@ const sortFeatures = (
   return featuresRes
 }
 
-export const looseInclude = (looseSearchQuery: string, featureName: string) =>
+const looseInclude = (looseSearchQuery: string, featureName: string) =>
   // HINT: normalizeは1文字ずつ変換処理を行う関係で思いため、変換せずにマッチするかどうかを確認する
   featureName.includes(looseSearchQuery) || normalize(featureName).includes(looseSearchQuery)
 

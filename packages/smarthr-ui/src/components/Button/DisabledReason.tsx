@@ -1,16 +1,20 @@
-import { type FC, type FunctionComponent, type JSX, type ReactNode, memo, useMemo } from 'react'
+import { type FC, type FunctionComponent, type JSX, type ReactNode, memo } from 'react'
 import { tv } from 'tailwind-variants'
 
+import { useObjectAttributes } from '../../hooks/useObjectAttributes'
 import { FaCircleInfoIcon } from '../Icon'
 import { Tooltip } from '../Tooltip'
 
+import type { ObjectDisabledReasonType } from './types'
+
 type Props = {
   button: JSX.Element
-  disabledReason: {
-    icon?: FunctionComponent
-    message: ReactNode
-  }
+  disabledReason: ReactNode | ObjectDisabledReasonType
 }
+
+const disabledReasonObjectConverter = (text: ReactNode): ObjectDisabledReasonType => ({
+  text,
+})
 
 const classNameGenerator = tv({
   slots: {
@@ -26,23 +30,28 @@ const classNameGenerator = tv({
   },
 })
 
-export const DisabledReason: FC<Props> = ({ button, disabledReason }) => {
-  const classNames = useMemo(() => {
-    const { wrapper, tooltip } = classNameGenerator()
+const CLASS_NAMES = (() => {
+  const { wrapper, tooltip } = classNameGenerator()
 
-    return {
-      wrapper: wrapper(),
-      tooltip: tooltip(),
-    }
-  }, [])
+  return {
+    wrapper: wrapper(),
+    tooltip: tooltip(),
+  }
+})()
+
+export const DisabledReason: FC<Props> = ({ button, disabledReason: orgDisabledReason }) => {
+  const disabledReason = useObjectAttributes<
+    ReactNode | ObjectDisabledReasonType,
+    ObjectDisabledReasonType
+  >(orgDisabledReason, disabledReasonObjectConverter)
 
   return (
-    <div className={classNames.wrapper}>
+    <div className={CLASS_NAMES.wrapper}>
       {button}
       <TooltipIcon
+        className={CLASS_NAMES.tooltip}
         icon={disabledReason.icon}
-        message={disabledReason.message}
-        className={classNames.tooltip}
+        message={disabledReason.text}
       />
     </div>
   )
@@ -56,7 +65,7 @@ const TooltipIcon = memo<{
   const DisabledReasonIcon = icon ?? FaCircleInfoIcon
 
   return (
-    <Tooltip message={message} triggerType="icon" className={className}>
+    <Tooltip triggerType="icon" className={className} message={message}>
       <DisabledReasonIcon />
     </Tooltip>
   )

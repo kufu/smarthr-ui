@@ -1,5 +1,11 @@
 import smarthr from 'eslint-config-smarthr'
+import perfectionist from 'eslint-plugin-perfectionist'
 import storybook from 'eslint-plugin-storybook'
+
+import bestPracticeForFunctionsDeps from './eslint-local-rules/best-practice-for-functions-deps.js'
+import bestPracticeForUseLatest from './eslint-local-rules/best-practice-for-use-latest.js'
+import bestPracticeForUseLayoutEffectRef from './eslint-local-rules/best-practice-for-use-layout-effect-ref.js'
+import requireClient from './eslint-local-rules/require-client.js'
 
 /**
  * @type {import('eslint').Linter.Config[]}
@@ -8,7 +14,115 @@ export default [
   ...smarthr,
   ...storybook.configs['flat/recommended'],
   {
+    plugins: {
+      'local-rules': {
+        rules: {
+          'best-practice-for-functions-deps': bestPracticeForFunctionsDeps,
+          'best-practice-for-use-latest': bestPracticeForUseLatest,
+          'best-practice-for-use-layout-effect-ref': bestPracticeForUseLayoutEffectRef,
+          'require-client': requireClient,
+        },
+      },
+      perfectionist,
+    },
     rules: {
+      'local-rules/best-practice-for-functions-deps': 'error',
+      'local-rules/best-practice-for-use-latest': 'error',
+      'local-rules/best-practice-for-use-layout-effect-ref': 'error',
+      'local-rules/require-client': 'error',
+      'perfectionist/sort-jsx-props': [
+        'error',
+        {
+          type: 'unsorted',
+          groups: [
+            'key',
+            'as',
+            'namedAs',
+            'ref',
+            'namedRef',
+            'role',
+            'type',
+            'id',
+            'htmlFor',
+            'form',
+            'name',
+            'required',
+            'disabled',
+            'readOnly',
+            'value',
+            'checked',
+            'linkAttribute',
+            'unknown',
+            'tabIndex',
+            'title',
+            'styleType',
+            'size',
+            'width',
+            'decoration',
+            'className',
+            'style',
+            'ariaAttribute',
+            'dataAttribute',
+            'functions',
+            'setCallback',
+            'onCallback',
+            'handleCallback',
+            'prefix',
+            'headerLike',
+            'trigger',
+            'children',
+            'items',
+            'button',
+            'suffix',
+          ],
+          customGroups: [
+            { groupName: 'key', elementNamePattern: '^key$' },
+            { groupName: 'as', elementNamePattern: '^as$' },
+            { groupName: 'namedAs', elementNamePattern: '^.+As$' },
+            { groupName: 'ref', elementNamePattern: '^ref$' },
+            { groupName: 'namedRef', elementNamePattern: '^.+Ref$' },
+            { groupName: 'role', elementNamePattern: '^role$' },
+            { groupName: 'type', elementNamePattern: '^type$' },
+            { groupName: 'id', elementNamePattern: '(^id|Id)$' },
+            { groupName: 'htmlFor', elementNamePattern: '^htmlFor$' },
+            { groupName: 'form', elementNamePattern: '^form$' },
+            { groupName: 'name', elementNamePattern: '^name$' },
+            { groupName: 'required', elementNamePattern: '^required$' },
+            { groupName: 'disabled', elementNamePattern: '^disabled(Reason)?$' },
+            { groupName: 'readOnly', elementNamePattern: '^readOnly$' },
+            { groupName: 'value', elementNamePattern: '^(value|defaultValue)$' },
+            { groupName: 'checked', elementNamePattern: '^(checked|selected(.+)?)$' },
+            { groupName: 'linkAttribute', elementNamePattern: '^(href|target|rel)$' },
+            { groupName: 'tabIndex', elementNamePattern: '^tabIndex$' },
+            { groupName: 'title', elementNamePattern: '^title$' },
+            { groupName: 'styleType', elementNamePattern: '^(styleType|variant)$' },
+            { groupName: 'size', elementNamePattern: '^size$' },
+            { groupName: 'setCallback', elementNamePattern: '^set[A-Z]' },
+            { groupName: 'width', elementNamePattern: '((^w|W)idth|(^h|H)eight)$' },
+            {
+              groupName: 'decoration',
+              elementNamePattern: '^(color|wide|weight|leading|triggerType|innerMargin|padding)$',
+            },
+            { groupName: 'className', elementNamePattern: '(^c|C)lassName(s)?$' },
+            { groupName: 'style', elementNamePattern: '^style$' },
+            { groupName: 'ariaAttribute', elementNamePattern: '^aria' },
+            { groupName: 'dataAttribute', elementNamePattern: '^data-' },
+            { groupName: 'functions', elementNamePattern: '^functions$' },
+            { groupName: 'onCallback', elementNamePattern: '^on[A-Z]' },
+            { groupName: 'handleCallback', elementNamePattern: '^handle[A-Z]' },
+            { groupName: 'prefix', elementNamePattern: '^(prefix|icon)$' },
+            { groupName: 'headerLike', elementNamePattern: '^(header|heading|label|legend)$' },
+            { groupName: 'trigger', elementNamePattern: '^trigger$' },
+            { groupName: 'children', elementNamePattern: '^(children|message)$' },
+            { groupName: 'items', elementNamePattern: '((^i|I)tems|(^o|O)ptions)$' },
+            { groupName: 'button', elementNamePattern: 'Button$' },
+            {
+              groupName: 'suffix',
+              elementNamePattern: '(^suffix|^footer|^subActionArea|Message)$',
+            },
+          ],
+        },
+      ],
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
       '@typescript-eslint/consistent-type-imports': [
         'error',
@@ -44,22 +158,15 @@ export default [
       ],
       'jsx-a11y/no-static-element-interactions': 'error',
       'jsx-a11y/role-has-required-aria-props': 'error',
-      'react-hooks/exhaustive-deps': 'error',
-      'smarthr/a11y-anchor-has-href-attribute': [
+      'react-hooks/exhaustive-deps': [
         'error',
         {
-          checkType: 'allow-spread-attributes',
+          additionalHooks: 'useLayoutEffectRef',
         },
       ],
-      'smarthr/a11y-input-has-name-attribute': [
-        'error',
-        {
-          checkType: 'allow-spread-attributes',
-        },
-      ],
-      'smarthr/best-practice-for-prohibit-import-smarthr-ui-local': 'off',
-      'smarthr/best-practice-for-rest-parameters': 'error',
-      'smarthr/best-practice-for-unnesessary-early-return': 'error',
+      // HINT: 将来eslint-config-smarthr側にデフォルトで含まれる予定。
+      //  正式に取り込まれたタイミングでこの行は削除する
+      'no-implicit-coercion': 'error',
       'no-restricted-syntax': [
         'error',
         {
@@ -75,6 +182,81 @@ export default [
           message: 'import * as は使用できません。個別にimportしてください。',
         },
       ],
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'tailwind-variants',
+              importNames: ['VariantProps'],
+              message:
+                'VariantPropsの利用は禁止されています。tvのvariants定義に依存せず、明示的な型定義を使用してください。',
+            },
+            {
+              name: 'react',
+              importNames: ['ComponentProps'],
+              message:
+                'ComponentPropsの利用は禁止されています。refの有無を明示するため、ComponentPropsWithRefまたはComponentPropsWithoutRefを使用してください。',
+            },
+          ],
+        },
+      ],
+      'smarthr/a11y-anchor-has-href-attribute': [
+        'error',
+        {
+          checkType: 'allow-spread-attributes',
+        },
+      ],
+      'smarthr/a11y-input-has-name-attribute': [
+        'error',
+        {
+          checkType: 'allow-spread-attributes',
+        },
+      ],
+      'smarthr/best-practice-for-interactive-element': [
+        'error',
+        {
+          additionalInteractiveComponentRegex: ['RichTextEditor'],
+        },
+      ],
+      'smarthr/best-practice-for-tailwind-variants': 'error',
+      'smarthr/best-practice-for-rest-parameters': 'error',
+      'smarthr/best-practice-for-unnesessary-early-return': 'error',
+      'smarthr/best-practice-for-unstable-dependencies': [
+        'error',
+        {
+          additionalTargetHooks: ['useLayoutEffectRef'],
+          additionalUnstableNames: [
+            'icon',
+            'prefix',
+            'suffix',
+            'footer',
+            'subActionArea',
+            'options',
+            'items',
+            'ref',
+            '/Ref$/',
+            '/^on[A-Z]/',
+          ],
+        },
+      ],
+      'smarthr/best-practice-for-lazy-variable': ['error', { fix: true }],
+      'smarthr/best-practice-for-no-unnecessary-variable': [
+        'error',
+        {
+          fix: false,
+          maxComplexity: 3,
+        },
+      ],
+      // HINT: eslint-config-smarthrはTODOとしてwarn導入中(2026/11)だが、smarthr-ui独自では
+      // ブラウザの自動翻訳機能によるクラッシュ対策として重要なためerrorに引き上げる
+      'smarthr/require-safe-browser-translation': 'error',
+    },
+  },
+  {
+    files: ['packages/charts/**', 'packages/rich-text-editor/**'],
+    rules: {
+      'local-rules/require-client': 'off',
     },
   },
   {
@@ -86,9 +268,22 @@ export default [
     ],
   },
   {
-    files: ['**/*.test.tsx', '**/*.stories.tsx', 'packages/smarthr-ui/.storybook'],
+    files: [
+      '**/*.test.ts',
+      '**/*.test.tsx',
+      '**/__tests__/**',
+      '**/*.stories.tsx',
+      'packages/smarthr-ui/.storybook',
+    ],
     rules: {
+      'smarthr/best-practice-for-lazy-variable': 'off',
+      'smarthr/best-practice-for-no-unnecessary-variable': 'off',
+      'smarthr/best-practice-for-tailwind-variants': 'off',
       'smarthr/require-i18n-text': 'off',
+      'local-rules/require-client': 'off',
+      // HINT: javascript: URLのサニタイズ処理を検証するテストでは、無害化されることを
+      // 確認するために意図的にjavascript: URLの文字列リテラルを書く必要があるため無効化する
+      'no-script-url': 'off',
     },
   },
   {

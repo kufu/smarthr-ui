@@ -37,6 +37,58 @@ export const multiSmall = {
   ],
 }
 
+const stackedGroupsSource = [
+  { group: '項目A', values: [12, 19, 3] },
+  { group: '項目B', values: [8, 11] },
+  { group: '項目C', values: [5, 14, 8, 12] },
+  { group: '項目D', values: [30] },
+  { group: '項目E', values: [18, 4] },
+  { group: '項目F', values: [9, 0, 6] },
+]
+
+/**
+ * 項目ごとに内訳が異なるデータ。内訳ごとにデータセットを分け、その項目以外はnullにする
+ */
+export const stackedGroups = {
+  labels: stackedGroupsSource.map((g) => g.group),
+  datasets: stackedGroupsSource.flatMap((g, groupIndex) =>
+    g.values.map((value, itemIndex) => ({
+      label: `${g.group}のデータ${itemIndex + 1}`,
+      data: stackedGroupsSource.map((_, i) => (i === groupIndex ? value : null)),
+    })),
+  ),
+}
+
+/**
+ * 少データポイント（5個）- 多数データセット（20個）の datasets 部分
+ * labels はチャート種別ごとに story 側で付与する
+ */
+export const multi20Datasets = [
+  [12, 19, 3, 5, 2],
+  [8, 4, 15, 11, 17],
+  [14, 9, 6, 18, 3],
+  [5, 16, 12, 2, 10],
+  [17, 7, 4, 13, 8],
+  [3, 11, 19, 6, 14],
+  [10, 2, 8, 17, 5],
+  [15, 13, 11, 4, 18],
+  [6, 18, 2, 9, 12],
+  [11, 5, 17, 14, 7],
+  [4, 12, 9, 16, 3],
+  [16, 8, 13, 7, 19],
+  [2, 14, 6, 10, 15],
+  [9, 17, 5, 3, 11],
+  [13, 6, 18, 12, 4],
+  [7, 15, 10, 5, 16],
+  [18, 3, 14, 8, 12],
+  [4, 13, 7, 19, 9],
+  [11, 6, 16, 2, 14],
+  [15, 10, 5, 12, 8],
+].map((data, i) => ({
+  label: `データ${i + 1}`,
+  data,
+}))
+
 /**
  * 多データポイント（12個）- 複数データセット（3個）
  */
@@ -189,6 +241,12 @@ export const chartJsOptionsExamples = {
         },
         suggestedMax: 150,
       },
+      x: {
+        title: {
+          display: true,
+          text: 'ユーザーレベル',
+        },
+      },
     },
     datasets: {
       bar: {
@@ -197,4 +255,43 @@ export const chartJsOptionsExamples = {
       },
     },
   },
+}
+
+/**
+ * Doughnut チャート用 - 構成比（4セグメント）
+ */
+export const doughnutSmall = {
+  labels: ['正社員', '契約社員', 'パート', '業務委託'],
+  datasets: [
+    {
+      label: '雇用形態',
+      data: [540, 180, 320, 60],
+    },
+  ],
+}
+
+/**
+ * Doughnut チャート用 - セグメント1つ（隙間を空ける相手がいないケース）
+ */
+export const doughnutSingleSegment = {
+  labels: ['正社員'],
+  datasets: [
+    {
+      label: '雇用形態',
+      data: [540],
+    },
+  ],
+}
+
+/**
+ * Doughnut チャート用 - 値0のセグメントを含む（隙間だけが残らないかの確認用）
+ */
+export const doughnutWithZero = {
+  labels: ['正社員', '契約社員', 'パート', '業務委託'],
+  datasets: [
+    {
+      label: '雇用形態',
+      data: [540, 0, 320, 60],
+    },
+  ],
 }

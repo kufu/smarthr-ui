@@ -5,9 +5,9 @@ import { Badge } from '../../Badge'
 import { FaCircleExclamationIcon } from '../../Icon'
 import { Stack } from '../../Layout'
 import { TabBar } from '../TabBar'
-import { TabItem } from '../TabItem'
+import { TabItem } from '../client'
 
-import type { Meta, StoryObj } from '@storybook/react-webpack5'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
 export default {
   title: 'Components/TabBar/VRT',
@@ -18,21 +18,22 @@ export default {
    * true     true     true     あり    なし
    * true     false    true     なし    あり
    * true     true     false    あり    あり
-   * true     false    false    なし    なし */
+   * true     false    false    なし    なし
+   * grow は上記とは別に、均等配置と長いタイトルの折り返しを確認する */
   render: (args) => (
     <Stack>
       {[undefined, 'hover', 'focus-visible'].map((variant) => (
-        <Stack id={variant} key={variant}>
+        <Stack key={variant} id={variant}>
           <TabBar {...args} bordered={false}>
             <TabItem id="tab1" onClick={action('clicked')} suffix={<Badge count={100} />}>
               タブ1
             </TabItem>
             <TabItem
               id="tab2"
-              onClick={action('clicked')}
-              selected
               disabled
-              disabledReason={{ message: 'タブが無効な理由' }}
+              disabledReason="タブが無効な理由"
+              selected
+              onClick={action('clicked')}
             >
               タブ2
             </TabItem>
@@ -40,32 +41,48 @@ export default {
           <TabBar>
             <TabItem
               id="tab3"
-              onClick={action('clicked')}
-              selected
               disabled
+              selected
+              onClick={action('clicked')}
               suffix={<Badge count={100} />}
             >
               タブ3
             </TabItem>
             <TabItem
               id="tab4"
-              onClick={action('clicked')}
               disabled
-              disabledReason={{ message: 'タブが無効な理由' }}
+              disabledReason="タブが無効な理由"
+              onClick={action('clicked')}
             >
               タブ4
             </TabItem>
             <TabItem
               id="tab5"
-              onClick={action('clicked')}
+              disabledReason={{ text: 'タブが無効な理由', icon: <FaCircleExclamationIcon /> }}
               selected
+              onClick={action('clicked')}
               suffix={<FaCircleExclamationIcon color="DANGER" />}
-              disabledReason={{ message: 'タブが無効な理由' }}
             >
               タブ5
             </TabItem>
             <TabItem id="tab6" onClick={action('clicked')}>
               タブ6
+            </TabItem>
+          </TabBar>
+          <TabBar grow>
+            <TabItem id="tab7" selected onClick={action('clicked')} suffix={<Badge count={100} />}>
+              タブ7
+            </TabItem>
+            <TabItem
+              id="tab8"
+              disabled
+              disabledReason="タブが無効な理由"
+              onClick={action('clicked')}
+            >
+              タブ8
+            </TabItem>
+            <TabItem id="tab9" onClick={action('clicked')}>
+              折り返しが発生するような長いタイトルを持つタブ9
             </TabItem>
           </TabBar>
         </Stack>
@@ -89,10 +106,10 @@ export const VRT = {
 
 export const VRTNarrowView: StoryObj = {
   ...VRT,
+  globals: {
+    viewport: { value: 'vrtMobile' },
+  },
   parameters: {
-    viewport: {
-      defaultViewport: 'vrtMobile',
-    },
     chromatic: {
       modes: {
         vrtMobile: { viewport: 'vrtMobile' },
