@@ -168,12 +168,17 @@ const ActualUserInfo: FC<Props & { displayName: string }> = ({
           email={email}
           className={classNames.userSummary}
         />
+        {/* HINT: desktopAdditionalContentは利用側がDropdownMenuGroupを渡す場合があり、
+            含めるとグループが入れ子になるため、個人設定のみを包む。
+            accountUrlが無い場合もユーザー情報との区切り線を出すため、グループ自体は常に描画する */}
         <DropdownMenuGroup>
-          <DropdownContentButton href={accountUrl} className={classNames.dropdownContentButton}>
-            <Localizer id="smarthr-ui/AppHeader/userSettings" defaultText="個人設定" />
-          </DropdownContentButton>
-          {desktopAdditionalContent}
+          {accountUrl && (
+            <DropdownContentButton href={accountUrl} className={classNames.dropdownContentButton}>
+              <Localizer id="smarthr-ui/AppHeader/userSettings" defaultText="個人設定" />
+            </DropdownContentButton>
+          )}
         </DropdownMenuGroup>
+        {desktopAdditionalContent}
       </DropdownMenuButton>
     )
   }
