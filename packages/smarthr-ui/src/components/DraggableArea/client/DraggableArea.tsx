@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  type ElementType,
   type FC,
   type MouseEvent,
   type PropsWithChildren,
@@ -41,7 +42,7 @@ import type { ExtendElementPropsWithRef, Gap } from '../../../types'
 type DraggableAreaSize = 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL' | 'FULL'
 
 type Props = ExtendElementPropsWithRef<
-  typeof Panel,
+  typeof Panel<'div'>,
   {
     /**
      * エリアのタイトルの内容
@@ -102,7 +103,7 @@ type Props = ExtendElementPropsWithRef<
     contentBgColor?: keyof typeof backgroundColor
     contentPadding?: Gap | { block?: Gap; inline?: Gap }
   },
-  { omit: 'role' | 'radius' | 'layer' | 'overflow' | 'style' | 'aria-labelledby' }
+  { as: ElementType; omit: 'role' | 'radius' | 'layer' | 'overflow' | 'style' | 'aria-labelledby' }
 >
 
 const classNameGenerator = tv({

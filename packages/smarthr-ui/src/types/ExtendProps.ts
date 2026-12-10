@@ -1,16 +1,13 @@
-import type {
-  ComponentPropsWithRef,
-  ComponentPropsWithoutRef,
-  ComponentType,
-  ElementType,
-} from 'react'
+import type { ComponentPropsWithRef, ComponentPropsWithoutRef, ElementType } from 'react'
 
-type OptionsType = { as?: boolean; omit?: PropertyKey }
+// HINT: asには許容する要素の型を渡す(例: as: 'div' | 'section'、ジェネリックなコンポーネントなら as: T)。
+// ref・イベントの型をasに連動させたい場合は、BaseにもTを渡し、コンポーネント側もジェネリックにすること
+type OptionsType = { as?: ElementType; omit?: PropertyKey }
 
 type OmitKey<Options> = Options extends { omit: infer K extends PropertyKey } ? K : never
-type AsOmitKey<Options> = Options extends { as: true } ? 'as' : never
-
-type AsProp<Options> = Options extends { as: true } ? { as?: string | ComponentType<any> } : object
+// HINT: asにジェネリックなTを渡しても条件型が保留にならないよう、中身ではなくキーの有無で判定する
+type AsOmitKey<Options> = 'as' extends keyof Options ? 'as' : never
+type AsProp<Options> = 'as' extends keyof Options ? { as?: Options['as' & keyof Options] } : object
 
 // HINT: 標準のOmit(Pick<T, Exclude<keyof T, K>>)はkeyof Tがunion型の共通キーしか
 // 見ないため、Baseがdiscriminated unionの場合に各メンバー固有のプロパティを失ってしまう。

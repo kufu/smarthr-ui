@@ -1,12 +1,12 @@
-import { type FC, useMemo } from 'react'
+import { type ElementType, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { useSectionWrapper } from '../../SectioningContent'
 
 import type { ExtendElementPropsWithRef, Gap } from '../../../types'
 
-type Props = ExtendElementPropsWithRef<
-  'div',
+type Props<T extends ElementType> = ExtendElementPropsWithRef<
+  T,
   {
     /** コンテンツの最小高さ */
     minHeight?: number | string
@@ -17,7 +17,7 @@ type Props = ExtendElementPropsWithRef<
     /** 天地中央揃えも有効化するかどうか */
     verticalCentering?: boolean
   },
-  { as: true }
+  { as: T }
 >
 
 export const centerClassNameGenerator = tv({
@@ -53,17 +53,18 @@ export const centerClassNameGenerator = tv({
   },
 })
 
-export const Center: FC<Props> = ({
+export const Center = <T extends ElementType = 'div'>({
   minHeight,
   maxWidth,
   padding,
   verticalCentering,
-  as: Component = 'div',
+  as,
   className,
   style,
   children,
   ...rest
-}) => {
+}: Props<T>) => {
+  const Component: ElementType = as || 'div'
   const actualClassName = useMemo(
     () => centerClassNameGenerator({ padding, verticalCentering, className }),
     [padding, verticalCentering, className],

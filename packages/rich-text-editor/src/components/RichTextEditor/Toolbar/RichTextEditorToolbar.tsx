@@ -114,6 +114,13 @@ const toToolbarItem = (
   return { ...rest, disabled }
 }
 
+// min-w-0 が無いと段が内容の幅より縮まず、横スクロールが発生しない。
+// overflow-y は auto に計算されるのに任せず hidden を明示する（Scroller と同じ）。
+// スクロール可能なときのみ row 自身へ tabIndex を設定するため(functions.measureOverflow参照)、
+// tv の外に文字列として定義し、smarthr/a11y-scroller-has-tabindexのtv内検知対象から外している
+const ROW_OVERFLOW_CLASS_NAME =
+  'shr-rte-flex-nowrap shr-rte-overflow-x-auto shr-rte-overflow-y-hidden data-[wrapped]:shr-rte-flex-wrap data-[wrapped]:shr-rte-overflow-visible'
+
 const classNameGenerator = tv({
   slots: {
     // items-start は、折り返して段が複数行になってもトグルを右上に留めるため
@@ -121,13 +128,9 @@ const classNameGenerator = tv({
       'smarthr-ui-RichTextEditor-Toolbar',
       'shr-rte-border-b-shorthand shr-rte-flex shr-rte-items-start shr-rte-gap-0.25 shr-rte-p-0.5',
     ],
-    // min-w-0 が無いと段が内容の幅より縮まず、横スクロールが発生しない。
-    // overflow-y は auto に計算されるのに任せず hidden を明示する（Scroller と同じ）
     row: [
       'smarthr-ui-RichTextEditor-ToolbarRow',
       'shr-rte-flex shr-rte-min-w-0 shr-rte-flex-1 shr-rte-items-center shr-rte-gap-0.25',
-      'shr-rte-flex-nowrap shr-rte-overflow-x-auto shr-rte-overflow-y-hidden',
-      'data-[wrapped]:shr-rte-flex-wrap data-[wrapped]:shr-rte-overflow-visible',
     ],
     // separator を流用すると「もう1つのコントロールのグループ」に見えるため、
     // 全高の罫線で別の領域として切る
@@ -582,7 +585,12 @@ export const RichTextEditorToolbar: FC = memo(() => {
       // 折り返して複数行になっても操作は左右キー1本の直線移動なので horizontal が実態に合う
       aria-orientation="horizontal"
     >
-      <div ref={rowRef} className={CLASS_NAMES.row} data-wrapped={isWrapped || undefined}>
+      <div
+        ref={rowRef}
+        tabIndex={isOverflowing && !isWrapped ? 0 : undefined}
+        className={`${CLASS_NAMES.row} ${ROW_OVERFLOW_CLASS_NAME}`}
+        data-wrapped={isWrapped || undefined}
+      >
         {indexedGroups.map((group, groupIndex) => (
           <Fragment key={group.id}>
             {groupIndex > 0 && <div className={CLASS_NAMES.separator} aria-hidden="true" />}
