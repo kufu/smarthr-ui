@@ -31,8 +31,8 @@ jobs:
           exempt-draft-pr: false
           # Renovate / release-please / Crowdin などの bot PR と、明示的に残したい PR は除外する
           exempt-pr-labels: 'keep-open,renovate,autorelease: pending,crowdin'
-          # クローズしてもブランチは削除しない（再オープンできるようにする）
-          delete-branch: false
+          # クローズ時にブランチも削除する（fork の PR は対象外）
+          delete-branch: true
           operations-per-run: 100
           stale-pr-message: |
             この Pull Request は 150 日以上更新がないため、stale としてマークしました。
@@ -41,4 +41,4 @@ jobs:
             クローズされたくない場合は `keep-open` ラベルを付けてください。
           close-pr-message: |
             180 日以上更新がなかったため、この Pull Request を自動的にクローズしました。
-            作業を再開する場合は、再オープンしてください（ブランチは削除していません）。
+            作業を再開する場合は、ブランチを復元したうえで再オープンしてください。
