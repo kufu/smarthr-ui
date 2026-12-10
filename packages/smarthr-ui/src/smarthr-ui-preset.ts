@@ -369,6 +369,15 @@ export default {
           boxShadow: `inset 0 0 0 calc(4px - var(--shr-focus-indicator-border-width, 0px)) ${theme('colors.white')}`,
           outline: `2px solid ${theme('colors.outline')}`,
           outlineOffset: '-2px',
+
+          /**
+           * HINT: 値は上の box-shadow と同じだが、詳細度を上げるために定義している。
+           * :where() の中だけだと詳細度が 0 になり、border を持つ要素が shadow-none などの
+           * box-shadow 系 utility を併用している場合（例: RadioButtonPanel）に box-shadow が負けて白い縁が消えてしまう
+           */
+          '&.border-shorthand:not(.border-none)': {
+            boxShadow: `inset 0 0 0 calc(4px - var(--shr-focus-indicator-border-width, 0px)) ${theme('colors.white')}`,
+          },
         },
         ':where(.focus-indicator--outer)': {
           isolation: 'isolate',
