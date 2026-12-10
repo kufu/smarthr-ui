@@ -17,7 +17,7 @@ type Props<T extends ElementType> = ExtendElementPropsWithRef<
     /** 天地中央揃えも有効化するかどうか */
     verticalCentering?: boolean
   },
-  { as: true }
+  { as: T }
 >
 
 export const centerClassNameGenerator = tv({

@@ -14,7 +14,7 @@ type Props<T extends ElementType> = ExtendElementPropsWithRef<
     gap?: PositiveGap
     align?: AlignType
   },
-  { as: true }
+  { as: T }
 >
 
 const classNameGenerator = tv({

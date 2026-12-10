@@ -11,9 +11,8 @@ type Props = ExtendElementPropsWithRef<
   typeof RadioButton,
   {
     label: ReactNode
-    /** 外側のパネルとして描画する要素 */
-    as?: ElementType
-  }
+  },
+  { as: ElementType }
 >
 
 const classNameGenerator = tv({

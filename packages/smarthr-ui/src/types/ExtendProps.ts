@@ -1,21 +1,13 @@
-import type {
-  ComponentPropsWithRef,
-  ComponentPropsWithoutRef,
-  ComponentType,
-  ElementType,
-} from 'react'
+import type { ComponentPropsWithRef, ComponentPropsWithoutRef, ElementType } from 'react'
 
-// HINT: as: true は as に任意の要素名・コンポーネントを許容する(型は連動しない)。
-// as: 'element' はBaseの要素型をasの型にもする。ExtendElementPropsWith(out)Refでのみ指定でき、
-// ref・イベントの型がasで指定した要素に連動する
-type OptionsType = { as?: boolean | 'legacy'; omit?: PropertyKey }
+// HINT: asには許容する要素の型を渡す(例: as: 'div' | 'section'、ジェネリックなコンポーネントなら as: T)。
+// ref・イベントの型をasに連動させたい場合は、BaseにもTを渡し、コンポーネント側もジェネリックにすること
+type OptionsType = { as?: ElementType; omit?: PropertyKey }
 
 type OmitKey<Options> = Options extends { omit: infer K extends PropertyKey } ? K : never
-type AsOmitKey<Options> = Options extends { as: 'legacy' } ? 'as' : never
-
-type AsProp<Options> = Options extends { as: 'legacy' }
-  ? { as?: string | ComponentType<any> }
-  : object
+// HINT: asにジェネリックなTを渡しても条件型が保留にならないよう、中身ではなくキーの有無で判定する
+type AsOmitKey<Options> = 'as' extends keyof Options ? 'as' : never
+type AsProp<Options> = 'as' extends keyof Options ? { as?: Options['as' & keyof Options] } : object
 
 // HINT: 標準のOmit(Pick<T, Exclude<keyof T, K>>)はkeyof Tがunion型の共通キーしか
 // 見ないため、Baseがdiscriminated unionの場合に各メンバー固有のプロパティを失ってしまう。
@@ -32,18 +24,10 @@ export type ExtendElementPropsWithRef<
   Base extends ElementType,
   Override,
   Options extends OptionsType = object,
-> = ExtendProps<
-  ComponentPropsWithRef<Base>,
-  Options extends { as: true } ? Override & { as?: Base } : Override,
-  Options
->
+> = ExtendProps<ComponentPropsWithRef<Base>, Override, Options>
 
 export type ExtendElementPropsWithoutRef<
   Base extends ElementType,
   Override,
   Options extends OptionsType = object,
-> = ExtendProps<
-  ComponentPropsWithoutRef<Base>,
-  Options extends { as: true } ? Override & { as?: Base } : Override,
-  Options
->
+> = ExtendProps<ComponentPropsWithoutRef<Base>, Override, Options>

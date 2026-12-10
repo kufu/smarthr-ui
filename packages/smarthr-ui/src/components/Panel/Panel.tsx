@@ -23,7 +23,7 @@ type Props<T extends ElementType> = ExtendElementPropsWithRef<
     /** 背景色 */
     bgColor?: BgColor
   },
-  { as: true }
+  { as: T }
 >
 
 export const panelClassNameGenerator = tv({
