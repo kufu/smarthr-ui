@@ -64,8 +64,6 @@ export const Browser: FC<Props> = ({ value, items, onSelectItem, className, ...r
   const hasOnSelectItem = Boolean(onSelectItem)
 
   const functions = useMemo(() => {
-    // FIXME: focusメソッドのfocusVisibleが主要ブラウザでサポートされたら使うようにしたい(現状ではマウスクリックでもfocusのoutlineが出てしまう)
-    // https://developer.mozilla.org/ja/docs/Web/API/HTMLElement/focus
     const handleDelegateKeyDown: KeyboardEventHandler = (e) => {
       const selectedNode = latest.value ? latest.rootNode.findByValue(latest.value) : undefined
 
