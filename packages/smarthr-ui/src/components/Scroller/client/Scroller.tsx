@@ -1,6 +1,6 @@
 'use client'
 
-import { type ElementType, useCallback, useMemo } from 'react'
+import { type ElementType, type ReactElement, useCallback, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
@@ -66,7 +66,12 @@ const classNameGenerator = tv({
   /* eslint-enable smarthr/a11y-scroller-has-tabindex */
 })
 
-export const Scroller = <T extends ElementType = 'div'>({
+// HINT: asを省略するとdivが描画されるため、divのシグネチャとasが必須のジェネリックなシグネチャに分ける。
+// 1つのジェネリックシグネチャ(as?: T)だと、Scroller<'ul'>のようにasを省略した場合に、
+// 型はulのままdivが描画され、refやイベントの型が実体とずれてしまう
+export function Scroller(props: Props<'div'>): ReactElement
+export function Scroller<T extends ElementType>(props: Props<T> & { as: T }): ReactElement
+export function Scroller<T extends ElementType>({
   as,
   direction = 'vertical',
   styleType = 'auto',
@@ -74,7 +79,7 @@ export const Scroller = <T extends ElementType = 'div'>({
   children,
   ref,
   ...rest
-}: Props<T>) => {
+}: Props<T>): ReactElement {
   const Component: ElementType = as || 'div'
   const actualClassName = useMemo(
     () =>
