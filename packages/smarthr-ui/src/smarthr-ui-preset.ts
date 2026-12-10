@@ -342,7 +342,7 @@ export default {
     textDecorationColor: false,
   },
   plugins: [
-    plugin(({ matchUtilities, addComponents, addBase, addVariant, theme }) => {
+    plugin(({ matchUtilities, addComponents, addUtilities, addBase, addVariant, theme }) => {
       matchUtilities(
         {
           'border-t': (value) => ({ 'border-top-style': value }),
@@ -359,17 +359,16 @@ export default {
          */
         ':where(.focus-indicator)': {
           isolation: 'isolate',
-          boxShadow: `inset 0 0 0 4px ${theme('colors.white')}`,
+          /**
+           * outline は border の外側の端から、inset の box-shadow は border の内側の端から描画される。
+           * そのため border がある場合は、border の幅だけ box-shadow を細くして白い部分の太さを揃える。
+           * border の幅は --shr-focus-indicator-border-width で受け取る（border-shorthand が設定し、border-none が 0 に戻す）。
+           * CSS 変数にしているのは、[&&]:border-none のような variant 付きの指定にも追従させるため
+           * （セレクタで .border-none を除外する方法では、variant 付きのクラス名に一致しない）
+           */
+          boxShadow: `inset 0 0 0 calc(4px - var(--shr-focus-indicator-border-width, 0px)) ${theme('colors.white')}`,
           outline: `2px solid ${theme('colors.outline')}`,
           outlineOffset: '-2px',
-
-          /**
-           * outline と box-shadow がそれぞれ border の内側と外側から生えるため、borderがある場合 box-shadow の幅が小さくなってしまうため幅を増やしている
-          /* FIXME: :not() が効かなくて border-shorthand が適用されていて border-none されているコンポーネントで box-shadow が少し細くなっている 
-          */
-          '&.border-shorthand:not(.border-none)': {
-            boxShadow: `inset 0 0 0 calc(4px - ${theme('borderWidth.DEFAULT')}) ${theme('colors.white')}`,
-          },
         },
         ':where(.focus-indicator--outer)': {
           isolation: 'isolate',
@@ -382,6 +381,7 @@ export default {
           outline: 'none',
         },
         '.border-shorthand': {
+          '--shr-focus-indicator-border-width': theme('borderWidth.DEFAULT'),
           borderWidth: theme('borderWidth.DEFAULT'),
           borderStyle: 'solid',
           borderColor: theme('borderColor.default'),
@@ -451,7 +451,18 @@ export default {
           },
         },
       })
+      // HINT: tailwindcss 標準の border-none を拡張し、focus-indicator に border が無いことを伝える。
+      // 同名の utility として追加することで、[&&]:border-none などの variant 付きでも同じ宣言が出力される
+      addUtilities({
+        '.border-none': {
+          '--shr-focus-indicator-border-width': '0px',
+        },
+      })
       addBase({
+        // HINT: border を持つ要素の値が、border を持たない子孫の focus-indicator に継承されないよう初期化する
+        '*, ::before, ::after': {
+          '--shr-focus-indicator-border-width': '0px',
+        },
         body: {
           overflowWrap: 'break-word',
           fontFamily: 'system-ui, sans-serif',
