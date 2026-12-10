@@ -241,6 +241,12 @@ export const NarrowContainer: Story = {
           <BarChart {...args} tableDisplay="dialog" />
         </div>
       </Stack>
+      <Stack gap={0.5}>
+        <Text styleType="subBlockTitle">モードレスダイアログで表示</Text>
+        <div className="shr-h-[240px] shr-w-[320px] shr-border shr-border-solid shr-border-default">
+          <BarChart {...args} tableDisplay="modeless" />
+        </div>
+      </Stack>
     </Cluster>
   ),
   args: {

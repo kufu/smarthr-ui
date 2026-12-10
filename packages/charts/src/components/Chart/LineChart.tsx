@@ -9,6 +9,7 @@ import {
   FaChartLineIcon,
   FaTableIcon,
   FaTableListIcon,
+  ModelessDialog,
   SegmentedControl,
   Text,
   VisuallyHiddenText,
@@ -46,7 +47,7 @@ type Props = {
   onChangeView?: (value: ChartViewType) => void
   defaultView?: ChartViewType
   /** TODO: 比較検証用の仮prop。テーブルの表示方法が決まったら削除する */
-  tableDisplay?: 'toggle' | 'dialog' | 'both'
+  tableDisplay?: 'toggle' | 'dialog' | 'modeless' | 'both'
 }
 
 export const LineChart: React.FC<Props> = ({
@@ -118,7 +119,7 @@ export const LineChart: React.FC<Props> = ({
           </Text>
         )}
         <Cluster inline align="center" className="shr-col-start-3 shr-justify-self-end">
-          {tableDisplay !== 'dialog' && (
+          {(tableDisplay === 'toggle' || tableDisplay === 'both') && (
             <SegmentedControl
               value={view}
               size="S"
@@ -149,14 +150,27 @@ export const LineChart: React.FC<Props> = ({
           <TableView data={enhancedData} caption={title} options={chartOptions} />
         )}
       </div>
-      <ControlledMessageDialog
-        isOpen={isTableDialogOpen}
-        size="L"
-        onClickClose={handleCloseTableDialog}
-        heading={title ?? 'テーブル'}
-      >
-        <TableView data={enhancedData} caption={title} options={chartOptions} />
-      </ControlledMessageDialog>
+      {tableDisplay === 'modeless' ? (
+        <ModelessDialog
+          isOpen={isTableDialogOpen}
+          resizable
+          size="L"
+          onClickClose={handleCloseTableDialog}
+          onPressEscape={handleCloseTableDialog}
+          heading={title ?? 'テーブル'}
+        >
+          <TableView data={enhancedData} caption={title} options={chartOptions} />
+        </ModelessDialog>
+      ) : (
+        <ControlledMessageDialog
+          isOpen={isTableDialogOpen}
+          size="L"
+          onClickClose={handleCloseTableDialog}
+          heading={title ?? 'テーブル'}
+        >
+          <TableView data={enhancedData} caption={title} options={chartOptions} />
+        </ControlledMessageDialog>
+      )}
     </div>
   )
 }
