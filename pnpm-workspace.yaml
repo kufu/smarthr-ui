@@ -5,46 +5,17 @@ packages:
 minimumReleaseAge: 10080
 
 allowBuilds:
-  canvas: true
   esbuild: true
-  sharp: true
 overrides:
   js-yaml@>=4.0.0 <=5.2.1: '>=5.5.0'
-  # react-docgen が Babel 8 に未対応のため、Babel 7 を使用する（reactjs/react-docgen#1102）
-  'react-docgen>@babel/core': '^7.29.17'
   # minimatch@11はCJSのdefault exportを廃止しておりeslint-plugin-import(minimatch@3系依存)が
   # 壊れるため、全体ではなくsucraseが使うglob/minimatchにのみ適用する
   'sucrase>glob': '>=14.0.7'
-  # GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75, GHSA-3924-r96c-gp9w: minimatch@11.0.0-11.0.9の
-  # 脆弱性修正。バージョン範囲指定のため、minimatch@3系(CJS依存先)やminimatch@10系には影響しない
-  'minimatch@>=11.0.0 <=11.0.9': '>=11.0.10'
-  # GHSA-37g9-w4hg-h9qr: ws@<8.23.0のメモリ枯渇DoS脆弱性修正。happy-domが依存先(^8.21.0で互換)
-  'happy-dom>ws': '>=8.23.1'
   # GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c: glob@13.0.6(AbortSignal bypass、ignore patternsの
   # braceExpandMax未適用)の脆弱性修正。sucrase>globと同様パス指定にし、minimatch@3系には影響しない
   '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.7'
-  # GHSA-ghv9-86vm-4v8m, GHSA-w3gc-668g-rf8f: cross-spawn@<7.1.1のWindows上での
-  # コマンドインジェクション脆弱性修正。cross-spawn@8はESM化されdefault exportが
-  # 廃止されており、CJSでrequireするnpm-run-all2が壊れるため8系は除外する
-  'cross-spawn@>=7.0.0 <8.0.0': '^7.1.2'
 auditConfig:
   ignoreGhsas:
-    # HINT: braces@<=3.0.3 のスタック枯渇によるDoS。修正版が未リリースで、tailwindcss@3 系の最新版(3.4.19)も
-    # chokidar@3 / micromatch@4 / fast-glob@3 経由で braces@3 に依存しているため、バージョン更新では解消できない。
-    # tailwindcss が braces を使うのは設定ファイルの content に書いた glob の展開のみで、外部入力を扱わないためignoreする。
-    # braces の修正版がリリースされるか、Tailwind CSS v4 へ移行したタイミングで削除する
-    - GHSA-vfj7-8cjw-p6xm
-    # HINT: deepmerge@4.2.0-4.3.1 のprototype pollution(CVSS 2.7、low)。修正版は未リリース。
-    # packages/charts の chartConfig.ts で、利用者がReact props経由で静的に渡すChart.jsオプションの
-    # マージにのみ使用しており、HTTPリクエスト等の動的な外部入力を直接扱わないためignoreする。
-    # deepmerge の修正版がリリースされるか、deepmergeに依存しない実装へ置き換えたタイミングで削除する
-    - GHSA-gcqx-w48m-w2h4
-    # HINT: picomatch@<=4.0.7 のReDoS(CVSS 8.7、high)。修正版は未リリース。
-    # tailwindcss@3 系が chokidar / micromatch / fast-glob 経由で依存しており、braces と同様
-    # 設定ファイルの content に書いた glob パターンの展開にのみ使用する。開発者が静的に書いた
-    # パターンのみを扱い、HTTPリクエスト等の外部入力を直接処理しないためignoreする。
-    # picomatch の修正版がリリースされるか、tailwindcss v4 へ移行したタイミングで削除する
-    - GHSA-fc5q-39xc-vjpf
     # HINT: GHSA-c6wh-w8c3-cv3g: glob@<=14.0.5(absolute ignore patternのバイパス)。
     # 経路は rimraf@2.6.3(temp経由、@storybook/cli・@storybook/codemodのcodemod機能からのみ使用) が
     # 依存する glob@7.2.3。rimraf@2.6.3はCJSの古いAPI(関数として直接呼び出す形)でglobに依存しており、

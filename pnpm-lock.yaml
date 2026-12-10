@@ -183,12 +183,8 @@ settings:
 
 overrides:
   js-yaml@>=4.0.0 <=5.2.1: '>=5.5.0'
-  react-docgen>@babel/core: ^7.29.17
   sucrase>glob: '>=14.0.7'
-  minimatch@>=11.0.0 <=11.0.9: '>=11.0.10'
-  happy-dom>ws: '>=8.23.1'
   '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.7'
-  cross-spawn@>=7.0.0 <8.0.0: ^7.1.2
 
 importers:
 
