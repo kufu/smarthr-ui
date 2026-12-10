@@ -68,9 +68,11 @@ const classNameGenerator = tv({
 
 // HINT: asを省略するとdivが描画されるため、divのシグネチャとasが必須のジェネリックなシグネチャに分ける。
 // 1つのジェネリックシグネチャ(as?: T)だと、Scroller<'ul'>のようにasを省略した場合に、
-// 型はulのままdivが描画され、refやイベントの型が実体とずれてしまう
-export function Scroller(props: Props<'div'>): ReactElement
+// 型はulのままdivが描画され、refやイベントの型が実体とずれてしまう。
+// HINT: typeof ScrollerやComponentProps<typeof Scroller>、memo(Scroller)のように型を抽出する場合は
+// 最後のシグネチャが使われるため、asを省略できるdivのシグネチャを最後に置く
 export function Scroller<T extends ElementType>(props: Props<T> & { as: T }): ReactElement
+export function Scroller(props: Props<'div'>): ReactElement
 export function Scroller<T extends ElementType>({
   as,
   direction = 'vertical',
