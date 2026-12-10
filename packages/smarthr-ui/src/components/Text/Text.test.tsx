@@ -125,6 +125,27 @@ describe('Text', () => {
         expect(ref.current?.tagName).toBe('SPAN')
         expect(ref.current?.textContent).toBe('テキスト')
       })
+
+      // HINT: 2行以上の省略では本文がブロックレベルになるため、wrapper がインラインのままだと
+      // 本文の前後で分割されて幅が 0 になり、省略されていない文章でも省略と判定されてしまう
+      test.each([2, 3, 4, 5, 6] as const)(
+        'max に %i を指定した場合、wrapper をブロックにする',
+        (max) => {
+          const { container } = render(<Text maxLines={{ max, tooltip: true }}>テキスト</Text>)
+
+          expect(container.querySelector('.smarthr-ui-Text-overflowTooltipWrapper')).toHaveClass(
+            'shr-block',
+          )
+        },
+      )
+
+      test('max に 1 を指定した場合、文中に置けるよう wrapper はインラインのままにする', () => {
+        const { container } = render(<Text maxLines={{ max: 1, tooltip: true }}>テキスト</Text>)
+
+        expect(container.querySelector('.smarthr-ui-Text-overflowTooltipWrapper')).not.toHaveClass(
+          'shr-block',
+        )
+      })
     })
   })
 })
