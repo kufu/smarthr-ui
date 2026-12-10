@@ -6,7 +6,7 @@ export default function DefinitionListPage() {
   return (
     <>
       <RSCChecker actualComponent={DefinitionList} />
-      <DefinitionList items={[]} />
+      <DefinitionList />
     </>
   )
 }

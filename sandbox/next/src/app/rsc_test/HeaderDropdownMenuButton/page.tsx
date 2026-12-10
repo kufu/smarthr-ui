@@ -6,7 +6,7 @@ export default function HeaderDropdownMenuButtonPage() {
   return (
     <>
       <RSCChecker actualComponent={HeaderDropdownMenuButton} />
-      <HeaderDropdownMenuButton label="label">
+      <HeaderDropdownMenuButton trigger="label">
         <div>children</div>
       </HeaderDropdownMenuButton>
     </>

@@ -6,7 +6,7 @@ export default function NotificationBarPage() {
   return (
     <>
       <RSCChecker actualComponent={NotificationBar} />
-      <NotificationBar type="info" message="message" />
+      <NotificationBar type="info">message</NotificationBar>
     </>
   )
 }
