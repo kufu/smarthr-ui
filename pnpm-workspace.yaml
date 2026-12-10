@@ -53,11 +53,7 @@ auditConfig:
     # 実害がないと判断しignoreする。rimrafの依存更新か@storybook/cliの実装変更で解消されたタイミングで削除する
     - GHSA-c6wh-w8c3-cv3g
 minimumReleaseAgeExclude:
-  # eslint-config-smarthr@14.22.0とその依存のeslint-plugin-smarthr@6.36.0: ユーザー指示により
-  # minimumReleaseAge(7日)の待機を一時解除する(2026-12-11以降は自然に満たすため、このエントリ自体は削除可)
-  - eslint-config-smarthr@14.22.0
-  - eslint-plugin-smarthr@6.36.0
-  # minimatch@11.0.10: GHSA-3924-r96c-gp9w(low)修正版。2026-11-30公開のため
-  # minimumReleaseAge(7日)未経過だが、脆弱性対応のため待機を一時解除する
-  # (2026-12-07以降は自然に満たすため、このエントリ自体は削除可)
-  - minimatch@11.0.10
+  # eslint-config-smarthr@14.23.0とその依存のeslint-plugin-smarthr@6.37.0: ユーザー指示により
+  # minimumReleaseAge(7日)の待機を一時解除する(2026-12-18以降は自然に満たすため、このエントリ自体は削除可)
+  - eslint-config-smarthr@14.23.0
+  - eslint-plugin-smarthr@6.37.0
