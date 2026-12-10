@@ -2,6 +2,7 @@
 
 import {
   type ComponentPropsWithoutRef,
+  type ElementType,
   type FC,
   type MouseEvent,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -37,7 +38,7 @@ import type { ExtendElementPropsWithRef } from '../../../../types'
 import type { DialogSize } from '../../types'
 
 type Props = ExtendElementPropsWithRef<
-  typeof Panel,
+  typeof Panel<'div'>,
   Pick<ComponentPropsWithoutRef<typeof DialogBody>, 'contentBgColor' | 'contentPadding'> & {
     /**
      * ダイアログのタイトルの内容
@@ -95,7 +96,7 @@ type Props = ExtendElementPropsWithRef<
      */
     resizable?: boolean
   },
-  { omit: 'role' | 'radius' | 'layer' | 'overflow' | 'style' | 'aria-labelledby' }
+  { as: ElementType; omit: 'role' | 'radius' | 'layer' | 'overflow' | 'style' | 'aria-labelledby' }
 >
 
 const classNameGenerator = tv({

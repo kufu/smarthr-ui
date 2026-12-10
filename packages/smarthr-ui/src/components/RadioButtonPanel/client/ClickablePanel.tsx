@@ -3,15 +3,15 @@
 import { Panel } from '../../Panel'
 
 import type { ExtendElementPropsWithRef } from '../../../types'
-import type { FC, ReactNode } from 'react'
+import type { ElementType, FC, ReactNode } from 'react'
 
 type Props = ExtendElementPropsWithRef<
-  typeof Panel,
+  typeof Panel<'div'>,
   {
     children: ReactNode
     className: string
   },
-  { omit: 'padding' | 'onClick' }
+  { as: ElementType; omit: 'padding' | 'onClick' }
 >
 
 export const ClickablePanel: FC<Props> = ({ children, ...rest }) => (

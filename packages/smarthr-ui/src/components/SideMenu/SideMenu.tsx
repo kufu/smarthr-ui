@@ -7,7 +7,7 @@ import { Panel } from '../Panel'
 import { Nav } from '../SectioningContent'
 
 type Props = Pick<
-  ComponentPropsWithoutRef<typeof Panel>,
+  ComponentPropsWithoutRef<typeof Panel<'div'>>,
   'radius' | 'layer' | 'className' | 'children'
 > & {
   /**

@@ -13,7 +13,7 @@ type Props = ExtendElementPropsWithoutRef<
   {
     isOpen: boolean
   },
-  { as: true }
+  { as: 'div' | 'section' }
 >
 
 const classNameGenerator = tv({

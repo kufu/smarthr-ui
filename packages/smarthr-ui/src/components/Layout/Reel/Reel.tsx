@@ -1,4 +1,4 @@
-import { type ElementType, type FC, useMemo } from 'react'
+import { type ElementType, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { Scroller } from '../../Scroller'
@@ -6,13 +6,13 @@ import { useSectionWrapper } from '../../SectioningContent'
 
 import type { ExtendElementPropsWithRef, PositiveGap } from '../../../types'
 
-type Props = ExtendElementPropsWithRef<
-  'div',
+type Props<T extends ElementType> = ExtendElementPropsWithRef<
+  T,
   {
     gap?: PositiveGap
     padding?: PositiveGap
   },
-  { as: true }
+  { as: T }
 >
 
 const classNameGenerator = tv({
@@ -49,7 +49,7 @@ const classNameGenerator = tv({
       XL: 'shr-gap-3',
       XXL: 'shr-gap-3.5',
       X3L: 'shr-gap-4',
-    } satisfies Record<NonNullable<Props['gap']>, string>,
+    } satisfies Record<NonNullable<Props<'div'>['gap']>, string>,
     padding: {
       0: 'shr-p-0',
       0.25: 'shr-p-0.25',
@@ -73,18 +73,19 @@ const classNameGenerator = tv({
       XL: 'shr-p-3',
       XXL: 'shr-p-3.5',
       X3L: 'shr-p-4',
-    } satisfies Record<NonNullable<Props['padding']>, string>,
+    } satisfies Record<NonNullable<Props<'div'>['padding']>, string>,
   },
 })
 
-export const Reel: FC<Props> = ({
-  as: Component = 'div',
+export const Reel = <T extends ElementType = 'div'>({
+  as,
   gap = 0.5,
   padding = 0,
   className,
   children,
   ...rest
-}) => {
+}: Props<T>) => {
+  const Component: ElementType = as || 'div'
   const actualClassName = useMemo(
     () => classNameGenerator({ gap, padding, className }),
     [className, gap, padding],

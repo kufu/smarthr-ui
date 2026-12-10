@@ -9,7 +9,7 @@ import { Text } from '../Text'
 import type { ExtendElementPropsWithRef } from '../../types'
 
 type Props = ExtendElementPropsWithRef<
-  'div',
+  'li',
   {
     datetime: Date | string
     /** 日付の代わりに表示するテキスト */
