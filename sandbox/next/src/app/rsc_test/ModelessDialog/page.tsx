@@ -6,7 +6,7 @@ export default function ModelessDialogPage() {
   return (
     <>
       <RSCChecker actualComponent={ModelessDialog} />
-      <ModelessDialog header={<div>header</div>} isOpen={true} />
+      <ModelessDialog heading="heading" isOpen={true} />
     </>
   )
 }

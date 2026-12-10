@@ -6,7 +6,7 @@ export default function RadioButtonPanelPage() {
   return (
     <>
       <RSCChecker actualComponent={RadioButtonPanel} />
-      <RadioButtonPanel />
+      <RadioButtonPanel label="label" />
     </>
   )
 }

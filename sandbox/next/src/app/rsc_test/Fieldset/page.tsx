@@ -6,7 +6,7 @@ export default function FieldSetPage() {
   return (
     <>
       <RSCChecker actualComponent={Fieldset} />
-      <Fieldset title="title" />
+      <Fieldset legend="title" />
     </>
   )
 }

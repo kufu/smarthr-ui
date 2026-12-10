@@ -6,7 +6,7 @@ export default function DefinitionListItemPage() {
   return (
     <>
       <RSCChecker actualComponent={DefinitionListItem} />
-      <DefinitionListItem term="term" description="description" />
+      <DefinitionListItem term="term">description</DefinitionListItem>
     </>
   )
 }

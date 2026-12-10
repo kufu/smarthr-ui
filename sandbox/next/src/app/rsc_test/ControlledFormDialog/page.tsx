@@ -9,7 +9,7 @@ export default function ControlledFormDialogPage() {
       <RSCChecker actualComponent={ControlledFormDialog} />
       <ControlledFormDialog
         heading="heading"
-        submitButton={{ text: 'submit' }}
+        actionButton="submit"
         onSubmit={() => {}}
         onClickClose={() => {}}
         isOpen
