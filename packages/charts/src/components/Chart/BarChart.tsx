@@ -3,9 +3,14 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import { Bar } from 'react-chartjs-2'
 import {
+  Button,
+  Cluster,
+  ControlledMessageDialog,
   FaChartBarIcon,
   FaChartColumnIcon,
   FaTableIcon,
+  FaTableListIcon,
+  ModelessDialog,
   SegmentedControl,
   Text,
   VisuallyHiddenText,
@@ -57,6 +62,8 @@ type Props = {
   orientation?: 'horizontal' | 'vertical'
   onChangeView?: (value: ChartViewType) => void
   defaultView?: ChartViewType
+  /** TODO: 比較検証用の仮prop。テーブルの表示方法が決まったら削除する */
+  tableDisplay?: 'toggle' | 'dialog' | 'modeless' | 'both'
 } & BarChartColorProps
 
 // どのデータセットも値を持つカテゴリが1つ以下なら、カテゴリごとに内訳を積み上げたデータとみなす
@@ -81,8 +88,10 @@ export const BarChart: React.FC<Props> = ({
   stacked,
   onChangeView,
   defaultView = 'chart',
+  tableDisplay = 'both',
 }) => {
   const [view, setView] = useState<ChartViewType>(defaultView)
+  const [isTableDialogOpen, setIsTableDialogOpen] = useState(false)
   const chartId = useId()
   const chartRef = useRef<Chart<'bar'>>(null)
   // 依存配列をプリミティブに保つため、オブジェクトのまま useMemo に渡さない。
@@ -173,6 +182,9 @@ export const BarChart: React.FC<Props> = ({
     onChangeView?.(value as ChartViewType)
   }
 
+  const handleOpenTableDialog = () => setIsTableDialogOpen(true)
+  const handleCloseTableDialog = () => setIsTableDialogOpen(false)
+
   return (
     <div className="shr-flex shr-h-full shr-w-full shr-flex-col">
       <VisuallyHiddenText as="output" role="status" id={chartId}></VisuallyHiddenText>
@@ -182,13 +194,23 @@ export const BarChart: React.FC<Props> = ({
             {title}
           </Text>
         )}
-        <SegmentedControl
-          value={view}
-          size="S"
-          className="shr-col-start-3 shr-justify-self-end"
-          onClickOption={handleViewChange}
-          options={viewOptions}
-        />
+        <Cluster inline align="center" className="shr-col-start-3 shr-justify-self-end">
+          {(tableDisplay === 'toggle' || tableDisplay === 'both') && (
+            <SegmentedControl
+              value={view}
+              size="S"
+              onClickOption={handleViewChange}
+              options={viewOptions}
+            />
+          )}
+          {tableDisplay !== 'toggle' && (
+            <Button size="S" onClick={handleOpenTableDialog}>
+              {/* TODO: smarthr-ui-charts自身が翻訳プロバイダーを持ったら翻訳する */}
+              {/* eslint-disable-next-line smarthr/require-i18n-text */}
+              <FaTableListIcon alt="テーブルで表示" />
+            </Button>
+          )}
+        </Cluster>
       </div>
       <div className="shr-relative shr-min-h-0 shr-flex-1">
         {view === 'chart' ? (
@@ -204,6 +226,27 @@ export const BarChart: React.FC<Props> = ({
           <TableView data={enhancedData} caption={title} grouped={grouped} options={chartOptions} />
         )}
       </div>
+      {tableDisplay === 'modeless' ? (
+        <ModelessDialog
+          isOpen={isTableDialogOpen}
+          resizable
+          size="L"
+          onClickClose={handleCloseTableDialog}
+          onPressEscape={handleCloseTableDialog}
+          heading={title ?? 'テーブル'}
+        >
+          <TableView data={enhancedData} caption={title} grouped={grouped} options={chartOptions} />
+        </ModelessDialog>
+      ) : (
+        <ControlledMessageDialog
+          isOpen={isTableDialogOpen}
+          size="L"
+          onClickClose={handleCloseTableDialog}
+          heading={title ?? 'テーブル'}
+        >
+          <TableView data={enhancedData} caption={title} grouped={grouped} options={chartOptions} />
+        </ControlledMessageDialog>
+      )}
     </div>
   )
 }
