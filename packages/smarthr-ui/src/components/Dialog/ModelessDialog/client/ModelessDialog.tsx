@@ -37,7 +37,7 @@ import type { ExtendElementPropsWithRef } from '../../../../types'
 import type { DialogSize } from '../../types'
 
 type Props = ExtendElementPropsWithRef<
-  typeof Panel,
+  typeof Panel<'div'>,
   Pick<ComponentPropsWithoutRef<typeof DialogBody>, 'contentBgColor' | 'contentPadding'> & {
     /**
      * ダイアログのタイトルの内容
