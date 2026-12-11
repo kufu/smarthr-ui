@@ -52,7 +52,7 @@
     "chartjs-plugin-annotation": "^3.1.0",
     "chartjs-plugin-datalabels": "^2.2.0",
     "deepmerge": "^4.3.1",
-    "react-chartjs-2": "^5.3.1"
+    "react-chartjs-2": "^6.0.0"
   },
   "devDependencies": {
     "@rollup/plugin-commonjs": "^29.0.3",
