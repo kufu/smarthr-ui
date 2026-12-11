@@ -251,8 +251,8 @@ importers:
         specifier: ^4.3.1
         version: 4.3.1
       react-chartjs-2:
-        specifier: ^5.3.1
-        version: 5.3.1(chart.js@4.6.2)(react@19.3.1)
+        specifier: ^6.0.0
+        version: 6.0.0(chart.js@4.6.2)(react@19.3.1)
     devDependencies:
       '@rollup/plugin-commonjs':
         specifier: ^29.0.3
@@ -4943,8 +4943,8 @@ packages:
   queue-microtask@1.2.3:
     resolution: {integrity: sha512-NuaNSa6flKT5JaSYQzJok04JzTL1CA6aGhv5rfLW3PgqA+M2ChpZQnAC8h8i4ZFkBS8X5RqkDBHA7r4hej3K9A==}
 
-  react-chartjs-2@5.3.1:
-    resolution: {integrity: sha512-h5IPXKg9EXpjoBzUfyWJvllMjG2mQ4EiuHQFhms/AjUm0XSZHhyRy2xVmLXHKrtcdrPO4mnGqRtYoD0vp95A0A==}
+  react-chartjs-2@6.0.0:
+    resolution: {integrity: sha512-+kQd5ekL8DP1HVooZrJW7e4ZpNx7O3jxERv8+qg9XSExClt0sC/38MP0YdR3YIXjVeLQtAOlnlBXliYzT+MGUQ==}
     peerDependencies:
       chart.js: ^4.1.1
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -10019,7 +10019,7 @@ snapshots:
 
   queue-microtask@1.2.3: {}
 
-  react-chartjs-2@5.3.1(chart.js@4.6.2)(react@19.3.1):
+  react-chartjs-2@6.0.0(chart.js@4.6.2)(react@19.3.1):
     dependencies:
       chart.js: 4.6.2
       react: 19.3.1
