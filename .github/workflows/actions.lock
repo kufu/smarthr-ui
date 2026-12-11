@@ -18,6 +18,8 @@ workflows:
         - 'actions/setup-node@v7.2.0'
         - 'googleapis/release-please-action@v5.0.0'
         - 'pnpm/action-setup@v6.1.1'
+    '.github/workflows/stalePR.yml':
+        - 'actions/stale@v11.0.0'
     '.github/workflows/titleCheck.yml': []
     '.github/workflows/typoChecker.yml':
         - 'actions/checkout@v7.0.1'
@@ -38,6 +40,11 @@ dependencies:
         commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
+    'actions/stale@v11.0.0':
+        ref: 'v11.0.0'
+        commit: 'sha1-4391f3da665fdf50b6810c1a66712fb9ba21aa93'
+        owner_id: 44036562
+        repo_id: 200437066
     'crate-ci/typos@v1.53.0':
         ref: 'v1.53.0'
         commit: 'sha1-530a344fe896d73d3051f14d9985d10463c95fba'
