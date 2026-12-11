@@ -124,10 +124,11 @@
     "url": "git+https://github.com/kufu/smarthr-ui.git"
   },
   "scripts": {
-    "build": "npm-run-all -p build:css build:types -s build:esm build:cjs build:metadata",
+    "build": "npm-run-all -p build:css build:types -s build:esm build:cjs build:metadata fix-dts",
     "build:cjs": "rollup --config rollup.cjs.config.js 3>&1 1>&2 2>&3 | grep -v \"→.*lib\" >&2 # rollupがentryPointsを全部出すので抑制",
     "build:esm": "rollup --config rollup.esm.config.js 3>&1 1>&2 2>&3 | grep -v \"→.*lib\" >&2 # rollupがentryPointsを全部出すので抑制",
     "build:types": "tsc -p tsconfig.build.json",
+    "fix-dts": "node ../../scripts/fixDtsRelativeImports.mjs lib",
     "build:css": "tailwindcss -i ./src/styles/index.css -o ./smarthr-ui.css",
     "build:metadata": "tsx scripts/generateMetadata.ts",
     "build-storybook": "storybook build --quiet",
