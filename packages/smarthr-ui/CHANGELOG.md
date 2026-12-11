@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [105.3.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v105.2.0...smarthr-ui-v105.3.0) (2026-12-11)
+
+
+### Features
+
+* asを持つコンポーネントのref・イベントの型をasに指定した要素に連動させる ([#7723](https://github.com/kufu/smarthr-ui/issues/7723)) ([50105d5](https://github.com/kufu/smarthr-ui/commit/50105d596aceb71286ab2f2accc2565688f5e04c))
+* **Scroller:** asに指定した要素に連動してref・イベントの型が決まるようにする ([#7719](https://github.com/kufu/smarthr-ui/issues/7719)) ([7ae6bb1](https://github.com/kufu/smarthr-ui/commit/7ae6bb1b716bd01ab49699b0a79c2e17d2557218))
+
+
+### Bug Fixes
+
+* **AppHeader:** モバイルメニューを開いていないのにマウント時にページ先頭へスクロールする問題を修正する ([#7718](https://github.com/kufu/smarthr-ui/issues/7718)) ([e66f3e4](https://github.com/kufu/smarthr-ui/commit/e66f3e4a335e19bba318ad47c7dabadb849977f6))
+* **AppHeader:** ユーザーメニューの区切り線をDropdownMenuGroupで表現する ([#7739](https://github.com/kufu/smarthr-ui/issues/7739)) ([f102802](https://github.com/kufu/smarthr-ui/commit/f102802f71065bb24abad9bb2deea6d95bdb9757))
+* **Combobox:** リストボックスがトリガーから離れた位置に表示されることがある問題を修正 ([#7710](https://github.com/kufu/smarthr-ui/issues/7710)) ([e64a31c](https://github.com/kufu/smarthr-ui/commit/e64a31ce62ed996fcad88e37eead65ba052c66be))
+
 ## [105.2.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v105.1.0...smarthr-ui-v105.2.0) (2026-12-08)
 
 
