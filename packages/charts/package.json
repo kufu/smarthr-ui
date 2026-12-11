@@ -4,7 +4,7 @@
   "version": "0.6.0",
   "author": "SmartHR-UI Team",
   "type": "module",
-  "main": "lib/index.js",
+  "main": "lib/index.cjs",
   "module": "esm/index.js",
   "types": "lib/index.d.ts",
   "files": [
@@ -15,7 +15,7 @@
     ".": {
       "types": "./lib/index.d.ts",
       "import": "./esm/index.js",
-      "require": "./lib/index.js"
+      "require": "./lib/index.cjs"
     },
     "./styles.css": "./lib/styles.css",
     "./package.json": "./package.json"
@@ -23,8 +23,9 @@
   "scripts": {
     "build": "run-p build:*",
     "build:css": "tailwindcss -i ./src/styles/index.css -o ./lib/styles.css",
-    "build:lib": "tsc -p tsconfig.build.json",
+    "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly",
     "build:esm": "rollup --config rollup.esm.config.js",
+    "build:cjs": "rollup --config rollup.cjs.config.js",
     "build-storybook": "storybook build",
     "clean": "rimraf ./lib ./esm",
     "dev": "storybook dev -p 6007",
