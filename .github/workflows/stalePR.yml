@@ -11,6 +11,8 @@ on:
   workflow_dispatch:
 
 permissions:
+  # operations-per-run を使い切った際に保存される処理状態のキャッシュを、次回実行時に削除するために必要
+  actions: write
   pull-requests: write
 
 jobs:
