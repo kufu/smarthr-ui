@@ -1,10 +1,10 @@
 'use client'
 
 import {
-  type ComponentPropsWithoutRef,
   type ElementType,
   type FC,
   type MouseEvent,
+  type PropsWithChildren,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type SetStateAction,
@@ -15,41 +15,45 @@ import {
   useState,
 } from 'react'
 import Draggable from 'react-draggable'
+import { CSSTransition } from 'react-transition-group'
 import { tv } from 'tailwind-variants'
 
-import { useAnimationFrame } from '../../../../hooks/client/useAnimationFrame'
-import { useEscapeCallbackRef } from '../../../../hooks/client/useEscapeCallbackRef'
-import { useLayoutEffectRef } from '../../../../hooks/client/useLayoutEffectRef'
-import { useMergeRefs } from '../../../../hooks/client/useMergeRefs'
-import { useSafeAreaInsets } from '../../../../hooks/client/useSafeAreaInsets'
-import { useLatest } from '../../../../hooks/useLatest'
-import { Localizer, useIntl } from '../../../../intl'
-import { dialogSize } from '../../../../tailwind'
-import { Button } from '../../../Button'
-import { Heading } from '../../../Heading'
-import { FaGripIcon, FaXmarkIcon } from '../../../Icon'
-import { LiveRegion } from '../../../LiveRegion'
-import { Panel } from '../../../Panel'
-import { SafeBrowserTranslation } from '../../../SafeBrowserTranslation'
-import { DialogBody } from '../../DialogBody'
-import { DialogOverlapCenter, DialogPortal } from '../../client'
+import { useAnimationFrame } from '../../../hooks/client/useAnimationFrame'
+import { useEscapeCallbackRef } from '../../../hooks/client/useEscapeCallbackRef'
+import { useLayoutEffectRef } from '../../../hooks/client/useLayoutEffectRef'
+import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
+import { useSafeAreaInsets } from '../../../hooks/client/useSafeAreaInsets'
+import { useLatest } from '../../../hooks/useLatest'
+import { Localizer, useIntl } from '../../../intl'
+import { backgroundColor, paddingBlock, paddingInline } from '../../../tailwind'
+import { Button } from '../../Button'
+import { Heading } from '../../Heading'
+import { FaGripIcon, FaXmarkIcon } from '../../Icon'
+import { LiveRegion } from '../../LiveRegion'
+import { Panel } from '../../Panel'
+import { SafeBrowserTranslation } from '../../SafeBrowserTranslation'
+import { Scroller } from '../../Scroller'
+import { Section } from '../../SectioningContent'
 
-import type { ExtendElementPropsWithRef } from '../../../../types'
-import type { DialogSize } from '../../types'
+import { Portal } from './Portal'
+
+import type { ExtendElementPropsWithRef, Gap } from '../../../types'
+
+type DraggableAreaSize = 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL' | 'FULL'
 
 type Props = ExtendElementPropsWithRef<
   typeof Panel<'div'>,
-  Pick<ComponentPropsWithoutRef<typeof DialogBody>, 'contentBgColor' | 'contentPadding'> & {
+  {
     /**
-     * ダイアログのタイトルの内容
+     * エリアのタイトルの内容
      */
     heading: ReactNode
     /**
-     * ダイアログのフッタ部分の内容
+     * エリアのフッタ部分の内容
      */
     footer?: ReactNode
     /**
-     * ダイアログが開かれているかどうかの真偽値
+     * エリアが開かれているかどうかの真偽値
      */
     isOpen: boolean
     /**
@@ -57,36 +61,36 @@ type Props = ExtendElementPropsWithRef<
      */
     onClickClose?: (e?: MouseEvent<HTMLButtonElement> | KeyboardEvent) => void
     /**
-     * ダイアログが開いている状態で Escape キーを押下したときのハンドラ
+     * エリアが開いている状態で Escape キーを押下したときのハンドラ
      */
     onPressEscape?: (e: KeyboardEvent) => void
     /**
-     * ダイアログの大きさ
+     * エリアの大きさ
      */
-    size?: DialogSize
+    size?: DraggableAreaSize
     /**
-     * ダイアログの高さ
+     * エリアの高さ
      */
     height?: string | number
     /**
-     * ダイアログを開いたときの初期 top 位置
+     * エリアを開いたときの初期 top 位置
      */
     top?: string | number
     /**
-     * ダイアログを開いたときの初期 left 位置
+     * エリアを開いたときの初期 left 位置
      */
     left?: string | number
     /**
-     * ダイアログを開いたときの初期 right 位置
+     * エリアを開いたときの初期 right 位置
      */
     right?: string | number
     /**
-     * ダイアログを開いたときの初期 bottom 位置
+     * エリアを開いたときの初期 bottom 位置
      */
     bottom?: string | number
     /**
      * ポータルの container となる DOM 要素を追加する親要素。
-     * ダイアログのマウントと同時に確定していない要素（例: ダイアログの祖先要素の ref）を
+     * エリアのマウントと同時に確定していない要素（例: エリアの祖先要素の ref）を
      * 渡すと、その要素がまだ DOM に存在しない可能性があるため意図通りに動作しない。
      * 呼び出し側で要素が確定してから渡すこと。
      */
@@ -95,31 +99,34 @@ type Props = ExtendElementPropsWithRef<
      * リサイズ可能かどうか
      */
     resizable?: boolean
+    /** コンテンツ部分の背景色 */
+    contentBgColor?: keyof typeof backgroundColor
+    contentPadding?: Gap | { block?: Gap; inline?: Gap }
   },
   { as: ElementType; omit: 'role' | 'radius' | 'layer' | 'overflow' | 'style' | 'aria-labelledby' }
 >
 
 const classNameGenerator = tv({
   slots: {
-    overlap: 'shr-inset-[unset]',
+    // TODO: smarthr-ui-ModelessDialog は ModelessDialog のaliasが削除されてから消す
     wrapper: [
-      'smarthr-ui-ModelessDialog shr-fixed shr-flex shr-flex-col',
+      'smarthr-ui-DraggableArea smarthr-ui-ModelessDialog shr-fixed shr-flex shr-flex-col',
       'shr-max-h-[calc(100svh-theme(spacing[0.5])-env(safe-area-inset-top)-env(safe-area-inset-bottom))]',
       'shr-max-w-[calc(100vw-theme(spacing[0.5])-env(safe-area-inset-left)-env(safe-area-inset-right))]',
     ],
     headerEl: [
-      'smarthr-ui-ModelessDialog-header shr-border-b-shorthand shr-relative shr-flex shr-cursor-move shr-items-center',
+      'smarthr-ui-DraggableArea-header smarthr-ui-ModelessDialog-header shr-border-b-shorthand shr-relative shr-flex shr-cursor-move shr-items-center',
       'shr-rounded-tl-l shr-rounded-tr-l shr-pe-1 shr-ps-1.5',
       'hover:shr-bg-white-darken',
-      /* DialogHandlerにフォーカスが当たっているときは、headerもフォーカス状態のスタイルにする。 */
-      'has-[.smarthr-ui-ModelessDialog-handle:focus-visible]:shr-focus-indicator',
-      'has-[.smarthr-ui-ModelessDialog-handle:focus-visible]:shr-bg-white-darken',
-      'has-[.smarthr-ui-ModelessDialog-handle:focus-visible]:shr-transition-colors',
-      'has-[.smarthr-ui-ModelessDialog-handle:focus-visible]:shr-duration-100',
-      'has-[.smarthr-ui-ModelessDialog-handle:focus-visible]:shr-ease-in-out',
+      /* Handlerにフォーカスが当たっているときは、headerもフォーカス状態のスタイルにする。 */
+      'has-[.smarthr-ui-DraggableArea-handle:focus-visible]:shr-focus-indicator',
+      'has-[.smarthr-ui-DraggableArea-handle:focus-visible]:shr-bg-white-darken',
+      'has-[.smarthr-ui-DraggableArea-handle:focus-visible]:shr-transition-colors',
+      'has-[.smarthr-ui-DraggableArea-handle:focus-visible]:shr-duration-100',
+      'has-[.smarthr-ui-DraggableArea-handle:focus-visible]:shr-ease-in-out',
     ],
-    dialogHandler: [
-      'smarthr-ui-ModelessDialog-handle',
+    handler: [
+      'smarthr-ui-DraggableArea-handle smarthr-ui-ModelessDialog-handle',
       'shr-absolute shr-inset-x-0 shr-bottom-0 shr-top-[2px]',
       'shr-m-auto shr-flex shr-justify-center shr-rounded-tl-s shr-rounded-tr-s shr-border-none',
       'shr-text-grey shr-transition-colors shr-duration-100 shr-ease-in-out',
@@ -128,13 +135,13 @@ const classNameGenerator = tv({
   },
   variants: {
     size: {
-      XS: { wrapper: dialogSize.XS },
-      S: { wrapper: dialogSize.S },
-      M: { wrapper: dialogSize.M },
-      L: { wrapper: dialogSize.L },
-      XL: { wrapper: dialogSize.XL },
-      XXL: { wrapper: dialogSize.XXL },
-      FULL: { wrapper: dialogSize.FULL },
+      XS: { wrapper: 'shr-w-col3' },
+      S: { wrapper: 'shr-w-col4' },
+      M: { wrapper: 'shr-w-col5' },
+      L: { wrapper: 'shr-w-col6' },
+      XL: { wrapper: 'shr-w-col7' },
+      XXL: { wrapper: 'shr-w-col8' },
+      FULL: { wrapper: 'shr-w-full' },
     } satisfies Record<NonNullable<Props['size']>, { wrapper: string }>,
     resizable: {
       // HINT: overflowはPanelのoverflow="auto" propで常時指定済みのため、ここではresize属性のみ指定する
@@ -146,7 +153,91 @@ const classNameGenerator = tv({
   },
 })
 
-export const ModelessDialog: FC<Props> = ({
+const bodyClassNameGenerator = tv({
+  // TODO: smarthr-ui-Dialog-body は ModelessDialog のaliasが削除されてから消す
+  base: ['smarthr-ui-DraggableArea-body smarthr-ui-Dialog-body', 'shr-relative', 'shr-flex-auto'],
+  variants: {
+    paddingBlock,
+    paddingInline,
+    contentBgColor: backgroundColor,
+  },
+})
+
+const Body: FC<
+  ExtendElementPropsWithRef<
+    typeof Scroller,
+    {
+      contentBgColor?: keyof typeof backgroundColor
+      contentPadding?: Gap | { block?: Gap; inline?: Gap }
+    },
+    { omit: 'as' | 'direction' | 'styleType' }
+  >
+> = ({ contentBgColor, contentPadding, className, children, ...rest }) => {
+  const initialized = contentPadding === undefined ? 1.5 : contentPadding
+  const actualPaddings =
+    initialized instanceof Object ? initialized : { block: initialized, inline: initialized }
+
+  const actualClassName = useMemo(
+    () =>
+      bodyClassNameGenerator({
+        contentBgColor,
+        paddingBlock: actualPaddings.block,
+        paddingInline: actualPaddings.inline,
+        className,
+      }),
+    [actualPaddings.block, actualPaddings.inline, contentBgColor, className],
+  )
+
+  return (
+    <Scroller {...rest} className={actualClassName}>
+      {children}
+    </Scroller>
+  )
+}
+
+const overlapClassNameGenerator = tv({
+  base: [
+    'shr-fixed shr-z-overlap-base',
+    '[&.shr-draggable-area-transition-enter]:shr-opacity-0',
+    '[&.shr-draggable-area-transition-enter-active]:shr-transition-opacity',
+    '[&.shr-draggable-area-transition-enter-active]:shr-duration-300',
+    '[&.shr-draggable-area-transition-enter-active]:shr-ease-in-out',
+    // enter と enter-active は同時に付与されるので、enter-active を強める
+    '[&&.shr-draggable-area-transition-enter-active]:shr-opacity-100',
+    '[&.shr-draggable-area-transition-exit]:shr-opacity-100',
+    '[&.shr-draggable-area-transition-exit-active]:shr-transition-opacity',
+    '[&.shr-draggable-area-transition-exit-active]:shr-duration-300',
+    '[&.shr-draggable-area-transition-exit-active]:shr-ease-in-out',
+    // exit と exit-active は同時に付与されるので、exit-active を強める
+    '[&&.shr-draggable-area-transition-exit-active]:shr-opacity-0',
+  ],
+})
+
+const OVERLAP_CLASS_NAME = overlapClassNameGenerator()
+
+const Overlap: FC<PropsWithChildren<{ isOpen: boolean }>> = ({ isOpen, children }) => {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const childrenBuffer = useMemo(() => children, [isOpen])
+
+  const nodeRef = useRef<HTMLElement>(null)
+
+  return (
+    <CSSTransition
+      nodeRef={nodeRef}
+      in={isOpen}
+      timeout={300}
+      unmountOnExit
+      classNames="shr-draggable-area-transition"
+    >
+      {/* eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content -- Headingはchildren(DraggableArea本体のJSX)に含まれる */}
+      <Section ref={nodeRef} className={OVERLAP_CLASS_NAME}>
+        {isOpen ? children : childrenBuffer}
+      </Section>
+    </CSSTransition>
+  )
+}
+
+export const DraggableArea: FC<Props> = ({
   heading,
   children,
   contentBgColor,
@@ -173,13 +264,12 @@ export const ModelessDialog: FC<Props> = ({
   const [defaultPosition, setDefaultPosition] = useState(() => ({ top, left, right, bottom }))
 
   const classNames = useMemo(() => {
-    const { overlap, wrapper, headerEl, dialogHandler } = classNameGenerator()
+    const { wrapper, headerEl, handler } = classNameGenerator()
 
     return {
-      overlap: overlap(),
       wrapper: wrapper({ className, size, resizable }),
       header: headerEl(),
-      dialogHandler: dialogHandler(),
+      handler: handler(),
     }
   }, [className, size, resizable])
 
@@ -368,7 +458,7 @@ export const ModelessDialog: FC<Props> = ({
   const layoutEffectRef = useLayoutEffectRef(
     (node: HTMLElement | null) => {
       const captureOutsideFocus = (element: EventTarget | null) => {
-        // 現在フォーカスがあたっている要素がModeless dialog外の要素であれば、lastFocusOutsideRefに代入する
+        // 現在フォーカスがあたっている要素がDraggableArea外の要素であれば、lastFocusOutsideRefに代入する
         if (node && element instanceof HTMLElement && !node.contains(element)) {
           lastFocusOutsideRef.current = element
         }
@@ -427,7 +517,7 @@ export const ModelessDialog: FC<Props> = ({
           }
 
           node
-            .querySelector<HTMLElement>('.smarthr-ui-ModelessDialog-firstFocusTarget[tabindex]')
+            .querySelector<HTMLElement>('.smarthr-ui-DraggableArea-firstFocusTarget[tabindex]')
             ?.focus()
         }
 
@@ -449,17 +539,17 @@ export const ModelessDialog: FC<Props> = ({
   )
 
   // HINT: escapeCallbackRefはnodeを参照せずEscapeキーの監視を行うだけなので、
-  // どの要素にアタッチしても良い。Dialogが表示されている間常にマウントされている
+  // どの要素にアタッチしても良い。エリアが表示されている間常にマウントされている
   // wrapperRefに混ぜ込んでいる
   const mergedRef = useMergeRefs(wrapperRef, escapeCallbackRef, layoutEffectRef)
 
   return (
-    <DialogPortal parent={portalParent}>
-      <DialogOverlapCenter as="section" isOpen={isOpen} className={classNames.overlap}>
+    <Portal parent={portalParent}>
+      <Overlap isOpen={isOpen}>
         <Draggable
           {...Draggable.defaultProps}
           nodeRef={wrapperRef}
-          handle=".smarthr-ui-ModelessDialog-handle"
+          handle=".smarthr-ui-DraggableArea-handle"
           position={position}
           bounds={draggableBounds ?? false}
           onStart={functions.handleDragStart}
@@ -486,31 +576,32 @@ export const ModelessDialog: FC<Props> = ({
             aria-labelledby={labelId}
           >
             {/* eslint-disable-next-line smarthr/a11y-scroller-has-tabindex -- dummy element for focus management. */}
-            <div tabIndex={-1} className="smarthr-ui-ModelessDialog-firstFocusTarget" />
+            <div tabIndex={-1} className="smarthr-ui-DraggableArea-firstFocusTarget" />
             <div className={classNames.header}>
               <Handler
-                className={classNames.dialogHandler}
+                className={classNames.handler}
                 handleArrowKeyDown={functions.handleArrowKeyDown}
                 handleArrowKeyUp={functions.handleArrowKeyUp}
               />
               <div id={labelId} className="shr-my-1 shr-me-1 shr-min-w-0">
+                {/* eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content -- Overlap内のSectionでラップされている */}
                 <Heading>{heading}</Heading>
               </div>
               <CloseButton
-                // DialogHandlerの上に出すためにスタッキングコンテキストを生成
+                // Handlerの上に出すためにスタッキングコンテキストを生成
                 className="shr-relative shr-ml-auto shr-shrink-0"
                 handleClick={functions.handleClickClose}
               />
             </div>
-            <DialogBody
+            <Body
               contentBgColor={contentBgColor}
               contentPadding={contentPadding}
-              className="smarthr-ui-ModelessDialog-content shr-overscroll-contain"
+              className="smarthr-ui-DraggableArea-content smarthr-ui-ModelessDialog-content shr-overscroll-contain"
             >
               {children}
-            </DialogBody>
+            </Body>
             {footer && (
-              <div className="smarthr-ui-ModelessDialog-footer shr-border-t-shorthand">
+              <div className="smarthr-ui-DraggableArea-footer smarthr-ui-ModelessDialog-footer shr-border-t-shorthand">
                 {footer}
               </div>
             )}
@@ -525,7 +616,7 @@ export const ModelessDialog: FC<Props> = ({
                 // ノードを削除しようとして同じNotFoundErrorが再発するため、wrapper側に付けること)
                 <SafeBrowserTranslation key={`${liveRegionValues.top}:${liveRegionValues.left}`}>
                   <Localizer
-                    id="smarthr-ui/ModelessDialog/dialogHandlerLiveRegionText"
+                    id="smarthr-ui/DraggableArea/handlerLiveRegionText"
                     defaultText="上から{top}px、左から{left}px"
                     values={liveRegionValues}
                   />
@@ -534,8 +625,8 @@ export const ModelessDialog: FC<Props> = ({
             </LiveRegion>
           </Panel>
         </Draggable>
-      </DialogOverlapCenter>
-    </DialogPortal>
+      </Overlap>
+    </Portal>
   )
 }
 
@@ -553,11 +644,11 @@ const Handler = memo<{
         {...rest}
         type="button"
         aria-label={localize({
-          id: 'smarthr-ui/ModelessDialog/dialogHandlerAriaLabel',
-          defaultText: 'ダイアログの位置',
+          id: 'smarthr-ui/DraggableArea/handlerAriaLabel',
+          defaultText: 'エリアの位置',
         })}
         aria-roledescription={localize({
-          id: 'smarthr-ui/ModelessDialog/dialogHandlerAriaRoleDescription',
+          id: 'smarthr-ui/DraggableArea/handlerAriaRoleDescription',
           defaultText: 'ドラッグ可能',
         })}
         aria-describedby={handlerDescriptionId}
@@ -568,7 +659,7 @@ const Handler = memo<{
       </button>
       <div id={handlerDescriptionId} className="shr-hidden">
         <Localizer
-          id="smarthr-ui/ModelessDialog/dialogHandlerDescription"
+          id="smarthr-ui/DraggableArea/handlerDescription"
           defaultText="矢印キーを押して上下左右に移動できます"
         />
       </div>
@@ -581,10 +672,18 @@ const CloseButton = memo<{
   handleClick: (e: MouseEvent<HTMLButtonElement>) => void
 }>(({ handleClick, className }) => (
   <div className={className}>
-    <Button size="S" className="smarthr-ui-ModelessDialog-closeButton" onClick={handleClick}>
+    <Button
+      size="S"
+      className="smarthr-ui-DraggableArea-closeButton smarthr-ui-ModelessDialog-closeButton"
+      onClick={handleClick}
+    >
       <FaXmarkIcon
-        alt={<Localizer id="smarthr-ui/ModelessDialog/closeButtonIconAlt" defaultText="閉じる" />}
+        alt={<Localizer id="smarthr-ui/DraggableArea/closeButtonIconAlt" defaultText="閉じる" />}
       />
     </Button>
   </div>
 ))
+
+/** @deprecated ModelessDialog は非推奨です。DraggableArea を使ってください。 */
+/** @alias */
+export const ModelessDialog = DraggableArea
