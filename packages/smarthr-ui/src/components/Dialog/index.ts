@@ -15,4 +15,3 @@ export { ControlledFormDialog } from './ControlledFormDialog'
 /** @public */
 export { ControlledStepFormDialog, StepFormDialogItem } from './ControlledStepFormDialog'
 export { ModelessDialog } from './ModelessDialog'
-export { FocusTrap } from './client'
