@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.2](https://github.com/kufu/smarthr-ui/compare/rich-text-editor-v0.2.1...rich-text-editor-v0.2.2) (2026-12-11)
+
+
+### Features
+
+* **Scroller:** asに指定した要素に連動してref・イベントの型が決まるようにする ([#7719](https://github.com/kufu/smarthr-ui/issues/7719)) ([7ae6bb1](https://github.com/kufu/smarthr-ui/commit/7ae6bb1b716bd01ab49699b0a79c2e17d2557218))
+
+
+### Bug Fixes
+
+* **RichTextEditor:** overflow領域のキーボード操作性を改善する ([#7696](https://github.com/kufu/smarthr-ui/issues/7696)) ([e83ea4f](https://github.com/kufu/smarthr-ui/commit/e83ea4f92c026ae0d0e6036fc6870415687abb5e))
+
 ## [0.2.1](https://github.com/kufu/smarthr-ui/compare/rich-text-editor-v0.2.0...rich-text-editor-v0.2.1) (2026-12-03)
 
 
