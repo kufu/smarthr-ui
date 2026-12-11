@@ -47,6 +47,13 @@ commands:
     steps:
       - run: pnpm ui lint
       - run: pnpm rte lint
+  # moduleResolution: nodenext の利用側から、公開する型定義が正しく解決できることを確認する。
+  # 各パッケージのビルド成果物を参照するため、先にビルドが必要（smarthr-ui は build-smarthr-ui でビルド済み）
+  check-types-nodenext:
+    steps:
+      - run: pnpm charts build
+      - run: pnpm rte build
+      - run: pnpm -F nodenext typecheck
   audit:
     steps:
       - checkout
@@ -108,6 +115,7 @@ jobs:
       - setup-for-test
       - build-smarthr-ui
       - check-source
+      - check-types-nodenext
       - run-npm-test
   node-active-lts:
     executor: node-active-lts
@@ -116,6 +124,7 @@ jobs:
       - setup-for-test
       - build-smarthr-ui
       - check-source
+      - check-types-nodenext
       - run-npm-test
   # e2e-test:
   #   executor: node-active-lts-browsers
