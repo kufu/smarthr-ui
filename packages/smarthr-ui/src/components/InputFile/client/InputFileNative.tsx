@@ -10,6 +10,7 @@ import { Groupbox } from '../../Panel'
 
 import { canUseDownloadAttribute } from './DownloadAnchorButton'
 import { FilePreviewDialog } from './FilePreviewDialog'
+import { filterFilesByAccept } from './filterFilesByAccept'
 import { FileListItem, LabelRender, StyledFaFolderOpenIcon } from './parts'
 import { classNameGenerator } from './style'
 
@@ -34,6 +35,7 @@ export const InputFileNative: FC<Props> = ({
   defaultExistingFiles,
   onDeleteExistingFile,
   multiple,
+  accept,
   ref,
   ...rest
 }) => {
@@ -68,6 +70,7 @@ export const InputFileNative: FC<Props> = ({
     onDeleteExistingFile,
     previewFile,
     multiple,
+    accept,
     resetFrame,
   })
 
@@ -84,6 +87,18 @@ export const InputFileNative: FC<Props> = ({
       if (!latest.multiple && newFiles.length > 0) {
         setExistingFiles([])
       }
+    }
+
+    const syncInputFiles = (inputElement: HTMLInputElement, newFiles: File[]) => {
+      const buff = new DataTransfer()
+
+      newFiles.forEach((f) => {
+        buff.items.add(f)
+      })
+
+      isUpdatingFiles = true
+      inputElement.files = buff.files
+      isUpdatingFiles = false
     }
 
     return {
@@ -112,9 +127,20 @@ export const InputFileNative: FC<Props> = ({
         }
       },
       handleChange: (e: ChangeEvent<HTMLInputElement>) => {
-        if (!isUpdatingFiles) {
-          updateFiles(Array.from(e.target.files ?? []))
+        if (isUpdatingFiles) {
+          return
         }
+
+        const selectedFiles = Array.from(e.target.files ?? [])
+        const acceptedFiles = filterFilesByAccept(selectedFiles, latest.accept)
+
+        // HINT: acceptに一致しないファイルを除外した場合、input自体が保持するファイルにも
+        // 残らないようにする(残したままだとフォーム送信時に送られてしまう)
+        if (acceptedFiles.length !== selectedFiles.length) {
+          syncInputFiles(e.target, acceptedFiles)
+        }
+
+        updateFiles(acceptedFiles)
       },
       handleDelete: (file: File | ExistingFile, index: number) => {
         if (!(file instanceof File)) {
@@ -133,16 +159,7 @@ export const InputFileNative: FC<Props> = ({
         const newFiles = latest.files.filter((_, i) => index !== i)
 
         updateFiles(newFiles)
-
-        const buff = new DataTransfer()
-
-        newFiles.forEach((f) => {
-          buff.items.add(f)
-        })
-
-        isUpdatingFiles = true
-        input.files = buff.files
-        isUpdatingFiles = false
+        syncInputFiles(input, newFiles)
       },
       handleClosePreview: () => {
         setPreviewFile(null)
@@ -212,6 +229,7 @@ export const InputFileNative: FC<Props> = ({
           type="file"
           disabled={disabled}
           multiple={multiple}
+          accept={accept}
           className={classNames.input}
           aria-invalid={errorAttr}
           aria-labelledby={labelId}
