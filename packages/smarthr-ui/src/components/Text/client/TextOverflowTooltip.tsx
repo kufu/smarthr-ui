@@ -90,7 +90,8 @@ export const TextOverflowTooltip: FC<Props> = ({ as: Component, maxLines, childr
       <Component {...rest}>{children}</Component>
       {/* 切り取られていないテキストの高さを取得するための要素 */}
       <span className={SHADOW_CLASS_NAMES.shadowWrapper} aria-hidden>
-        <span ref={shadowCallbackRef} className={SHADOW_CLASS_NAMES.shadow}>
+        {/* max が変わると本文の高さが変わるが、resize も shadow の中身の変化も起きないため、作り直して測り直す */}
+        <span key={maxLines} ref={shadowCallbackRef} className={SHADOW_CLASS_NAMES.shadow}>
           {children}
         </span>
       </span>

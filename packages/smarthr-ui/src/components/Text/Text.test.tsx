@@ -114,6 +114,21 @@ describe('Text', () => {
         expect(container.querySelector('.smarthr-ui-Tooltip')).toBeNull()
       })
 
+      test('max が変化した場合、再判定される', () => {
+        mockClientHeight(48, 48)
+
+        const { container, rerender } = render(
+          <Text maxLines={{ max: 2, tooltip: true }}>テキスト</Text>,
+        )
+
+        expect(container.querySelector('.smarthr-ui-Tooltip')).toBeNull()
+
+        mockClientHeight(24, 48)
+        rerender(<Text maxLines={{ max: 1, tooltip: true }}>テキスト</Text>)
+
+        expect(container.querySelector('.smarthr-ui-Tooltip')).not.toBeNull()
+      })
+
       test('ref は実際にレンダリングされた要素を指す', () => {
         const ref = createRef<HTMLSpanElement>()
         render(
