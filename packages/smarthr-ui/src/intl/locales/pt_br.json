@@ -1,5 +1,6 @@
 {
   "smarthr-ui/common/language": "Português",
+  "smarthr-ui/common/rejectedFilesByAccept": "",
   "smarthr-ui/ActionDialog/closeButtonLabel": "Cancelar",
   "smarthr-ui/AppHeader/school": "Escola SmartHR",
   "smarthr-ui/AppHeader/help": "Ajuda",

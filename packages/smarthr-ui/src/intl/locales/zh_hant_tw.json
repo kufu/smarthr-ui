@@ -1,5 +1,6 @@
 {
   "smarthr-ui/common/language": "繁體中文",
+  "smarthr-ui/common/rejectedFilesByAccept": "",
   "smarthr-ui/ActionDialog/closeButtonLabel": "取消",
   "smarthr-ui/AppHeader/school": "SmartHR學習平台",
   "smarthr-ui/AppHeader/help": "幫助",

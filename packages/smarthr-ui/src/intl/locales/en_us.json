@@ -1,5 +1,6 @@
 {
   "smarthr-ui/common/language": "English",
+  "smarthr-ui/common/rejectedFilesByAccept": "Files in unsupported formats were excluded: {fileNames}",
   "smarthr-ui/ActionDialog/closeButtonLabel": "Cancel",
   "smarthr-ui/AppHeader/school": "SmartHR School",
   "smarthr-ui/AppHeader/help": "Help",

@@ -2,6 +2,7 @@
 // prettier-ignore
 export const locale = {
   'smarthr-ui/common/language': '日本語',
+  'smarthr-ui/common/rejectedFilesByAccept': '選択できない形式のファイルを除外しました：{fileNames}',
   'smarthr-ui/ActionDialog/closeButtonLabel': 'キャンセル',
   'smarthr-ui/AppHeader/school': 'スクール',
   'smarthr-ui/AppHeader/help': 'ヘルプ',

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { EnvironmentProvider } from '../../hooks/client/useEnvironment'
@@ -715,6 +715,62 @@ describe('InputFile', () => {
       uploadFiles(input, [pdfFile, msgFile])
 
       expect(onChange).toHaveBeenCalledWith([pdfFile, msgFile])
+    })
+
+    it.each([
+      ['multiple', true],
+      ['multiple.appendable', { appendable: true }],
+    ] as const)(
+      '%s: 除外したファイルがある場合、FormControlにメッセージが表示され、次の選択で消えること',
+      async (_, multiple) => {
+        const { input } = renderInputFile({ accept: '.pdf', multiple })
+
+        uploadFiles(input, [pdfFile, msgFile])
+
+        const message = screen.getByText('選択できない形式のファイルを除外しました：test.msg')
+
+        expect(message).toBeInTheDocument()
+        // HINT: 除外後の値は正常なため、入力要素はエラー扱いにしない
+        expect(input).not.toHaveAttribute('aria-invalid')
+        // HINT: aria-describedbyはMutationObserver経由で非同期に反映される
+        await waitFor(() => {
+          expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(
+            message.closest('[id]')?.id,
+          )
+        })
+
+        uploadFiles(input, [pdfFile])
+
+        expect(
+          screen.queryByText('選択できない形式のファイルを除外しました：test.msg'),
+        ).not.toBeInTheDocument()
+      },
+    )
+
+    it('除外したファイルが複数ある場合、ファイル名がすべて表示されること', () => {
+      const { input } = renderInputFile({ accept: '.pdf', multiple: true })
+
+      uploadFiles(input, [msgFile, pngFile])
+
+      expect(
+        screen.getByText('選択できない形式のファイルを除外しました：test.msg, TEST.PNG'),
+      ).toBeInTheDocument()
+    })
+
+    it('form.reset()を呼ぶとメッセージが消えること', async () => {
+      const { input } = renderInputFile({ accept: '.pdf', multiple: true })
+
+      uploadFiles(input, [msgFile])
+      expect(screen.getByText(/選択できない形式のファイルを除外しました/)).toBeInTheDocument()
+
+      input.form?.reset()
+
+      // HINT: resetへの追従はrequestAnimationFrameで次のフレームに行われる
+      await waitFor(() => {
+        expect(
+          screen.queryByText(/選択できない形式のファイルを除外しました/),
+        ).not.toBeInTheDocument()
+      })
     })
 
     it('multiple.appendable: acceptに一致するファイルだけが選択済みのファイルに結合されること', () => {

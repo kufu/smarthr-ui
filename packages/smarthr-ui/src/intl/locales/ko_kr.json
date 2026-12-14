@@ -1,5 +1,6 @@
 {
   "smarthr-ui/common/language": "한국어",
+  "smarthr-ui/common/rejectedFilesByAccept": "",
   "smarthr-ui/ActionDialog/closeButtonLabel": "취소",
   "smarthr-ui/AppHeader/school": "스쿨",
   "smarthr-ui/AppHeader/help": "헬프",
