@@ -29,18 +29,14 @@ const classNameGenerator = tv({
     wrapper: [
       'smarthr-ui-DropZone',
       'shr-relative',
-      'shr-border-shorthand shr-flex shr-flex-col shr-items-center shr-justify-center shr-bg-column shr-p-2.5',
+      'shr-border-shorthand shr-flex shr-flex-col shr-items-center shr-justify-center shr-gap-0.5 shr-bg-column shr-p-2.5',
       'has-[.smarthr-ui-DropZone-Button[aria-disabled]]:shr-cursor-not-allowed',
       '[&:not([data-files-dragged-over])]:shr-border-dashed',
       'data-[files-dragged-over]:shr-border-main',
     ],
     button: ['smarthr-ui-DropZone-Button', 'data-[error]:shr-border-danger'],
-    // HINT: 枠内は中央寄せだが、メッセージが折り返した場合に読みやすいよう文章は左寄せにする。
-    // childrenとボタンの間隔を変えないよう、wrapperのgapではなくメッセージ自身の余白で間隔を空ける
-    rejectedMessage: [
-      'smarthr-ui-DropZone-rejectedMessage',
-      'shr-my-0.5 shr-max-w-full shr-text-left',
-    ],
+    // HINT: 枠内は中央寄せだが、メッセージが折り返した場合に読みやすいよう文章は左寄せにする
+    rejectedMessage: ['smarthr-ui-DropZone-rejectedMessage', 'shr-max-w-full shr-text-left'],
   },
 })
 
