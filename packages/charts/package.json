@@ -21,10 +21,11 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "run-p build:*",
+    "build": "run-p build:* && pnpm run fix-dts",
     "build:css": "tailwindcss -i ./src/styles/index.css -o ./lib/styles.css",
     "build:lib": "tsc -p tsconfig.build.json",
     "build:esm": "rollup --config rollup.esm.config.js",
+    "fix-dts": "node ../../scripts/fixDtsRelativeImports.mjs lib esm",
     "build-storybook": "storybook build",
     "clean": "rimraf ./lib ./esm",
     "dev": "storybook dev -p 6007",

@@ -1,0 +1,19 @@
+{
+  "name": "nodenext",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@smarthr-ui/rich-text-editor": "workspace:*",
+    "@smarthr/smarthr-ui-charts": "workspace:*",
+    "react": "19.3.1",
+    "smarthr-ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}
