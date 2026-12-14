@@ -1,7 +1,8 @@
-import { fireEvent, render } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { IntlProvider } from '../../intl'
+import { FormControl } from '../FormGroup'
 
 import { DropZone } from './DropZone'
 
@@ -525,6 +526,83 @@ describe('DropZone', () => {
 
       expect(onSelectFiles).toHaveBeenCalledTimes(1)
       expect(onSelectFiles).toHaveBeenCalledWith(expect.anything(), [existingFile, validFile])
+    })
+  })
+
+  describe('accept に一致せず除外したファイルの通知', () => {
+    stubInputFilesSetter()
+
+    const invalidFile = new File(['content'], 'test.msg', { type: 'application/vnd.ms-outlook' })
+    const validFile = new File(['content'], 'test.pdf', { type: 'application/pdf' })
+    const message = '選択できない形式のファイルを除外しました：test.msg'
+
+    const drop = (container: HTMLElement, files: File[]) => {
+      const dropZone = container.querySelector('.smarthr-ui-DropZone')
+      if (!dropZone) throw new Error('DropZone not found')
+
+      fireEvent.drop(dropZone, { dataTransfer: { files: createFileList(files), types: ['Files'] } })
+    }
+
+    it('FormControl内の場合、除外したファイル名がメッセージとして表示され、次のドロップで消えること', () => {
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <form>
+            <FormControl label="ファイル">
+              <DropZone name="test_file" accept=".pdf" onSelectFiles={vi.fn()}>
+                ファイルをドロップ
+              </DropZone>
+            </FormControl>
+          </form>
+        </IntlProvider>,
+      )
+
+      drop(container, [validFile, invalidFile])
+
+      expect(screen.getByText(message)).toBeInTheDocument()
+      // HINT: 除外後の値は正常なため、入力要素はエラー扱いにしない
+      expect(container.querySelector('input[type="file"]')).not.toHaveAttribute('aria-invalid')
+
+      drop(container, [validFile])
+
+      expect(screen.queryByText(message)).not.toBeInTheDocument()
+    })
+
+    it('ファイル選択ダイアログで選択し直すとメッセージが消えること', () => {
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <form>
+            <FormControl label="ファイル">
+              <DropZone name="test_file" accept=".pdf" onSelectFiles={vi.fn()}>
+                ファイルをドロップ
+              </DropZone>
+            </FormControl>
+          </form>
+        </IntlProvider>,
+      )
+
+      drop(container, [invalidFile])
+      expect(screen.getByText(message)).toBeInTheDocument()
+
+      const input = container.querySelector('input[type="file"]')
+      if (!input) throw new Error('input not found')
+
+      fireEvent.change(input, { target: { files: createFileList([validFile]) } })
+
+      expect(screen.queryByText(message)).not.toBeInTheDocument()
+    })
+
+    it('FormControl外の場合、メッセージは表示されないこと', () => {
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <DropZone name="test_file" accept=".pdf" onSelectFiles={vi.fn()}>
+            ファイルをドロップ
+          </DropZone>
+        </IntlProvider>,
+      )
+
+      drop(container, [invalidFile])
+
+      expect(screen.queryByText(message)).not.toBeInTheDocument()
     })
   })
 })
