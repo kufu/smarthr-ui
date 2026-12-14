@@ -38,8 +38,6 @@ type Props = ExtendProps<
 // undefined、もしくは空配列の場合は定数のEMPTY_ERROR_MESSAGESと差し替えることで安定化する
 const EMPTY_ERROR_MESSAGES: ReactNode[] = []
 
-type InputErrorMessages = { input: EventTarget | null; messages: ReactNode[] }
-
 export const FormGroup: FC<Props> = ({
   label,
   subActionArea,
@@ -78,9 +76,8 @@ export const FormGroup: FC<Props> = ({
   const supplementaryMessageId = supplementaryMessage
     ? `${label.htmlFor}_supplementaryMessage`
     : undefined
-  // HINT: 子の入力要素が自身で検知したエラー(acceptに一致しないファイルの除外など)。
-  // 複数の入力要素を持つ場合に互いのメッセージを上書きしないよう、入力要素ごとに保持する
-  const [inputErrorMessages, setInputErrorMessages] = useState<InputErrorMessages[]>([])
+  // HINT: 子の入力要素が自身で検知したエラー(acceptに一致しないファイルの除外など)
+  const [inputErrorMessages, setInputErrorMessages] = useState<ReactNode[]>(EMPTY_ERROR_MESSAGES)
 
   const hasErrorMessages = errorMessages.length > 0
   const visibleErrorMessages = hasErrorMessages || inputErrorMessages.length > 0
@@ -116,28 +113,12 @@ export const FormGroup: FC<Props> = ({
       // HINT: Fieldset > FormControlのようにネストしている場合に、親方向でも重複して表示されないようにする
       e.stopPropagation()
 
-      const { target } = e
       const { messages } = (e as CustomEvent<InputErrorMessagesEventDetail>).detail
 
-      setInputErrorMessages((current) => {
-        const others = current.filter(({ input }) => input !== target)
-
-        if (messages.length > 0) {
-          return [...others, { input: target, messages }]
-        }
-
-        return others.length === current.length ? current : others
-      })
+      setInputErrorMessages(messages.length > 0 ? messages : EMPTY_ERROR_MESSAGES)
     }
 
     const action = () => {
-      // HINT: メッセージを出した入力要素が取り除かれた場合、そのメッセージも消す
-      setInputErrorMessages((current) =>
-        current.every(({ input }) => input instanceof Node && node.contains(input))
-          ? current
-          : current.filter(({ input }) => input instanceof Node && node.contains(input)),
-      )
-
       const input = node.querySelector<HTMLInputElement>('[data-smarthr-ui-input="true"]')
 
       if (!input) {
@@ -235,20 +216,18 @@ export const FormGroup: FC<Props> = ({
       )}
       {visibleErrorMessages && (
         <div id={errorMessagesId}>
-          {[...errorMessages, ...inputErrorMessages.flatMap(({ messages }) => messages)].map(
-            (message, index) => (
-              <Text
-                key={index}
-                as="p"
-                className="smarthr-ui-FormControl-errorMessage"
-                icon={
-                  <FaCircleExclamationIcon className="smarthr-ui-FormControl-errorMessage-Icon shr-text-danger" />
-                }
-              >
-                <LiveRegion role="alert">{message}</LiveRegion>
-              </Text>
-            ),
-          )}
+          {[...errorMessages, ...inputErrorMessages].map((message, index) => (
+            <Text
+              key={index}
+              as="p"
+              className="smarthr-ui-FormControl-errorMessage"
+              icon={
+                <FaCircleExclamationIcon className="smarthr-ui-FormControl-errorMessage-Icon shr-text-danger" />
+              }
+            >
+              <LiveRegion role="alert">{message}</LiveRegion>
+            </Text>
+          ))}
         </div>
       )}
       <div

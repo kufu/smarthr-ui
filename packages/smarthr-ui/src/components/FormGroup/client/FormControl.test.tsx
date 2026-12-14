@@ -195,49 +195,5 @@ describe('FormControl', () => {
         within(screen.getByTestId('form-control')).getByText('入力要素のエラー'),
       ).toBeInTheDocument()
     })
-
-    it('複数の入力要素がある場合、入力要素ごとにメッセージを保持すること', () => {
-      render(
-        <form>
-          <Fieldset legend="legend">
-            <Input name="a" aria-label="a" />
-            <Input name="b" aria-label="b" />
-          </Fieldset>
-        </form>,
-      )
-      const [a, b] = screen.getAllByRole('textbox')
-
-      dispatch(a, ['aのエラー'])
-      dispatch(b, ['bのエラー'])
-      dispatch(a, [])
-
-      expect(screen.queryByText('aのエラー')).not.toBeInTheDocument()
-      expect(screen.getByText('bのエラー')).toBeInTheDocument()
-    })
-
-    it('メッセージを出した入力要素が取り除かれた場合、メッセージも消えること', async () => {
-      const { rerender } = render(
-        <form>
-          <FormControl label="label">
-            <Input name="test" />
-          </FormControl>
-        </form>,
-      )
-
-      dispatch(screen.getByRole('textbox'), ['入力要素のエラー'])
-      expect(screen.getByText('入力要素のエラー')).toBeInTheDocument()
-
-      rerender(
-        <form>
-          <FormControl label="label">
-            <span>読み取り専用</span>
-          </FormControl>
-        </form>,
-      )
-
-      await waitFor(() => {
-        expect(screen.queryByText('入力要素のエラー')).not.toBeInTheDocument()
-      })
-    })
   })
 })

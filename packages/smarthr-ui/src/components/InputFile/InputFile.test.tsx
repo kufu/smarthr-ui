@@ -960,36 +960,6 @@ describe('InputFile', () => {
       ).toBeInTheDocument()
     })
 
-    it('1つのFieldsetに複数のInputFileがある場合、互いのメッセージを消さないこと', () => {
-      renderWithProviders(
-        <form>
-          {/* eslint-disable-next-line smarthr/a11y-input-in-form-control -- FormControlを挟まずFieldsetが直接受け取る経路を検証するため */}
-          <Fieldset legend="添付ファイル">
-            <InputFile name="a" accept=".pdf" multiple label="file a" />
-            <InputFile name="b" accept=".png" multiple label="file b" />
-          </Fieldset>
-        </form>,
-      )
-      const inputA = getInput('file a')
-      const inputB = getInput('file b')
-
-      uploadFiles(inputA, [msgFile])
-      // HINT: 別のInputFileでの(除外のない)選択は、もう一方のメッセージを消さない
-      uploadFiles(inputB, [pngFile])
-
-      expect(screen.getByText(message('test.msg'))).toBeInTheDocument()
-
-      uploadFiles(inputB, [pdfFile])
-
-      expect(screen.getByText(message('test.msg'))).toBeInTheDocument()
-      expect(screen.getByText(message('test.pdf'))).toBeInTheDocument()
-
-      uploadFiles(inputA, [pdfFile])
-
-      expect(screen.queryByText(message('test.msg'))).not.toBeInTheDocument()
-      expect(screen.getByText(message('test.pdf'))).toBeInTheDocument()
-    })
-
     it('FormControl・Fieldsetで囲んでいない場合、メッセージは表示されず、除外だけが行われること', () => {
       const onChange = vi.fn()
 
