@@ -16,8 +16,9 @@ import { tv } from 'tailwind-variants'
 
 import { useLatest } from '../../../hooks/useLatest'
 import { Localizer } from '../../../intl'
-import { notifyRejectedFiles, splitFilesByAccept } from '../../../libs/acceptFiles'
+import { RejectedFilesMessage, splitFilesByAccept } from '../../../libs/acceptFiles'
 import { Button } from '../../Button'
+import { FormErrorMessage } from '../../FormGroup'
 import { FaFolderOpenIcon } from '../../Icon'
 import { VisuallyHiddenText } from '../../VisuallyHiddenText'
 
@@ -34,6 +35,12 @@ const classNameGenerator = tv({
       'data-[files-dragged-over]:shr-border-main',
     ],
     button: ['smarthr-ui-DropZone-Button', 'data-[error]:shr-border-danger'],
+    // HINT: 枠内は中央寄せだが、メッセージが折り返した場合に読みやすいよう文章は左寄せにする。
+    // childrenとボタンの間隔を変えないよう、wrapperのgapではなくメッセージ自身の余白で間隔を空ける
+    rejectedMessage: [
+      'smarthr-ui-DropZone-rejectedMessage',
+      'shr-my-0.5 shr-max-w-full shr-text-left',
+    ],
   },
 })
 
@@ -74,11 +81,13 @@ const overrideEventDefault = (e: DragEvent<HTMLElement>) => {
 
 // HINT: input[accept]はファイル選択ダイアログのフィルタとしてのみ機能し、ドラッグ&ドロップには
 // ブラウザが適用しないため、ドロップされたファイルにも同等のフィルタをかける
+const NO_REJECTED_FILES: File[] = []
+
 const filterFilesByAccept = (files: FileList, accept: string | undefined) => {
   const { accepted, rejected } = splitFilesByAccept(Array.from(files), accept)
 
   if (rejected.length === 0) {
-    return { acceptedFiles: files, rejected }
+    return { acceptedFiles: files, rejected: NO_REJECTED_FILES }
   }
 
   const buff = new DataTransfer()
@@ -99,15 +108,20 @@ export const ActualDropZone: FC<Props> = ({
   ...rest
 }) => {
   const [filesDraggedOver, setFilesDraggedOver] = useState(false)
+  // HINT: ドラッグ&ドロップされたファイルのうち、acceptに一致せず除外したもの。
+  // DropZoneはFormControlで囲まれずに使われることも多いため、除外したことを自身の中に表示する
+  const [rejectedFiles, setRejectedFiles] = useState(NO_REJECTED_FILES)
   // Safari 15.3 以下において、input.files への直接代入時に onChange が発火することを防ぐためのフラグ
   const isUpdatingFilesRef = useRef(false)
   const selectButtonId = useId()
+  const rejectedMessageId = useId()
 
   const classNames = useMemo(() => {
-    const { wrapper, button } = classNameGenerator()
+    const { wrapper, button, rejectedMessage } = classNameGenerator()
     return {
       wrapper: wrapper({ className }),
       button: button(),
+      rejectedMessage: rejectedMessage(),
     }
   }, [className])
 
@@ -132,9 +146,9 @@ export const ActualDropZone: FC<Props> = ({
             isUpdatingFilesRef.current = true
             input.files = acceptedFiles
             isUpdatingFilesRef.current = false
-
-            notifyRejectedFiles(input, rejected)
           }
+
+          setRejectedFiles(rejected)
           latest.onSelectFiles(e, acceptedFiles)
         }
       },
@@ -148,7 +162,7 @@ export const ActualDropZone: FC<Props> = ({
       handleChange: (e: ChangeEvent<HTMLInputElement>) => {
         if (!isUpdatingFilesRef.current) {
           // HINT: ファイル選択ダイアログではacceptに一致しないファイルを選べないため、表示済みのメッセージを消す
-          notifyRejectedFiles(e.target, [])
+          setRejectedFiles(NO_REJECTED_FILES)
           latest.onSelectFiles(e, e.target.files)
         }
       },
@@ -162,6 +176,12 @@ export const ActualDropZone: FC<Props> = ({
   }, [latest])
 
   const errorAttr = error || undefined
+  const hasRejectedFiles = rejectedFiles.length > 0
+  // HINT: 利用者が指定したaria-describedbyを残したまま、除外のメッセージを入力要素に関連付ける
+  const describedby =
+    [rest['aria-describedby'], hasRejectedFiles ? rejectedMessageId : undefined]
+      .filter(Boolean)
+      .join(' ') || undefined
 
   return (
     <div
@@ -173,6 +193,15 @@ export const ActualDropZone: FC<Props> = ({
       onDragLeave={functions.handleDragLeave}
     >
       {children}
+      {/* HINT: FormControlと同じく「説明 → エラー → 操作」の順に並べる。
+          除外後の値自体は正常なため、aria-invalidやボタンのエラー表示は変えない */}
+      {hasRejectedFiles && (
+        <div id={rejectedMessageId} className={classNames.rejectedMessage}>
+          <FormErrorMessage>
+            <RejectedFilesMessage files={rejectedFiles} />
+          </FormErrorMessage>
+        </div>
+      )}
       <SelectButton
         id={selectButtonId}
         disabled={disabled}
@@ -191,6 +220,7 @@ export const ActualDropZone: FC<Props> = ({
           tabIndex={-1}
           aria-invalid={errorAttr}
           aria-labelledby={selectButtonId}
+          aria-describedby={describedby}
           data-smarthr-ui-input-error={errorAttr}
           data-smarthr-ui-input="true"
           onChange={functions.handleChange}

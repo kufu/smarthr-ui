@@ -6,11 +6,10 @@ import {
   INPUT_ERROR_MESSAGES_EVENT,
   type InputErrorMessagesEventDetail,
 } from '../../../libs/inputErrorMessages'
-import { FaCircleExclamationIcon } from '../../Icon'
 import { Cluster, Stack } from '../../Layout'
-import { LiveRegion } from '../../LiveRegion'
 import { Text } from '../../Text'
 
+import { FormErrorMessage } from './FormErrorMessage'
 import { CHILDREN_WRAPPER_SELECTOR } from './constants'
 
 import type { CommonProps, LabelComponentProps, ObjectLabelType } from './type'
@@ -217,16 +216,7 @@ export const FormGroup: FC<Props> = ({
       {visibleErrorMessages && (
         <div id={errorMessagesId}>
           {[...errorMessages, ...inputErrorMessages].map((message, index) => (
-            <Text
-              key={index}
-              as="p"
-              className="smarthr-ui-FormControl-errorMessage"
-              icon={
-                <FaCircleExclamationIcon className="smarthr-ui-FormControl-errorMessage-Icon shr-text-danger" />
-              }
-            >
-              <LiveRegion role="alert">{message}</LiveRegion>
-            </Text>
+            <FormErrorMessage key={index}>{message}</FormErrorMessage>
           ))}
         </div>
       )}

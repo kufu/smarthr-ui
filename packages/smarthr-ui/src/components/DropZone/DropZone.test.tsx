@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { IntlProvider } from '../../intl'
@@ -529,80 +529,211 @@ describe('DropZone', () => {
     })
   })
 
+  // HINT: DropZoneはFormControlで囲まれずに使われることも多いため、除外したことを自身の中に表示する
   describe('accept に一致せず除外したファイルの通知', () => {
     stubInputFilesSetter()
 
     const invalidFile = new File(['content'], 'test.msg', { type: 'application/vnd.ms-outlook' })
     const validFile = new File(['content'], 'test.pdf', { type: 'application/pdf' })
-    const message = '選択できない形式のファイルを除外しました：test.msg'
+    const MESSAGE = '選択できない形式のファイルを除外しました：test.msg'
+    const MESSAGE_REGEX = /選択できない形式のファイルを除外しました/
 
-    const drop = (container: HTMLElement, files: File[]) => {
-      const dropZone = container.querySelector('.smarthr-ui-DropZone')
+    const getDropZone = (container: HTMLElement) => {
+      const dropZone = container.querySelector<HTMLElement>('.smarthr-ui-DropZone')
       if (!dropZone) throw new Error('DropZone not found')
 
-      fireEvent.drop(dropZone, { dataTransfer: { files: createFileList(files), types: ['Files'] } })
+      return dropZone
+    }
+    const getInput = (container: HTMLElement) => {
+      const input = container.querySelector<HTMLInputElement>('input[type="file"]')
+      if (!input) throw new Error('input not found')
+
+      return input
+    }
+    const drop = (container: HTMLElement, files: File[]) => {
+      fireEvent.drop(getDropZone(container), {
+        dataTransfer: { files: createFileList(files), types: ['Files'] },
+      })
     }
 
-    it('FormControl内の場合、除外したファイル名がメッセージとして表示され、次のドロップで消えること', () => {
+    it('除外したファイル名が、childrenとファイル選択ボタンの間にメッセージとして表示されること', () => {
       const { container } = render(
         <IntlProvider locale="ja">
-          <form>
-            <FormControl label="ファイル">
-              <DropZone name="test_file" accept=".pdf" onSelectFiles={vi.fn()}>
-                ファイルをドロップ
-              </DropZone>
-            </FormControl>
-          </form>
+          <DropZone name="test_file" accept=".pdf" onSelectFiles={vi.fn()}>
+            <p>ファイルをドロップ</p>
+          </DropZone>
         </IntlProvider>,
       )
 
       drop(container, [validFile, invalidFile])
 
-      expect(screen.getByText(message)).toBeInTheDocument()
-      // HINT: 除外後の値は正常なため、入力要素はエラー扱いにしない
-      expect(container.querySelector('input[type="file"]')).not.toHaveAttribute('aria-invalid')
+      const message = screen.getByText(MESSAGE).closest('.smarthr-ui-DropZone-rejectedMessage')
+
+      expect(message).toBeInTheDocument()
+      expect(within(getDropZone(container)).getByText(MESSAGE)).toBeInTheDocument()
+      expect(message?.previousElementSibling).toHaveTextContent('ファイルをドロップ')
+      expect(message?.nextElementSibling).toBe(
+        screen.getByRole('button', { name: 'ファイルを選択' }),
+      )
+    })
+
+    it('FormControlのエラーメッセージと同じ意匠(role="alert"とアイコン)で表示されること', () => {
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <DropZone name="test_file" accept=".pdf" onSelectFiles={vi.fn()} />
+        </IntlProvider>,
+      )
+
+      drop(container, [invalidFile])
+
+      const errorMessage = container.querySelector('.smarthr-ui-FormControl-errorMessage')
+
+      expect(errorMessage).toHaveTextContent(MESSAGE)
+      // HINT: 読み上げ用の要素(LiveRegion)の中身はinnerTextから遅延して設定されるため、
+      // innerTextを実装していないjsdomでは要素があることだけを確かめる
+      expect(errorMessage?.querySelector('[role="alert"]')).toBeInTheDocument()
+      expect(
+        errorMessage?.querySelector('.smarthr-ui-FormControl-errorMessage-Icon'),
+      ).toBeInTheDocument()
+    })
+
+    it('入力要素のaria-describedbyに関連付けられ、aria-invalidやボタンのエラー表示は変わらないこと', () => {
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <DropZone
+            name="test_file"
+            accept=".pdf"
+            aria-describedby="external-id"
+            onSelectFiles={vi.fn()}
+          />
+        </IntlProvider>,
+      )
+      const input = getInput(container)
+
+      expect(input).toHaveAttribute('aria-describedby', 'external-id')
+
+      drop(container, [invalidFile])
+
+      const messageId = container.querySelector('.smarthr-ui-DropZone-rejectedMessage')?.id
+
+      expect(messageId).toBeTruthy()
+      expect(input).toHaveAttribute('aria-describedby', `external-id ${messageId}`)
+      expect(input).not.toHaveAttribute('aria-invalid')
+      expect(screen.getByRole('button', { name: 'ファイルを選択' })).not.toHaveAttribute(
+        'data-error',
+      )
 
       drop(container, [validFile])
 
-      expect(screen.queryByText(message)).not.toBeInTheDocument()
+      expect(input).toHaveAttribute('aria-describedby', 'external-id')
+    })
+
+    it('除外がなかった場合はメッセージを表示せず、次のドロップで表示済みのメッセージが消えること', () => {
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <DropZone name="test_file" accept=".pdf" onSelectFiles={vi.fn()} />
+        </IntlProvider>,
+      )
+
+      drop(container, [validFile])
+      expect(screen.queryByText(MESSAGE_REGEX)).not.toBeInTheDocument()
+
+      drop(container, [invalidFile])
+      expect(screen.getByText(MESSAGE)).toBeInTheDocument()
+
+      drop(container, [validFile])
+      expect(screen.queryByText(MESSAGE_REGEX)).not.toBeInTheDocument()
+    })
+
+    it('続けて除外した場合、メッセージは置き換わること', () => {
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <DropZone name="test_file" accept=".pdf" onSelectFiles={vi.fn()} />
+        </IntlProvider>,
+      )
+      const otherInvalidFile = new File(['content'], 'test.csv', { type: 'text/csv' })
+
+      drop(container, [invalidFile])
+      drop(container, [otherInvalidFile, invalidFile])
+
+      expect(screen.getAllByText(MESSAGE_REGEX)).toHaveLength(1)
+      expect(
+        screen.getByText('選択できない形式のファイルを除外しました：test.csv, test.msg'),
+      ).toBeInTheDocument()
     })
 
     it('ファイル選択ダイアログで選択し直すとメッセージが消えること', () => {
       const { container } = render(
         <IntlProvider locale="ja">
+          <DropZone name="test_file" accept=".pdf" onSelectFiles={vi.fn()} />
+        </IntlProvider>,
+      )
+
+      drop(container, [invalidFile])
+      expect(screen.getByText(MESSAGE)).toBeInTheDocument()
+
+      fireEvent.change(getInput(container), { target: { files: createFileList([validFile]) } })
+
+      expect(screen.queryByText(MESSAGE_REGEX)).not.toBeInTheDocument()
+    })
+
+    it('accept未指定の場合、メッセージは表示されないこと', () => {
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <DropZone name="test_file" onSelectFiles={vi.fn()} />
+        </IntlProvider>,
+      )
+
+      drop(container, [invalidFile])
+
+      expect(screen.queryByText(MESSAGE_REGEX)).not.toBeInTheDocument()
+    })
+
+    it('multiple={{ appendable: true }} の場合も、除外したファイル名がメッセージとして表示されること', () => {
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <DropZone
+            name="test_file"
+            accept=".pdf"
+            multiple={{ appendable: true }}
+            files={[]}
+            onSelectFiles={vi.fn()}
+          />
+        </IntlProvider>,
+      )
+
+      drop(container, [validFile, invalidFile])
+
+      expect(screen.getByText(MESSAGE)).toBeInTheDocument()
+    })
+
+    it('FormControl内の場合も、メッセージはDropZone内に1つだけ表示され、入力要素はエラー扱いにならないこと', async () => {
+      const { container } = render(
+        <IntlProvider locale="ja">
           <form>
-            <FormControl label="ファイル">
-              <DropZone name="test_file" accept=".pdf" onSelectFiles={vi.fn()}>
-                ファイルをドロップ
-              </DropZone>
+            <FormControl label="ファイル" helpMessage="PDFのみ">
+              <DropZone name="test_file" accept=".pdf" onSelectFiles={vi.fn()} />
             </FormControl>
           </form>
         </IntlProvider>,
       )
-
-      drop(container, [invalidFile])
-      expect(screen.getByText(message)).toBeInTheDocument()
-
-      const input = container.querySelector('input[type="file"]')
-      if (!input) throw new Error('input not found')
-
-      fireEvent.change(input, { target: { files: createFileList([validFile]) } })
-
-      expect(screen.queryByText(message)).not.toBeInTheDocument()
-    })
-
-    it('FormControl外の場合、メッセージは表示されないこと', () => {
-      const { container } = render(
-        <IntlProvider locale="ja">
-          <DropZone name="test_file" accept=".pdf" onSelectFiles={vi.fn()}>
-            ファイルをドロップ
-          </DropZone>
-        </IntlProvider>,
-      )
+      const input = getInput(container)
 
       drop(container, [invalidFile])
 
-      expect(screen.queryByText(message)).not.toBeInTheDocument()
+      const message = container.querySelector('.smarthr-ui-DropZone-rejectedMessage')
+
+      expect(screen.getAllByText(MESSAGE_REGEX)).toHaveLength(1)
+      expect(within(getDropZone(container)).getByText(MESSAGE)).toBeInTheDocument()
+      expect(input).not.toHaveAttribute('aria-invalid')
+
+      // HINT: FormControlが管理するaria-describedby(helpMessage)と、DropZoneのメッセージの両方が関連付けられる
+      await waitFor(() => {
+        const tokens = input.getAttribute('aria-describedby')?.split(' ') ?? []
+
+        expect(tokens).toContain(message?.id)
+        expect(tokens.some((token) => token.endsWith('_helpMessage'))).toBe(true)
+      })
     })
   })
 })
