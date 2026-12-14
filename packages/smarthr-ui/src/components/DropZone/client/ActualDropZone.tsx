@@ -1,5 +1,6 @@
 'use client'
 
+import attrAccept from 'attr-accept'
 import {
   type ChangeEvent,
   type DragEvent,
@@ -16,7 +17,6 @@ import { tv } from 'tailwind-variants'
 
 import { useLatest } from '../../../hooks/useLatest'
 import { Localizer } from '../../../intl'
-import { notifyRejectedFiles, splitFilesByAccept } from '../../../libs/acceptFiles'
 import { Button } from '../../Button'
 import { FaFolderOpenIcon } from '../../Icon'
 import { VisuallyHiddenText } from '../../VisuallyHiddenText'
@@ -73,18 +73,19 @@ const overrideEventDefault = (e: DragEvent<HTMLElement>) => {
 }
 
 // HINT: input[accept]はファイル選択ダイアログのフィルタとしてのみ機能し、ドラッグ&ドロップには
-// ブラウザが適用しないため、ドロップされたファイルにも同等のフィルタをかける
-const filterFilesByAccept = (files: FileList, accept: string | undefined) => {
-  const { accepted, rejected } = splitFilesByAccept(Array.from(files), accept)
-
-  if (rejected.length === 0) {
-    return { acceptedFiles: files, rejected }
+// ブラウザが適用しないため、同じ構文(カンマ区切りの拡張子/MIMEタイプ/MIMEタイプの大分類)を
+// attr-acceptで解釈してドロップされたファイルにも同等のフィルタをかける
+const filterFilesByAccept = (files: FileList, accept: string | undefined): FileList => {
+  if (!accept) {
+    return files
   }
 
   const buff = new DataTransfer()
-  accepted.forEach((file) => buff.items.add(file))
+  Array.from(files)
+    .filter((file) => attrAccept(file, accept))
+    .forEach((file) => buff.items.add(file))
 
-  return { acceptedFiles: buff.files, rejected }
+  return buff.files
 }
 
 export const ActualDropZone: FC<Props> = ({
@@ -122,18 +123,13 @@ export const ActualDropZone: FC<Props> = ({
         setFilesDraggedOver(false)
 
         if (e.dataTransfer.types.includes('Files')) {
-          const { acceptedFiles, rejected } = filterFilesByAccept(
-            e.dataTransfer.files,
-            latest.accept,
-          )
+          const acceptedFiles = filterFilesByAccept(e.dataTransfer.files, latest.accept)
           const input = e.currentTarget.querySelector<HTMLInputElement>(inputFileSelector)
 
           if (input) {
             isUpdatingFilesRef.current = true
             input.files = acceptedFiles
             isUpdatingFilesRef.current = false
-
-            notifyRejectedFiles(input, rejected)
           }
           latest.onSelectFiles(e, acceptedFiles)
         }
@@ -147,8 +143,6 @@ export const ActualDropZone: FC<Props> = ({
       },
       handleChange: (e: ChangeEvent<HTMLInputElement>) => {
         if (!isUpdatingFilesRef.current) {
-          // HINT: ファイル選択ダイアログではacceptに一致しないファイルを選べないため、表示済みのメッセージを消す
-          notifyRejectedFiles(e.target, [])
           latest.onSelectFiles(e, e.target.files)
         }
       },
