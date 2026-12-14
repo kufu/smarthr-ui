@@ -687,6 +687,28 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  sandbox/nodenext:
+    dependencies:
+      '@smarthr-ui/rich-text-editor':
+        specifier: workspace:*
+        version: link:../../packages/rich-text-editor
+      '@smarthr/smarthr-ui-charts':
+        specifier: workspace:*
+        version: link:../../packages/charts
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      smarthr-ui:
+        specifier: workspace:*
+        version: link:../../packages/smarthr-ui
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
 packages:
 
   '@adobe/css-tools@4.5.0':
