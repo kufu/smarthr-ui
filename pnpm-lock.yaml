@@ -184,7 +184,7 @@ settings:
 overrides:
   js-yaml@>=4.0.0 <=5.2.1: '>=5.5.0'
   sucrase>glob: '>=14.0.7'
-  '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.7'
+  '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.8'
 
 importers:
 
