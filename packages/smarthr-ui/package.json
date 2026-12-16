@@ -9,6 +9,7 @@
     "attr-accept": "^4.0.1",
     "dayjs": "^1.11.23",
     "intl-messageformat": "^11.2.15",
+    "json5": "^2.2.3",
     "polished": "^4.3.1",
     "react-draggable": "^4.7.2",
     "react-icons": "^5.7.0",
@@ -69,6 +70,11 @@
     "url": "https://github.com/kufu/smarthr-ui/issues"
   },
   "files": [
+    "eslint/index.js",
+    "eslint/package.json",
+    "eslint/libs",
+    "eslint/rules",
+    "!eslint/rules/**/test.js",
     "esm",
     "lib",
     "smarthr-ui.css",
@@ -111,6 +117,7 @@
       "import": "./lib/*.js",
       "require": "./lib/*.cjs"
     },
+    "./eslint": "./eslint/index.js",
     "./smarthr-ui.css": "./smarthr-ui.css",
     "./package.json": "./package.json",
     "./metadata.json": "./metadata.json"
@@ -145,6 +152,7 @@
     "storybook": "storybook dev -p 6006",
     "dev": "run-s storybook",
     "test": "vitest",
+    "test:eslint-rules": "node --require ./eslint/test/helpers/setup.js --test 'eslint/test/*.js'",
     "chromatic": "chromatic",
     "scaffold:storybook": "plop"
   },

@@ -116,17 +116,34 @@ export const Wrapper: FC<{ onClick?: () => void }> = ({ onClick }) => {
 - クライアントコンポーネントには `'use client'` ディレクティブを付与
 - コンポーネントサイズ: 大文字のサイズ値を使用（例: `'S'`、`'M'`、`'L'`）
 
-#### smarthr-uiの変更が`eslint-plugin-smarthr`に波及する場合
+#### smarthr-uiの変更がESLintルールに波及する場合
 
-`eslint-plugin-smarthr`（別リポジトリ `kufu/tamatebako` で管理）は、smarthr-uiのデフォルト値やバージョン間の破壊的変更を独自に保持しており、smarthr-ui側を変更しても自動では追従されない。以下に該当する変更を行った場合は、`kufu/tamatebako` 側の対応も忘れずに行うこと。
+smarthr-uiのコンポーネント名・属性・デフォルト値などを前提にしたESLintルールは、`packages/smarthr-ui/eslint/` で管理し、`smarthr-ui/eslint` として公開している。`eslint-plugin-smarthr`（別リポジトリ `kufu/tamatebako` で管理）が、lint対象のファイルが利用しているsmarthr-uiからこれらを読み込み、同名のルール（`smarthr/xxx`）の実体として使う。そのため、smarthr-uiの変更に伴うルールの変更は、**同じPRで `packages/smarthr-ui/eslint/` を更新すれば、smarthr-uiのリリースと同時に利用プロダクトへ届く**。
 
 **公開コンポーネントのデフォルト値（デフォルトprops）を変更する場合**
 
-`smarthr/best-practice-for-default-props` ルールが持つ `DEFAULT_PROPS` 定義を更新すること。対象は特定のコンポーネントに限らず、デフォルト値を持つpropsがあるコンポーネント全般が対象になりうる。このルールはデフォルト値と同じpropsの明示的指定を検出・自動削除するもので、smarthr-ui側のデフォルト値をハードコードして保持しているため、乖離すると誤ったfix提案（変更後のデフォルト値を知らずに古い値として削除を促す等）をしてしまう。
+`eslint/rules/best-practice-for-default-props` が持つ `DEFAULT_PROPS` 定義を更新すること。対象は特定のコンポーネントに限らず、デフォルト値を持つpropsがあるコンポーネント全般が対象になりうる。このルールはデフォルト値と同じpropsの明示的指定を検出・自動削除するもので、デフォルト値をハードコードして保持しているため、乖離すると誤ったfix提案（変更後のデフォルト値を知らずに古い値として削除を促す等）をしてしまう。
 
 **破壊的変更（コンポーネント名・propsのリネーム等）を行う場合**
 
-`smarthr/autofixer-smarthr-ui-migration` ルールに新しいバージョン移行ルール（`rules/autofixer-smarthr-ui-migration/versions/vXX-to-vYY/`）を追加すること。このルールは利用プロダクト側がバージョンを跨いで移行する際に、破壊的変更を自動修正するためのもの。追加を怠ると、利用プロダクト側にこのPRの破壊的変更に対する自動修正手段が提供されないままになる。
+`eslint/rules/autofixer-smarthr-ui-migration` に新しいバージョン移行ルール（`versions/vXX-to-vYY/`）を追加すること。このルールは利用プロダクト側がバージョンを跨いで移行する際に、破壊的変更を自動修正するためのもの。追加を怠ると、利用プロダクト側にこのPRの破壊的変更に対する自動修正手段が提供されないままになる。
+
+**`kufu/tamatebako` 側の対応が引き続き必要な場合**
+
+`smarthr-ui/eslint` から届くのはルールの実装（`create`）のみで、ルール名と `meta`（オプションの `schema`、`fixable` など）は `eslint-plugin-smarthr` 側のものが使われる。以下の場合は `kufu/tamatebako` 側の変更・リリースも必要になる。
+
+- ルールを新規に追加する（`eslint-plugin-smarthr` 側にも同名のルールと、取り込み対象への登録が必要）
+- ルールのオプション（`schema`）など、`meta` を変更する
+
+なお `eslint-plugin-smarthr` は同じルールを同梱しており、`smarthr-ui/eslint` を公開していないバージョンのsmarthr-uiを利用しているプロダクトでは、同梱されているルールが使われる。
+
+**ルールのテスト**
+
+```sh
+pnpm ui test:eslint-rules
+```
+
+`eslint/` 配下はCommonJSで、テストは `node:test` で実行する（`eslint/test/<rule-name>.js`）。
 
 #### `'use client'` を付けるべきかの判定
 
