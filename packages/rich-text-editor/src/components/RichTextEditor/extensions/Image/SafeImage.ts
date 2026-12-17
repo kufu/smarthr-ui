@@ -4,7 +4,7 @@ import { Image } from '@tiptap/extension-image'
 import { isSafeImageSrc } from '../../serializers/safeAttributes'
 import { findFroalaImageCaption, parseFroalaImageAlign } from '../froalaMediaAlign'
 import { IMAGE_ALIGN_STYLES, parseImageAlign, toMediaAlignStyleText } from '../mediaAlign'
-import { MEDIA_ONLY_PARAGRAPH_PARSE_RULES, parseParagraphMediaAlign } from '../mediaOnlyParagraph'
+import { MEDIA_PARAGRAPH_PARSE_RULES, parseParagraphMediaAlign } from '../mediaOnlyParagraph'
 import { parseMediaSize } from '../parseMediaSize'
 
 import type { Attributes } from '@tiptap/core'
@@ -72,7 +72,7 @@ export const SafeImage = Image.extend({
           isSafeImageSrc(element.getAttribute('src')) ? null : false,
       },
       // 段落の規則だが、schema に手を入れずに足せるよう画像のノードに置く
-      ...MEDIA_ONLY_PARAGRAPH_PARSE_RULES,
+      ...MEDIA_PARAGRAPH_PARSE_RULES,
     ]
   },
 })
