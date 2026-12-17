@@ -1,12 +1,12 @@
 'use client'
 
-// HINT: libs/uaはtypeof window !== 'undefined'でガードされているためRSCで例外にはならないが、
-// isIOS・isMobileSafariは実機のUAをブラウザ側で検出する必要がある。Server Componentのままだと
-// navigatorが存在しないサーバ上で1回だけ評価され常にfalseに固定されるため、'use client'が必要
+// HINT: isIOS・isMobileSafariは実機のUAをブラウザ側で検出する必要がある。Server Componentのままだと
+// navigatorが存在しないサーバ上で1回だけ評価され常にfalseに固定されるため、'use client'が必要。
+// 初回SSRとの食い違い(hydration error)を避けるため、判定結果はuseUserAgentのhook経由で参照する
 
 import { type ChangeEvent, memo } from 'react'
 
-import { isIOS, isMobileSafari } from '../../../libs/ua'
+import { useIsIOS, useIsMobileSafari } from '../../../hooks/client/useUserAgent'
 
 import type { ExtendElementPropsWithRef, ExtendElementPropsWithoutRef } from '../../../types'
 
@@ -46,7 +46,9 @@ export const ActualSelect = <T extends string>({
   children,
   ...rest
 }: Props<T>) => {
+  const isIOS = useIsIOS()
   const errorAttr = error || undefined
+
   return (
     <select
       {...rest}
@@ -81,5 +83,5 @@ export const ActualSelect = <T extends string>({
 
 // Support for not omitting labels in Mobile Safari
 export const NotOmittingLabelsInMobileSafari = memo(
-  () => isMobileSafari && <optgroup className="shr-hidden" />,
+  () => useIsMobileSafari() && <optgroup className="shr-hidden" />,
 )
