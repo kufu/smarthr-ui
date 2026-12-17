@@ -32,6 +32,7 @@ describe('画像か動画しか入っていない段落の読み込み', () => {
     ],
     ['画像と空白', `<p>\n  ${IMG} </p>`, [['image']]],
     ['画像が2つ', `<p>${IMG}${IMG}</p>`, [['image'], ['image']]],
+    ['前に改行がある画像', `<p><br>${IMG}</p>`, [['image']]],
     [
       'リスト項目の2つ目の段落',
       `<ul><li><p>前</p><p>${IMG}</p></li></ul>`,
@@ -57,16 +58,6 @@ describe('画像か動画しか入っていない段落の読み込み', () => {
   })
 
   it.each([
-    [
-      'ふつうの空行',
-      '<p>前</p><p><br></p><p>後</p>',
-      [
-        ['paragraph', '前'],
-        ['paragraph', ['hardBreak']],
-        ['paragraph', '後'],
-      ],
-    ],
-    ['画像と &nbsp;', `<p>${IMG}&nbsp;</p>`, [['paragraph'], ['image'], ['paragraph', '\u00a0']]],
     ['文字の間の画像', `<p>前${IMG}後</p>`, [['paragraph', '前'], ['image'], ['paragraph', '後']]],
     [
       'リスト項目の先頭の段落',
@@ -94,6 +85,16 @@ describe('画像か動画しか入っていない段落の読み込み', () => {
       [['bulletList', ['listItem', ['paragraph'], ['image'], ['paragraph', '後']]]],
     ],
     [
+      'リスト項目の先頭の、画像で始まる段落',
+      `<ul><li><p>${IMG}後</p></li></ul>`,
+      [['bulletList', ['listItem', ['paragraph'], ['image'], ['paragraph', '後']]]],
+    ],
+    [
+      '読み込めない画像で始まる段落',
+      '<p><img src="blob:https://example.com/x">後</p>',
+      [['paragraph', '後']],
+    ],
+    [
       'リスト項目の先頭の、div で包まれた動画だけの段落',
       `<ul><li><div><p>${VIDEO}</p></div></li></ul>`,
       [['bulletList', ['listItem', ['paragraph'], ['youtube']]]],
@@ -110,6 +111,55 @@ describe('画像か動画しか入っていない段落の読み込み', () => {
     ],
   ])('%s は今までどおりに読む', (_, html, expected) => {
     expect(parse(html)).toEqual(expected)
+  })
+})
+
+describe('画像か動画で始まり、文字が続く段落の読み込み', () => {
+  it.each([
+    [
+      'Froala の回り込みの画像',
+      '<p><img src="https://example.com/image.png" class="fr-fic fr-dii fr-fil" style="width: 100px;">回り込む文</p>',
+      [['image'], ['paragraph', '回り込む文']],
+    ],
+    [
+      'Froala のキャプション付きの画像',
+      '<p><span class="fr-img-caption fr-fic fr-dib" style="width: 300px;"><span class="fr-img-wrap"><img src="https://example.com/image.png"><span class="fr-inner">キャプション</span></span></span></p>',
+      [['image'], ['paragraph', 'キャプション']],
+    ],
+    ['動画と文字', `<p>${VIDEO}後</p>`, [['youtube'], ['paragraph', '後']]],
+    ['画像と &nbsp;', `<p>${IMG}&nbsp;</p>`, [['image'], ['paragraph', '\u00a0']]],
+    [
+      '表のセルの中',
+      `<table><tbody><tr><td><p>${IMG}後</p></td></tr></tbody></table>`,
+      [['table', ['tableRow', ['tableCell', ['image'], ['paragraph', '後']]]]],
+    ],
+  ])('%s は、画像や動画の前に空の段落を作らない', (_, html, expected) => {
+    expect(parse(html)).toEqual(expected)
+  })
+
+  it('画像の後ろの改行は残す', () => {
+    expect(parse(`<p>${IMG}<br>後</p>`)).toEqual([['image'], ['paragraph', ['hardBreak'], '後']])
+  })
+
+  it('画像の前の改行は、段落の書式ごと残す', () => {
+    const [first] = generateJSON(
+      `<p style="text-align: center;"><br>${IMG}後</p>`,
+      createSchemaExtensions(),
+    ).content
+
+    expect(first).toMatchObject({
+      type: 'paragraph',
+      attrs: { textAlign: 'center' },
+      content: [{ type: 'hardBreak' }],
+    })
+  })
+
+  it('空白を保つ段落では、画像の前の改行を残す', () => {
+    expect(parse(`<p style="white-space: pre-wrap;">\n\n${IMG}後</p>`)).toEqual([
+      ['paragraph', ['hardBreak'], ['hardBreak']],
+      ['image'],
+      ['paragraph', '後'],
+    ])
   })
 })
 

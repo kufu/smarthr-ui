@@ -1,21 +1,11 @@
 import { isSafeImageSrc, isSafeVideoSrc } from '../serializers/safeAttributes'
 
 import { readVideoSrc } from './Video/readVideoSrc'
+import { hasParagraphText, hasText } from './paragraphText'
 import { isYoutubeEmbedSrc } from './youtubeUrl'
 
 import type { MediaAlign } from './mediaAlign'
 import type { TagParseRule } from '@tiptap/pm/model'
-
-// &nbsp; は trim で消えるが、読み込みでは文字として残り段落になる
-const COLLAPSIBLE_WHITESPACE = /^[ \t\n\r\f]*$/
-
-// textContent で見ないのは、video の中の再生できないブラウザ向けの代替テキストまで数えるため
-const hasText = (node: Node): boolean => {
-  if (node.nodeType === node.TEXT_NODE) return !COLLAPSIBLE_WHITESPACE.test(node.nodeValue ?? '')
-  if (node.nodeName === 'VIDEO') return false
-
-  return Array.from(node.childNodes).some(hasText)
-}
 
 const isReadableMedia = (element: Element) => {
   if (element.tagName === 'IMG') return isSafeImageSrc(element.getAttribute('src'))
@@ -24,11 +14,18 @@ const isReadableMedia = (element: Element) => {
   return isYoutubeEmbedSrc(element.getAttribute('src'))
 }
 
-const hasTextBefore = (container: Node, target: Node): boolean => {
+const hasParagraphContent = (node: Node): boolean => {
+  if (node.nodeName === 'BR') return true
+  if (node.nodeType === node.TEXT_NODE || node.nodeName === 'VIDEO') return hasParagraphText(node)
+
+  return Array.from(node.childNodes).some(hasParagraphContent)
+}
+
+const hasBefore = (container: Node, target: Node, test: (node: Node) => boolean): boolean => {
   for (const child of Array.from(container.childNodes)) {
     if (child === target) return false
-    if (child.contains(target)) return hasTextBefore(child, target)
-    if (hasText(child)) return true
+    if (child.contains(target)) return hasBefore(child, target, test)
+    if (test(child)) return true
   }
 
   return false
@@ -56,14 +53,21 @@ const containsOnlyMedia = (paragraph: Element) => {
   return result
 }
 
-const isSkippableParagraph = (paragraph: Element) => {
-  if (!containsOnlyMedia(paragraph)) return false
-
+// リスト項目は先頭に段落を要するため、先頭の段落を読み飛ばすと中身がリストの外へ追い出される。
+// 親や兄弟の要素で判定しないのは、包みの div や空の span を挟むと先頭なのに判定から漏れるため
+const isFirstInListItem = (paragraph: Element) => {
   const listItem = paragraph.closest('li')
 
-  // リスト項目は先頭に段落を要するため、先頭の段落を読み飛ばすと中身がリストの外へ追い出される。
-  // 親や兄弟の要素で判定しないのは、包みの div や空の span を挟むと先頭なのに判定から漏れるため
-  return !listItem || hasTextBefore(listItem, paragraph)
+  return listItem !== null && !hasBefore(listItem, paragraph, hasText)
+}
+
+// 画像や動画はブロックとして段落の外へ出るため、前に中身が無いと段落が空のまま残る
+const startsWithMedia = (paragraph: Element) => {
+  const media = paragraph.querySelector('img, iframe, video')
+
+  return (
+    media !== null && isReadableMedia(media) && !hasBefore(paragraph, media, hasParagraphContent)
+  )
 }
 
 const INLINE_DISPLAYS = new Set(['', 'inline', 'inline-block'])
@@ -98,13 +102,17 @@ export const parseParagraphMediaAlign = (media: HTMLElement): MediaAlign | null 
   return textAlign === 'center' || textAlign === 'right' ? textAlign : null
 }
 
-// br を ignore にしないのは、ProseMirror が読み飛ばした br の代わりに空の段落を作るため
-export const MEDIA_ONLY_PARAGRAPH_PARSE_RULES: TagParseRule[] = [
+// br を ignore にしないのは、ProseMirror が読み飛ばした br の代わりに空の段落を作るため。
+// 文字の続く段落の br を読み飛ばさないのは、ブラウザが画像の後ろの改行を空行として表示するため
+export const MEDIA_PARAGRAPH_PARSE_RULES: TagParseRule[] = [
   {
     tag: 'p',
     priority: 60,
     skip: true,
-    getAttrs: (element) => (isSkippableParagraph(element) ? null : false),
+    getAttrs: (element) =>
+      (containsOnlyMedia(element) || startsWithMedia(element)) && !isFirstInListItem(element)
+        ? null
+        : false,
   },
   {
     tag: 'br',
@@ -113,7 +121,9 @@ export const MEDIA_ONLY_PARAGRAPH_PARSE_RULES: TagParseRule[] = [
     getAttrs: (element) => {
       const paragraph = element.closest('p')
 
-      return paragraph && isSkippableParagraph(paragraph) ? null : false
+      return paragraph && containsOnlyMedia(paragraph) && !isFirstInListItem(paragraph)
+        ? null
+        : false
     },
   },
 ]
