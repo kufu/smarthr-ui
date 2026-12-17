@@ -1,6 +1,5 @@
 'use client'
 
-import attrAccept from 'attr-accept'
 import {
   type ChangeEvent,
   type DragEvent,
@@ -17,7 +16,13 @@ import { tv } from 'tailwind-variants'
 
 import { useLatest } from '../../../hooks/useLatest'
 import { Localizer } from '../../../intl'
+import {
+  REJECTED_FILES_MESSAGE_ICON,
+  RejectedFilesMessage,
+  splitFilesByAccept,
+} from '../../../libs/acceptFiles'
 import { Button } from '../../Button'
+import { FormErrorMessage } from '../../FormGroup'
 import { FaFolderOpenIcon } from '../../Icon'
 import { VisuallyHiddenText } from '../../VisuallyHiddenText'
 
@@ -28,12 +33,14 @@ const classNameGenerator = tv({
     wrapper: [
       'smarthr-ui-DropZone',
       'shr-relative',
-      'shr-border-shorthand shr-flex shr-flex-col shr-items-center shr-justify-center shr-bg-column shr-p-2.5',
+      'shr-border-shorthand shr-flex shr-flex-col shr-items-center shr-justify-center shr-gap-0.5 shr-bg-column shr-p-2.5',
       'has-[.smarthr-ui-DropZone-Button[aria-disabled]]:shr-cursor-not-allowed',
       '[&:not([data-files-dragged-over])]:shr-border-dashed',
       'data-[files-dragged-over]:shr-border-main',
     ],
     button: ['smarthr-ui-DropZone-Button', 'data-[error]:shr-border-danger'],
+    // HINT: 枠内は中央寄せだが、メッセージが折り返した場合に読みやすいよう文章は左寄せにする
+    rejectedMessage: ['smarthr-ui-DropZone-rejectedMessage', 'shr-max-w-full shr-text-left'],
   },
 })
 
@@ -73,19 +80,20 @@ const overrideEventDefault = (e: DragEvent<HTMLElement>) => {
 }
 
 // HINT: input[accept]はファイル選択ダイアログのフィルタとしてのみ機能し、ドラッグ&ドロップには
-// ブラウザが適用しないため、同じ構文(カンマ区切りの拡張子/MIMEタイプ/MIMEタイプの大分類)を
-// attr-acceptで解釈してドロップされたファイルにも同等のフィルタをかける
-const filterFilesByAccept = (files: FileList, accept: string | undefined): FileList => {
-  if (!accept) {
-    return files
+// ブラウザが適用しないため、ドロップされたファイルにも同等のフィルタをかける
+const NO_REJECTED_FILES: File[] = []
+
+const filterFilesByAccept = (files: FileList, accept: string | undefined) => {
+  const { accepted, rejected } = splitFilesByAccept(Array.from(files), accept)
+
+  if (rejected.length === 0) {
+    return { acceptedFiles: files, rejected: NO_REJECTED_FILES }
   }
 
   const buff = new DataTransfer()
-  Array.from(files)
-    .filter((file) => attrAccept(file, accept))
-    .forEach((file) => buff.items.add(file))
+  accepted.forEach((file) => buff.items.add(file))
 
-  return buff.files
+  return { acceptedFiles: buff.files, rejected }
 }
 
 export const ActualDropZone: FC<Props> = ({
@@ -100,15 +108,20 @@ export const ActualDropZone: FC<Props> = ({
   ...rest
 }) => {
   const [filesDraggedOver, setFilesDraggedOver] = useState(false)
+  // HINT: ドラッグ&ドロップされたファイルのうち、acceptに一致せず除外したもの。
+  // DropZoneはFormControlで囲まれずに使われることも多いため、除外したことを自身の中に表示する
+  const [rejectedFiles, setRejectedFiles] = useState(NO_REJECTED_FILES)
   // Safari 15.3 以下において、input.files への直接代入時に onChange が発火することを防ぐためのフラグ
   const isUpdatingFilesRef = useRef(false)
   const selectButtonId = useId()
+  const rejectedMessageId = useId()
 
   const classNames = useMemo(() => {
-    const { wrapper, button } = classNameGenerator()
+    const { wrapper, button, rejectedMessage } = classNameGenerator()
     return {
       wrapper: wrapper({ className }),
       button: button(),
+      rejectedMessage: rejectedMessage(),
     }
   }, [className])
 
@@ -123,7 +136,10 @@ export const ActualDropZone: FC<Props> = ({
         setFilesDraggedOver(false)
 
         if (e.dataTransfer.types.includes('Files')) {
-          const acceptedFiles = filterFilesByAccept(e.dataTransfer.files, latest.accept)
+          const { acceptedFiles, rejected } = filterFilesByAccept(
+            e.dataTransfer.files,
+            latest.accept,
+          )
           const input = e.currentTarget.querySelector<HTMLInputElement>(inputFileSelector)
 
           if (input) {
@@ -131,6 +147,8 @@ export const ActualDropZone: FC<Props> = ({
             input.files = acceptedFiles
             isUpdatingFilesRef.current = false
           }
+
+          setRejectedFiles(rejected)
           latest.onSelectFiles(e, acceptedFiles)
         }
       },
@@ -143,6 +161,8 @@ export const ActualDropZone: FC<Props> = ({
       },
       handleChange: (e: ChangeEvent<HTMLInputElement>) => {
         if (!isUpdatingFilesRef.current) {
+          // HINT: ファイル選択ダイアログではacceptに一致しないファイルを選べないため、表示済みのメッセージを消す
+          setRejectedFiles(NO_REJECTED_FILES)
           latest.onSelectFiles(e, e.target.files)
         }
       },
@@ -156,6 +176,12 @@ export const ActualDropZone: FC<Props> = ({
   }, [latest])
 
   const errorAttr = error || undefined
+  const hasRejectedFiles = rejectedFiles.length > 0
+  // HINT: 利用者が指定したaria-describedbyを残したまま、除外のメッセージを入力要素に関連付ける
+  const describedby =
+    [rest['aria-describedby'], hasRejectedFiles ? rejectedMessageId : undefined]
+      .filter(Boolean)
+      .join(' ') || undefined
 
   return (
     <div
@@ -167,6 +193,15 @@ export const ActualDropZone: FC<Props> = ({
       onDragLeave={functions.handleDragLeave}
     >
       {children}
+      {/* HINT: FormControlと同じく「説明 → エラー・警告 → 操作」の順に並べる。
+          除外後の値自体は正常なため、aria-invalidやボタンのエラー表示は変えない */}
+      {hasRejectedFiles && (
+        <div id={rejectedMessageId} className={classNames.rejectedMessage}>
+          <FormErrorMessage icon={REJECTED_FILES_MESSAGE_ICON}>
+            <RejectedFilesMessage files={rejectedFiles} />
+          </FormErrorMessage>
+        </div>
+      )}
       <SelectButton
         id={selectButtonId}
         disabled={disabled}
@@ -185,6 +220,7 @@ export const ActualDropZone: FC<Props> = ({
           tabIndex={-1}
           aria-invalid={errorAttr}
           aria-labelledby={selectButtonId}
+          aria-describedby={describedby}
           data-smarthr-ui-input-error={errorAttr}
           data-smarthr-ui-input="true"
           onChange={functions.handleChange}
