@@ -279,9 +279,9 @@ module.exports = {
         const formControlMatcher = nodeName.match(FROM_CONTROLS_REGEX)
 
         if (formControlMatcher) {
-          const isRoleGrouop = node.attributes.find(findRoleGroup)
+          const isRoleGroup = node.attributes.find(findRoleGroup)
 
-          if (!FORM_CONTROL_REGEX.test(nodeName) && isRoleGrouop) {
+          if (!FORM_CONTROL_REGEX.test(nodeName) && isRoleGroup) {
             const component = formControlMatcher[1]
             const actualComponent = az_REGEX.test(component[0]) ? component : `smarthr-ui/${component}`
 
@@ -335,7 +335,7 @@ module.exports = {
 
           searchParent(node.parent.parent)
 
-          if (!node.selfClosing && isRoleGrouop && FORM_CONTROL_REGEX.test(nodeName)) {
+          if (!node.selfClosing && isRoleGroup && FORM_CONTROL_REGEX.test(nodeName)) {
             const searchChildren = (n, count = 0) => {
               switch (n.type) {
                 case 'BinaryExpression':
