@@ -1,15 +1,21 @@
 'use client'
 
-import { type FC, type ReactNode, type Ref, useCallback, useMemo, useRef } from 'react'
+import { type FC, type Ref, useCallback, useMemo, useRef } from 'react'
 
-import { FaCircleExclamationIcon } from '../../Icon'
+import { toObjectAttributes } from '../../../hooks/useObjectAttributes'
 import { Cluster, Stack } from '../../Layout'
-import { LiveRegion } from '../../LiveRegion'
 import { Text } from '../../Text'
 
+import { FormErrorMessage } from './FormErrorMessage'
 import { CHILDREN_WRAPPER_SELECTOR } from './constants'
 
-import type { CommonProps, LabelComponentProps, ObjectLabelType } from './type'
+import type {
+  CommonProps,
+  ErrorMessageType,
+  LabelComponentProps,
+  ObjectErrorMessageType,
+  ObjectLabelType,
+} from './type'
 import type { ExtendElementPropsWithRef, ExtendProps } from '../../../types'
 
 type Props = ExtendProps<
@@ -32,7 +38,17 @@ type Props = ExtendProps<
 
 // HINT: errorMessagesの利用方法とReactNodeのためuseMemoでは適切にmemo化しにくい
 // undefined、もしくは空配列の場合は定数のEMPTY_ERROR_MESSAGESと差し替えることで安定化する
-const EMPTY_ERROR_MESSAGES: ReactNode[] = []
+const EMPTY_ERROR_MESSAGES: ObjectErrorMessageType[] = []
+
+const errorMessageConverter = (text: Exclude<ErrorMessageType, ObjectErrorMessageType>) => ({
+  text,
+})
+// HINT: ReactNodeの配列(入れ子の配列)はObject形式と誤判定されるため、事前に除外する
+const toObjectErrorMessage = (message: ErrorMessageType): ObjectErrorMessageType =>
+  Array.isArray(message)
+    ? { text: message }
+    : toObjectAttributes<ErrorMessageType, ObjectErrorMessageType>(message, errorMessageConverter)
+const isInvalidErrorMessage = ({ invalid }: ObjectErrorMessageType) => invalid !== false
 
 export const FormGroup: FC<Props> = ({
   label,
@@ -63,8 +79,8 @@ export const FormGroup: FC<Props> = ({
     ? Array.isArray(orgErrorMessages)
       ? orgErrorMessages.length === 0
         ? EMPTY_ERROR_MESSAGES
-        : orgErrorMessages
-      : [orgErrorMessages]
+        : orgErrorMessages.map(toObjectErrorMessage)
+      : [toObjectErrorMessage(orgErrorMessages)]
     : EMPTY_ERROR_MESSAGES
 
   const helpMessageId = helpMessage ? `${label.htmlFor}_helpMessage` : undefined
@@ -73,6 +89,8 @@ export const FormGroup: FC<Props> = ({
     ? `${label.htmlFor}_supplementaryMessage`
     : undefined
   const visibleErrorMessages = errorMessages.length > 0
+  // HINT: invalid: false のメッセージ(警告など)しかない場合、入力要素はerrorにしない
+  const invalid = errorMessages.some(isInvalidErrorMessage)
   const errorMessagesId = visibleErrorMessages ? `${label.htmlFor}_errorMessages` : undefined
 
   const describedbyIds = useMemo(() => {
@@ -196,26 +214,17 @@ export const FormGroup: FC<Props> = ({
       )}
       {visibleErrorMessages && (
         <div id={errorMessagesId}>
-          {errorMessages.map((message, index) => (
-            <Text
-              key={index}
-              as="p"
-              className="smarthr-ui-FormControl-errorMessage"
-              icon={
-                <FaCircleExclamationIcon className="smarthr-ui-FormControl-errorMessage-Icon shr-text-danger" />
-              }
-            >
-              <LiveRegion role="alert">{message}</LiveRegion>
-            </Text>
+          {errorMessages.map(({ text, icon }, index) => (
+            <FormErrorMessage key={index} icon={icon}>
+              {text}
+            </FormErrorMessage>
           ))}
         </div>
       )}
       <div
         ref={innerCallbackRef}
         className={classNames.childrenWrapper}
-        data-auto-bind-error-input={
-          autoBindErrorInput ? visibleErrorMessages.toString() : undefined
-        }
+        data-auto-bind-error-input={autoBindErrorInput ? invalid.toString() : undefined}
         data-auto-bind-aria-describedby-for-input={describedbyIds}
       >
         {children}
