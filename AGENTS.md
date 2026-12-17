@@ -130,10 +130,10 @@ smarthr-uiのコンポーネント名・属性・デフォルト値などを前�
 
 **`kufu/tamatebako` 側の対応が引き続き必要な場合**
 
-`smarthr-ui/eslint` から届くのはルールの実装（`create`）のみで、ルール名と `meta`（オプションの `schema`、`fixable` など）は `eslint-plugin-smarthr` 側のものが使われる。以下の場合は `kufu/tamatebako` 側の変更・リリースも必要になる。
+`smarthr-ui/eslint` から届くのはルールの実装（`create`）とエラーメッセージ（`meta.messages`）で、ルール名とそれ以外の `meta`（オプションの `schema`、`fixable`、`hasSuggestions` など）は `eslint-plugin-smarthr` 側のものが使われる。以下の場合は `kufu/tamatebako` 側の変更・リリースも必要になる。
 
 - ルールを新規に追加する（`eslint-plugin-smarthr` 側にも同名のルールと、取り込み対象への登録が必要）
-- ルールのオプション（`schema`）など、`meta` を変更する
+- ルールのオプション（`schema`）など、`messages` 以外の `meta` を変更する
 
 なお `eslint-plugin-smarthr` は同じルールを同梱しており、`smarthr-ui/eslint` を公開していないバージョンのsmarthr-uiを利用しているプロダクトでは、同梱されているルールが使われる。
 
