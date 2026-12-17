@@ -97,6 +97,8 @@ ruleTester.run('a11y-input-in-form-control', rule, {
   valid: [
     { code: '<input type="hidden" />' },
     { code: '<HogeFormGroup />' },
+    { code: '<HogeFormControl><DraggableArea><FugaFormControl><Input /></FugaFormControl></DraggableArea></HogeFormControl>' },
+    { code: '<HogeFormControl><ActionDialog><FugaFormControl><Input /></FugaFormControl></ActionDialog></HogeFormControl>' },
     { code: '<HogeFormControl />' },
     { code: '<HogeFieldset />' },
     { code: '<HogeFormGroup><input /></HogeFormGroup>' },

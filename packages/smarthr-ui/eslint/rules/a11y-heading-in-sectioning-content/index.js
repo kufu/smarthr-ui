@@ -3,7 +3,7 @@ const pageHeadingRegex = /PageHeading$/
 const declaratorHeadingRegex = /Heading$/
 const sectioningRegex = /((A(rticle|side))|Nav|Section|^SectioningFragment)$/
 const bareTagRegex = /^(article|aside|nav|section)$/
-const modelessDialogRegex = /ModelessDialog$/
+const draggableAreaRegex = /(DraggableArea|ModelessDialog)$/
 const layoutComponentRegex = /((C(ent|lust)er)|Reel|Sidebar|Stack|Scroller|Base(Column)?|^Panel|Groupbox)$/
 const asRegex = /^(as|forwardedAs)$/
 const ignoreCheckParentTypeRegex = /^(Program|ExportNamedDeclaration)$/
@@ -71,8 +71,8 @@ const searchBubbleUp = (node) => {
     // Headingコンポーネントの拡張なので対象外
     node.type === 'VariableDeclarator' && ignoreHeadingCheckParentTypeRegex.test(node.parent.parent?.type) && declaratorHeadingRegex.test(node.id.name) ||
     node.type === 'FunctionDeclaration' && ignoreHeadingCheckParentTypeRegex.test(node.parent.type) && declaratorHeadingRegex.test(node.id.name) ||
-    // ModelessDialogのheaderにHeadingを設定している場合も対象外
-    node.type === 'JSXAttribute' && node.name.name === 'header' && modelessDialogRegex.test(node.parent.name.name)
+    // DraggableArea(旧ModelessDialog)のheaderにHeadingを設定している場合も対象外
+    node.type === 'JSXAttribute' && node.name.name === 'header' && draggableAreaRegex.test(node.parent.name.name)
   ) {
     return null
   }

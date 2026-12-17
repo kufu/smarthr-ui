@@ -85,6 +85,7 @@ ruleTester.run('component-name', rule, {
     { code: `import { HogeNav as FugaNav } from './hoge'` },
     { code: `import { HogeSection as FugaSection } from './hoge'` },
     { code: `import { ModelessDialog as FugaModelessDialog } from './hoge'` },
+    { code: `import { DraggableArea as FugaDraggableArea } from './hoge'` },
     { code: 'const HogePageHeading = styled.h1``' },
     { code: 'const HogeHeading = styled.h2``' },
     { code: 'const HogeHeading = styled.h3``' },
@@ -200,6 +201,7 @@ ruleTester.run('component-name', rule, {
     { code: `import { Heading as HeadingHoge } from './hoge'`, errors: [ { message: messageImportAs({ extended: 'HeadingHoge', matcher: /Heading$/, base: 'Heading' }) } ] },
     { code: `import { HogeArticle as HogeArticleFuga } from './hoge'`, errors: [ { message: messageImportAs({ extended: 'HogeArticleFuga', matcher: /Article$/, base: 'HogeArticle' }) } ] },
     { code: `import { HogeSection as HogeSectionFuga } from './hoge'`, errors: [ { message: messageImportAs({ extended: 'HogeSectionFuga', matcher: /Section$/, base: 'HogeSection' }) } ] },
+    { code: `import { HogeDraggableArea as HogeDraggableAreaFuga } from './hoge'`, errors: [ { message: messageImportAs({ extended: 'HogeDraggableAreaFuga', matcher: /DraggableArea$/, base: 'HogeDraggableArea' }) } ] },
     { code: `import { HogeModelessDialog as HogeModelessDialogFuga } from './hoge'`, errors: [
       { message: messageImportAs({ extended: 'HogeModelessDialogFuga', matcher: /Dialog$/, base: 'HogeModelessDialog' }) },
       { message: messageImportAs({ extended: 'HogeModelessDialogFuga', matcher: /ModelessDialog$/, base: 'HogeModelessDialog' }) }

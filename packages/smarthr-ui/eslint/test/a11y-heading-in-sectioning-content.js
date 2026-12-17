@@ -38,6 +38,8 @@ const notHaveHeadingLayoutMessage = (elementName, attrName, tagName) => `<${elem
 ruleTester.run('a11y-heading-in-sectioning-content', rule, {
   valid: [
     { code: '<PageHeading>hoge</PageHeading>' },
+    { code: '<DraggableArea header={<Heading>hoge</Heading>}>abc</DraggableArea>' },
+    { code: '<ModelessDialog header={<Heading>hoge</Heading>}>abc</ModelessDialog>' },
     { code: '<Section><Heading>hoge</Heading></Section>' },
     { code: '<FugaSection heading={<Heading>hoge</Heading>}>abc</FugaSection>' },
     { code: '<FugaSection heading="hoge">abc</FugaSection>' },

@@ -5,7 +5,7 @@
  *
  * 検出パターン:
  * 1. Base/Panel内にInformationPanel
- * 2. Dialog内にInformationPanel（contentBgColorが未指定またはWHITE）
+ * 2. Dialog・DraggableArea内にInformationPanel（contentBgColorが未指定またはWHITE）
  *
  * 例外:
  * - BaseColumnまたはGroupbox内にある場合（背景色を持つため）
@@ -64,9 +64,9 @@ module.exports = {
         }
       },
 
-      // Dialog以下のInformationPanel
-      'JSXElement[openingElement.name.name=/Dialog$/] JSXElement[openingElement.name.name="InformationPanel"]'(node) {
-        const result = checkWhiteBg(node, /Dialog$/)
+      // Dialog・DraggableArea以下のInformationPanel
+      'JSXElement[openingElement.name.name=/(Dialog|DraggableArea)$/] JSXElement[openingElement.name.name="InformationPanel"]'(node) {
+        const result = checkWhiteBg(node, /(Dialog|DraggableArea)$/)
         if (!result.ok) {
           // contentBgColor属性をチェック
           const attr = result.targetNode.openingElement.attributes.find(

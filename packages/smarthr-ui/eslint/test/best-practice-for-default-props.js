@@ -103,6 +103,9 @@ ruleTester.run('best-practice-for-default-props', rule, {
       code: '<ModelessDialog resizable>content</ModelessDialog>',
     },
     {
+      code: '<DraggableArea resizable>content</DraggableArea>',
+    },
+    {
       code: '<MultiCombobox disableFiltering>content</MultiCombobox>',
     },
     {
@@ -439,6 +442,12 @@ ruleTester.run('best-practice-for-default-props', rule, {
       code: '<Loader type="primary" />',
       output: '<Loader />',
       errors: [{ message: /prop "type" はデフォルト値と同じため不要です/ }],
+    },
+    // DraggableArea: resizable={false}
+    {
+      code: '<DraggableArea resizable={false}>content</DraggableArea>',
+      output: '<DraggableArea>content</DraggableArea>',
+      errors: [{ message: /prop "resizable" はデフォルト値と同じため不要です/ }],
     },
     // ModelessDialog: resizable={false}
     {

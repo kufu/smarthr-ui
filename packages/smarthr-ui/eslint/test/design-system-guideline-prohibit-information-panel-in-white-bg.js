@@ -53,6 +53,11 @@ ruleTester.run('design-system-guideline-prohibit-information-panel-in-white-bg',
       code: '<ActionDialog contentBgColor="COLUMN"><InformationPanel>情報</InformationPanel></ActionDialog>',
     },
 
+    // DraggableArea with contentBgColor="COLUMN"
+    {
+      code: '<DraggableArea contentBgColor="COLUMN"><InformationPanel>情報</InformationPanel></DraggableArea>',
+    },
+
     // FormDialog with contentBgColor="OVER_BACKGROUND"
     {
       code: '<FormDialog contentBgColor="OVER_BACKGROUND"><InformationPanel>情報</InformationPanel></FormDialog>',
@@ -90,6 +95,12 @@ ruleTester.run('design-system-guideline-prohibit-information-panel-in-white-bg',
   ],
 
   invalid: [
+    // DraggableArea直下
+    {
+      code: '<DraggableArea><InformationPanel>情報</InformationPanel></DraggableArea>',
+      errors: [{ messageId: 'inWhiteBg' }],
+    },
+
     // Base直下
     {
       code: '<Base><InformationPanel>情報</InformationPanel></Base>',
