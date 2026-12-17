@@ -25,7 +25,6 @@ module.exports = {
     'best-practice-for-interactive-element': require('./rules/best-practice-for-interactive-element'),
     'best-practice-for-layouts': require('./rules/best-practice-for-layouts'),
     'best-practice-for-object-props': require('./rules/best-practice-for-object-props'),
-    'best-practice-for-prohibit-import-smarthr-ui-local': require('./rules/best-practice-for-prohibit-import-smarthr-ui-local'),
     'best-practice-for-remote-trigger-dialog': require('./rules/best-practice-for-remote-trigger-dialog'),
     'best-practice-for-response-message': require('./rules/best-practice-for-response-message'),
     'best-practice-for-text-component': require('./rules/best-practice-for-text-component'),
