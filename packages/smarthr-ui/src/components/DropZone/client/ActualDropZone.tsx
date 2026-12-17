@@ -16,7 +16,11 @@ import { tv } from 'tailwind-variants'
 
 import { useLatest } from '../../../hooks/useLatest'
 import { Localizer } from '../../../intl'
-import { RejectedFilesMessage, splitFilesByAccept } from '../../../libs/acceptFiles'
+import {
+  REJECTED_FILES_MESSAGE_ICON,
+  RejectedFilesMessage,
+  splitFilesByAccept,
+} from '../../../libs/acceptFiles'
 import { Button } from '../../Button'
 import { FormErrorMessage } from '../../FormGroup'
 import { FaFolderOpenIcon } from '../../Icon'
@@ -189,11 +193,11 @@ export const ActualDropZone: FC<Props> = ({
       onDragLeave={functions.handleDragLeave}
     >
       {children}
-      {/* HINT: FormControlと同じく「説明 → エラー → 操作」の順に並べる。
+      {/* HINT: FormControlと同じく「説明 → エラー・警告 → 操作」の順に並べる。
           除外後の値自体は正常なため、aria-invalidやボタンのエラー表示は変えない */}
       {hasRejectedFiles && (
         <div id={rejectedMessageId} className={classNames.rejectedMessage}>
-          <FormErrorMessage>
+          <FormErrorMessage icon={REJECTED_FILES_MESSAGE_ICON}>
             <RejectedFilesMessage files={rejectedFiles} />
           </FormErrorMessage>
         </div>

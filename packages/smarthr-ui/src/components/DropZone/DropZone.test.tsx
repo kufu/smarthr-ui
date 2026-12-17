@@ -577,7 +577,7 @@ describe('DropZone', () => {
       )
     })
 
-    it('FormControlのエラーメッセージと同じ意匠(role="alert"とアイコン)で表示されること', () => {
+    it('FormControlのエラーメッセージと同じ意匠(role="alert")で、エラーではなく警告のアイコンで表示されること', () => {
       const { container } = render(
         <IntlProvider locale="ja">
           <DropZone name="test_file" accept=".pdf" onSelectFiles={vi.fn()} />
@@ -592,9 +592,10 @@ describe('DropZone', () => {
       // HINT: 読み上げ用の要素(LiveRegion)の中身はinnerTextから遅延して設定されるため、
       // innerTextを実装していないjsdomでは要素があることだけを確かめる
       expect(errorMessage?.querySelector('[role="alert"]')).toBeInTheDocument()
+      expect(errorMessage?.querySelector('.smarthr-ui-WarningIcon-wrapper')).toBeInTheDocument()
       expect(
         errorMessage?.querySelector('.smarthr-ui-FormControl-errorMessage-Icon'),
-      ).toBeInTheDocument()
+      ).not.toBeInTheDocument()
     })
 
     it('入力要素のaria-describedbyに関連付けられ、aria-invalidやボタンのエラー表示は変わらないこと', () => {

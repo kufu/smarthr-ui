@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 
 import { dispatchInputErrorMessages } from '../../../libs/inputErrorMessages'
+import { WarningIcon } from '../../Icon'
 import { Input } from '../../Input'
 
 import { Fieldset } from './Fieldset'
@@ -53,6 +54,100 @@ describe('FormControl', () => {
     )
 
     expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('errorMessagesをObject形式で指定した場合、textが表示され、子のinput要素にaria-invalidが付与される', () => {
+    const { container } = render(
+      <form>
+        <FormControl errorMessages={{ text: 'error' }} label="label">
+          <Input name="test" />
+        </FormControl>
+      </form>,
+    )
+
+    expect(container.querySelector('.smarthr-ui-FormControl-errorMessage')).toHaveTextContent(
+      'error',
+    )
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true')
+    expect(container.querySelector('.smarthr-ui-FormControl-errorMessage-Icon')).toBeInTheDocument()
+  })
+
+  it('errorMessagesのiconを指定した場合はアイコンが差し替わり、nullの場合は非表示になる', () => {
+    const { container } = render(
+      <form>
+        <FormControl
+          errorMessages={[
+            'default',
+            { text: 'warning', icon: <WarningIcon data-testid="custom-icon" /> },
+            { text: 'no icon', icon: null },
+          ]}
+          label="label"
+        >
+          <Input name="test" />
+        </FormControl>
+      </form>,
+    )
+
+    const messages = container.querySelectorAll('.smarthr-ui-FormControl-errorMessage')
+
+    expect(messages).toHaveLength(3)
+    expect(messages[0].querySelector('.smarthr-ui-FormControl-errorMessage-Icon')).not.toBeNull()
+    expect(messages[1].querySelector('.smarthr-ui-FormControl-errorMessage-Icon')).toBeNull()
+    expect(messages[1].querySelector('[data-testid="custom-icon"]')).not.toBeNull()
+    expect(messages[2].querySelector('svg')).toBeNull()
+    expect(messages[2]).toHaveTextContent('no icon')
+  })
+
+  it('errorMessagesがinvalid:falseのものだけの場合、表示とaria-describedbyへの関連付けはされるが、aria-invalidは付与されない', () => {
+    const { container } = render(
+      <form>
+        <FormControl errorMessages={{ text: 'warning', invalid: false }} label="label">
+          <Input name="test" />
+        </FormControl>
+      </form>,
+    )
+
+    const input = screen.getByRole('textbox')
+
+    expect(container.querySelector('.smarthr-ui-FormControl-errorMessage')).toHaveTextContent(
+      'warning',
+    )
+    expect(input).not.toHaveAttribute('aria-invalid')
+    expect(input).toHaveAttribute(
+      'aria-describedby',
+      container.querySelector('.smarthr-ui-FormControl-errorMessage')!.parentElement!.id,
+    )
+  })
+
+  it('errorMessagesにinvalid:falseとそれ以外が混在する場合、指定した順に表示され、aria-invalidが付与される', () => {
+    const { container } = render(
+      <form>
+        <FormControl errorMessages={[{ text: 'warning', invalid: false }, 'error']} label="label">
+          <Input name="test" />
+        </FormControl>
+      </form>,
+    )
+
+    expect(
+      Array.from(container.querySelectorAll('.smarthr-ui-FormControl-errorMessage')).map(
+        (e) => e.textContent,
+      ),
+    ).toEqual(['warning', 'error'])
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('errorMessagesの要素が配列の場合、従来どおりそのまま表示される', () => {
+    const { container } = render(
+      <form>
+        <FormControl errorMessages={[['error1', 'error2']]} label="label">
+          <Input name="test" />
+        </FormControl>
+      </form>,
+    )
+
+    expect(container.querySelector('.smarthr-ui-FormControl-errorMessage')).toHaveTextContent(
+      'error1error2',
+    )
   })
 
   it('suffixを持つInputのaria-labelledbyに、label id・input id・suffix idが順に合流する', () => {
@@ -122,14 +217,18 @@ describe('FormControl', () => {
     })
   })
 
-  describe('子の入力要素が出したエラーメッセージ', () => {
+  describe('子の入力要素が出したメッセージ', () => {
     const dispatch = (input: HTMLElement, messages: string[]) => {
       act(() => {
-        dispatchInputErrorMessages(input, messages)
+        // HINT: 入力値自体は正常な場合の通知(警告)を想定し、invalid: false で通知する
+        dispatchInputErrorMessages(
+          input,
+          messages.map((text) => ({ text, invalid: false })),
+        )
       })
     }
 
-    it('エラーメッセージとして表示されるが、子のinput要素にaria-invalidは付与されないこと', async () => {
+    it('invalid: falseの場合、メッセージは表示されるが、子のinput要素にaria-invalidは付与されないこと', async () => {
       render(
         <form>
           <FormControl label="label">

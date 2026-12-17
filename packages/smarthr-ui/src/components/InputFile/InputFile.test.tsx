@@ -732,6 +732,11 @@ describe('InputFile', () => {
         expect(message).toBeInTheDocument()
         // HINT: 除外後の値は正常なため、入力要素はエラー扱いにしない
         expect(input).not.toHaveAttribute('aria-invalid')
+        // HINT: エラーではなく警告として表示する
+        const messageWrapper = message.closest('.smarthr-ui-FormControl-errorMessage')!
+
+        expect(messageWrapper.querySelector('.smarthr-ui-WarningIcon-wrapper')).not.toBeNull()
+        expect(messageWrapper.querySelector('.smarthr-ui-FormControl-errorMessage-Icon')).toBeNull()
         // HINT: aria-describedbyはMutationObserver経由で非同期に反映される
         await waitFor(() => {
           expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(
