@@ -120,6 +120,49 @@ describe('InputFile', () => {
     expect(screen.getByText(file1.name)).toBeInTheDocument()
   })
 
+  it.each([
+    ['multiple', true],
+    ['multiple.appendable', { appendable: true }],
+  ] as const)(
+    '%sでdisabledにしても既存ファイルと選択済みファイルが表示され、削除ボタンが無効になること',
+    async (_, multiple) => {
+      const existingFile = { name: 'existing.pdf', url: 'https://example.com/existing.pdf' }
+      const renderInputFile = (disabled: boolean) => (
+        <IntlProvider locale="ja">
+          <EnvironmentProvider>
+            <form>
+              <FormControl label="input file">
+                <InputFile
+                  name="test"
+                  disabled={disabled}
+                  multiple={multiple}
+                  defaultExistingFiles={[existingFile]}
+                  label="input file"
+                />
+              </FormControl>
+            </form>
+          </EnvironmentProvider>
+        </IntlProvider>
+      )
+      const { rerender } = await render(renderInputFile(false))
+      uploadFiles(screen.getByLabelText('input file'), [file1])
+
+      await rerender(renderInputFile(true))
+
+      expect(screen.getByText(existingFile.name)).toBeInTheDocument()
+      expect(screen.getByText(file1.name)).toBeInTheDocument()
+
+      const deleteButtons = screen.getAllByRole('button', { name: '削除' })
+      expect(deleteButtons).toHaveLength(2)
+      for (const button of deleteButtons) {
+        expect(button).toHaveAttribute('aria-disabled', 'true')
+        await userEvent.click(button)
+      }
+      expect(screen.getByText(existingFile.name)).toBeInTheDocument()
+      expect(screen.getByText(file1.name)).toBeInTheDocument()
+    },
+  )
+
   it('ファイル選択後、form.reset()を呼ぶとファイルリストが消え、onChangeが空配列で呼ばれること', async () => {
     vi.spyOn(window, 'requestAnimationFrame').mockRestore()
 
