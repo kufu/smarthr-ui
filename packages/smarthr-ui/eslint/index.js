@@ -31,6 +31,7 @@ module.exports = {
     'best-practice-for-text-component': require('./rules/best-practice-for-text-component'),
     'component-name': require('./rules/component-name'),
     'design-system-guideline-bulk-action-row-button': require('./rules/design-system-guideline-bulk-action-row-button'),
+    'design-system-guideline-prefer-panel': require('./rules/design-system-guideline-prefer-panel'),
     'design-system-guideline-prohibit-dialog-button-icon': require('./rules/design-system-guideline-prohibit-dialog-button-icon'),
     'design-system-guideline-prohibit-disabled-while-pending': require('./rules/design-system-guideline-prohibit-disabled-while-pending'),
     'design-system-guideline-prohibit-double-icons': require('./rules/design-system-guideline-prohibit-double-icons'),
