@@ -1,13 +1,13 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { EnvironmentProvider } from '../../hooks/client/useEnvironment'
 import { IntlProvider } from '../../intl'
-import { FormControl } from '../FormGroup'
+import { Fieldset, FormControl } from '../FormGroup'
 
 import { InputFile } from './InputFile'
 
-import type { ComponentPropsWithRef } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 
 // HINT: userEvent.upload()はinput.filesをgetterのみ(setter無し)のプロパティで
 // 上書きするため、削除時にDataTransfer経由でinput.filesへ再代入する実装がエラーになる。
@@ -717,6 +717,67 @@ describe('InputFile', () => {
       expect(onChange).toHaveBeenCalledWith([pdfFile, msgFile])
     })
 
+    it.each([
+      ['multiple', true],
+      ['multiple.appendable', { appendable: true }],
+    ] as const)(
+      '%s: 除外したファイルがある場合、FormControlにメッセージが表示され、次の選択で消えること',
+      async (_, multiple) => {
+        const { input } = renderInputFile({ accept: '.pdf', multiple })
+
+        uploadFiles(input, [pdfFile, msgFile])
+
+        const message = screen.getByText('選択できない形式のファイルを除外しました：test.msg')
+
+        expect(message).toBeInTheDocument()
+        // HINT: 除外後の値は正常なため、入力要素はエラー扱いにしない
+        expect(input).not.toHaveAttribute('aria-invalid')
+        // HINT: エラーではなく警告として表示する
+        const messageWrapper = message.closest('.smarthr-ui-FormControl-errorMessage')!
+
+        expect(messageWrapper.querySelector('.smarthr-ui-WarningIcon-wrapper')).not.toBeNull()
+        expect(messageWrapper.querySelector('.smarthr-ui-FormControl-errorMessage-Icon')).toBeNull()
+        // HINT: aria-describedbyはMutationObserver経由で非同期に反映される
+        await waitFor(() => {
+          expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(
+            message.closest('[id]')?.id,
+          )
+        })
+
+        uploadFiles(input, [pdfFile])
+
+        expect(
+          screen.queryByText('選択できない形式のファイルを除外しました：test.msg'),
+        ).not.toBeInTheDocument()
+      },
+    )
+
+    it('除外したファイルが複数ある場合、ファイル名がすべて表示されること', () => {
+      const { input } = renderInputFile({ accept: '.pdf', multiple: true })
+
+      uploadFiles(input, [msgFile, pngFile])
+
+      expect(
+        screen.getByText('選択できない形式のファイルを除外しました：test.msg, TEST.PNG'),
+      ).toBeInTheDocument()
+    })
+
+    it('form.reset()を呼ぶとメッセージが消えること', async () => {
+      const { input } = renderInputFile({ accept: '.pdf', multiple: true })
+
+      uploadFiles(input, [msgFile])
+      expect(screen.getByText(/選択できない形式のファイルを除外しました/)).toBeInTheDocument()
+
+      input.form?.reset()
+
+      // HINT: resetへの追従はrequestAnimationFrameで次のフレームに行われる
+      await waitFor(() => {
+        expect(
+          screen.queryByText(/選択できない形式のファイルを除外しました/),
+        ).not.toBeInTheDocument()
+      })
+    })
+
     it('multiple.appendable: acceptに一致するファイルだけが選択済みのファイルに結合されること', () => {
       const { onChange, input } = renderInputFile({
         accept: '.pdf',
@@ -729,6 +790,212 @@ describe('InputFile', () => {
       expect(onChange).toHaveBeenLastCalledWith([pdfFile])
       expect(Array.from(input.files ?? [])).toEqual([pdfFile])
       expect(screen.queryByText('test.msg')).not.toBeInTheDocument()
+    })
+  })
+
+  // HINT: acceptに一致せず除外したファイルは、祖先のFormControl/Fieldsetのエラーメッセージ欄に通知される
+  describe('FormControl・Fieldset との組み合わせ（除外したファイルの通知）', () => {
+    const pdfFile = new File(['pdf'], 'test.pdf', { type: 'application/pdf' })
+    const pngFile = new File(['png'], 'test.png', { type: 'image/png' })
+    const msgFile = new File(['msg'], 'test.msg', { type: 'application/vnd.ms-outlook' })
+
+    const MESSAGE_REGEX = /選択できない形式のファイルを除外しました/
+    const message = (fileName: string) => `選択できない形式のファイルを除外しました：${fileName}`
+
+    const renderWithProviders = (children: ReactNode, locale = 'ja') =>
+      render(
+        <IntlProvider locale={locale}>
+          <EnvironmentProvider>{children}</EnvironmentProvider>
+        </IntlProvider>,
+      )
+
+    const getInput = (name = 'input file') => screen.getByLabelText<HTMLInputElement>(name)
+
+    it('multiple未指定: 除外した場合、メッセージが表示され、ファイルリストは空になること', () => {
+      renderWithProviders(
+        <form>
+          <FormControl label="input file">
+            <InputFile name="test" accept=".pdf" label="input file" />
+          </FormControl>
+        </form>,
+      )
+
+      uploadFiles(getInput(), [msgFile])
+
+      expect(screen.getByText(message('test.msg'))).toBeInTheDocument()
+      expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
+    })
+
+    it('errorMessagesと併せて表示され、メッセージが消えてもerrorMessagesとaria-invalidは残ること', () => {
+      renderWithProviders(
+        <form>
+          <FormControl errorMessages="ファイルは必須です" label="input file">
+            <InputFile name="test" accept=".pdf" multiple label="input file" />
+          </FormControl>
+        </form>,
+      )
+      const input = getInput()
+
+      uploadFiles(input, [msgFile])
+
+      expect(screen.getByText('ファイルは必須です')).toBeInTheDocument()
+      expect(screen.getByText(message('test.msg'))).toBeInTheDocument()
+      expect(input).toHaveAttribute('aria-invalid', 'true')
+
+      uploadFiles(input, [pdfFile])
+
+      expect(screen.getByText('ファイルは必須です')).toBeInTheDocument()
+      expect(screen.queryByText(MESSAGE_REGEX)).not.toBeInTheDocument()
+      expect(input).toHaveAttribute('aria-invalid', 'true')
+    })
+
+    it('InputFileのerror propによるaria-invalidは、メッセージの表示・消去で変わらないこと', async () => {
+      renderWithProviders(
+        <form>
+          <FormControl label="input file">
+            <InputFile name="test" accept=".pdf" multiple error label="input file" />
+          </FormControl>
+        </form>,
+      )
+      const input = getInput()
+
+      expect(input).toHaveAttribute('aria-invalid', 'true')
+
+      uploadFiles(input, [msgFile])
+      await screen.findByText(message('test.msg'))
+      expect(input).toHaveAttribute('aria-invalid', 'true')
+
+      uploadFiles(input, [pdfFile])
+      await waitFor(() => {
+        expect(screen.queryByText(MESSAGE_REGEX)).not.toBeInTheDocument()
+      })
+      expect(input).toHaveAttribute('aria-invalid', 'true')
+    })
+
+    it('続けて除外した場合、メッセージは置き換わり、古いファイル名は残らないこと', () => {
+      renderWithProviders(
+        <form>
+          <FormControl label="input file">
+            <InputFile name="test" accept=".pdf" multiple label="input file" />
+          </FormControl>
+        </form>,
+      )
+      const input = getInput()
+
+      uploadFiles(input, [msgFile])
+      uploadFiles(input, [pngFile])
+
+      expect(screen.getAllByText(MESSAGE_REGEX)).toHaveLength(1)
+      expect(screen.getByText(message('test.png'))).toBeInTheDocument()
+    })
+
+    it('選択済みのファイルを削除しても、メッセージは消えないこと', async () => {
+      renderWithProviders(
+        <form>
+          <FormControl label="input file">
+            <InputFile name="test" accept=".pdf" multiple label="input file" />
+          </FormControl>
+        </form>,
+      )
+
+      uploadFiles(getInput(), [pdfFile, msgFile])
+      await userEvent.click(screen.getByRole('button', { name: '削除' }))
+
+      expect(screen.queryByText('test.pdf')).not.toBeInTheDocument()
+      expect(screen.getByText(message('test.msg'))).toBeInTheDocument()
+    })
+
+    it('onResetでpreventDefault()が呼ばれた場合、form.reset()を呼んでもメッセージは消えないこと', async () => {
+      vi.spyOn(window, 'requestAnimationFrame').mockRestore()
+
+      const { container } = renderWithProviders(
+        <form onReset={(e) => e.preventDefault()}>
+          <FormControl label="input file">
+            <InputFile name="test" accept=".pdf" multiple label="input file" />
+          </FormControl>
+        </form>,
+      )
+
+      uploadFiles(getInput(), [pdfFile, msgFile])
+
+      act(() => {
+        container.querySelector('form')!.reset()
+      })
+      await act(async () => {
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+      })
+
+      expect(screen.getByText('test.pdf')).toBeInTheDocument()
+      expect(screen.getByText(message('test.msg'))).toBeInTheDocument()
+    })
+
+    it('Fieldset直下の場合、Fieldsetにメッセージが表示されること', () => {
+      renderWithProviders(
+        <form>
+          {/* eslint-disable-next-line smarthr/a11y-input-in-form-control -- FormControlを挟まずFieldsetが直接受け取る経路を検証するため */}
+          <Fieldset data-testid="fieldset" legend="添付ファイル">
+            <InputFile name="test" accept=".pdf" multiple label="input file" />
+          </Fieldset>
+        </form>,
+      )
+
+      uploadFiles(getInput(), [msgFile])
+
+      expect(
+        within(screen.getByTestId('fieldset')).getByText(message('test.msg')),
+      ).toBeInTheDocument()
+    })
+
+    it('Fieldset > FormControlの場合、FormControlにだけメッセージが表示されること', () => {
+      renderWithProviders(
+        <form>
+          <Fieldset legend="添付ファイル">
+            <FormControl data-testid="form-control" label="input file">
+              <InputFile name="test" accept=".pdf" multiple label="input file" />
+            </FormControl>
+          </Fieldset>
+        </form>,
+      )
+
+      uploadFiles(getInput(), [msgFile])
+
+      expect(screen.getAllByText(MESSAGE_REGEX)).toHaveLength(1)
+      expect(
+        within(screen.getByTestId('form-control')).getByText(message('test.msg')),
+      ).toBeInTheDocument()
+    })
+
+    it('FormControl・Fieldsetで囲んでいない場合、メッセージは表示されず、除外だけが行われること', () => {
+      const onChange = vi.fn()
+
+      renderWithProviders(
+        // eslint-disable-next-line smarthr/a11y-input-in-form-control -- FormControl・Fieldsetで囲まない場合の挙動を検証するため
+        <InputFile name="test" accept=".pdf" multiple onChange={onChange} label="input file" />,
+      )
+
+      uploadFiles(getInput(), [pdfFile, msgFile])
+
+      expect(onChange).toHaveBeenCalledExactlyOnceWith([pdfFile])
+      expect(screen.queryByText(MESSAGE_REGEX)).not.toBeInTheDocument()
+    })
+
+    it.each([
+      ['en-us', 'Files in unsupported formats were excluded: test.msg'],
+      // HINT: 翻訳が未登録(空文字)のロケールでは、defaultTextの日本語が表示される
+      ['ko', message('test.msg')],
+    ])('locale=%s の場合、対応する文言で表示されること', (locale, expected) => {
+      renderWithProviders(
+        <form>
+          <FormControl label="input file">
+            <InputFile name="test" accept=".pdf" multiple label="input file" />
+          </FormControl>
+        </form>,
+        locale,
+      )
+
+      uploadFiles(getInput(), [msgFile])
+
+      expect(screen.getByText(expected)).toBeInTheDocument()
     })
   })
 })

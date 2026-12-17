@@ -1,5 +1,6 @@
 {
   "smarthr-ui/common/language": "Bahasa Indonesia",
+  "smarthr-ui/common/rejectedFilesByAccept": "",
   "smarthr-ui/ActionDialog/closeButtonLabel": "Batal",
   "smarthr-ui/AppHeader/school": "SmartHR School",
   "smarthr-ui/AppHeader/help": "Bantuan",

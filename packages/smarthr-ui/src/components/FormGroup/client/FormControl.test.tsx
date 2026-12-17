@@ -1,8 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 
+import { dispatchInputErrorMessages } from '../../../libs/inputErrorMessages'
 import { WarningIcon } from '../../Icon'
 import { Input } from '../../Input'
 
+import { Fieldset } from './Fieldset'
 import { FormControl } from './FormControl'
 
 describe('FormControl', () => {
@@ -212,6 +214,85 @@ describe('FormControl', () => {
 
       expect(label).not.toBeNull()
       expect(label!.parentElement).not.toBe(wrapper)
+    })
+  })
+
+  describe('子の入力要素が出したメッセージ', () => {
+    const dispatch = (input: HTMLElement, messages: string[]) => {
+      act(() => {
+        // HINT: 入力値自体は正常な場合の通知(警告)を想定し、invalid: false で通知する
+        dispatchInputErrorMessages(
+          input,
+          messages.map((text) => ({ text, invalid: false })),
+        )
+      })
+    }
+
+    it('invalid: falseの場合、メッセージは表示されるが、子のinput要素にaria-invalidは付与されないこと', async () => {
+      render(
+        <form>
+          <FormControl label="label">
+            <Input name="test" />
+          </FormControl>
+        </form>,
+      )
+      const input = screen.getByRole('textbox')
+
+      dispatch(input, ['入力要素のエラー'])
+
+      const message = screen.getByText('入力要素のエラー')
+
+      expect(message).toBeInTheDocument()
+      expect(input).not.toHaveAttribute('aria-invalid')
+      // HINT: aria-describedbyはMutationObserver経由で非同期に反映される
+      await waitFor(() => {
+        expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(
+          message.closest('[id]')?.id,
+        )
+      })
+
+      dispatch(input, [])
+
+      expect(screen.queryByText('入力要素のエラー')).not.toBeInTheDocument()
+      await waitFor(() => {
+        expect(input).not.toHaveAttribute('aria-describedby')
+      })
+    })
+
+    it('errorMessagesと併せて表示され、aria-invalidはerrorMessagesの有無に従うこと', () => {
+      render(
+        <form>
+          <FormControl errorMessages="error" label="label">
+            <Input name="test" />
+          </FormControl>
+        </form>,
+      )
+      const input = screen.getByRole('textbox')
+
+      dispatch(input, ['入力要素のエラー'])
+
+      expect(screen.getByText('error')).toBeInTheDocument()
+      expect(screen.getByText('入力要素のエラー')).toBeInTheDocument()
+      expect(input).toHaveAttribute('aria-invalid', 'true')
+    })
+
+    it('Fieldset > FormControlの場合、直近のFormControlにだけ表示されること', () => {
+      render(
+        <form>
+          <Fieldset data-testid="fieldset" legend="legend">
+            <FormControl data-testid="form-control" label="label">
+              <Input name="test" />
+            </FormControl>
+          </Fieldset>
+        </form>,
+      )
+
+      dispatch(screen.getByRole('textbox'), ['入力要素のエラー'])
+
+      expect(screen.getAllByText('入力要素のエラー')).toHaveLength(1)
+      expect(
+        within(screen.getByTestId('form-control')).getByText('入力要素のエラー'),
+      ).toBeInTheDocument()
     })
   })
 })

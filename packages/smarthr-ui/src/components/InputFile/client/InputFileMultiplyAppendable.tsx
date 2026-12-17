@@ -5,12 +5,12 @@ import { type ChangeEvent, type FC, useId, useMemo, useRef, useState } from 'rea
 import { useAnimationFrame } from '../../../hooks/client/useAnimationFrame'
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
 import { useLatest } from '../../../hooks/useLatest'
+import { notifyRejectedFiles, splitFilesByAccept } from '../../../libs/acceptFiles'
 import { Stack } from '../../Layout'
 import { Groupbox } from '../../Panel'
 
 import { canUseDownloadAttribute } from './DownloadAnchorButton'
 import { FilePreviewDialog } from './FilePreviewDialog'
-import { filterFilesByAccept } from './filterFilesByAccept'
 import { FileListItem, LabelRender, StyledFaFolderOpenIcon } from './parts'
 import { classNameGenerator } from './style'
 
@@ -98,7 +98,13 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
         // resetイベントは実際にfilesがリセットされる前に発火するため、次のフレームで読み直す
         const handleReset = (e: Event) => {
           latest.resetFrame.request(() => {
-            if (!e.defaultPrevented && input && latest.files.length > 0) {
+            if (e.defaultPrevented || !input) {
+              return
+            }
+
+            notifyRejectedFiles(input, [])
+
+            if (latest.files.length > 0) {
               updateFiles(input, [])
             }
           })
@@ -117,9 +123,13 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
           return
         }
 
-        const newFiles = filterFilesByAccept(Array.from(e.target.files ?? []), latest.accept)
+        const { accepted, rejected } = splitFilesByAccept(
+          Array.from(e.target.files ?? []),
+          latest.accept,
+        )
 
-        updateFiles(e.target, [...latest.files, ...newFiles])
+        notifyRejectedFiles(e.target, rejected)
+        updateFiles(e.target, [...latest.files, ...accepted])
       },
       handleDelete: (file: File | ExistingFile, index: number) => {
         if (!(file instanceof File)) {

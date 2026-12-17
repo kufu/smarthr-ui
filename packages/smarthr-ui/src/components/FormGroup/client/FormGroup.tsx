@@ -1,8 +1,12 @@
 'use client'
 
-import { type FC, type Ref, useCallback, useMemo, useRef } from 'react'
+import { type FC, type Ref, useCallback, useMemo, useRef, useState } from 'react'
 
 import { toObjectAttributes } from '../../../hooks/useObjectAttributes'
+import {
+  INPUT_ERROR_MESSAGES_EVENT,
+  type InputErrorMessagesEventDetail,
+} from '../../../libs/inputErrorMessages'
 import { Cluster, Stack } from '../../Layout'
 import { Text } from '../../Text'
 
@@ -88,9 +92,15 @@ export const FormGroup: FC<Props> = ({
   const supplementaryMessageId = supplementaryMessage
     ? `${label.htmlFor}_supplementaryMessage`
     : undefined
-  const visibleErrorMessages = errorMessages.length > 0
+  // HINT: 子の入力要素が自身で検知したメッセージ(acceptに一致しないファイルの除外など)。
+  // 利用者が指定したerrorMessagesの後ろに表示する
+  const [inputErrorMessages, setInputErrorMessages] = useState(EMPTY_ERROR_MESSAGES)
+  const allErrorMessages =
+    inputErrorMessages.length > 0 ? [...errorMessages, ...inputErrorMessages] : errorMessages
+
+  const visibleErrorMessages = allErrorMessages.length > 0
   // HINT: invalid: false のメッセージ(警告など)しかない場合、入力要素はerrorにしない
-  const invalid = errorMessages.some(isInvalidErrorMessage)
+  const invalid = allErrorMessages.some(isInvalidErrorMessage)
   const errorMessagesId = visibleErrorMessages ? `${label.htmlFor}_errorMessages` : undefined
 
   const describedbyIds = useMemo(() => {
@@ -117,6 +127,15 @@ export const FormGroup: FC<Props> = ({
   const innerCallbackRef = useCallback((node: HTMLElement | null) => {
     if (!node) {
       return
+    }
+
+    const handleInputErrorMessages = (e: Event) => {
+      // HINT: Fieldset > FormControlのようにネストしている場合に、親方向でも重複して表示されないようにする
+      e.stopPropagation()
+
+      const { messages } = (e as CustomEvent<InputErrorMessagesEventDetail>).detail
+
+      setInputErrorMessages(messages.length > 0 ? messages : EMPTY_ERROR_MESSAGES)
     }
 
     const action = () => {
@@ -166,6 +185,8 @@ export const FormGroup: FC<Props> = ({
 
     action()
 
+    node.addEventListener(INPUT_ERROR_MESSAGES_EVENT, handleInputErrorMessages)
+
     const observer = new MutationObserver(action)
     observer.observe(node, {
       childList: true,
@@ -175,6 +196,7 @@ export const FormGroup: FC<Props> = ({
     })
 
     return () => {
+      node.removeEventListener(INPUT_ERROR_MESSAGES_EVENT, handleInputErrorMessages)
       observer.disconnect()
     }
   }, [])
@@ -214,7 +236,7 @@ export const FormGroup: FC<Props> = ({
       )}
       {visibleErrorMessages && (
         <div id={errorMessagesId}>
-          {errorMessages.map(({ text, icon }, index) => (
+          {allErrorMessages.map(({ text, icon }, index) => (
             <FormErrorMessage key={index} icon={icon}>
               {text}
             </FormErrorMessage>

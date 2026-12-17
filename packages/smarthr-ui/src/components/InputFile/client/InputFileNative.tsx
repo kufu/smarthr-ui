@@ -5,12 +5,12 @@ import { type ChangeEvent, type FC, useId, useMemo, useState } from 'react'
 import { useAnimationFrame } from '../../../hooks/client/useAnimationFrame'
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
 import { useLatest } from '../../../hooks/useLatest'
+import { notifyRejectedFiles, splitFilesByAccept } from '../../../libs/acceptFiles'
 import { Stack } from '../../Layout'
 import { Groupbox } from '../../Panel'
 
 import { canUseDownloadAttribute } from './DownloadAnchorButton'
 import { FilePreviewDialog } from './FilePreviewDialog'
-import { filterFilesByAccept } from './filterFilesByAccept'
 import { FileListItem, LabelRender, StyledFaFolderOpenIcon } from './parts'
 import { classNameGenerator } from './style'
 
@@ -112,7 +112,15 @@ export const InputFileNative: FC<Props> = ({
         // resetイベントは実際にfilesがリセットされる前に発火するため、次のフレームで読み直す
         const handleReset = (e: Event) => {
           latest.resetFrame.request(() => {
-            if (!e.defaultPrevented && latest.files.length > 0) {
+            if (e.defaultPrevented) {
+              return
+            }
+
+            if (node) {
+              notifyRejectedFiles(node, [])
+            }
+
+            if (latest.files.length > 0) {
               updateFiles([])
             }
           })
@@ -132,15 +140,16 @@ export const InputFileNative: FC<Props> = ({
         }
 
         const selectedFiles = Array.from(e.target.files ?? [])
-        const acceptedFiles = filterFilesByAccept(selectedFiles, latest.accept)
+        const { accepted, rejected } = splitFilesByAccept(selectedFiles, latest.accept)
 
         // HINT: acceptに一致しないファイルを除外した場合、input自体が保持するファイルにも
         // 残らないようにする(残したままだとフォーム送信時に送られてしまう)
-        if (acceptedFiles.length !== selectedFiles.length) {
-          syncInputFiles(e.target, acceptedFiles)
+        if (rejected.length > 0) {
+          syncInputFiles(e.target, accepted)
         }
 
-        updateFiles(acceptedFiles)
+        notifyRejectedFiles(e.target, rejected)
+        updateFiles(accepted)
       },
       handleDelete: (file: File | ExistingFile, index: number) => {
         if (!(file instanceof File)) {
