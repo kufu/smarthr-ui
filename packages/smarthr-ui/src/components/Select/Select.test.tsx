@@ -11,7 +11,7 @@ import type { ReactNode } from 'react'
 
 const ua = vi.hoisted(() => ({ isIOS: false, isMobileSafari: false }))
 
-vi.mock('../../libs/ua', () => ({
+vi.mock('../../hooks/client/useUserAgent/ua', () => ({
   get isIOS() {
     return ua.isIOS
   },

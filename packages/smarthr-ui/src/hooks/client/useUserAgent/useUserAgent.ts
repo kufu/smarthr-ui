@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-import { isIOS, isMobileSafari } from '../../libs/ua'
+import { isIOS, isMobileSafari } from './ua'
 
 // HINT: UAはブラウザでしか判定できないため、サーバでの描画時は必ずfalseになる。
 // 判定結果を最初の描画からそのまま使うと、該当する端末ではサーバのHTMLと食い違いhydration errorになる。
