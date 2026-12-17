@@ -10,6 +10,7 @@ import { Groupbox } from '../../Panel'
 
 import { canUseDownloadAttribute } from './DownloadAnchorButton'
 import { FilePreviewDialog } from './FilePreviewDialog'
+import { filterFilesByAccept } from './filterFilesByAccept'
 import { FileListItem, LabelRender, StyledFaFolderOpenIcon } from './parts'
 import { classNameGenerator } from './style'
 
@@ -31,6 +32,7 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
   error,
   defaultExistingFiles,
   onDeleteExistingFile,
+  accept,
   ref,
   ...rest
 }) => {
@@ -64,6 +66,7 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
     existingFiles,
     onDeleteExistingFile,
     previewFile,
+    accept,
     resetFrame,
   })
 
@@ -114,7 +117,7 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
           return
         }
 
-        const newFiles = Array.from(e.target.files ?? [])
+        const newFiles = filterFilesByAccept(Array.from(e.target.files ?? []), latest.accept)
 
         updateFiles(e.target, [...latest.files, ...newFiles])
       },
@@ -207,6 +210,7 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
           type="file"
           disabled={disabled}
           multiple
+          accept={accept}
           className={classNames.input}
           aria-invalid={errorAttr}
           aria-labelledby={labelId}
