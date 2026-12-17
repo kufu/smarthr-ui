@@ -1,4 +1,4 @@
-import { FaAddressBookIcon } from '../../Icon'
+import { FaAddressBookIcon, WarningIcon } from '../../Icon'
 import { Input } from '../../Input'
 import { Cluster, Stack } from '../../Layout'
 import { StatusLabel } from '../../StatusLabel'
@@ -40,7 +40,12 @@ export default {
     ),
     helpMessage: 'フォームコントロールの補足となるヘルプメッセージを入れます。',
     exampleMessage: '入力欄に入れる入力例',
-    errorMessages: ['入力されていません', '20文字以上入力してください。'],
+    errorMessages: [
+      '入力されていません',
+      '20文字以上入力してください。',
+      { text: '警告メッセージ', icon: <WarningIcon />, invalid: false },
+      { text: 'アイコンなしのメッセージ', icon: null },
+    ],
     supplementaryMessage: '補足メッセージがあればここに入れます。',
   },
   parameters: {

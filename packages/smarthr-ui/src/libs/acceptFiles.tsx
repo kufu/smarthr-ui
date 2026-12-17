@@ -1,8 +1,12 @@
 import attrAccept from 'attr-accept'
 
+import { WarningIcon } from '../components/Icon'
 import { Localizer } from '../intl'
 
 import { dispatchInputErrorMessages } from './inputErrorMessages'
+
+// HINT: 除外はエラーではなく警告として伝える
+const WARNING_ICON = <WarningIcon />
 
 // HINT: input[accept]はファイル選択ダイアログのフィルタとしてのみ機能し、ドラッグ&ドロップには
 // ブラウザが適用しないため、同じ構文(カンマ区切りの拡張子/MIMEタイプ/MIMEタイプの大分類)を
@@ -25,12 +29,18 @@ export const notifyRejectedFiles = (input: HTMLInputElement, rejected: File[]) =
     input,
     rejected.length > 0
       ? [
-          <Localizer
-            key="rejectedFiles"
-            id="smarthr-ui/common/rejectedFilesByAccept"
-            defaultText="選択できない形式のファイルを除外しました：{fileNames}"
-            values={{ fileNames: rejected.map(({ name }) => name).join(', ') }}
-          />,
+          {
+            text: (
+              <Localizer
+                id="smarthr-ui/common/rejectedFilesByAccept"
+                defaultText="選択できない形式のファイルを除外しました：{fileNames}"
+                values={{ fileNames: rejected.map(({ name }) => name).join(', ') }}
+              />
+            ),
+            icon: WARNING_ICON,
+            // HINT: 除外後の値自体は正常なため、入力要素をerrorにする対象から外す
+            invalid: false,
+          },
         ]
       : [],
   )
