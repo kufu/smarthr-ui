@@ -1,0 +1,190 @@
+const rule = require('../rules/a11y-scroller-has-tabindex')
+const RuleTester = require('eslint').RuleTester
+
+const ruleTester = new RuleTester({
+  languageOptions: {
+    parserOptions: {
+      ecmaFeatures: {
+        jsx: true,
+      },
+    },
+  },
+})
+
+const { INTERACTIVE_COMPONENT_NAMES } = require('../rules/best-practice-for-interactive-element')
+
+const TABINDEX_VALUE_ERROR = `tabIndex属性には0, -1以外の値を設定しないでください
+ - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-scroller-has-tabindex
+ - focus可能な要素の順序が意図しづらい状態になってしまうため0、もしくは-1に変更してください`
+const SCROLLER_HAS_TABINDEX_ERROR = `scroll可能な要素にはtabIndex={0}を設定してください
+ - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-scroller-has-tabindex
+ - tabIndex={0}を設定することでキーボード操作でアクセスしやすくなります
+ - 推奨: smarthr-ui/Scrollerコンポーネントを利用すると、tabIndexが自動的に設定されます`
+const NON_INTERACTIVE_TABINDEX_ERROR = (name) => `${name}にtabIndex属性は設定しないでください
+ - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-scroller-has-tabindex
+ - tabIndex属性はインタラクティブな要素、もしくはscroll可能な要素にのみ設定してください
+ - 対応方法1: 対象の要素がインタラクティブなコンポーネントの場合、名称を調整してください
+   - "${new RegExp(`(${INTERACTIVE_COMPONENT_NAMES})`)}" の正規表現にmatchするコンポーネントに変更、もしくは名称を調整してください
+ - 対応方法2: 対象の要素がscroll可能な要素の場合、smarthr-ui/Scrollerコンポーネントの利用を検討してください
+ - 対応方法3: 対象の要素がインタラクティブな要素でない場合、tabIndex属性を削除してください`
+const TV_OVERFLOW_CLASS_ERROR = (className) => `tv内でscroll可能にするclass(${className})を指定しないでください
+ - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-scroller-has-tabindex
+ - tv内で指定した場合、適用先の要素にtabIndex={0}が設定されているかをチェックできません
+ - 推奨: smarthr-ui/Scrollerコンポーネントを利用してください。tabIndexが自動的に設定されます
+   - 状態によってscroll可能かどうかが変わる場合も、常にScrollerを利用して問題ありません。内容がはみ出さない限りscrollは発生しません
+ - Scrollerを利用できない場合、対象要素のclassName属性に直接指定したうえでtabIndex={0}を設定してください`
+
+ruleTester.run('a11y-scroller-has-tabindex', rule, {
+  valid: [
+    // tabIndex属性なし
+    { code: `<Any />` },
+    // overflowクラス + tabIndex={0} (文字列リテラル)
+    { code: `<Any className="overflow-auto" tabIndex={0} />` },
+    { code: `<Any className="overflow-scroll" tabIndex="0" />` },
+    { code: `<Any className="shr-overflow-x-auto" tabIndex={0} />` },
+    { code: `<Any className="overflow-y-scroll" tabIndex="0" />` },
+    // 複数のクラス名
+    { code: `<Any className="foo overflow-auto bar" tabIndex={0} />` },
+    // テンプレートリテラルで変数結合
+    { code: `<Any className={\`\${hoge} overflow-auto\`} tabIndex={0} />` },
+    { code: `<Any className={\`overflow-scroll \${fuga}\`} tabIndex="0" />` },
+    { code: `<Any className={\`\${hoge} overflow-x-auto \${fuga}\`} tabIndex={0} />` },
+    { code: `<Any className={\`foo \${bar} overflow-y-scroll \${baz} qux\`} tabIndex="0" />` },
+    // overflowクラスがない場合
+    { code: `<Any className="foo bar" />` },
+    { code: `<Any className="overflow-hidden" />` },
+    { code: `<Any className="overflow-visible" />` },
+    { code: `<Any className={\`\${hoge} foo bar \${fuga}\`} />` },
+    // インタラクティブな要素のtabIndex
+    { code: `<button tabIndex={0}>...</button>` },
+    { code: `<input tabIndex={-1} />` },
+    { code: `<Anchor tabIndex={0} />` },
+    { code: `<Button tabIndex={-1} />` },
+    // overflowクラスを持つ要素のtabIndex
+    { code: `<div className="overflow-auto" tabIndex={0} />` },
+    { code: `<div className="overflow-x-auto" tabIndex={0} />` },
+    { code: `<div className="overflow-y-scroll" tabIndex={0} />` },
+    { code: `<div className={\`\${hoge} overflow-auto\`} tabIndex={0} />` },
+    // role="application"を持つ要素のtabIndex（キーボード操作可能にする意図的な設定）
+    { code: `<div role="application" tabIndex={0} />` },
+    { code: `<div role="application" tabIndex={-1} />` },
+    { code: `<Any role="application" tabIndex={0} />` },
+    // 条件式でoverflowクラスを指定 + tabIndex={0}
+    { code: `<Any className={isLoaded ? 'overflow-y-auto' : 'foo'} tabIndex={0} />` },
+    { code: `<Any className={isLoaded ? 'foo' : 'shr-overflow-auto'} tabIndex={0} />` },
+    { code: `<Any className={isLoaded && 'overflow-x-scroll'} tabIndex={0} />` },
+    { code: `<Any className={\`foo \${isLoaded ? 'overflow-auto' : ''}\`} tabIndex={0} />` },
+    { code: `<Any className={'overflow-auto'} tabIndex={0} />` },
+    // 条件式でoverflowクラス以外を指定
+    { code: `<Any className={isLoaded ? 'foo' : 'bar'} />` },
+    { code: `<Any className={isLoaded && 'overflow-hidden'} />` },
+    { code: `<Any className={className} />` },
+    // 属性値にネストした別要素は、それぞれ独立してチェックする
+    { code: `<div className="overflow-auto" tabIndex={0} icon={<Icon className={cls} />} />` },
+    { code: `<Any heading={<Heading className="overflow-auto" tabIndex={0} />} />` },
+    // tv内にoverflowクラスがない場合
+    { code: `const classNameGenerator = tv({ base: 'shr-min-h-0 shr-overflow-hidden', variants: { status: { loaded: 'shr-flex' } } })` },
+    { code: `const classNameGenerator = tv({ slots: { wrapper: ['shr-overflow-clip', 'shr-p-1'] } })` },
+    // tv内のkeyはclassNameではないため対象外
+    { code: `const classNameGenerator = tv({ variants: { overflow: { 'overflow-auto': 'shr-flex' } } })` },
+    // tv以外の関数は対象外
+    { code: `const selector = any('.shr-overflow-auto')` },
+    { code: `const className = 'shr-overflow-y-auto'` },
+  ],
+  invalid: [
+    // tabIndex値のチェック: 無効な値
+    { code: `<Any tabIndex={-2} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<Any tabIndex="1" />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<Any tabIndex="2" />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<Any tabIndex={1} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<Any tabIndex={10} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    // overflowクラスあり + tabIndexなし (文字列リテラル)
+    { code: `<Any className="overflow-auto" />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    { code: `<Any className="overflow-scroll" />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    { code: `<Any className="shr-overflow-x-auto" />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    { code: `<Any className="overflow-y-scroll" />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    // overflowクラスあり + tabIndex={-1} (文字列リテラル)
+    { code: `<Any className="overflow-auto" tabIndex={-1} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    { code: `<Any className="shr-overflow-x-scroll" tabIndex="-1" />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    { code: `<Any className="overflow-y-auto" tabIndex={-1} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    // 複数のクラス名
+    { code: `<Any className="foo overflow-auto bar" />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    // テンプレートリテラルで変数結合
+    { code: `<Any className={\`\${hoge} overflow-auto\`} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    {
+      code: `<Any className={\`overflow-scroll \${fuga}\`} tabIndex={-1} />`,
+      errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }],
+    },
+    { code: `<Any className={\`\${hoge} overflow-x-auto \${fuga}\`} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    {
+      code: `<Any className={\`foo \${bar} overflow-y-scroll \${baz} qux\`} tabIndex="-1" />`,
+      errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }],
+    },
+    // インタラクティブでない要素のtabIndex
+    { code: `<div tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    { code: `<Stack tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('Stack') }] },
+    { code: `<span tabIndex={-1} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('span') }] },
+    // role="application"以外のroleを持つ要素は引き続きエラー
+    { code: `<div role="button" tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    // 条件式でoverflowクラスを指定 + tabIndexなし
+    { code: `<Any className={isLoaded ? 'overflow-y-auto' : 'foo'} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    { code: `<Any className={isLoaded ? 'foo' : 'shr-overflow-auto'} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    { code: `<Any className={isLoaded && 'overflow-x-scroll'} tabIndex={-1} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    { code: `<Any className={a ? 'foo' : b ? 'overflow-scroll' : 'bar'} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    { code: `<Any className={\`foo \${isLoaded ? 'overflow-auto' : ''}\`} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    { code: `<Any className={'overflow-auto'} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    // 条件式でoverflowクラス以外を指定している要素のtabIndex
+    { code: `<div className={isLoaded ? 'foo' : 'bar'} tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    { code: `<div className={className} tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    // 属性値にネストした別要素のclassNameは、外側の要素のtabIndexのチェックに影響しない
+    { code: `<div tabIndex={0} heading={<Heading className={classNames.heading} />} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    { code: `<div className="foo" tabIndex={0} icon={<Icon className={cls} />} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    { code: `<div tabIndex={0} heading={<Heading className={\`a \${b}\`} />} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    {
+      code: `<div tabIndex={0} heading={<Heading className="overflow-auto" tabIndex={0} />} />`,
+      errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }],
+    },
+    // 属性値にネストした別要素のtabIndexは、外側の要素のtabIndexのチェックに影響しない
+    {
+      code: `<Any className="overflow-auto" action={<Button tabIndex={0} />} />`,
+      errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }],
+    },
+    {
+      code: `<Any className={isLoaded ? 'overflow-auto' : ''} action={<Button tabIndex={0} />} />`,
+      errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }],
+    },
+    {
+      code: `<Any action={<div tabIndex={0} />} />`,
+      errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }],
+    },
+    // tv内のoverflowクラス
+    {
+      code: `const classNameGenerator = tv({ base: 'shr-min-h-0 shr-overflow-y-auto shr-p-1.5' })`,
+      errors: [{ message: TV_OVERFLOW_CLASS_ERROR('shr-overflow-y-auto') }],
+    },
+    {
+      code: `const classNameGenerator = tv({
+        base: 'shr-min-h-0 shr-flex-1 shr-p-1.5',
+        variants: {
+          status: {
+            loading: 'shr-flex shr-items-center shr-justify-center',
+            loaded: 'shr-overflow-y-auto',
+          },
+        },
+      })`,
+      errors: [{ message: TV_OVERFLOW_CLASS_ERROR('shr-overflow-y-auto') }],
+    },
+    {
+      code: `const classNameGenerator = tv({ slots: { wrapper: ['shr-p-1', 'overflow-auto'], inner: 'overflow-x-scroll' } })`,
+      errors: [{ message: TV_OVERFLOW_CLASS_ERROR('overflow-auto') }, { message: TV_OVERFLOW_CLASS_ERROR('overflow-x-scroll') }],
+    },
+    {
+      code: `const classNameGenerator = tv({ compoundVariants: [{ direction: 'vertical', className: 'shr-overflow-y-scroll shr-overflow-x-hidden' }] })`,
+      errors: [{ message: TV_OVERFLOW_CLASS_ERROR('shr-overflow-y-scroll') }],
+    },
+    {
+      code: `const classNameGenerator = tv({ base: \`\${baseClassName} overflow-scroll\` })`,
+      errors: [{ message: TV_OVERFLOW_CLASS_ERROR('overflow-scroll') }],
+    },
+  ],
+})
