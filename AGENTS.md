@@ -135,6 +135,12 @@ smarthr-uiのコンポーネント名・属性・デフォルト値などを前�
 - ルールを新規に追加する（`eslint-plugin-smarthr` 側にも同名のルールと、取り込み対象への登録が必要）
 - ルールのオプション（`schema`）など、`messages` 以外の `meta` を変更する
 
+`meta` の変更を伴う場合は、**`eslint-plugin-smarthr` 側を先にリリースし、利用プロダクトに行き渡ってから、smarthr-ui側のルールを変更する**こと。利用プロダクトがsmarthr-uiと `eslint-plugin-smarthr` をどの順で更新するかは制御できないため、順序を逆にすると、新しいsmarthr-uiと古い `eslint-plugin-smarthr` の組み合わせでlintが失敗する。
+
+- 自動修正（fix）を新たに追加する: `meta.fixable` が無いルールがfixを報告すると、ESLintが例外を投げる
+- 提案（suggest）を新たに追加する: `meta.hasSuggestions` が無いルールが提案を報告すると、ESLintが例外を投げる
+- オプションを新たに追加する: 古い `schema` では新しいオプションを指定できない（指定すると設定の検証で失敗する）
+
 なお `eslint-plugin-smarthr` は同じルールを同梱しており、`smarthr-ui/eslint` を公開していないバージョンのsmarthr-uiを利用しているプロダクトでは、同梱されているルールが使われる。
 
 **ルールのテスト**
