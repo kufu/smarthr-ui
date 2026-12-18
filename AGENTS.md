@@ -130,16 +130,12 @@ smarthr-uiのコンポーネント名・属性・デフォルト値などを前�
 
 **`kufu/tamatebako` 側の対応が引き続き必要な場合**
 
-`smarthr-ui/eslint` から届くのはルールの実装（`create`）とエラーメッセージ（`meta.messages`）で、ルール名とそれ以外の `meta`（オプションの `schema`、`fixable`、`hasSuggestions` など）は `eslint-plugin-smarthr` 側のものが使われる。以下の場合は `kufu/tamatebako` 側の変更・リリースも必要になる。
+`smarthr-ui/eslint` から届くのは、ルールの実装（`create`）と `meta`（オプションの `schema`、`fixable`、`messages` など）で、ルール名は `eslint-plugin-smarthr` 側のものが使われる。そのため、**ルールを新規に追加する場合**は `kufu/tamatebako` 側の変更・リリースも必要になる（`eslint-plugin-smarthr` 側にも同名のルールと、取り込み対象への登録が必要）。
 
-- ルールを新規に追加する（`eslint-plugin-smarthr` 側にも同名のルールと、取り込み対象への登録が必要）
-- ルールのオプション（`schema`）など、`messages` 以外の `meta` を変更する
+`meta` の変更（オプション・自動修正・提案の追加など）については、次の点に注意すること。
 
-`meta` の変更を伴う場合は、**`eslint-plugin-smarthr` 側を先にリリースし、利用プロダクトに行き渡ってから、smarthr-ui側のルールを変更する**こと。利用プロダクトがsmarthr-uiと `eslint-plugin-smarthr` をどの順で更新するかは制御できないため、順序を逆にすると、新しいsmarthr-uiと古い `eslint-plugin-smarthr` の組み合わせでlintが失敗する。
-
-- 自動修正（fix）を新たに追加する: `meta.fixable` が無いルールがfixを報告すると、ESLintが例外を投げる
-- 提案（suggest）を新たに追加する: `meta.hasSuggestions` が無いルールが提案を報告すると、ESLintが例外を投げる
-- オプションを新たに追加する: 古い `schema` では新しいオプションを指定できない（指定すると設定の検証で失敗する）
+- `meta` も届くのは、`eslint-plugin-smarthr` が kufu/tamatebako#1830 を含むバージョン以降の場合。それより前のバージョン（6.38.x）は、実装とエラーメッセージだけを取り込み、それ以外の `meta` は同梱しているルールのものを使う。この組み合わせでは、smarthr-ui側で自動修正（fix）や提案（suggest）を新たに追加すると、ESLintが例外を投げてlintが失敗する。利用プロダクトがどの順で更新するかは制御できないため、**対応済みの `eslint-plugin-smarthr` が利用プロダクトに行き渡るまでは、`meta` の変更を伴うルールの変更を避ける**こと
+- `meta` は、lintの実行ディレクトリから見つかるsmarthr-uiのものが使われる（実装は、lint対象のファイルが利用しているsmarthr-uiのものが使われる）。ワークスペースごとに異なるバージョンのsmarthr-uiを使うモノレポでは、新しいオプションを指定できないなど、`meta` と実装が食い違うことがある
 
 なお `eslint-plugin-smarthr` は同じルールを同梱しており、`smarthr-ui/eslint` を公開していないバージョンのsmarthr-uiを利用しているプロダクトでは、同梱されているルールが使われる。
 
