@@ -11,7 +11,7 @@ import {
 } from 'smarthr-ui'
 
 import { createLineChartOptions, registerChartComponents } from '../../config'
-import { getLineChartColors } from '../../helper'
+import { decorateLineChartWithColors } from '../../helper'
 import { TableView } from '../internal/TableView/TableView'
 
 import type { ChartViewType } from '../../helper'
@@ -53,10 +53,6 @@ export const LineChart: React.FC<Props> = ({
   const [view, setView] = useState<ChartViewType>(defaultView)
   const chartId = useId()
   const chartRef = useRef<Chart<'line'>>(null)
-  const chartColors = useMemo(
-    () => getLineChartColors(data.datasets.length),
-    [data.datasets.length],
-  )
 
   const ariaLabel = useMemo(() => {
     const datasetCount = data.datasets.length
@@ -65,16 +61,7 @@ export const LineChart: React.FC<Props> = ({
     return `${prefix}線グラフ ${datasetCount}個のデータ ${pointCount}個のポイント`
   }, [title, data])
 
-  const enhancedData: ChartData<'line'> = useMemo(
-    () => ({
-      ...data,
-      datasets: data.datasets.map((dataset, index) => ({
-        ...dataset,
-        ...chartColors[index],
-      })),
-    }),
-    [data, chartColors],
-  )
+  const enhancedData: ChartData<'line'> = useMemo(() => decorateLineChartWithColors(data), [data])
 
   const chartOptions: ChartOptions<'line'> = useMemo(
     () =>

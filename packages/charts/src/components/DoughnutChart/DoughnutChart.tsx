@@ -9,14 +9,14 @@ import {
   CUTOUT_BY_THICKNESS,
   DOUGHNUT_SEGMENT_DIVIDER_WIDTH,
   SMARTHR_DEFAULT_COLORS,
-  getChartColors,
+  decorateDoughnutChartWithColors,
 } from '../../helper'
 import { doughnutSegmentDividerPlugin } from '../../plugins'
 import { DoughnutCenterContent, useChartAreaTracker } from '../DoughnutCenterContent'
 import { TableView } from '../internal/TableView/TableView'
 
 import type { ChartViewType } from '../../helper'
-import type { Chart, ChartData, ChartDataset, ChartOptions, Plugin } from 'chart.js'
+import type { Chart, ChartData, ChartOptions, Plugin } from 'chart.js'
 
 // Chart.jsのコンポーネントをモジュールレベルで登録
 registerChartComponents()
@@ -66,10 +66,6 @@ export const DoughnutChart: React.FC<Props> = ({
   const chartId = useId()
   const chartRef = useRef<Chart<'doughnut'>>(null)
   const segmentCount = data.labels?.length ?? data.datasets[0]?.data.length ?? 0
-  const chartColors = useMemo(
-    () => getChartColors<'doughnut'>(segmentCount, { disablePatterns }),
-    [segmentCount, disablePatterns],
-  )
   const { chartArea, chartAreaPlugin } = useChartAreaTracker()
 
   const ariaLabel = useMemo(() => {
@@ -78,22 +74,8 @@ export const DoughnutChart: React.FC<Props> = ({
   }, [title, segmentCount])
 
   const enhancedData: ChartData<'doughnut'> = useMemo(
-    () => ({
-      ...data,
-      datasets: data.datasets.map((dataset) => ({
-        ...dataset,
-        backgroundColor: chartColors.map(
-          (c) => c.backgroundColor,
-        ) as ChartDataset<'doughnut'>['backgroundColor'],
-        // 隣接する色が直接触れるとコントラストを確保できず境界が判別しづらいが、
-        // borderWidth で枠を付けると輪郭全周に線が乗って外周がぼやけるため、
-        // 継ぎ目だけを doughnutSegmentDividerPlugin に描かせる。
-        borderWidth: 0,
-        hoverBorderColor: chartColors[0]?.hoverBorderColor,
-        hoverBorderWidth: chartColors[0]?.hoverBorderWidth,
-      })),
-    }),
-    [data, chartColors],
+    () => decorateDoughnutChartWithColors({ disablePatterns })(data),
+    [data, disablePatterns],
   )
 
   const chartOptions: ChartOptions<'doughnut'> = useMemo(
