@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [105.3.1](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v105.3.0...smarthr-ui-v105.3.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **Text:** maxLines に tooltip を指定した2行以上の省略で、省略されていない文章にもツールチップが付く問題を修正する ([#7729](https://github.com/kufu/smarthr-ui/issues/7729)) ([4e87efa](https://github.com/kufu/smarthr-ui/commit/4e87efabf2f6d9d717bec1c7f0c621beb94508de))
+
 ## [105.3.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v105.2.0...smarthr-ui-v105.3.0) (2026-12-18)
 
 
