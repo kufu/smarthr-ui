@@ -16,6 +16,9 @@ global.DOMMatrix = class DOMMatrix {}
 // jsdomがwindow.scrollToを実装していないため必要なモック
 window.scrollTo = () => {}
 
+// jsdomがElement.prototype.scrollIntoViewを実装していないため必要なモック
+Element.prototype.scrollIntoView = () => {}
+
 // jsdomはDataTransferを実装していない(FileListはjsdom内部でしか生成できないため)。
 // ファイル削除時にinput.filesを再構築する機能などを検証するため、items.add()と
 // filesゲッターのみを備えた最小限のモックを用意する
