@@ -1,11 +1,4 @@
-export type { SingleToneLevel, ChartViewType } from './data'
-export {
-  getChartColors,
-  getLineChartColors,
-  getProgressDoughnutColors,
-  getRadarChartColors,
-  RADAR_CHART_COLORS,
-} from './data'
+export type { ChartViewType } from './data'
 export {
   BORDER_DASHES,
   CUTOUT_BY_THICKNESS,
@@ -18,3 +11,11 @@ export {
   OTHER_CHART_COLOR,
   FONT_FAMILY,
 } from './constants'
+export { RADAR_CHART_COLORS, type SingleToneLevel } from './colors'
+export {
+  decorateBarChartWithColors,
+  decorateProgressDoughnutChartWithColors,
+  decorateDoughnutChartWithColors,
+  decorateLineChartWithColors,
+  decorateRadarChartWithColors,
+} from './decorators'

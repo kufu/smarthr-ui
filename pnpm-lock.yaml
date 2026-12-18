@@ -250,6 +250,9 @@ importers:
       deepmerge:
         specifier: ^4.3.1
         version: 4.3.1
+      polished:
+        specifier: ^4.3.1
+        version: 4.3.1
       react-chartjs-2:
         specifier: ^5.3.1
         version: 5.3.1(chart.js@4.6.3)(react@19.3.1)

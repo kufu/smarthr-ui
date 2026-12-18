@@ -8,15 +8,23 @@ import { createDoughnutChartOptions, registerChartComponents } from '../../confi
 import {
   CUTOUT_BY_THICKNESS,
   SMARTHR_DEFAULT_COLORS,
-  getProgressDoughnutColors,
+  decorateProgressDoughnutChartWithColors,
 } from '../../helper'
 import { roundedProgressPlugin } from '../../plugins'
 import { DoughnutCenterContent, useChartAreaTracker } from '../DoughnutCenterContent'
 
-import type { Chart, ChartData, ChartDataset, ChartOptions, Plugin, TooltipItem } from 'chart.js'
+import type { Chart, ChartData, ChartOptions, Plugin, TooltipItem } from 'chart.js'
 
 // Chart.jsのコンポーネントをモジュールレベルで登録
 registerChartComponents()
+
+const fillWithFullTrackIfEmpty = (chartData: ChartData<'doughnut'>) => {
+  const empty = chartData.datasets[0].data.reduce((acc, prev) => acc + prev, 0) <= 0
+  if (empty) {
+    chartData.datasets[0].data = [0, 1]
+  }
+  return chartData
+}
 
 type Props = {
   /**
@@ -57,21 +65,15 @@ export const ProgressDoughnutChart: React.FC<Props> = ({
   options: externalOptions,
 }) => {
   const chartRef = useRef<Chart<'doughnut'>>(null)
-  const colors = useMemo(() => getProgressDoughnutColors(tone), [tone])
   const { chartArea, chartAreaPlugin } = useChartAreaTracker()
 
-  // 進捗と残りが両方 0 のときの扱いをここに集約する。<progress> は max=0 が不正になり、
-  // canvas は chart.js が全セグメントの角度を 0 と計算して進捗もトラックも描かず
-  // 空白になる。同じ「合計 0」への対処なので、利用側に [0, 1] を渡させず両方をここで吸収する。
-  const { isEmpty, segments, progress } = useMemo(() => {
+  const { isEmpty, progress } = useMemo(() => {
     const [progressValue, remainingValue] = data.datasets[0].data
     const total = progressValue + remainingValue
     const empty = total <= 0
 
     return {
       isEmpty: empty,
-      // 合計 0 でもトラックだけは見せたいので、残りを 1 とみなして満円のトラックを描かせる
-      segments: (empty ? [0, 1] : [progressValue, remainingValue]) as [number, number],
       // 支援技術には円弧ではなく <progress> として見せるため、その属性を data から算出する。
       progress: {
         // 進捗セグメントのラベルが「何の進捗か」を表す（例: インストール済）
@@ -83,41 +85,9 @@ export const ProgressDoughnutChart: React.FC<Props> = ({
   }, [data])
 
   const chartData: ChartData<'doughnut'> = useMemo(
-    () => ({
-      labels: data.labels,
-      datasets: [
-        {
-          data: segments,
-          // 丸端のときは進捗（index 0）の塗りを透明にし、見た目は roundedProgressPlugin が
-          // 丸端付きの円弧ストロークで描く（hit 判定・キーボードナビ・tooltip は
-          // 透明でも arc として残る）。角端のときはプラグインを止めて chart.js に塗らせる。
-          // トラック（index 1）は常に chart.js が描く。
-          backgroundColor: [
-            rounded ? 'transparent' : colors.progress,
-            colors.track,
-          ] as ChartDataset<'doughnut'>['backgroundColor'],
-          hoverBackgroundColor: [
-            rounded ? 'transparent' : colors.progressHover,
-            colors.track,
-          ] as ChartDataset<'doughnut'>['hoverBackgroundColor'],
-          // hover 時の枠はセグメント別に指定する。丸端の進捗（index 0）は透明にして
-          // プラグインが丸端付きの枠を描く（二重描画を避ける）。角端の進捗と
-          // トラック（index 1）は chart.js 標準の枠で強調する。
-          hoverBorderColor: [
-            rounded ? 'transparent' : SMARTHR_DEFAULT_COLORS.OUTLINE,
-            SMARTHR_DEFAULT_COLORS.OUTLINE,
-          ] as ChartDataset<'doughnut'>['hoverBorderColor'],
-          // 合計 0 のときはトラックしか描かれておらず選べるものがない。tooltip も出さないため、
-          // hover の枠だけ出て操作できるように見えるのを避ける。
-          hoverBorderWidth: isEmpty ? 0 : 4,
-          borderWidth: 0,
-          // 枠を arc の内側に描く。既定（center）だと外周の外側にはみ出し、canvas 端
-          // ぎりぎりのリングでは hover 枠が見切れるため、inner で内側に寄せて防ぐ。
-          borderAlign: 'inner',
-        },
-      ],
-    }),
-    [data, segments, isEmpty, rounded, colors],
+    () =>
+      decorateProgressDoughnutChartWithColors({ rounded, tone })(fillWithFullTrackIfEmpty(data)),
+    [data, rounded, tone],
   )
 
   const chartOptions: ChartOptions<'doughnut'> = useMemo(
@@ -130,33 +100,24 @@ export const ProgressDoughnutChart: React.FC<Props> = ({
           title: { display: false },
           legend: { display: false },
           tooltip: {
-            // 合計 0 のときは残りを 1 とみなして描いているため、tooltip を出すと実在しない
-            // 「残り: 1」を見せてしまう。events を空にする手もあるが、createDoughnutChartOptions
-            // の deepmerge が配列を連結するので既定の events が残り、効かない。
             enabled: !isEmpty,
-            callbacks: {
-              // 丸端のときは進捗（index 0）の塗りを透明にしてプラグインで描いているため、
-              // tooltip の色マーカーが透明になってしまう。実際の進捗色／トラック色を返す。
-              // 角端のときは chart.js が実色で塗るため本来は不要だが、返す色は同じなので
-              // モードでは分岐しない。
-              labelColor: (context: TooltipItem<'doughnut'>) => {
-                const segmentColor = context.dataIndex === 0 ? colors.progress : colors.track
-                return { borderColor: segmentColor, backgroundColor: segmentColor }
-              },
-            },
+            labelColor: (_ctx: TooltipItem<'doughnut'>) => ({
+              borderColor: '#000',
+              backgroundColor: '#000',
+            }),
           },
           roundedProgress: rounded
             ? {
                 segmentIndex: 0,
-                color: colors.progress,
-                hoverColor: colors.progressHover,
+                color: '#000', // colors.progress,
+                hoverColor: '#000', // colors.progressHover,
                 hoverBorderColor: SMARTHR_DEFAULT_COLORS.OUTLINE,
                 hoverBorderWidth: 4,
               }
             : false,
         },
       }) as ChartOptions<'doughnut'>,
-    [thickness, rounded, isEmpty, externalOptions, colors],
+    [thickness, rounded, isEmpty, externalOptions],
   )
 
   // chartAreaPlugin は children の有無に関わらず常に渡す。react-chartjs-2 は plugins を

@@ -12,7 +12,7 @@ import {
 } from 'smarthr-ui'
 
 import { createBarChartOptions, registerChartComponents } from '../../config'
-import { getChartColors } from '../../helper'
+import { decorateBarChartWithColors } from '../../helper'
 import { TableView } from '../internal/TableView/TableView'
 
 import type { ChartViewType, SingleToneLevel } from '../../helper'
@@ -90,16 +90,6 @@ export const BarChart: React.FC<Props> = ({
   const hasSingleTone = Boolean(singleTone)
   const singleToneFrom = singleTone?.from
   const singleToneTo = singleTone?.to
-  const chartColors = useMemo(
-    () =>
-      getChartColors(data.datasets.length, {
-        disablePatterns,
-        singleTone: hasSingleTone,
-        toneFrom: singleToneFrom,
-        toneTo: singleToneTo,
-      }),
-    [data.datasets.length, disablePatterns, hasSingleTone, singleToneFrom, singleToneTo],
-  )
 
   const ariaLabel = useMemo(() => {
     const datasetCount = data.datasets.length
@@ -109,15 +99,15 @@ export const BarChart: React.FC<Props> = ({
   }, [title, data])
 
   const enhancedData: ChartData<'bar'> = useMemo(
-    () => ({
-      ...data,
-      datasets: data.datasets.map((dataset, index) => ({
-        ...dataset,
-        ...chartColors[index],
-        ...(stacked && index > 0 ? { borderSkipped: false } : {}),
-      })),
-    }),
-    [data, chartColors, stacked],
+    () =>
+      decorateBarChartWithColors({
+        disablePatterns,
+        singleTone: hasSingleTone,
+        toneFrom: singleToneFrom,
+        toneTo: singleToneTo,
+        stacked,
+      })(data),
+    [data, disablePatterns, hasSingleTone, singleToneFrom, singleToneTo, stacked],
   )
 
   const grouped = isGroupedStackData(data)
