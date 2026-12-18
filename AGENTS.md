@@ -136,6 +136,7 @@ smarthr-uiのコンポーネント名・属性・デフォルト値などを前�
 
 - `meta` も届くのは、`eslint-plugin-smarthr` が kufu/tamatebako#1830 を含むバージョン以降の場合。それより前のバージョン（6.38.x）は、実装とエラーメッセージだけを取り込み、それ以外の `meta` は同梱しているルールのものを使う。この組み合わせでは、smarthr-ui側で自動修正（fix）や提案（suggest）を新たに追加すると、ESLintが例外を投げてlintが失敗する。利用プロダクトがどの順で更新するかは制御できないため、**対応済みの `eslint-plugin-smarthr` が利用プロダクトに行き渡るまでは、`meta` の変更を伴うルールの変更を避ける**こと
 - `meta` は、lintの実行ディレクトリから見つかるsmarthr-uiのものが使われる（実装は、lint対象のファイルが利用しているsmarthr-uiのものが使われる）。ワークスペースごとに異なるバージョンのsmarthr-uiを使うモノレポでは、新しいオプションを指定できないなど、`meta` と実装が食い違うことがある
+  - 食い違ってもlintが失敗することはない。`eslint-plugin-smarthr`（kufu/tamatebako#1830 を含むバージョン以降）は、取り込み対象のルールを常に `fixable`・`hasSuggestions` と宣言し、エラーメッセージも実行する実装自身のものに置き換えて報告するため
 
 なお `eslint-plugin-smarthr` は同じルールを同梱しており、`smarthr-ui/eslint` を公開していないバージョンのsmarthr-uiを利用しているプロダクトでは、同梱されているルールが使われる。
 
