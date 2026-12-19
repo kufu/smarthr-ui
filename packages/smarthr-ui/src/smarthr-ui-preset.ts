@@ -1,4 +1,4 @@
-import { darken } from 'polished'
+import { darken, rgba } from 'polished'
 import plugin from 'tailwindcss/plugin'
 
 import {
@@ -21,40 +21,147 @@ type Spacing = {
 }
 const darkenColor = (color: string, amount: number = 0.05) => darken(amount, color)
 
+const COLOR_VALUES = {
+  black: defaultColor.GREY_100,
+  white: defaultColor.WHITE,
+  'white-darken': darkenColor(defaultColor.WHITE),
+  main: defaultColor.MAIN,
+  'main-darken': darkenColor(defaultColor.MAIN),
+  link: defaultColor.TEXT_LINK,
+  brand: defaultColor.BRAND,
+  outline: defaultColor.OUTLINE,
+  danger: defaultColor.DANGER,
+  'danger-darken': darkenColor(defaultColor.DANGER),
+  'warning-yellow': defaultColor.WARNING_YELLOW,
+  'warning-yellow-darken': darkenColor(defaultColor.WARNING_YELLOW),
+  // 色トークン周りの整理が必要（GREEN_100 と ORANGE_100 は primitive にしかない。）
+  green: '#0f7f85',
+  orange: '#f56121',
+  grey: defaultColor.GREY_65,
+  'grey-5': defaultColor.GREY_5,
+  'grey-6': defaultColor.GREY_6,
+  'grey-7': defaultColor.GREY_7,
+  'grey-9': defaultColor.GREY_9,
+  'grey-20': defaultColor.GREY_20,
+  'grey-30': defaultColor.GREY_30,
+  'grey-65': defaultColor.GREY_65,
+  'grey-100': defaultColor.GREY_100,
+  'transparency-15': defaultColor.TRANSPARENCY_15,
+  'transparency-30': defaultColor.TRANSPARENCY_30,
+  'transparency-50': defaultColor.TRANSPARENCY_50,
+}
+type ColorName = keyof typeof COLOR_VALUES
+
+const BACKGROUND_COLOR_VALUES = {
+  black: defaultColor.GREY_100,
+  white: defaultColor.WHITE,
+  'white-darken': darkenColor(defaultColor.WHITE),
+  background: defaultColor.BACKGROUND,
+  border: defaultColor.GREY_20,
+  column: defaultColor.COLUMN,
+  'column-darken': darkenColor(defaultColor.COLUMN),
+  'base-grey': defaultColor.BASE_GREY,
+  'over-background': defaultColor.OVER_BACKGROUND,
+  head: defaultColor.HEAD,
+  'head-darken': darkenColor(defaultColor.HEAD),
+  'action-background': defaultColor.ACTION_BACKGROUND,
+  main: defaultColor.MAIN,
+  'main-darken': darkenColor(defaultColor.MAIN),
+  danger: defaultColor.DANGER,
+  'danger-darken': darkenColor(defaultColor.DANGER),
+  'warning-yellow': defaultColor.WARNING_YELLOW,
+  'warning-yellow-darken': darkenColor(defaultColor.WARNING_YELLOW),
+  overlay: defaultColor.OVERLAY,
+  scrim: defaultColor.SCRIM,
+  'grey-9-darken': darkenColor(defaultColor.GREY_9),
+}
+
+const TEXT_COLOR_VALUES = {
+  disabled: defaultColor.GREY_30,
+  // ACTION_BACKGROUND とコントラスト比 4.5 を達成するために調整
+  'link-darken': darkenColor(defaultColor.TEXT_LINK, 0.062),
+  grey: defaultColor.GREY_65,
+}
+
+const BORDER_COLOR_VALUES = {
+  default: defaultColor.GREY_20,
+  disabled: rgba(defaultColor.GREY_20, 0.5),
+  darken: darkenColor(defaultColor.GREY_20),
+  'high-contrast': defaultColor.GREY_100,
+}
+
+const toPercentage = (opacity: string | number) => {
+  const value = String(opacity)
+  const ratio = Number(value)
+
+  if (!Number.isNaN(ratio)) {
+    return `${Math.round(ratio * 10000) / 100}%`
+  }
+
+  // Tailwind の透明度のコアプラグインは、0〜1 の値を var(--tw-*-opacity) で渡す
+  return value.startsWith('var(--tw-') ? `calc(${value} * 100%)` : value
+}
+
+// Tailwind v3 の型は色に関数を許さないが、実行時は透明度を受け取る関数として解釈する
+const toColor = (variable: string) =>
+  (({ opacityValue }: { opacityValue?: string | number } = {}) =>
+    opacityValue === undefined || Number(opacityValue) === 1
+      ? `var(${variable})`
+      : `color-mix(in srgb, var(${variable}) ${toPercentage(opacityValue)}, transparent)`) as unknown as string
+
+const color = (name: ColorName) => toColor(`--shr-color-${name}`)
+const backgroundColor = (name: keyof typeof BACKGROUND_COLOR_VALUES) =>
+  toColor(`--shr-background-color-${name}`)
+const textColor = (name: keyof typeof TEXT_COLOR_VALUES) => toColor(`--shr-text-color-${name}`)
+const borderColor = (name: keyof typeof BORDER_COLOR_VALUES) =>
+  toColor(`--shr-border-color-${name}`)
+
+const toVariables = (namespace: string, values: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(values).map(([name, value]) => [`--shr-${namespace}-${name}`, value]),
+  )
+
+const COLOR_VARIABLES = {
+  ...toVariables('color', COLOR_VALUES),
+  ...toVariables('background-color', BACKGROUND_COLOR_VALUES),
+  ...toVariables('text-color', TEXT_COLOR_VALUES),
+  ...toVariables('border-color', BORDER_COLOR_VALUES),
+}
+
 // この preset を各プロダクトでも読み込んでもらう想定
 export default {
   content: [],
   theme: {
-    backgroundColor: ({ theme }) => ({
-      black: defaultColor.GREY_100,
-      white: defaultColor.WHITE,
-      'white-darken': theme('colors.white-darken'),
-      background: defaultColor.BACKGROUND,
-      border: theme('colors.grey.20'),
-      brand: theme('colors.brand'),
-      column: defaultColor.COLUMN,
-      'column-darken': darkenColor(defaultColor.COLUMN),
-      'base-grey': defaultColor.BASE_GREY,
-      'over-background': defaultColor.OVER_BACKGROUND,
-      head: defaultColor.HEAD,
-      'head-darken': darkenColor(defaultColor.HEAD),
-      'action-background': defaultColor.ACTION_BACKGROUND,
-      main: defaultColor.MAIN,
-      'main-darken': theme('colors.main-darken'),
-      danger: defaultColor.DANGER,
-      'danger-darken': theme('colors.danger-darken'),
-      'warning-yellow': defaultColor.WARNING_YELLOW,
-      'warning-yellow-darken': theme('colors.warning-yellow-darken'),
-      overlay: defaultColor.OVERLAY,
-      scrim: defaultColor.SCRIM,
-      green: theme('colors.green'),
+    backgroundColor: {
+      black: backgroundColor('black'),
+      white: backgroundColor('white'),
+      'white-darken': backgroundColor('white-darken'),
+      background: backgroundColor('background'),
+      border: backgroundColor('border'),
+      brand: color('brand'),
+      column: backgroundColor('column'),
+      'column-darken': backgroundColor('column-darken'),
+      'base-grey': backgroundColor('base-grey'),
+      'over-background': backgroundColor('over-background'),
+      head: backgroundColor('head'),
+      'head-darken': backgroundColor('head-darken'),
+      'action-background': backgroundColor('action-background'),
+      main: backgroundColor('main'),
+      'main-darken': backgroundColor('main-darken'),
+      danger: backgroundColor('danger'),
+      'danger-darken': backgroundColor('danger-darken'),
+      'warning-yellow': backgroundColor('warning-yellow'),
+      'warning-yellow-darken': backgroundColor('warning-yellow-darken'),
+      overlay: backgroundColor('overlay'),
+      scrim: backgroundColor('scrim'),
+      green: color('green'),
       grey: {
-        9: theme('colors.grey.9'),
-        '9-darken': darkenColor(theme('colors.grey.9')),
+        9: color('grey-9'),
+        '9-darken': backgroundColor('grey-9-darken'),
       },
       inherit: 'inherit',
       transparent: 'transparent',
-    }),
+    },
     borderRadius: {
       none: '0',
       s: '4px',
@@ -75,36 +182,35 @@ export default {
       none: 'none',
     },
     colors: {
-      black: defaultColor.GREY_100,
-      white: defaultColor.WHITE,
-      'white-darken': darkenColor(defaultColor.WHITE),
-      main: defaultColor.MAIN,
-      'main-darken': darkenColor(defaultColor.MAIN),
-      link: defaultColor.TEXT_LINK,
-      brand: defaultColor.BRAND,
-      outline: defaultColor.OUTLINE,
-      danger: defaultColor.DANGER,
-      'danger-darken': darkenColor(defaultColor.DANGER),
-      'warning-yellow': defaultColor.WARNING_YELLOW,
-      'warning-yellow-darken': darkenColor(defaultColor.WARNING_YELLOW),
-      // 色トークン周りの整理が必要（GREEN_100 と ORANGE_100 は primitive にしかない。）
-      green: '#0f7f85',
-      orange: '#f56121',
+      black: color('black'),
+      white: color('white'),
+      'white-darken': color('white-darken'),
+      main: color('main'),
+      'main-darken': color('main-darken'),
+      link: color('link'),
+      brand: color('brand'),
+      outline: color('outline'),
+      danger: color('danger'),
+      'danger-darken': color('danger-darken'),
+      'warning-yellow': color('warning-yellow'),
+      'warning-yellow-darken': color('warning-yellow-darken'),
+      green: color('green'),
+      orange: color('orange'),
       grey: {
-        DEFAULT: defaultColor.GREY_65,
-        5: defaultColor.GREY_5,
-        6: defaultColor.GREY_6,
-        7: defaultColor.GREY_7,
-        9: defaultColor.GREY_9,
-        20: defaultColor.GREY_20,
-        30: defaultColor.GREY_30,
-        65: defaultColor.GREY_65,
-        100: defaultColor.GREY_100,
+        DEFAULT: color('grey'),
+        5: color('grey-5'),
+        6: color('grey-6'),
+        7: color('grey-7'),
+        9: color('grey-9'),
+        20: color('grey-20'),
+        30: color('grey-30'),
+        65: color('grey-65'),
+        100: color('grey-100'),
       },
       transparency: {
-        15: defaultColor.TRANSPARENCY_15,
-        30: defaultColor.TRANSPARENCY_30,
-        50: defaultColor.TRANSPARENCY_50,
+        15: color('transparency-15'),
+        30: color('transparency-30'),
+        50: color('transparency-50'),
       },
       inherit: 'inherit',
       transparent: 'transparent',
@@ -138,7 +244,7 @@ export default {
       fit: 'fit-content',
     },
     outlineColor: {
-      DEFAULT: defaultColor.OUTLINE,
+      DEFAULT: color('outline'),
     },
     spacing: {
       ...(spacingSizes
@@ -150,23 +256,22 @@ export default {
       em: '1em',
     },
     stroke: {
-      black: defaultColor.GREY_100,
+      black: color('black'),
     },
-    textColor: ({ theme }) => ({
-      main: theme('colors.main'),
-      black: theme('colors.black'),
-      white: theme('colors.white'),
-      'white-darken': theme('colors.white-darken'),
-      disabled: theme('colors.grey.30'),
-      link: theme('colors.link'),
-      // ACTION_BACKGROUND とコントラスト比 4.5 を達成するために調整
-      'link-darken': darkenColor(theme('colors.link'), 0.062),
-      grey: theme('colors.grey.65'),
-      danger: theme('colors.danger'),
-      green: theme('colors.green'),
+    textColor: {
+      main: color('main'),
+      black: color('black'),
+      white: color('white'),
+      'white-darken': color('white-darken'),
+      disabled: textColor('disabled'),
+      link: color('link'),
+      'link-darken': textColor('link-darken'),
+      grey: textColor('grey'),
+      danger: color('danger'),
+      green: color('green'),
       'color-inherit': 'inherit',
       transparent: 'transparent',
-    }),
+    },
     zIndex: {
       auto: 'auto',
       0: '0',
@@ -191,15 +296,15 @@ export default {
       borderWidth: {
         6: '6px',
       },
-      borderColor: ({ theme }) => ({
-        default: theme('colors.grey.20'),
-        disabled: theme('colors.grey.20 / 50%'),
-        darken: darkenColor(theme('colors.grey.20')),
-        'high-contrast': theme('colors.grey.100'),
-        link: theme('colors.link'),
-        orange: theme('colors.orange'),
-        green: theme('colors.green'),
-      }),
+      borderColor: {
+        default: borderColor('default'),
+        disabled: borderColor('disabled'),
+        darken: borderColor('darken'),
+        'high-contrast': borderColor('high-contrast'),
+        link: color('link'),
+        orange: color('orange'),
+        green: color('green'),
+      },
       strokeWidth: {
         '0.5': '0.5',
       },
@@ -333,6 +438,9 @@ export default {
   },
   corePlugins: {
     preflight: false,
+    backgroundOpacity: false,
+    borderOpacity: false,
+    textOpacity: false,
     boxShadowColor: false,
     caretColor: false,
     divideColor: false,
@@ -450,6 +558,9 @@ export default {
             display: 'none',
           },
         },
+      })
+      addBase({
+        ':where(:root, :host)': COLOR_VARIABLES,
       })
       addBase({
         body: {
