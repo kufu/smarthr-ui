@@ -21,7 +21,7 @@ export type CreatedTextColorTheme = {
   transparent: 'transparent'
 }
 
-export const defaultTextColor: CreatedTextColorTheme = {
+const defaultTextColor: CreatedTextColorTheme = {
   main: defaultColor.MAIN,
   black: defaultColor.TEXT_BLACK,
   white: defaultColor.TEXT_WHITE,

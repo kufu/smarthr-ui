@@ -1,5 +1,3 @@
 export { backgroundColor } from './backgroundColor'
 export { paddingBlock, paddingInline } from './padding'
 export { dialogSize } from './dialogSize'
-export { textColor } from './textColor'
-export { color } from './color'

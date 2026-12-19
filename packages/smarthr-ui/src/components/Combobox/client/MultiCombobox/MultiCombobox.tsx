@@ -17,7 +17,6 @@ import { useAnimationFrame } from '../../../../hooks/client/useAnimationFrame'
 import { useAreaClickCallbackRef } from '../../../../hooks/client/useAreaClickCallbackRef'
 import { useLayoutEffectRef } from '../../../../hooks/client/useLayoutEffectRef'
 import { useMergeRefs } from '../../../../hooks/client/useMergeRefs'
-import { useTheme } from '../../../../hooks/client/useTheme'
 import { useLatest } from '../../../../hooks/useLatest'
 import { useLocalize } from '../../../../intl'
 import { findDelegateTarget } from '../../../../libs/delegate'
@@ -723,12 +722,7 @@ const MemoizedCaretDown = memo<{
     suffixIcon: string
   }
 }>(({ disabled, isExpanded, classNames }) => {
-  const theme = useTheme()
-  const caretIconColor = isExpanded
-    ? theme.textColor.black
-    : disabled
-      ? theme.textColor.disabled
-      : theme.textColor.grey
+  const caretIconColor = isExpanded ? 'TEXT_BLACK' : disabled ? 'TEXT_DISABLED' : 'TEXT_GREY'
 
   return (
     <div className={classNames.suffixWrapper}>
