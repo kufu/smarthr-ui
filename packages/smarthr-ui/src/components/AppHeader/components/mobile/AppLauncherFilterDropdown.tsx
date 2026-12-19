@@ -3,7 +3,6 @@
 import { type MouseEvent, memo, useCallback } from 'react'
 import { tv } from 'tailwind-variants'
 
-import { useTheme } from '../../../../hooks/client/useTheme'
 import { Localizer } from '../../../../intl'
 import { Button } from '../../../Button'
 import { Dropdown, DropdownContent, DropdownTrigger } from '../../../Dropdown'
@@ -78,7 +77,6 @@ const ContentBody = memo<
     buttonClassName: string
   }
 >(({ page, handleSelectPage, className, buttonClassName }) => {
-  const theme = useTheme()
   const isFavorite = page === 'favorite'
 
   const handleClickButton = useCallback(
@@ -93,7 +91,7 @@ const ContentBody = memo<
       alt={
         <Localizer id="smarthr-ui/AppHeader/Launcher/sortDropdownSelected" defaultText="選択中" />
       }
-      color={theme.textColor.main}
+      color="MAIN"
     />
   )
 

@@ -13,7 +13,6 @@ import {
 } from 'react'
 import { tv } from 'tailwind-variants'
 
-import { useTheme } from '../../../../hooks/client/useTheme'
 import { Localizer } from '../../../../intl'
 import { Button } from '../../../Button'
 import { Dropdown, DropdownContent, DropdownTrigger } from '../../../Dropdown'
@@ -147,30 +146,27 @@ const OptionButton = memo<
     onClick: (e: MouseEvent<HTMLButtonElement>) => void
     className: string
   }>
->(({ value, selected, onClick, children, className }) => {
-  const theme = useTheme()
-  return (
-    <Button
-      role="option"
-      value={value}
-      className={className}
-      aria-selected={selected}
-      onClick={onClick}
-      prefix={
-        selected && (
-          <FaCheckIcon
-            alt={
-              <Localizer
-                id="smarthr-ui/AppHeader/Launcher/sortDropdownSelected"
-                defaultText="選択中"
-              />
-            }
-            color={theme.textColor.main}
-          />
-        )
-      }
-    >
-      {children}
-    </Button>
-  )
-})
+>(({ value, selected, onClick, children, className }) => (
+  <Button
+    role="option"
+    value={value}
+    className={className}
+    aria-selected={selected}
+    onClick={onClick}
+    prefix={
+      selected && (
+        <FaCheckIcon
+          alt={
+            <Localizer
+              id="smarthr-ui/AppHeader/Launcher/sortDropdownSelected"
+              defaultText="選択中"
+            />
+          }
+          color="MAIN"
+        />
+      )
+    }
+  >
+    {children}
+  </Button>
+))

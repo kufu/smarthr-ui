@@ -3,7 +3,6 @@
 import { type FC, type PropsWithChildren, memo, useCallback, useId, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
-import { useTheme } from '../../../../hooks/client/useTheme'
 import { Localizer, useLocalize } from '../../../../intl'
 import { UnstyledButton } from '../../../Button'
 import { Heading } from '../../../Heading'
@@ -205,7 +204,6 @@ const SideNavs = memo<
     allModeText: string
   }
 >(({ mode, page, changePage, favoriteModeText, allModeText }) => {
-  const theme = useTheme()
   const listHeadingId = useId()
   const isNotSearch = mode !== 'search'
   const isFavorite = isNotSearch && page === 'favorite'
@@ -216,11 +214,11 @@ const SideNavs = memo<
       {
         id: 'favorite',
         title: favoriteModeText,
-        prefix: <FaStarIcon color={isFavorite ? theme.textColor.white : undefined} />,
+        prefix: <FaStarIcon color={isFavorite ? 'TEXT_WHITE' : undefined} />,
         current: isFavorite,
       },
     ],
-    [isFavorite, favoriteModeText, theme.textColor.white],
+    [isFavorite, favoriteModeText],
   )
   const selectedItems = useMemo(
     () => [
