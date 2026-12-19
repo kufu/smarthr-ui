@@ -5,7 +5,6 @@ import { tv } from 'tailwind-variants'
 
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
 import { useOnce } from '../../../hooks/client/useOnce'
-import { useTheme } from '../../../hooks/client/useTheme'
 import { findDelegateTarget } from '../../../libs/delegate'
 
 import type { ExtendElementPropsWithRef } from '../../../types'
@@ -38,13 +37,13 @@ type Props = ExtendElementPropsWithRef<
 >
 
 const backgroundColor = {
-  BACKGROUND: 'background',
-  COLUMN: 'column',
-  BASE_GREY: 'base-grey',
-  OVER_BACKGROUND: 'over-background',
-  HEAD: 'head',
-  BORDER: 'border',
-  ACTION_BACKGROUND: 'action-background',
+  BACKGROUND: 'var(--shr-background-color-background)',
+  COLUMN: 'var(--shr-background-color-column)',
+  BASE_GREY: 'var(--shr-background-color-base-grey)',
+  OVER_BACKGROUND: 'var(--shr-background-color-over-background)',
+  HEAD: 'var(--shr-background-color-head)',
+  BORDER: 'var(--shr-background-color-border)',
+  ACTION_BACKGROUND: 'var(--shr-background-color-action-background)',
 } as const
 
 const classNameGenerator = tv({
@@ -101,8 +100,6 @@ export const Input: FC<Props> = ({
   ref,
   ...rest
 }) => {
-  const theme = useTheme()
-
   const callbackRef = useOnce((node: HTMLInputElement | null) => {
     if (node && autoFocus) {
       node.focus()
@@ -159,7 +156,7 @@ export const Input: FC<Props> = ({
     }
   }, [hasPrefix, hasSuffix, ariaLabel, ariaLabelledBy, id, commonId])
 
-  const styleColor = bgColor ? theme.backgroundColor[backgroundColor[bgColor]] : undefined
+  const styleColor = bgColor ? backgroundColor[bgColor] : undefined
   const styleMaxWidth = typeof width === 'number' ? `${width}px` : width
   const errorAttr = error || undefined
 
