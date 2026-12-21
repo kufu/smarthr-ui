@@ -215,7 +215,7 @@ importers:
         specifier: ^6.48.0
         version: 6.48.0
       lint-staged:
-        specifier: ^17.6.3
+        specifier: ^17.7.0
         version: 17.7.0
       prettier:
         specifier: ^3.10.3
@@ -318,7 +318,7 @@ importers:
         specifier: ^6.1.5
         version: 6.1.5
       rollup:
-        specifier: ^4.68.9
+        specifier: ^4.71.0
         version: 4.71.0
       rollup-plugin-preserve-directives:
         specifier: ^0.4.0
@@ -469,7 +469,7 @@ importers:
         specifier: ^6.1.5
         version: 6.1.5
       rollup:
-        specifier: ^4.68.9
+        specifier: ^4.71.0
         version: 4.71.0
       rollup-plugin-preserve-directives:
         specifier: ^0.4.0
@@ -581,7 +581,7 @@ importers:
         specifier: ^10.7.1
         version: 10.7.1(postcss@8.5.35)
       chromatic:
-        specifier: ^18.15.6
+        specifier: ^18.19.1
         version: 18.19.1
       glob:
         specifier: 15.0.3
@@ -593,7 +593,7 @@ importers:
         specifier: ^9.1.0
         version: 9.1.0
       playwright:
-        specifier: ^1.65.2
+        specifier: ^1.66.0
         version: 1.66.0
       plop:
         specifier: ^4.0.5
@@ -620,7 +620,7 @@ importers:
         specifier: ^6.1.5
         version: 6.1.5
       rollup:
-        specifier: ^4.68.9
+        specifier: ^4.71.0
         version: 4.71.0
       rollup-plugin-preserve-directives:
         specifier: ^0.4.0
