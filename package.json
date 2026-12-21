@@ -12,7 +12,7 @@
     "eslint-plugin-storybook": "^10.6.10",
     "husky": "^9.1.7",
     "knip": "^6.48.0",
-    "lint-staged": "^17.6.3",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.3",
     "prettier-config-smarthr": "^1.0.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
