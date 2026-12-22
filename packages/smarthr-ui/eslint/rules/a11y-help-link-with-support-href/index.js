@@ -1,7 +1,7 @@
 const SCHEMA = []
 
 const SUPPORT_URL_PREFIX_REGEX = /(\/|\.)support\./
-const SUPPORT_IDENTIFIER_REGEX = /(S|(^|_)s)upport(.*)(H(ref|REF)|U(rl|RL))$/
+const SUPPORT_IDENTIFIER_SUFFIX_REGEX = /(Href|HREF|Url|URL)$/
 const PATH_OBJ_REGEX = /^((p|P)ath|PATH)\./
 const SUPPORT_PATH_MEMBER_REGEX = /\.support\./
 
@@ -27,7 +27,7 @@ const checkSupportURLExpression = (node, context) => {
       return SUPPORT_URL_PREFIX_REGEX.test(node.value)
     }
     case 'Identifier': {
-      return SUPPORT_IDENTIFIER_REGEX.test(node.name)
+      return (node.name.includes('Support') || /(^|_)support/.test(node.name)) && SUPPORT_IDENTIFIER_SUFFIX_REGEX.test(node.name)
     }
     case 'CallExpression':
     case 'ChainExpression':

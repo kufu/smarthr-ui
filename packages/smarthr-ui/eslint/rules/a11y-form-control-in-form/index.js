@@ -1,11 +1,12 @@
 const targetRegex = /((F|^f)ieldset|(F|^f)orm(Group|Control))(s)?$/
-const wrapperRegex = /((F|^f)ieldset(s)?|(F|^f)orm((Group|Control)(s)?)?|(RemoteTrigger(.*))?FormDialog|FilterDropdown)$/
+const wrapperRegex = /((F|^f)ieldset(s)?|(F|^f)orm((Group|Control)(s)?)?|FormDialog|FilterDropdown)$/
 const ignoreCheckParentTypeRegex = /^(Program|ExportNamedDeclaration)$/
 const declaratorTargetRegex = /(Fieldset|Form(Group|Control))(s)?$/
 const asRegex = /^(as|forwardedAs)$/
 const bareTagRegex = /^(form|fieldset)$/
 
 const includeAsAttrFormOrFieldset = (a) => asRegex.test(a.name?.name) && bareTagRegex.test(a.value.value)
+const isRemoteTriggerFormDialog = (name) => name.startsWith('RemoteTrigger') && name.endsWith('FormDialog')
 
 const searchBubbleUp = (node) => {
   switch (node.type) {
@@ -14,7 +15,7 @@ const searchBubbleUp = (node) => {
       return null
     case 'JSXElement':
       // formかFieldsetでラップされていればOK
-      if (node.openingElement.name.name && (wrapperRegex.test(node.openingElement.name.name) || node.openingElement.attributes.some(includeAsAttrFormOrFieldset))) {
+      if (node.openingElement.name.name && (wrapperRegex.test(node.openingElement.name.name) || isRemoteTriggerFormDialog(node.openingElement.name.name) || node.openingElement.attributes.some(includeAsAttrFormOrFieldset))) {
         return node
       }
       break

@@ -1,7 +1,7 @@
 const TRIGGER_REGEX = /(Dialog|Disclosure|Dropdown)Trigger$/
 const BUTTON_REGEX = /(B|^b)utton$/
 const ANCHOR_BUTTON_REGEX = /AnchorButton$/
-const FALSY_TEXT_REGEX = /^\s*\n+\s*$/
+const FALSY_TEXT_REGEX = /^[^\S\n]*\n+[^\S\n]*$/
 
 const isFalsyJSXText = (c) => c.type === 'JSXText' && FALSY_TEXT_REGEX.test(c.value)
 const isComment = (c) => c.type === 'JSXExpressionContainer' && c.expression.type === 'JSXEmptyExpression'
