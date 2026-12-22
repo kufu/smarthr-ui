@@ -7,6 +7,8 @@ import { FormControl } from '../FormGroup'
 
 import { InputFile } from './InputFile'
 
+import type { ComponentPropsWithRef } from 'react'
+
 // HINT: userEvent.upload()はinput.filesをgetterのみ(setter無し)のプロパティで
 // 上書きするため、削除時にDataTransfer経由でinput.filesへ再代入する実装がエラーになる。
 // fireEvent.changeのtarget.filesはwritableなデータプロパティとして定義されるため、
@@ -160,8 +162,7 @@ describe('InputFile', () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith([])
   })
 
-  // FIXME: DataTransferで落ちるので修正が必要
-  it.skip('multiple.appendableでファイル選択後、form.reset()を呼ぶとファイルリストが消え、onChangeが空配列で呼ばれること', async () => {
+  it('multiple.appendableでファイル選択後、form.reset()を呼ぶとファイルリストが消え、onChangeが空配列で呼ばれること', async () => {
     vi.spyOn(window, 'requestAnimationFrame').mockRestore()
 
     const onChange = vi.fn()
@@ -182,7 +183,7 @@ describe('InputFile', () => {
       </IntlProvider>,
     )
     const input = screen.getByLabelText('input file')
-    await userEvent.upload(input, file1)
+    uploadFiles(input, [file1])
     expect(screen.getByText(file1.name)).toBeInTheDocument()
 
     onChange.mockClear()
@@ -638,6 +639,96 @@ describe('InputFile', () => {
       )
 
       expect(mockFileViewer).toHaveBeenCalledWith(expect.objectContaining({ onPassword }))
+    })
+  })
+
+  // HINT: input[accept]はドラッグ&ドロップには適用されないため、コンポーネント側で絞り込む。
+  // jsdomではネイティブのドロップを再現できないため、ドロップ後に発火するchangeイベントで検証する
+  describe('accept によるファイル種別の制限', () => {
+    const pdfFile = new File(['pdf'], 'test.pdf', { type: 'application/pdf' })
+    const pngFile = new File(['png'], 'TEST.PNG', { type: 'image/png' })
+    const msgFile = new File(['msg'], 'test.msg', { type: 'application/vnd.ms-outlook' })
+
+    const renderInputFile = (props: Partial<ComponentPropsWithRef<typeof InputFile>>) => {
+      const onChange = vi.fn()
+
+      render(
+        <IntlProvider locale="ja">
+          <EnvironmentProvider>
+            <form>
+              <FormControl label="input file">
+                <InputFile {...props} name="test" onChange={onChange} label="input file" />
+              </FormControl>
+            </form>
+          </EnvironmentProvider>
+        </IntlProvider>,
+      )
+
+      return { onChange, input: screen.getByLabelText<HTMLInputElement>('input file') }
+    }
+
+    it('accept属性がinput要素に出力されること', () => {
+      const { input } = renderInputFile({ accept: '.pdf' })
+
+      expect(input).toHaveAttribute('accept', '.pdf')
+    })
+
+    it.each([
+      ['multiple未指定', undefined],
+      ['multiple', true],
+    ] as const)(
+      '%s: acceptに一致しないファイルはonChange・ファイルリスト・input.filesから除外されること',
+      (_, multiple) => {
+        const { onChange, input } = renderInputFile({ accept: '.pdf', multiple })
+
+        uploadFiles(input, multiple ? [pdfFile, msgFile] : [msgFile])
+
+        const expected = multiple ? [pdfFile] : []
+
+        expect(onChange).toHaveBeenCalledOnce()
+        expect(onChange).toHaveBeenCalledWith(expected)
+        expect(Array.from(input.files ?? [])).toEqual(expected)
+        expect(screen.queryByText('test.msg')).not.toBeInTheDocument()
+      },
+    )
+
+    it('acceptに一致するファイルのみの場合、そのままonChangeに渡されること', () => {
+      const { onChange, input } = renderInputFile({ accept: '.pdf', multiple: true })
+
+      uploadFiles(input, [pdfFile])
+
+      expect(onChange).toHaveBeenCalledWith([pdfFile])
+      expect(screen.getByText('test.pdf')).toBeInTheDocument()
+    })
+
+    it('MIMEタイプの大分類・カンマ区切り・大文字小文字の違いを解釈すること', () => {
+      const { onChange, input } = renderInputFile({ accept: 'IMAGE/*, .pdf', multiple: true })
+
+      uploadFiles(input, [pdfFile, pngFile, msgFile])
+
+      expect(onChange).toHaveBeenCalledWith([pdfFile, pngFile])
+    })
+
+    it('accept未指定の場合、すべてのファイルがonChangeに渡されること', () => {
+      const { onChange, input } = renderInputFile({ multiple: true })
+
+      uploadFiles(input, [pdfFile, msgFile])
+
+      expect(onChange).toHaveBeenCalledWith([pdfFile, msgFile])
+    })
+
+    it('multiple.appendable: acceptに一致するファイルだけが選択済みのファイルに結合されること', () => {
+      const { onChange, input } = renderInputFile({
+        accept: '.pdf',
+        multiple: { appendable: true },
+      })
+
+      uploadFiles(input, [pdfFile])
+      uploadFiles(input, [msgFile])
+
+      expect(onChange).toHaveBeenLastCalledWith([pdfFile])
+      expect(Array.from(input.files ?? [])).toEqual([pdfFile])
+      expect(screen.queryByText('test.msg')).not.toBeInTheDocument()
     })
   })
 })

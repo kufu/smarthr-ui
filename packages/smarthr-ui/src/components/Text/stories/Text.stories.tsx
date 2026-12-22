@@ -253,6 +253,46 @@ export const MaxLinesTooltip: StoryObj<typeof Text> = {
   ),
 }
 
+// HINT: 親が flex / grid でない場所で、省略されていない短い文章にツールチップが付かないことを確かめる
+export const MaxLinesTooltipWithShortText: StoryObj<typeof Text> = {
+  name: 'maxLines(tooltip) with short text',
+  parameters: {
+    chromatic: { disableSnapshot: false },
+  },
+  render: ({ children }) => (
+    <div className="shr-max-w-[40em]">
+      <Table layout="fixed">
+        <thead>
+          <tr>
+            <Th scope="col" contentWidth="4em">
+              max
+            </Th>
+            <Th scope="col">短い文章</Th>
+            <Th scope="col">長い文章</Th>
+          </tr>
+        </thead>
+        <tbody>
+          {([1, 2, 3] as const).map((max) => (
+            <tr key={max}>
+              <Th scope="row">{max}</Th>
+              <Td>
+                <Text maxLines={{ max, tooltip: true }}>短い文章</Text>
+              </Td>
+              <Td>
+                <Text maxLines={{ max, tooltip: true }}>
+                  {children}
+                  {children}
+                  {children}
+                </Text>
+              </Td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </div>
+  ),
+}
+
 export const MaxLinesInTextLink: StoryObj<typeof Text> = {
   name: 'maxLines=1 in TextLink',
   parameters: {

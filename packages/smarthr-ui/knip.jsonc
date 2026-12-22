@@ -25,6 +25,8 @@
     "scripts/**/*.ts"
   ],
   "ignore": [
+    // eslint-plugin-smarthr から移したルール(CommonJS)。ルールの実装は eslint/index.js、テストは node:test から参照する
+    "eslint/**",
     "rollup.*.config.js",
     "vitest.config.ts",
     "vitest-setup.js"
@@ -41,6 +43,8 @@
     "@rollup/plugin-typescript",
     "@storybook/cli",
     "@testing-library/jest-dom",
+    // eslint/ 配下のルールが利用する
+    "json5",
     "playwright",
     "rollup-plugin-preserve-directives",
     "rollup-plugin-rename-node-modules",

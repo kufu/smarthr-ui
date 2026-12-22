@@ -30,7 +30,7 @@
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderDefault": "Mặc định",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameAsc": "Tên tính năng (A→Z）",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameDesc": "Tên tính năng (Z→A）",
-  "smarthr-ui/AppLauncher/navigationLabel": "",
+  "smarthr-ui/AppLauncher/navigationLabel": "Danh sách các tính năng",
   "smarthr-ui/AppLauncher/showAllText": "Xem tất cả",
   "smarthr-ui/AppLauncher/triggerLabel": "Tính năng",
   "smarthr-ui/Browser/notFoundDescription": "Hãy thử một điều kiện khác.",

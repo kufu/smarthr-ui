@@ -551,7 +551,9 @@ export const MultiCombobox = <T,>({
     },
   })
 
-  // TODO: inputFocusEffectRef, inputSelectEffectRef は一つにまとめられないか検討する
+  // HINT: inputFocusEffectRefとinputSelectEffectRefは発火条件が異なるため分けている。
+  // focusは開閉(isExpanded)でも実行するが、選択・クリアは選択済みアイテムの変化時のみ実行する。
+  // 1つにまとめると開閉のたびに検索文字列のクリアが走ってしまう
   const inputFocusEffectRef = useLayoutEffectRef(
     (node: HTMLInputElement | null) => {
       if (node && isExpanded) {

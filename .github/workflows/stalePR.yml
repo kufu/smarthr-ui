@@ -1,0 +1,49 @@
+# 長期間更新のない Pull Request を自動的にクローズする。
+# 無活動（PR の updated_at が動かない状態）が 150 日続くと stale ラベルと予告コメントを付け、さらに 30 日（合計およそ半年）動きがなければクローズする。
+# stale ラベルは、人によるコメント、ラベル変更、タイトル変更、force push などで外れ、150 日の待機に戻る。
+# 通常の commit の push やレビューの提出では stale ラベルは外れず、クローズが最後の更新から 30 日後に延びるだけになる
+# （actions/stale が stale 解除の判定に使う issue events API に、これらの操作が現れないため）。
+# クローズしたくない PR には keep-open ラベルを付ける。
+name: Close stale PR
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  # operations-per-run を使い切った際に保存される処理状態のキャッシュを、次回実行時に削除するために必要
+  actions: write
+  # delete-branch によるブランチ削除に必要
+  contents: write
+  pull-requests: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Close stale PR
+        uses: actions/stale@v11.0.0
+        with:
+          # Issue は対象外
+          days-before-issue-stale: -1
+          days-before-issue-close: -1
+          days-before-pr-stale: 150
+          days-before-pr-close: 30
+          stale-pr-label: stale
+          # draft も対象に含める
+          exempt-draft-pr: false
+          # Renovate / release-please / Crowdin などの bot PR と、明示的に残したい PR は除外する
+          exempt-pr-labels: 'keep-open,renovate,autorelease: pending,crowdin'
+          # クローズ時にブランチも削除する（fork の PR は対象外）
+          delete-branch: true
+          operations-per-run: 100
+          stale-pr-message: |
+            この Pull Request は 150 日以上更新がないため、stale としてマークしました。
+            このまま 30 日間更新がない場合は、自動的にクローズされます。
+            作業を継続する場合は、この Pull Request にコメントしてください（commit の追加だけでは stale は解除されません）。
+            クローズされたくない場合は `keep-open` ラベルを付けてください。
+          close-pr-message: |
+            stale としてマークされた状態で 30 日以上更新がなかったため、この Pull Request を自動的にクローズしました。
+            作業を再開する場合は、ブランチを復元したうえで再オープンしてください。

@@ -30,7 +30,7 @@
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderDefault": "Default",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameAsc": "Urutkan nama aplikasi A-Z",
   "smarthr-ui/AppHeader/Launcher/sortDropdownOrderNameDesc": "Urutkan nama aplikasi Z-A",
-  "smarthr-ui/AppLauncher/navigationLabel": "",
+  "smarthr-ui/AppLauncher/navigationLabel": "Daftar aplikasi",
   "smarthr-ui/AppLauncher/showAllText": "Lihat semua",
   "smarthr-ui/AppLauncher/triggerLabel": "Aplikasi",
   "smarthr-ui/Browser/notFoundDescription": "Silakan coba dengan kriteria lain.",
