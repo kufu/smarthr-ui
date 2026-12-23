@@ -70,33 +70,36 @@ export const MobileHeader: FC<InternalHeaderProps> = ({
             setIsReleaseNoteSelected,
           }}
         >
-          <Header
-            {...rest}
-            currentTenantId={isMenuAvailable ? undefined : currentTenantId}
-            tenants={isMenuAvailable ? undefined : tenants}
-            className={`${className} min-[752px]:!shr-hidden`}
-            onTenantSelect={isMenuAvailable ? undefined : onTenantSelect}
-          >
-            {children}
+          {/* HINT: Headerのdisplayに依存せず出し分けるため、レイアウトに影響しないcontentsの要素で囲む */}
+          <div className="shr-hidden narrow:shr-contents">
+            <Header
+              {...rest}
+              currentTenantId={isMenuAvailable ? undefined : currentTenantId}
+              tenants={isMenuAvailable ? undefined : tenants}
+              className={className}
+              onTenantSelect={isMenuAvailable ? undefined : onTenantSelect}
+            >
+              {children}
 
-            <Help helpPageUrl={helpPageUrl} schoolUrl={schoolUrl} />
+              <Help helpPageUrl={helpPageUrl} schoolUrl={schoolUrl} />
 
-            <UserInfo {...userInfo} locale={locale} />
+              <UserInfo {...userInfo} locale={locale} />
 
-            {isMenuAvailable && (
-              <Menu
-                appName={appName}
-                tenantSelector={
-                  <TenantSelector
-                    currentTenantId={currentTenantId}
-                    tenants={tenants}
-                    onTenantSelect={onTenantSelect}
-                  />
-                }
-                additionalContent={mobileAdditionalContent}
-              />
-            )}
-          </Header>
+              {isMenuAvailable && (
+                <Menu
+                  appName={appName}
+                  tenantSelector={
+                    <TenantSelector
+                      currentTenantId={currentTenantId}
+                      tenants={tenants}
+                      onTenantSelect={onTenantSelect}
+                    />
+                  }
+                  additionalContent={mobileAdditionalContent}
+                />
+              )}
+            </Header>
+          </div>
         </ReleaseNoteContext.Provider>
       </NavigationContext.Provider>
     </AppLauncherContext.Provider>

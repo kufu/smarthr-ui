@@ -1,7 +1,10 @@
 import { useMemo, useSyncExternalStore } from 'react'
 
+import { defaultMediaQuery } from '../../../themes'
+
 export const mediaQuery = {
-  desktop: '(min-width: 752px)',
+  // HINT: CSS側の出し分け（narrow variant）と境界を揃えるため、同じトークンの否定で判定する
+  desktop: `not all and ${defaultMediaQuery.SCREEN_SMALL}`,
 } as const
 
 const NOOP = () => undefined

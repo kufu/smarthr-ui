@@ -27,7 +27,7 @@ import type {
 
 const classNameGenerator = tv({
   // HINT: AppNavi(Scroller)はmin-w-maxを持つため、横スクロール時にNav自身が画面幅に収まるよう打ち消す
-  base: ['shr-min-w-[auto]', 'max-[751px]:!shr-hidden', 'data-[with-releasenote="true"]:shr-pe-0'],
+  base: ['shr-min-w-[auto]', 'narrow:!shr-hidden', 'data-[with-releasenote="true"]:shr-pe-0'],
 })
 
 type Props = {
