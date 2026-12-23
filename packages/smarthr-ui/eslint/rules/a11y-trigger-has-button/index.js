@@ -17,7 +17,7 @@ module.exports = {
   },
   create(context) {
     return {
-      [`JSXElement[openingElement.name.name=${TRIGGER_REGEX}]:not([openingElement.name.name=/HelpDialogTrigger$/])`]: (parentNode) => {
+      [`JSXElement[openingElement.name.name=${TRIGGER_REGEX}]`]: (parentNode) => {
         const children = filterChildren(parentNode.children)
 
         if (children.length > 1) {
