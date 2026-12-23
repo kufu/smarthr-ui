@@ -10,7 +10,7 @@ module.exports = {
   },
   create(context) {
     return {
-      'JSXOpeningElement[name.name=/Dialog$/] JSXAttribute[name.name=/^(actionText|submitLabel|(submit|close|back)Button)$/] JSXExpressionContainer JSXOpeningElement[name.name=/Icon$/]': (node) => {
+      'JSXOpeningElement[name.name=/Dialog$/] JSXAttribute[name.name=/^(action|submit|close|back)Button$/] JSXExpressionContainer JSXOpeningElement[name.name=/Icon$/]': (node) => {
         context.report({
           node,
           message: `Dialogのボタンテキストにアイコンコンポーネントを含めることはできません。
