@@ -18,6 +18,9 @@ ruleTester.run('best-practice-for-remote-trigger-dialog', rule, {
     { code: '<FormDialog {...args} id="hoge">content.</FormDialog>' },
     { code: '<MessageDialog {...args} id="hoge">content.</MessageDialog>' },
     { code: '<ModelessDialog {...args} id="hoge">content.</ModelessDialog>' },
+    // 属性値にネストした別要素の属性は対象にしない
+    { code: '<ActionDialog id="hoge" actionButton={<button id={buttonId}>削除</button>}>content.</ActionDialog>' },
+    { code: '<RemoteDialogTrigger targetId="hoge" tooltip={<Any targetId={anyId} />}>open.</RemoteDialogTrigger>' },
     // 前方・後方一致では対象にしない
     { code: '<ControlledActionDialog {...args} id={hoge}>content.</ControlledActionDialog>' },
     { code: '<StyledActionDialog {...args} id={hoge}>content.</StyledActionDialog>' },
