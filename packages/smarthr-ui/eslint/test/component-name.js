@@ -64,19 +64,15 @@ ruleTester.run('component-name', rule, {
     { code: `const HogeCheckbox = styled(Checkbox)` },
     { code: `import { HogeCombobox as FugaCombobox } from 'hoge'` },
 
-    { code: `const FugaRightFixedNote = styled(HogeRightFixedNote)` },
     { code: `import { HogeFieldset as FugaFieldset } from 'hoge'` },
     { code: `const FugaFormControl = styled(HogeFormControl)` },
     { code: `import { HogeTabItem as TabItem } from 'hoge'` },
     { code: `const Form = styled(HogeForm)` },
-    { code: `import { ActionDialogWithTrigger as FugaActionDialogWithTrigger } from 'hoge'` },
     { code: `const FugaRemoteDialogTrigger = styled(RemoteDialogTrigger)` },
-    { code: `import { HogeRemoteTriggerActionDialog as FugaRemoteTriggerAnyDialog } from 'hoge'` },
 
     { code: `const HogeFieldset = styled.fieldset` },
     { code: `const HogeFieldsets = styled(FugaFieldsets)` },
     { code: `import { HogeFormControls as FugaFormControls } from 'hoge'` },
-    { code: `const RemoteTriggerFormDialog = styled(RemoteTriggerAnyFormDialog)` },
 
     { code: `import { PageHeading as HogePageHeading } from './hoge'` },
     { code: `import { HogeHeading as FugaHeading } from './hoge'` },
@@ -101,7 +97,6 @@ ruleTester.run('component-name', rule, {
     { code: "const FugaHeading = styled(Heading).attrs(() => ({ type: 'blockTitle' }))``" },
     { code: 'const FugaCenter = styled(HogeCenter)``' },
     { code: 'const FugaReel = styled(HogeReel)``' },
-    { code: 'const FugaSidebar = styled(HogeSidebar)``' },
     { code: 'const FugaStack = styled(HogeStack)``' },
 
     { code: `import { HogeImg as FugaImg } from './hoge'` },
@@ -140,7 +135,6 @@ ruleTester.run('component-name', rule, {
     { code: 'const HogeDialogTrigger = styled(DialogTrigger)``' },
     { code: 'const HogeDropdownTrigger = styled(DropdownTrigger)``' },
 
-    { code: 'const RemoteTriggerHogeDialog = styled(RemoteTriggerActionDialog)``' },
     { code: `const FugaDialog = styled(ActionDialog)\`\`` },
     { code: `const FugaDialog = styled(MessageDialog)\`\`` },
   ],
@@ -192,10 +186,6 @@ ruleTester.run('component-name', rule, {
     { code: `const Hoge = styled(FilterDropdown)`, errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /FilterDropdown$/ }) } ] },
     { code: `const Hoge = styled(ActionDialog)\`\``, errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /Dialog$/ }) } ] },
     { code: `const Hoge = styled(MessageDialog)\`\``, errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /Dialog$/ }) } ] },
-    { code: `const HogeFuga = styled(RemoteTriggerActionDialog)\`\``, errors: [
-      { message: messageInheritance({ extended: 'HogeFuga', matcher: /Dialog$/ }) },
-      { message: messageInheritance({ extended: 'HogeFuga', matcher: /RemoteTrigger(.+)Dialog$/ }) }
-    ] },
 
     { code: `import { HogePageHeading as PageHeadingAbc } from './hoge'`, errors: [ { message: messageImportAs({ extended: 'PageHeadingAbc', matcher: /Heading$/, base: 'HogePageHeading' }) }, { message: messageImportAs({ extended: 'PageHeadingAbc', matcher: /PageHeading$/, base: 'HogePageHeading' }) } ] },
     { code: `import { Heading as HeadingHoge } from './hoge'`, errors: [ { message: messageImportAs({ extended: 'HeadingHoge', matcher: /Heading$/, base: 'Heading' }) } ] },
@@ -215,7 +205,6 @@ ruleTester.run('component-name', rule, {
     { code: 'const Fuga = styled(HogeSection)``', errors: [ { message: messageInheritance({ extended: 'Fuga', matcher: /Section$/ }) } ] },
     { code: 'const Fuga = styled(HogeCenter)``', errors: [ { message: messageInheritance({ extended: 'Fuga', matcher: /Center$/ }) } ] },
     { code: 'const Fuga = styled(HogeReel)``', errors: [ { message: messageInheritance({ extended: 'Fuga', matcher: /Reel$/ }) } ] },
-    { code: 'const Fuga = styled(HogeSidebar)``', errors: [ { message: messageInheritance({ extended: 'Fuga', matcher: /Sidebar$/ }) } ] },
     { code: 'const Fuga = styled(HogeStack)``', errors: [ { message: messageInheritance({ extended: 'Fuga', matcher: /Stack$/ }) } ] },
     { code: 'const StyledSection = styled.div``', errors: [ { message: messageExtendSectioningContent({ extended: 'StyledSection', expected: 'Section' }) } ] },
     { code: 'const StyledArticle = styled(Hoge)``', errors: [ { message:messageExtendSectioningContent({ extended: 'StyledArticle', expected: 'Article' }) } ] },
@@ -243,10 +232,6 @@ ruleTester.run('component-name', rule, {
     { code: 'const Hoge = styled(DialogTrigger)``', errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /DialogTrigger$/ }) } ] },
 
     { code: 'const Hoge = styled(RemoteDialogTrigger)``', errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /DialogTrigger$/ }) }, { message: messageInheritance({ extended: 'Hoge', matcher: /RemoteDialogTrigger$/ }) } ] },
-    { code: 'const Fuga = styled(RemoteTriggerActionDialog)``', errors: [
-      { message: messageInheritance({ extended: 'Fuga', matcher: /Dialog$/ }) },
-      { message: messageInheritance({ extended: 'Fuga', matcher: /RemoteTrigger(.+)Dialog$/ }) }
-    ] },
     { code: 'const HogeModalFuga = any', errors: [ { message: `コンポーネント名や変数名に"Modal"という名称は使わず、"Dialog"に統一してください
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/component-name
  - Modalとは形容詞であり、かつ"現在の操作から切り離して専用の操作を行わせる" という意味合いを持ちます
