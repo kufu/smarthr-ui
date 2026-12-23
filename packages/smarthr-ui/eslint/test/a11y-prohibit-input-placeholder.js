@@ -28,8 +28,8 @@ ruleTester.run('a11y-prohibit-input-placeholder', rule, {
     { code: `<TimePicker />` },
     { code: `<CustomSearchInput tooltipMessage="hoge" />` },
     { code: `<CustomSearchInput tooltipMessage="hoge" placeholder="fuga" />` },
-    { code: `<ComboBox defaultItem={items[0]} />` },
-    { code: `<ComboBox defaultItem={items[0]} dropdownHelpMessage="fuga" />` },
+    { code: `<ComboBox emptySelectionFallbackItem={items[0]} />` },
+    { code: `<ComboBox emptySelectionFallbackItem={items[0]} dropdownHelpMessage="fuga" />` },
     { code: `<ComboBox placeholder="hoge" dropdownHelpMessage="fuga" />` },
   ],
   invalid: [
@@ -48,11 +48,11 @@ ruleTester.run('a11y-prohibit-input-placeholder', rule, {
     { code: `<HogeComboBox placeholder="any" />`, errors: [ { message: `HogeComboBox にはplaceholder属性は設定せず、以下のいずれか、もしくは組み合わせての対応を検討してください。
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-prohibit-input-placeholder
  - 選択肢をどんな値で絞り込めるかの説明をしたい場合は dropdownHelpMessage 属性に変更してください。
- - 空の値の説明のためにplaceholderを利用している場合は defaultItem 属性に変更してください。
+ - 空の値の説明のためにplaceholderを利用している場合は emptySelectionFallbackItem 属性に変更してください。
  - 上記以外の説明を行いたい場合、ヒント用要素を設置してください。(例: '<div><HogeComboBox /><Hint>ヒント</Hint></div>')` } ] },
     { code: `<SearchInput placeholder="any" />`, errors: [ { message: `SearchInput にはplaceholder属性を単独で利用せず、tooltipMessageオプションのみ、もしくはplaceholderとtooltipMessageの併用を検討してください。 (例: '<SearchInput tooltipMessage="ヒント" />', '<SearchInput tooltipMessage={hint} placeholder={hint} />')
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-prohibit-input-placeholder` } ] },
-    { code: `<ComboBox defaultItem={items[0]} placeholder="any" />`, errors: [ { message: `ComboBox にはdefaultItemが設定されているため、placeholder属性を閲覧出来ません。削除してください。
+    { code: `<ComboBox emptySelectionFallbackItem={items[0]} placeholder="any" />`, errors: [ { message: `ComboBox にはemptySelectionFallbackItemが設定されているため、placeholder属性を閲覧出来ません。削除してください。
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-prohibit-input-placeholder` } ] },
   ]
 })
