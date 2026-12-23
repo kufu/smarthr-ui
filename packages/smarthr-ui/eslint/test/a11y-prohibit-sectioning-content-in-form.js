@@ -30,7 +30,6 @@ ruleTester.run('a11y-prohibit-sectioning-content-in-form', rule, {
     { code: `<form><Fieldset>content</Fieldset></form>`, filename: '/app/FormDialog/page.tsx' },
     { code: `<FormControl><Input /></FormControl>`, filename: '/app/page.tsx' },
     { code: `<SideNav>content</SideNav>`, filename: '/app/Form/page.tsx' },
-    { code: `<IndexNav>content</IndexNav>`, filename: '/app/FormDialog/page.tsx' },
   ],
   invalid: [
     {

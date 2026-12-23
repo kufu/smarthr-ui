@@ -14,7 +14,7 @@ const formControlRegexStr = '(FormControl|(F|^f)ieldset)(s)?'
 const formControlRegex = new RegExp(`${formControlRegexStr}$`)
 const wrapperRegex = new RegExp(`(${formControlRegexStr}|(F|^f)orm(Dialog)?)$`)
 const extRegex = /\.[a-z0-9]+?$/
-const ignoreNavRegex = /(Side|Index)Nav$/
+const ignoreNavRegex = /SideNav$/
 const formPartCheckParentTypeRegex = /^(Program|ExportNamedDeclaration)$/
 
 const rootPathSlashed = `${rootPath}/`
@@ -119,7 +119,7 @@ module.exports = {
         const elementName = node.name.name
 
         if (elementName) {
-          // HINT: smarthr-ui/SideNav,IndexNav は対象外とする
+          // HINT: smarthr-ui/SideNav は対象外とする
           if (ignoreNavRegex.test(elementName)) {
             return
           }
