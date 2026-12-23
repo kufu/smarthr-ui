@@ -54,6 +54,7 @@
   "smarthr-ui/FileViewer/scaleUpAlt": "大きくする",
   "smarthr-ui/FileViewer/searchInputTooltipMessage": "PDFの　中の　文字を　さがす",
   "smarthr-ui/FileViewer/unsupportedFileText": "この　種類の　ファイルは　見られません。",
+  "smarthr-ui/FileViewer/videoLoadErrorText": "",
   "smarthr-ui/FilterDropdown/applyText": "使う",
   "smarthr-ui/FilterDropdown/cancelText": "キャンセル",
   "smarthr-ui/FilterDropdown/resetText": "さいしょの　表示に　戻す",

@@ -260,6 +260,8 @@ const VideoFileViewer: FC<CommonViewerProps> = ({
     setWidth={setWidth}
   >
     <VideoViewer
+      // 失敗後に別の動画へ切り替えたとき、エラーメッセージを残さないようにする
+      key={file.url}
       scale={scale}
       file={file}
       width={width}

@@ -105,5 +105,34 @@ describe('FileViewer', () => {
 
       expect(onLoadError).toHaveBeenCalledTimes(1)
     })
+
+    it('読み込みに失敗すると、onLoadErrorが無くてもローディングを終了してエラーメッセージを表示する', () => {
+      const video = renderVideo()
+      expect(screen.getByText('処理中')).toBeInTheDocument()
+
+      fireEvent.error(video)
+
+      const message = screen.getByRole('alert')
+      expect(message).toHaveTextContent('動画を再生できませんでした。')
+      expect(message.parentElement).not.toHaveClass('shr-invisible')
+      expect(screen.queryByText('処理中')).not.toBeInTheDocument()
+    })
+
+    it('読み込みに失敗した後に別の動画へ切り替えると、動画を表示する', () => {
+      const renderElement = (url: string) => (
+        <IntlProvider locale="ja">
+          <EnvironmentProvider>
+            <FileViewer file={{ url, contentType: 'video/mp4', alt: '動画' }} width={500} />
+          </EnvironmentProvider>
+        </IntlProvider>
+      )
+      const { rerender } = render(renderElement('broken.mp4'))
+      fireEvent.error(screen.getByLabelText('動画'))
+
+      rerender(renderElement('valid.mp4'))
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.getByLabelText('動画')).toHaveAttribute('src', 'valid.mp4')
+    })
   })
 })

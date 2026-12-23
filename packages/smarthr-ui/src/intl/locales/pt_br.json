@@ -54,6 +54,7 @@
   "smarthr-ui/FileViewer/scaleUpAlt": "Ampliar",
   "smarthr-ui/FileViewer/searchInputTooltipMessage": "Pesquisar texto em PDF",
   "smarthr-ui/FileViewer/unsupportedFileText": "Tipo de arquivo não compatível.",
+  "smarthr-ui/FileViewer/videoLoadErrorText": "",
   "smarthr-ui/FilterDropdown/applyText": "Aplicar",
   "smarthr-ui/FilterDropdown/cancelText": "Cancelar",
   "smarthr-ui/FilterDropdown/resetText": "Limpar filtros",
