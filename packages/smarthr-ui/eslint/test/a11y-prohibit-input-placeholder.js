@@ -26,6 +26,8 @@ ruleTester.run('a11y-prohibit-input-placeholder', rule, {
     { code: `<DatePicker />` },
     { code: `<WarekiPicker />` },
     { code: `<TimePicker />` },
+    { code: `<MonthPicker />` },
+    { code: `<DatetimeLocalPicker />` },
     { code: `<CustomSearchInput tooltipMessage="hoge" />` },
     { code: `<CustomSearchInput tooltipMessage="hoge" placeholder="fuga" />` },
     { code: `<ComboBox defaultItem={items[0]} />` },
@@ -42,6 +44,10 @@ ruleTester.run('a11y-prohibit-input-placeholder', rule, {
     { code: `<HogeTextarea placeholder="any" />`, errors: [ { message: `HogeTextarea にはplaceholder属性は設定せず、別途ヒント用要素の利用を検討してください。(例: '<div><HogeTextarea /><Hint>ヒント</Hint></div>')
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-prohibit-input-placeholder` } ] },
     { code: `<HogeDatePicker placeholder="any" />`, errors: [ { message: `HogeDatePicker にはplaceholder属性は設定せず、別途ヒント用要素の利用を検討してください。(例: '<div><HogeDatePicker /><Hint>ヒント</Hint></div>')
+ - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-prohibit-input-placeholder` } ] },
+    { code: `<MonthPicker placeholder="any" />`, errors: [ { message: `MonthPicker にはplaceholder属性は設定せず、別途ヒント用要素の利用を検討してください。(例: '<div><MonthPicker /><Hint>ヒント</Hint></div>')
+ - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-prohibit-input-placeholder` } ] },
+    { code: `<HogeDatetimeLocalPicker placeholder="any" />`, errors: [ { message: `HogeDatetimeLocalPicker にはplaceholder属性は設定せず、別途ヒント用要素の利用を検討してください。(例: '<div><HogeDatetimeLocalPicker /><Hint>ヒント</Hint></div>')
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-prohibit-input-placeholder` } ] },
     { code: `<HogeWarekiPicker placeholder="any" />`, errors: [ { message: `HogeWarekiPicker にはplaceholder属性は設定せず、別途ヒント用要素の利用を検討してください。(例: '<div><HogeWarekiPicker /><Hint>ヒント</Hint></div>')
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-prohibit-input-placeholder` } ] },
