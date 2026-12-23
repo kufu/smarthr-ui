@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { EnvironmentProvider } from '../../../hooks/client/useEnvironment'
@@ -44,5 +44,66 @@ describe('FileViewer', () => {
     await userEvent.click(screen.getByRole('button', { name: '拡大' }))
 
     expect(screen.getByText('140%')).toBeInTheDocument()
+  })
+
+  describe('動画', () => {
+    const renderVideo = (
+      props: Pick<ComponentPropsWithoutRef<typeof FileViewer>, 'onLoadError'> = {},
+    ) => {
+      render(
+        <IntlProvider locale="ja">
+          <EnvironmentProvider>
+            <FileViewer
+              {...props}
+              file={{ url: 'dummy.webm', contentType: 'video/webm', alt: '操作説明の動画' }}
+              width={500}
+            />
+          </EnvironmentProvider>
+        </IntlProvider>,
+      )
+
+      return screen.getByLabelText<HTMLVideoElement>('操作説明の動画')
+    }
+
+    it('標準の再生コントロールを持つvideo要素で表示し、ダウンロードメニューは隠す', () => {
+      const video = renderVideo()
+
+      expect(video.tagName).toBe('VIDEO')
+      expect(video).toHaveAttribute('src', 'dummy.webm')
+      expect(video).toHaveAttribute('controls')
+      expect(video).toHaveAttribute('controlslist', 'nodownload')
+    })
+
+    it('回転ボタンを表示しない', () => {
+      renderVideo()
+
+      expect(screen.getByRole('button', { name: '拡大' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: '左回転' })).not.toBeInTheDocument()
+    })
+
+    it('拡大すると、動画の表示幅が広がる', async () => {
+      const video = renderVideo()
+      expect(video).toHaveStyle({ width: '500px' })
+
+      await userEvent.click(screen.getByRole('button', { name: '拡大' }))
+
+      expect(video).toHaveStyle({ width: '600px' })
+    })
+
+    it('メタデータを読み込むと、動画が見えるようになる', () => {
+      const video = renderVideo()
+      expect(video.parentElement).toHaveClass('shr-invisible')
+
+      fireEvent.loadedMetadata(video)
+
+      expect(video.parentElement).not.toHaveClass('shr-invisible')
+    })
+
+    it('読み込みに失敗すると、onLoadErrorが呼ばれる', () => {
+      const onLoadError = vi.fn()
+      fireEvent.error(renderVideo({ onLoadError }))
+
+      expect(onLoadError).toHaveBeenCalledTimes(1)
+    })
   })
 })
