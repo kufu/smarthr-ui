@@ -17,8 +17,9 @@ module.exports = {
     }
 
     return {
-      'JSXOpeningElement[name.name=/RemoteTrigger(Action|Form|Message|Modeless)Dialog$/] JSXAttribute[name.name="id"]:not([value.type="Literal"])': checker,
-      'JSXOpeningElement[name.name=/RemoteDialogTrigger$/] JSXAttribute[name.name="targetId"]:not([value.type="Literal"])': checker,
+      // HINT: 属性値にネストした別要素の属性を拾わないよう、直下の属性(>)のみを対象にする
+      'JSXOpeningElement[name.name=/^(Action|Form|Message|Modeless)Dialog$/] > JSXAttribute[name.name="id"]:not([value.type="Literal"])': checker,
+      'JSXOpeningElement[name.name=/RemoteDialogTrigger$/] > JSXAttribute[name.name="targetId"]:not([value.type="Literal"])': checker,
     }
   },
 }
