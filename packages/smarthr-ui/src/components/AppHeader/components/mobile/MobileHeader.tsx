@@ -33,6 +33,7 @@ export const MobileHeader: FC<InternalHeaderProps> = ({
   onTenantSelect,
   mobileAdditionalContent,
   locale,
+  responsive,
   ...rest
 }) => {
   const [isAppLauncherSelected, setIsAppLauncherSelected] = useState(false)
@@ -71,7 +72,7 @@ export const MobileHeader: FC<InternalHeaderProps> = ({
           }}
         >
           {/* HINT: Headerのdisplayに依存せず出し分けるため、レイアウトに影響しないcontentsの要素で囲む */}
-          <div className="shr-hidden narrow:shr-contents">
+          <div className={responsive ? 'shr-hidden narrow:shr-contents' : 'shr-contents'}>
             <Header
               {...rest}
               currentTenantId={isMenuAvailable ? undefined : currentTenantId}

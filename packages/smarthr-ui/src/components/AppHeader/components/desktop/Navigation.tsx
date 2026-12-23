@@ -27,7 +27,12 @@ import type {
 
 const classNameGenerator = tv({
   // HINT: AppNavi(Scroller)はmin-w-maxを持つため、横スクロール時にNav自身が画面幅に収まるよう打ち消す
-  base: ['shr-min-w-[auto]', 'narrow:!shr-hidden', 'data-[with-releasenote="true"]:shr-pe-0'],
+  base: ['shr-min-w-[auto]', 'data-[with-releasenote="true"]:shr-pe-0'],
+  variants: {
+    responsive: {
+      true: 'narrow:!shr-hidden',
+    },
+  },
 })
 
 type Props = {
@@ -36,6 +41,7 @@ type Props = {
   additionalContent: ReactNode
   releaseNote?: ReleaseNoteProps | null
   enableNew?: boolean
+  responsive: boolean
 }
 
 export const Navigation: FC<Props> = ({
@@ -44,8 +50,9 @@ export const Navigation: FC<Props> = ({
   additionalContent,
   releaseNote,
   enableNew,
+  responsive,
 }) => {
-  const className = useMemo(() => classNameGenerator(), [])
+  const className = useMemo(() => classNameGenerator({ responsive }), [responsive])
   const actualNavigations = useMemo(() => buildNavigations(navigations), [navigations])
 
   return (

@@ -54,6 +54,28 @@ type HeaderProps = ComponentPropsWithRef<typeof Header> & {
   - モバイル表示時に、メニュー内に何か追加で起きたいものがある場合に使います。
   - 見た目の共通化のため、乱用は避けてほしいですが、もし何かしらのパーツを配置する必要がある場合は、デザイナーと相談しながら実装してください。
 
+## デスクトップ表示とモバイル表示の切り替えについて
+
+- 基本的に画面幅に応じて、CSS のメディアクエリで切り替わります。SSR でもレイアウトシフトは発生しません。
+- 表示を固定したい場合は、`EnvironmentProvider` で `mobile` を指定してください。ヘッダーだけを固定したい場合は、AppHeader だけを囲みます。
+
+```tsx
+// 常にモバイル表示にする
+<EnvironmentProvider environment={{ mobile: true }}>
+  <AppHeader {...props} />
+</EnvironmentProvider>
+```
+
+- 特定の条件のときだけ固定したい場合は、それ以外のときに `false` ではなく `undefined` を指定してください。`false` を指定すると、狭い画面でもデスクトップ表示になります。
+  - サーバー側で判定できない条件を使う場合、ハイドレーション後に表示が切り替わることがあります。
+
+```tsx
+// タッチ端末では常にモバイル表示にし、それ以外では画面幅に応じて切り替える
+<EnvironmentProvider environment={{ mobile: isTouchDevice || undefined }}>
+  <AppHeader {...props} />
+</EnvironmentProvider>
+```
+
 ## 多言語対応について
 
 - コンポーネント側で辞書を持っているので、`locale` の props を埋めると内部的に持っているテキストは翻訳されます。

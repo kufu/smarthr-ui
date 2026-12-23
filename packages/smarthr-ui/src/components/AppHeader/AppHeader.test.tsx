@@ -1,6 +1,8 @@
 import { act, render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
+import { renderToString } from 'react-dom/server'
 
+import { EnvironmentProvider } from '../../hooks/client/useEnvironment'
 import { IntlProvider } from '../../intl'
 
 import { AppHeader } from './AppHeader'
@@ -215,6 +217,76 @@ describe('AppHeader', () => {
       await clickAppLauncherButton(false)
 
       expect(fetchFeatures).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe('EnvironmentProviderによる表示の固定', () => {
+    type Environment = ComponentPropsWithRef<typeof EnvironmentProvider>['environment']
+
+    const buildElement = (environment: Environment) => (
+      <IntlProvider locale="ja">
+        <EnvironmentProvider environment={environment}>
+          <AppHeader {...DEFAULT_PROPS}>
+            <span>ヘッダーの子要素</span>
+          </AppHeader>
+        </EnvironmentProvider>
+      </IntlProvider>
+    )
+
+    const queryDesktopNavigation = () => screen.queryByRole('link', { name: 'ナビゲーション1' })
+    const queryMobileMenuButton = () => screen.queryByRole('button', { name: 'メニューを開く' })
+
+    it('mobileが明示されていない場合、両方のヘッダーが描画される', () => {
+      render(buildElement(undefined))
+
+      expect(queryDesktopNavigation()).toBeInTheDocument()
+      expect(queryMobileMenuButton()).toBeInTheDocument()
+      expect(screen.getAllByText('ヘッダーの子要素')).toHaveLength(1)
+    })
+
+    it('mobileにtrueを明示した場合、モバイル用のヘッダーだけが描画される', () => {
+      const { container } = render(buildElement({ mobile: true }))
+
+      expect(queryDesktopNavigation()).not.toBeInTheDocument()
+      expect(queryMobileMenuButton()).toBeInTheDocument()
+      expect(screen.getAllByText('ヘッダーの子要素')).toHaveLength(1)
+      expect(container.innerHTML).not.toContain('narrow:')
+    })
+
+    it('mobileにfalseを明示した場合、デスクトップ用のヘッダーだけが描画される', () => {
+      const { container } = render(buildElement({ mobile: false }))
+
+      expect(queryDesktopNavigation()).toBeInTheDocument()
+      expect(queryMobileMenuButton()).not.toBeInTheDocument()
+      expect(screen.getAllByText('ヘッダーの子要素')).toHaveLength(1)
+      expect(container.innerHTML).not.toContain('narrow:')
+    })
+
+    it('外側のEnvironmentProviderで明示した値を継承し、undefinedで打ち消せる', () => {
+      const { rerender } = render(
+        <EnvironmentProvider environment={{ mobile: true }}>
+          {buildElement(undefined)}
+        </EnvironmentProvider>,
+      )
+
+      expect(queryDesktopNavigation()).not.toBeInTheDocument()
+
+      rerender(
+        <EnvironmentProvider environment={{ mobile: true }}>
+          {buildElement({ mobile: undefined })}
+        </EnvironmentProvider>,
+      )
+
+      expect(queryDesktopNavigation()).toBeInTheDocument()
+      expect(queryMobileMenuButton()).toBeInTheDocument()
+    })
+
+    it('SSRの時点で、明示した値に応じたヘッダーだけが出力される', () => {
+      const html = renderToString(buildElement({ mobile: true }))
+
+      expect(html).toContain('メニューを開く')
+      expect(html).toContain('ヘッダーの子要素')
+      expect(html).not.toContain('ナビゲーション1')
     })
   })
 

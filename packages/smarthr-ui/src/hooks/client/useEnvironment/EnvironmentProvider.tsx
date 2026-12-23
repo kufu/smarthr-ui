@@ -6,10 +6,14 @@ import { shallowEqual } from '../../../libs/shallowEqual'
 import { defaultMediaQuery } from '../../../themes'
 import { useTheme } from '../useTheme'
 
-import { type Environment, EnvironmentContext } from './useEnvironment'
+import { type Environment, EnvironmentContext, ExplicitMobileContext } from './useEnvironment'
 
 type Props = {
   children: ReactNode
+  /**
+   * 環境値を固定する場合に指定する。指定しなかった値は、外側の EnvironmentProvider または画面幅から決まる。
+   * `mobile` を指定すると、AppHeader の表示もその値に固定される
+   */
   environment?: Partial<Environment>
 }
 
@@ -20,6 +24,7 @@ type MediaQueryMatches<T> = {
 export const EnvironmentProvider: FC<Props> = ({ children, environment }) => {
   const theme = useTheme()
   const inheritedEnvironment = useContext(EnvironmentContext)
+  const inheritedExplicitMobile = useContext(ExplicitMobileContext)
 
   const queries = theme?.mediaQuery ?? defaultMediaQuery
   type QueriesType = typeof queries
@@ -96,5 +101,15 @@ export const EnvironmentProvider: FC<Props> = ({ children, environment }) => {
     matches: baseEnvironment.matches ?? matches,
   }
 
-  return <EnvironmentContext.Provider value={state}>{children}</EnvironmentContext.Provider>
+  // HINT: baseEnvironment のマージと同様に、mobile: undefined が渡された場合は外側の指定を打ち消す
+  const explicitMobile =
+    environment && 'mobile' in environment ? environment.mobile : inheritedExplicitMobile
+
+  return (
+    <EnvironmentContext.Provider value={state}>
+      <ExplicitMobileContext.Provider value={explicitMobile}>
+        {children}
+      </ExplicitMobileContext.Provider>
+    </EnvironmentContext.Provider>
+  )
 }

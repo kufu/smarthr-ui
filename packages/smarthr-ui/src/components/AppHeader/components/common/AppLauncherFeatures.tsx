@@ -7,7 +7,7 @@ import { FaArrowRightIcon, FaStarIcon } from '../../../Icon'
 import { Center } from '../../../Layout'
 import { Loader } from '../../../Loader'
 import { Text } from '../../../Text'
-import { mediaQuery, useMediaQuery } from '../../hooks/useMediaQuery'
+import { useIsDesktop } from '../../hooks/useIsDesktop'
 
 import type { Launcher } from '../../types'
 
@@ -129,7 +129,7 @@ const FeatureListItem = memo<{
 const FeatureName: FC<Pick<ComponentPropsWithRef<typeof FeatureListItem>, 'children'>> = ({
   children,
 }) => {
-  const isDesktop = useMediaQuery(mediaQuery.desktop)
+  const isDesktop = useIsDesktop()
 
   return isDesktop ? (
     <Text as="span" maxLines={{ max: 2, tooltip: true }}>

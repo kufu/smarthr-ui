@@ -49,6 +49,8 @@ export type InternalHeaderProps = Omit<HeaderProps, 'features' | 'fetchFeatures'
   featuresLoading: boolean
   featuresError: boolean
   handleOpenAppLauncher: () => void
+  /** 画面幅に応じて表示を切り替えるか。EnvironmentProvider で mobile が明示されている場合は false になる */
+  responsive: boolean
 }
 
 export type Navigation = NavigationLink | NavigationCustomTag | NavigationButton | NavigationGroup
