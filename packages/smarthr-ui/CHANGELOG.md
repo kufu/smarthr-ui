@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [105.3.1](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v105.3.0...smarthr-ui-v105.3.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **Text:** maxLines に tooltip を指定した2行以上の省略で、省略されていない文章にもツールチップが付く問題を修正する ([#7729](https://github.com/kufu/smarthr-ui/issues/7729)) ([4e87efa](https://github.com/kufu/smarthr-ui/commit/4e87efabf2f6d9d717bec1c7f0c621beb94508de))
+
+## [105.3.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v105.2.0...smarthr-ui-v105.3.0) (2026-12-18)
+
+
+### Features
+
+* asを持つコンポーネントのref・イベントの型をasに指定した要素に連動させる ([#7723](https://github.com/kufu/smarthr-ui/issues/7723)) ([50105d5](https://github.com/kufu/smarthr-ui/commit/50105d596aceb71286ab2f2accc2565688f5e04c))
+* **eslint:** smarthr-uiに依存するESLintルールをsmarthr-ui/eslintとして公開する ([#7752](https://github.com/kufu/smarthr-ui/issues/7752)) ([b2b97bc](https://github.com/kufu/smarthr-ui/commit/b2b97bcfba81240a80d97ce92d8c5681cd1e3603))
+* **Scroller:** asに指定した要素に連動してref・イベントの型が決まるようにする ([#7719](https://github.com/kufu/smarthr-ui/issues/7719)) ([7ae6bb1](https://github.com/kufu/smarthr-ui/commit/7ae6bb1b716bd01ab49699b0a79c2e17d2557218))
+
+
+### Bug Fixes
+
+* **AppHeader:** モバイルメニューを開いていないのにマウント時にページ先頭へスクロールする問題を修正する ([#7718](https://github.com/kufu/smarthr-ui/issues/7718)) ([e66f3e4](https://github.com/kufu/smarthr-ui/commit/e66f3e4a335e19bba318ad47c7dabadb849977f6))
+* **AppHeader:** ユーザーメニューの区切り線をDropdownMenuGroupで表現する ([#7739](https://github.com/kufu/smarthr-ui/issues/7739)) ([f102802](https://github.com/kufu/smarthr-ui/commit/f102802f71065bb24abad9bb2deea6d95bdb9757))
+* **Browser:** 初期値がない場合は先頭の項目を選択状態にする ([#7745](https://github.com/kufu/smarthr-ui/issues/7745)) ([6409560](https://github.com/kufu/smarthr-ui/commit/6409560548b92c108fbc2b8f3a16dde9e9e3b783))
+* **Combobox:** リストボックスがトリガーから離れた位置に表示されることがある問題を修正 ([#7710](https://github.com/kufu/smarthr-ui/issues/7710)) ([e64a31c](https://github.com/kufu/smarthr-ui/commit/e64a31ce62ed996fcad88e37eead65ba052c66be))
+* **InputFile:** ドラッグ&ドロップ時にもacceptによる拡張子/MIMEタイプ制限を適用する ([#7746](https://github.com/kufu/smarthr-ui/issues/7746)) ([a31e53d](https://github.com/kufu/smarthr-ui/commit/a31e53d727134dc7fd5db4a37073cd74c4ac21fb))
+* moduleResolutionがnodenext/node16の利用側で型定義が解決できない問題を修正 ([#7741](https://github.com/kufu/smarthr-ui/issues/7741)) ([15d190e](https://github.com/kufu/smarthr-ui/commit/15d190ebab38c0f407c0a515ad56eecccbc85b06))
+* SelectとRadioButtonの端末判定が、SSRでhydration errorを起こすのを解消する ([#7755](https://github.com/kufu/smarthr-ui/issues/7755)) ([5ea576c](https://github.com/kufu/smarthr-ui/commit/5ea576c18169cf9eb35821cf7c4021056966432d))
+
 ## [105.2.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v105.1.0...smarthr-ui-v105.2.0) (2026-12-08)
 
 
