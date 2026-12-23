@@ -15,13 +15,14 @@ const generateErrorText = (elementName) => `${elementName}をform要素で囲む
  - form要素で囲むことでスクリーンリーダーに入力フォームであることが正しく伝わる、入力要素にfocusした状態でEnterを押せばsubmitできる、inputのpattern属性を利用できるなどのメリットがあります
  - 以下のいずれかの方法で修正をおこなってください
    - 方法1: form要素で ${elementName} を囲んでください。smarthr-ui/ActionDialogを利用している場合、smarthr-ui/FormDialogに置き換えてください
-   - 方法2: ${elementName} がコンポーネント内の一要素であり、かつその親コンポーネントがFormControl、もしくはFieldsetを表現するものである場合、親コンポーネント名を "/(Fieldset|Form(Group|Control))(s)?$/" とマッチするものに変更してください`
+   - 方法2: ${elementName} がコンポーネント内の一要素であり、かつその親コンポーネントがFormControl、もしくはFieldsetを表現するものである場合、親コンポーネント名を "/(Fieldset|FormControl)(s)?$/" とマッチするものに変更してください`
 
 ruleTester.run('a11y-form-control-in-form', rule, {
   valid: [
     { code: '<input />' },
     { code: '<Select />' },
     { code: '<form><FormControl /></form>' },
+    { code: '<HogeFormGroup />' },
     { code: '<Form><fieldset /></Form>' },
     { code: '<StyledForm><AnyFieldset /></StyledForm>' },
     { code: 'const HogeFormControl = <><AnyFormControl /></>' },
@@ -29,6 +30,7 @@ ruleTester.run('a11y-form-control-in-form', rule, {
   ],
   invalid: [
     { code: '<FormControl />', errors: [ { message: generateErrorText('FormControl') } ] },
+    { code: '<HogeFormGroup><FormControl /></HogeFormGroup>', errors: [ { message: generateErrorText('FormControl') } ] },
     { code: '<fieldset />', errors: [ { message: generateErrorText('fieldset') } ] },
     { code: '<AnyFieldset />', errors: [ { message: generateErrorText('AnyFieldset') } ] },
     { code: 'const Hoge = <><AnyFormControl /></>', errors: [ { message: generateErrorText('AnyFormControl') } ] },
