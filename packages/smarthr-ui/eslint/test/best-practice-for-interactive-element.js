@@ -30,8 +30,6 @@ const INTERACTIVE_COMPONENT_NAMES = `(${[
   'Link(s)?',
   'Pagination(s)?',
   'RadioButton(Panel)?(s)?',
-  'RemoteTrigger(.+)Dialog(s)?',
-  'RightFixedNote(s)?',
   'SegmentedControl(s)?',
   'SideNav(s)?',
   'Switch(s)?',
