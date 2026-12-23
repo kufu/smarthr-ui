@@ -75,7 +75,6 @@ const EXPECTED_NAMES = {
   '(T|^t)extarea$': 'Textarea$',
   'Accordion$': 'Accordion$',
   'AccordionPanel$': 'AccordionPanel$',  // 後方互換性のために残す
-  'ActionDialogWithTrigger$': 'ActionDialogWithTrigger$',
   'Anchor$': 'Anchor$',
   'AnchorButton$': 'AnchorButton$',
   'Base$': 'Base$',  // 後方互換性のために残す
@@ -115,14 +114,10 @@ const EXPECTED_NAMES = {
   'RadioButtons$': 'RadioButtons$',
   'Reel$': 'Reel$',
   'RemoteDialogTrigger$': 'RemoteDialogTrigger$',
-  'RemoteTrigger(.*)FormDialog$': 'RemoteTrigger(.*)FormDialog$',
-  'RemoteTrigger(.+)Dialog$': 'RemoteTrigger(.+)Dialog$',
-  'RightFixedNote$': 'RightFixedNote$',
   'Scroller$': 'Scroller$',
   'SearchInput$': 'SearchInput$',
   'SegmentedControl$': 'SegmentedControl$',
   'SideNav$': 'SideNav$',
-  'Sidebar$': 'Sidebar$',
   'SmartHRLogo$': 'SmartHRLogo$',
   'Stack$': 'Stack$',
   'Switch$': 'Switch$',
@@ -181,11 +176,9 @@ const UNEXPECTED_NAMES = {
   'RadioButtonPanels$': '(RadioButtonPanels)$',
   'RadioButtons$': '(RadioButtons)$',
   'Reel$': '(Reel)$',
-  'RemoteTrigger(.*)FormDialog$': '(RemoteTrigger(.*)FormDialog)$',
   'Scroller$': '(Scroller)$',
   'SearchInput$': '(SearchInput)$',
   'SideNav$': '(SideNav)$',
-  'Sidebar$': '(Sidebar)$',
   'Stack$': '(Stack)$',
 }
 
