@@ -31,26 +31,17 @@ const DEFAULT_PROPS = {
   Container: {
     size: 'DEFAULT',
   },
-  ControlledTooltip: {
-    as: 'div',
-  },
   DropdownCloser: {
     as: 'div',
   },
   DropZone: {
     multiple: true,
   },
-  FormGroup: {
-    as: 'div',
-  },
   Heading: {
     type: 'sectionTitle',
   },
   InformationPanel: {
     type: 'info',
-  },
-  LineClamp: {
-    maxLines: 3,
   },
   Loader: {
     size: 'M',
@@ -72,9 +63,6 @@ const DEFAULT_PROPS = {
   Panel: {
     as: 'div',
   },
-  Portal: {
-    as: 'div',
-  },
   Reel: {
     as: 'div',
     gap: 0.5,
@@ -90,12 +78,6 @@ const DEFAULT_PROPS = {
   },
   SegmentedControl: {
     size: 'M',
-  },
-  Sidebar: {
-    align: 'stretch',
-    contentsMinWidth: '50%',
-    gap: 1,
-    right: false,
   },
   SideMenu: {
     elementAs: 'ul',

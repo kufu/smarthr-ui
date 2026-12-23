@@ -48,18 +48,6 @@ ruleTester.run('best-practice-for-default-props', rule, {
       code: '<Reel padding={1}>content</Reel>',
     },
     {
-      code: '<Sidebar align="start">content</Sidebar>',
-    },
-    {
-      code: '<Sidebar contentsMinWidth="30%">content</Sidebar>',
-    },
-    {
-      code: '<Sidebar gap={2}>content</Sidebar>',
-    },
-    {
-      code: '<Sidebar right>content</Sidebar>',
-    },
-    {
       code: '<Heading type="screenTitle">Title</Heading>',
     },
     {
@@ -92,9 +80,6 @@ ruleTester.run('best-practice-for-default-props', rule, {
     },
     {
       code: '<InformationPanel type="error">content</InformationPanel>',
-    },
-    {
-      code: '<LineClamp maxLines={2}>content</LineClamp>',
     },
     {
       code: '<Loader size="S" />',
@@ -165,9 +150,6 @@ ruleTester.run('best-practice-for-default-props', rule, {
     },
     {
       code: '<Reel>content</Reel>',
-    },
-    {
-      code: '<Sidebar>content</Sidebar>',
     },
     {
       code: '<Heading>Title</Heading>',
@@ -258,46 +240,6 @@ ruleTester.run('best-practice-for-default-props', rule, {
       errors: [
         {
           message: /prop "padding" はデフォルト値と同じため不要です/,
-        },
-      ],
-    },
-    // Sidebar: align="stretch"
-    {
-      code: '<Sidebar align="stretch">content</Sidebar>',
-      output: '<Sidebar>content</Sidebar>',
-      errors: [
-        {
-          message: /prop "align" はデフォルト値と同じため不要です/,
-        },
-      ],
-    },
-    // Sidebar: contentsMinWidth="50%"
-    {
-      code: '<Sidebar contentsMinWidth="50%">content</Sidebar>',
-      output: '<Sidebar>content</Sidebar>',
-      errors: [
-        {
-          message: /prop "contentsMinWidth" はデフォルト値と同じため不要です/,
-        },
-      ],
-    },
-    // Sidebar: gap={1}
-    {
-      code: '<Sidebar gap={1}>content</Sidebar>',
-      output: '<Sidebar>content</Sidebar>',
-      errors: [
-        {
-          message: /prop "gap" はデフォルト値と同じため不要です/,
-        },
-      ],
-    },
-    // Sidebar: right={false}
-    {
-      code: '<Sidebar right={false}>content</Sidebar>',
-      output: '<Sidebar>content</Sidebar>',
-      errors: [
-        {
-          message: /prop "right" はデフォルト値と同じため不要です/,
         },
       ],
     },
@@ -424,12 +366,6 @@ ruleTester.run('best-practice-for-default-props', rule, {
       code: '<InformationPanel type="info">content</InformationPanel>',
       output: '<InformationPanel>content</InformationPanel>',
       errors: [{ message: /prop "type" はデフォルト値と同じため不要です/ }],
-    },
-    // LineClamp: maxLines={3}
-    {
-      code: '<LineClamp maxLines={3}>content</LineClamp>',
-      output: '<LineClamp>content</LineClamp>',
-      errors: [{ message: /prop "maxLines" はデフォルト値と同じため不要です/ }],
     },
     // Loader: size="M"
     {
@@ -571,7 +507,7 @@ ruleTester.run('best-practice-for-default-props', rule, {
     },
 
     // as: デフォルトの要素と同じ値
-    ...["Center","Cluster","ControlledTooltip","DropdownCloser","FormGroup","Panel","Portal","Reel","Scroller","Stack"].map((name) => ({
+    ...["Center","Cluster","DropdownCloser","Panel","Reel","Scroller","Stack"].map((name) => ({
       code: `<${name} as="div">content</${name}>`,
       output: `<${name}>content</${name}>`,
       errors: [{ message: /prop "as" はデフォルト値と同じため不要です/ }],
