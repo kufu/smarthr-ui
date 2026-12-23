@@ -24,6 +24,8 @@ ruleTester.run('a11y-input-has-name-attribute', rule, {
     { code: '<HogeRadioButton name="hoge" />' },
     { code: '<textarea name="hoge" />' },
     { code: '<HogeTextarea name="hoge" />' },
+    { code: '<MonthPicker name="hoge" />' },
+    { code: '<DatetimeLocalPicker name="hoge" />' },
     { code: '<select name="hoge" />' },
     { code: '<Select name="hoge[0][Fuga]" />' },
     { code: '<Input {...hoge} />', options: [{ checkType: 'allow-spread-attributes' }] },
@@ -52,6 +54,12 @@ ruleTester.run('a11y-input-has-name-attribute', rule, {
     { code: '<textarea />', errors: [ { message: `textarea にname属性を指定してください${MESSAGE_SUFFIX}
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-has-name-attribute` } ] },
     { code: '<HogeTextarea />', errors: [ { message: `HogeTextarea にname属性を指定してください${MESSAGE_SUFFIX}
+ - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-has-name-attribute` } ] },
+    { code: '<HogeDatePicker />', errors: [ { message: `HogeDatePicker にname属性を指定してください${MESSAGE_SUFFIX}
+ - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-has-name-attribute` } ] },
+    { code: '<MonthPicker />', errors: [ { message: `MonthPicker にname属性を指定してください${MESSAGE_SUFFIX}
+ - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-has-name-attribute` } ] },
+    { code: '<HogeDatetimeLocalPicker />', errors: [ { message: `HogeDatetimeLocalPicker にname属性を指定してください${MESSAGE_SUFFIX}
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-has-name-attribute` } ] },
     { code: '<input type="radio" name="ほげ" />', errors: [ { message: `input のname属性の値(ほげ)はブラウザの自動補完が適切に行えない可能性があるため"/^[a-zA-Z0-9_\\[\\]]+$/"にmatchするフォーマットで命名してください
  - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-has-name-attribute` } ] },
