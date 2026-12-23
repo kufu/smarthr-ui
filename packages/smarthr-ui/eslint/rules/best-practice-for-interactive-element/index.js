@@ -10,6 +10,7 @@ const INTERACTIVE_COMPONENT_NAMES = `(${[
   '(T|t)extarea(s)?',
   'Accordion(Panel)?(s)?',
   'Anchor',
+  'Dialog(s)?',
   'DisclosureTrigger?',
   'DropZone(s)?',
   'Field(S|s)et(s)?',
