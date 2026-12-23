@@ -1,5 +1,5 @@
 const MULTI_CHILDREN_REGEX = /(Cluster|Stack|Tuck)$/
-const REGEX_NLSP = /^\s*\n+\s*$/
+const REGEX_NLSP = /^[^\S\n]*\n+[^\S\n]*$/
 const FLEX_END_REGEX = /^(flex-)?end$/
 const MAP_METHOD_REGEX = /^(map|flatMap)$/
 const TUCK_REGEX = /Tuck$/
