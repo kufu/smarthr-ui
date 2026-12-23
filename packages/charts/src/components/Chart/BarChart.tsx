@@ -59,6 +59,23 @@ type Props = {
   defaultView?: ChartViewType
 } & BarChartColorProps
 
+const getDatasetIndexToColorIndex = (datasets: ChartData<'bar'>['datasets'], stacked?: boolean): number[] => {
+  if (!stacked) {
+    return datasets.map((_, index) => index)
+  }
+
+  const stackToDatasetCount = new Map<string | undefined, number>()
+  const datasetIndexToColorIndex: number[] = []
+
+  for (const dataset of datasets) {
+    const count = stackToDatasetCount.get(dataset.stack) ?? 0
+    stackToDatasetCount.set(dataset.stack, count + 1)
+    datasetIndexToColorIndex.push(count)
+  }
+
+  return datasetIndexToColorIndex
+}
+
 // どのデータセットも値を持つカテゴリが1つ以下なら、カテゴリごとに内訳を積み上げたデータとみなす
 const isGroupedStackData = ({ labels = [], datasets }: ChartData<'bar'>) => {
   // カテゴリか系列が1つだけのデータは見分けられないので、内訳を積み上げたデータとはみなさない
@@ -90,15 +107,20 @@ export const BarChart: React.FC<Props> = ({
   const hasSingleTone = Boolean(singleTone)
   const singleToneFrom = singleTone?.from
   const singleToneTo = singleTone?.to
+  const datasetIndexToColorIndex = useMemo(
+    () => getDatasetIndexToColorIndex(data.datasets, stacked),
+    [data.datasets, stacked],
+  )
+  const requiredColorCount = Math.max(...datasetIndexToColorIndex) + 1
   const chartColors = useMemo(
     () =>
-      getChartColors(data.datasets.length, {
+      getChartColors(requiredColorCount, {
         disablePatterns,
         singleTone: hasSingleTone,
         toneFrom: singleToneFrom,
         toneTo: singleToneTo,
       }),
-    [data.datasets.length, disablePatterns, hasSingleTone, singleToneFrom, singleToneTo],
+    [requiredColorCount, disablePatterns, hasSingleTone, singleToneFrom, singleToneTo],
   )
 
   const ariaLabel = useMemo(() => {
@@ -113,11 +135,11 @@ export const BarChart: React.FC<Props> = ({
       ...data,
       datasets: data.datasets.map((dataset, index) => ({
         ...dataset,
-        ...chartColors[index],
+        ...chartColors[datasetIndexToColorIndex[index]],
         ...(stacked && index > 0 ? { borderSkipped: false } : {}),
       })),
     }),
-    [data, chartColors, stacked],
+    [data, chartColors, datasetIndexToColorIndex, stacked],
   )
 
   const grouped = isGroupedStackData(data)
