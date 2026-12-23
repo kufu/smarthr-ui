@@ -95,7 +95,7 @@ export const CustomMediaQuery: StoryObj<typeof EnvironmentProvider> = {
     <ThemeProvider
       theme={{
         ...createTheme(),
-        mediaQuery: { ...defaultMediaQuery, SCREEN_SMALL: '(width <= 400px)' },
+        mediaQuery: { ...defaultMediaQuery, SCREEN_SMALL: '(max-width: 400px)' },
       }}
     >
       <EnvironmentProvider {...args}>

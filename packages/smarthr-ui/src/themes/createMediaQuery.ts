@@ -15,7 +15,8 @@ export type CreatedMediaQueryTheme = {
 }
 
 export const defaultMediaQuery: CreatedMediaQueryTheme = {
-  SCREEN_SMALL: '(width <= 751px)',
+  // HINT: range構文（width <= 751px）は iOS Safari 16.3 以前で解釈されないため、max-width で記述する
+  SCREEN_SMALL: '(max-width: 751px)',
   COLOR_MODE_FORCED: '(forced-colors: active)',
   COLOR_SCHEME_LIGHT: '(prefers-color-scheme: light)',
   COLOR_SCHEME_DARK: '(prefers-color-scheme: dark)',

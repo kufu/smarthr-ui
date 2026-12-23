@@ -7,6 +7,7 @@ import {
   defaultColor,
   defaultFontSize,
   defaultHtmlFontSize,
+  defaultMediaQuery,
   defaultShadow,
   defaultWidth,
   defaultZIndex,
@@ -492,6 +493,9 @@ export default {
         },
       })
       addVariant('forced-colors', '@media (forced-colors: active)')
+      // HINT: theme.screens に max や raw を持つオブジェクトで定義すると、min-* / max-* variant が
+      // すべて無効になってしまうため、addVariant で定義している
+      addVariant('narrow', `@media ${defaultMediaQuery.SCREEN_SMALL}`)
     }),
   ],
   prefix: 'shr-',
