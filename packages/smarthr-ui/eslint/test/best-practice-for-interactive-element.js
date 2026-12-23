@@ -12,7 +12,7 @@ const ruleTester = new RuleTester({
 })
 
 const INTERACTIVE_COMPONENT_NAMES = `(${[
-  '(ActionDialogWith|RemoteDialog)Trigger(s)?',
+  'RemoteDialogTrigger(s)?',
   '(B|b)utton(s)?',
   '(Check|Combo)(B|b)ox(es|s)?',
   '(Date(timeLocal)?|Time|Month|Wareki)Picker(s)?',
