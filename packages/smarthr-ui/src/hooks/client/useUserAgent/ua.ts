@@ -1,3 +1,4 @@
+// HINT: 判定結果はuseUserAgent.tsのhook経由でのみ参照する(理由はuseUserAgent.tsを参照)
 const ua = typeof window !== 'undefined' ? window.navigator.userAgent.toLowerCase() : 'SSR'
 
 const isIphone = ua.indexOf('iphone') !== -1
