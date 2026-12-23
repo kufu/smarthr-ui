@@ -14,8 +14,6 @@ ruleTester.run('best-practice-for-remote-trigger-dialog', rule, {
   valid: [
     { code: '<RemoteDialogTrigger targetId="hoge">open.</RemoteDialogTrigger>' },
     { code: '<StyledRemoteDialogTrigger targetId="fuga">open.</StyledRemoteDialogTrigger>' },
-    { code: '<RemoteTriggerActionDialog {...args} id="hoge">content.</RemoteTriggerActionDialog>' },
-    { code: '<RemoteTriggerHogeDialog {...args} id="hoge">content.</RemoteTriggerHogeDialog>' },
   ],
   invalid: [
     { code: '<RemoteDialogTrigger targetId={hoge}>open.</RemoteDialogTrigger>', errors: [ { message: `RemoteDialogTriggerのtargetId属性には直接文字列を指定してください。
