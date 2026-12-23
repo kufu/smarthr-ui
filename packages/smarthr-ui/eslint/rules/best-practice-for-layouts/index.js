@@ -4,8 +4,8 @@ const FLEX_END_REGEX = /^(flex-)?end$/
 const MAP_METHOD_REGEX = /^(map|flatMap)$/
 const TUCK_REGEX = /Tuck$/
 
-const LAYOUT_COMPONENT_REGEX_WITHOUT_STACK = /(Center|Cluster|Container|Reel|Sidebar)$/
-const LAYOUT_COMPONENT_REGEX = /(Center|Cluster|Container|Reel|Stack|Sidebar)$/
+const LAYOUT_COMPONENT_REGEX_WITHOUT_STACK = /(Center|Cluster|Container|Reel)$/
+const LAYOUT_COMPONENT_REGEX = /(Center|Cluster|Container|Reel|Stack)$/
 const LAYOUT_COMPONENT_ELEMENT_WITHOUT_STACK = `JSXOpeningElement[name.name=${LAYOUT_COMPONENT_REGEX_WITHOUT_STACK}]`
 const HEADING_ELEMENT = 'JSXElement[openingElement.name.name=/Heading$/]'
 const HEADING_NAME_REGEX = /Heading$/
