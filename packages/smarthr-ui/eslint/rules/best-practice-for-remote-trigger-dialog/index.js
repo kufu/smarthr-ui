@@ -17,6 +17,7 @@ module.exports = {
     }
 
     return {
+      'JSXOpeningElement[name.name=/^(Action|Form|Message|Modeless)Dialog$/] JSXAttribute[name.name="id"]:not([value.type="Literal"])': checker,
       'JSXOpeningElement[name.name=/RemoteDialogTrigger$/] JSXAttribute[name.name="targetId"]:not([value.type="Literal"])': checker,
     }
   },
