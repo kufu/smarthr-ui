@@ -13,6 +13,10 @@ const DEFAULT_PROPS = {
     wide: false,
     variant: 'secondary',
   },
+  // HINT: 実体はControlledTooltipだが、Balloonという名前で公開している
+  Balloon: {
+    as: 'div',
+  },
   Button: {
     type: 'button',
     size: 'M',

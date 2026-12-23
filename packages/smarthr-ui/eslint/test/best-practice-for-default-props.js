@@ -152,6 +152,9 @@ ruleTester.run('best-practice-for-default-props', rule, {
       code: '<Reel>content</Reel>',
     },
     {
+      code: '<Balloon as="span">content</Balloon>',
+    },
+    {
       code: '<Heading>Title</Heading>',
     },
     {
@@ -507,7 +510,7 @@ ruleTester.run('best-practice-for-default-props', rule, {
     },
 
     // as: デフォルトの要素と同じ値
-    ...["Center","Cluster","DropdownCloser","Panel","Reel","Scroller","Stack"].map((name) => ({
+    ...["Balloon","Center","Cluster","DropdownCloser","Panel","Reel","Scroller","Stack"].map((name) => ({
       code: `<${name} as="div">content</${name}>`,
       output: `<${name}>content</${name}>`,
       errors: [{ message: /prop "as" はデフォルト値と同じため不要です/ }],
