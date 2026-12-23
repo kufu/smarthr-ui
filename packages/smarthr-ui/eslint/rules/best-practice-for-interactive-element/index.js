@@ -1,5 +1,5 @@
 const INTERACTIVE_COMPONENT_NAMES = `(${[
-  '(ActionDialogWith|RemoteDialog)Trigger(s)?',
+  'RemoteDialogTrigger(s)?',
   '(B|b)utton(s)?',
   '(Check|Combo)(B|b)ox(es|s)?',
   '(Date(timeLocal)?|Time|Month|Wareki)Picker(s)?',
@@ -10,6 +10,7 @@ const INTERACTIVE_COMPONENT_NAMES = `(${[
   '(T|t)extarea(s)?',
   'Accordion(Panel)?(s)?',
   'Anchor',
+  '(.+)Dialog(s)?',
   'DisclosureTrigger?',
   'DropZone(s)?',
   'Field(S|s)et(s)?',
@@ -17,8 +18,6 @@ const INTERACTIVE_COMPONENT_NAMES = `(${[
   'Link(s)?',
   'Pagination(s)?',
   'RadioButton(Panel)?(s)?',
-  'RemoteTrigger(.+)Dialog(s)?',
-  'RightFixedNote(s)?',
   'SegmentedControl(s)?',
   'SideNav(s)?',
   'Switch(s)?',
