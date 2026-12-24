@@ -5,7 +5,8 @@ const declaratorTargetRegex = /(Fieldset|FormControl)(s)?$/
 const asRegex = /^(as|forwardedAs)$/
 const bareTagRegex = /^(form|fieldset)$/
 
-const includeAsAttrFormOrFieldset = (a) => asRegex.test(a.name?.name) && bareTagRegex.test(a.value.value)
+// HINT: 値のない属性（<div as>）は value が null になる
+const includeAsAttrFormOrFieldset = (a) => asRegex.test(a.name?.name) && bareTagRegex.test(a.value?.value)
 
 const searchBubbleUp = (node) => {
   switch (node.type) {
