@@ -50,6 +50,20 @@ const VERSION_MODULES = {
   'v104-v105': v104ToV105,
 }
 
+// 移行ルールを持っているバージョンの範囲（キーは 'vXX-vYY' 形式）
+const MODULE_VERSIONS = Object.keys(VERSION_MODULES).map((key) => key.split('-').map((v) => parseInt(v.slice(1))))
+// 移行ルールを持っているもっとも古い移行元のバージョン
+const OLDEST_FROM_VERSION = Math.min(...MODULE_VERSIONS.map(([from]) => from))
+// HINT: インストールされているsmarthr-uiのメジャーバージョン。このルールはsmarthr-uiに含まれるため、自身のpackage.jsonから取得できる
+const INSTALLED_MAJOR_VERSION = parseInt(require('../../../package.json').version)
+// 移行先として指定できるもっとも新しいバージョン
+// HINT: 新しいバージョンの移行ルールは、package.jsonのversionが上がる前（破壊的変更のPR）に追加される。
+// その時点でも追加した移行ルールを実行できるよう、移行ルールを持っているもっとも新しい移行先も含めて判定する
+const NEWEST_TO_VERSION = Math.max(INSTALLED_MAJOR_VERSION, ...MODULE_VERSIONS.map(([, to]) => to))
+
+const README_URL =
+  'https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration'
+
 module.exports = {
   meta: {
     type: 'problem',
@@ -77,6 +91,8 @@ module.exports = {
     messages: {
       missingOptions: 'オプションで from と to を指定してください。例: { "from": "90", "to": "91" }',
       unsupportedVersion: 'サポートされていないバージョンです: {{from}} to {{to}}',
+      notInstalledVersion: `インストールされているsmarthr-uiは v{{installed}} で、v{{to}} への移行ルールを持っていません。先にsmarthr-uiを v{{to}} に更新してから実行してください。詳細: ${README_URL}`,
+      removedVersion: `このバージョンのsmarthr-uiは、v{{from}} からの移行ルールを持っていません（持っているのは v{{oldest}} 以降からの移行ルールです）。途中のバージョンのsmarthr-uiを経由して、段階的に移行してください。詳細: ${README_URL}`,
       conflictingMigration: 'v{{from}}→v{{to}}の一気実行はコンポーネント名の衝突により正しく動作しません。段階的に実行してください: 1. { "from": "{{from}}", "to": "{{middle}}" } を実行 2. { "from": "{{middle}}", "to": "{{to}}" } を実行',
       skippedVersion: 'v{{version}} の自動修正ルールが実装されていません。変更内容は https://github.com/kufu/smarthr-ui/releases から対応するversionの情報を確認してください',
       ...v90ToV91.messages,
@@ -113,6 +129,16 @@ module.exports = {
 
     const { from, to } = options
     const sourceCode = context.getSourceCode()
+
+    const outOfRange = getOutOfRangeReport(from, to)
+
+    if (outOfRange) {
+      return {
+        Program(node) {
+          context.report({ node, ...outOfRange })
+        },
+      }
+    }
 
     // バージョン間の移行パスを生成
     const migrationResult = getMigrationPath(from, to)
@@ -162,6 +188,35 @@ module.exports = {
 
     return mergedCheckers
   },
+}
+
+/**
+ * このバージョンのsmarthr-uiが移行ルールを持っていない範囲を指定された場合の、報告内容を返す
+ *
+ * @param {string} from - 移行元バージョン
+ * @param {string} to - 移行先バージョン
+ * @returns {{ messageId: string, data: object } | null} 範囲内の場合はnull
+ */
+function getOutOfRangeReport(from, to) {
+  const fromNum = parseInt(from)
+  const toNum = parseInt(to)
+
+  // HINT: fromとtoの大小が不正な場合は、従来通りunsupportedVersionとして報告する
+  if (fromNum >= toNum) {
+    return null
+  }
+
+  // 移行先が、インストールされているsmarthr-uiより新しい（smarthr-uiを更新する前に実行している）
+  if (toNum > NEWEST_TO_VERSION) {
+    return { messageId: 'notInstalledVersion', data: { to, installed: INSTALLED_MAJOR_VERSION } }
+  }
+
+  // 移行元が、移行ルールを持っている範囲より古い
+  if (fromNum < OLDEST_FROM_VERSION) {
+    return { messageId: 'removedVersion', data: { from, oldest: OLDEST_FROM_VERSION } }
+  }
+
+  return null
 }
 
 /**
@@ -309,3 +364,6 @@ function addSkippedVersionWarnings(checkers, context, skippedVersions) {
     })
   }
 }
+
+module.exports.OLDEST_FROM_VERSION = OLDEST_FROM_VERSION
+module.exports.NEWEST_TO_VERSION = NEWEST_TO_VERSION

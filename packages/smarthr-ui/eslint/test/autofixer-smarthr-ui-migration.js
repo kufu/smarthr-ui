@@ -16,6 +16,9 @@ const v102ToV103Tests = require('../rules/autofixer-smarthr-ui-migration/version
 const v103ToV104Tests = require('../rules/autofixer-smarthr-ui-migration/versions/v103-to-v104/test')
 const v104ToV105Tests = require('../rules/autofixer-smarthr-ui-migration/versions/v104-to-v105/test')
 
+const { OLDEST_FROM_VERSION, NEWEST_TO_VERSION } = rule
+const INSTALLED_MAJOR_VERSION = parseInt(require('../../package.json').version)
+
 const ruleTester = new RuleTester({
   languageOptions: {
     parserOptions: {
@@ -53,10 +56,38 @@ ruleTester.run('autofixer-smarthr-ui-migration', rule, {
       code: `import { ActionDialog } from 'smarthr-ui'`,
       errors: [{ messageId: 'missingOptions' }],
     },
+    // fromとtoの大小が不正
+    {
+      code: `import { ActionDialog } from 'smarthr-ui'`,
+      options: [{ from: '95', to: '95' }],
+      errors: [{ messageId: 'unsupportedVersion' }],
+    },
+    // 移行先が、インストールされているsmarthr-uiより新しい（smarthr-uiを更新する前に実行している）
+    {
+      code: `import { ActionDialog } from 'smarthr-ui'`,
+      options: [{ from: String(NEWEST_TO_VERSION), to: String(NEWEST_TO_VERSION + 1) }],
+      errors: [
+        {
+          messageId: 'notInstalledVersion',
+          data: { to: String(NEWEST_TO_VERSION + 1), installed: INSTALLED_MAJOR_VERSION },
+        },
+      ],
+    },
     {
       code: `import { ActionDialog } from 'smarthr-ui'`,
       options: [{ from: '200', to: '201' }],
-      errors: [{ messageId: 'unsupportedVersion' }],
+      errors: [{ messageId: 'notInstalledVersion' }],
+    },
+    // 移行元が、移行ルールを持っている範囲より古い
+    {
+      code: `import { ActionDialog } from 'smarthr-ui'`,
+      options: [{ from: String(OLDEST_FROM_VERSION - 1), to: String(OLDEST_FROM_VERSION + 1) }],
+      errors: [
+        {
+          messageId: 'removedVersion',
+          data: { from: String(OLDEST_FROM_VERSION - 1), oldest: OLDEST_FROM_VERSION },
+        },
+      ],
     },
 
     // ============================================================
