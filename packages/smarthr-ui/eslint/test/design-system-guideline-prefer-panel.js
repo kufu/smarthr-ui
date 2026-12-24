@@ -80,6 +80,11 @@ ruleTester.run('design-system-guideline-prefer-panel', rule, {
     // すべてのclassが同じ "xxx:" から始まっていない場合、"xxx:" は修飾子として扱う
     { code: `<div className="hover:bg-white hover:rounded-m shr-p-1">hoge</div>` },
     { code: `<div className="shr:bg-white tw:rounded-m">hoge</div>` },
+    // すべてのclassが同じ "xxx:" から始まっていても、tailwindcssの修飾子の場合はprefixとして扱わない
+    { code: `<div className="hover:shr-bg-white hover:shr-rounded-m">hoge</div>` },
+    { code: `<div className="hover:bg-white hover:rounded-m">hoge</div>` },
+    { code: `<div className="md:shr-bg-white md:shr-rounded-l md:shr-p-1">hoge</div>` },
+    { code: `<li className="first:shr-bg-white first:shr-rounded-l">hoge</li>` },
     // フォーム部品・ボタンは対象外
     { code: `<button className="shr-bg-white shr-rounded-m">hoge</button>` },
     { code: `<input className="shr-bg-white shr-rounded-m" />` },
