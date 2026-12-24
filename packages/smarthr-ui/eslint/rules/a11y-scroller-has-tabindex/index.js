@@ -27,30 +27,31 @@ const SELECTOR_TV_OVERFLOW_CLASS = `${TV_CALL} :matches(Literal, TemplateElement
 
 const REGEX_VALID_TABINDEX = /^(0|-1)$/
 
-// tabIndexの値になりうる式の中から、0, -1になることが確定していないものを探す
+// tabIndexの値になりうる式の中から、0, -1になることが確定していないものを探し、最初に見つけたものを返す
 // HINT: tabIndexには0, -1のみを許容するため、変数や関数の結果などの静的に値が決まらない式もエラーにする
 // - 条件式(a ? 0 : -1)は、結果になりうる値(consequent, alternate)のみチェックする。条件部分はtabIndexの値にならないため対象にしない
 // - 論理式(a || 0, a ?? -1)は、左辺の値がそのままtabIndexの値になりうるため、両辺をチェックする
-const findInvalidTabIndexValues = (node) => {
+// - 1つの属性に対して複数のエラーを報告しないよう、該当する式が複数あっても最初の1つのみを返す
+const findInvalidTabIndexValue = (node) => {
   switch (node.type) {
     case 'Literal':
-      return REGEX_VALID_TABINDEX.test(node.value) ? [] : [node]
+      return REGEX_VALID_TABINDEX.test(node.value) ? null : node
     case 'Identifier':
       // HINT: undefinedは属性を設定しない場合と同じ結果になるため許容する
-      return node.name === 'undefined' ? [] : [node]
+      return node.name === 'undefined' ? null : node
     case 'UnaryExpression':
       if (node.argument.type !== 'Literal') {
-        return [node]
+        return node
       }
 
-      return node.operator === '-' && node.argument.value === 1 ? [] : findInvalidTabIndexValues(node.argument)
+      return node.operator === '-' && node.argument.value === 1 ? null : findInvalidTabIndexValue(node.argument)
     case 'ConditionalExpression':
-      return [...findInvalidTabIndexValues(node.consequent), ...findInvalidTabIndexValues(node.alternate)]
+      return findInvalidTabIndexValue(node.consequent) || findInvalidTabIndexValue(node.alternate)
     case 'LogicalExpression':
-      return [...findInvalidTabIndexValues(node.left), ...findInvalidTabIndexValues(node.right)]
+      return findInvalidTabIndexValue(node.left) || findInvalidTabIndexValue(node.right)
   }
 
-  return [node]
+  return node
 }
 
 const findScrollerClass = (className) => REGEX_OVERFLOW_CLASSNAME.test(className)
@@ -109,9 +110,9 @@ module.exports = {
           return
         }
 
-        const value = node.value.type === 'JSXExpressionContainer' ? node.value.expression : node.value
+        const invalidValue = findInvalidTabIndexValue(node.value.type === 'JSXExpressionContainer' ? node.value.expression : node.value)
 
-        findInvalidTabIndexValues(value).forEach((invalidValue) => {
+        if (invalidValue) {
           context.report({
             node: invalidValue,
             message: `tabIndex属性には0, -1以外の値を設定しないでください
@@ -119,7 +120,7 @@ module.exports = {
  - focus可能な要素の順序が意図しづらい状態になってしまうため0、もしくは-1に変更してください
  - 変数や関数の結果など、0, -1になることが確定していない値も設定できません。値を切り替える場合は条件式を利用してください (例: tabIndex={isActive ? 0 : -1})`,
           })
-        })
+        }
       },
       // overflowクラス（文字列リテラル）+ tabIndex={0}なし
       [SELECTOR_OVERFLOW_CLASS_LITERAL]: reportScrollerError,
