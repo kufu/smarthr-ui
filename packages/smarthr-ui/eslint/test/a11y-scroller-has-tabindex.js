@@ -91,6 +91,11 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     // 分割代入・useStateなどは、代入する値を特定できないためチェックしない
     { code: `const { tabIndex } = props` },
     { code: `const [tabIndex, setTabIndex] = useState(1)` },
+    // 以下の経路で設定される値は、チェックしない
+    { code: `items.map((item, tabIndex) => <li tabIndex={tabIndex} />)` },
+    { code: `const attrs = { tabIndex: 5 }` },
+    { code: `<button tabIndex={item.tabIndex} />` },
+    { code: `element.tabIndex = 3` },
     // tabIndex以外の名前の変数はチェックしない
     { code: `const tabOrder = tabs.indexOf(current)` },
     { code: `const activeTabIndex = 2` },
@@ -169,6 +174,14 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     { code: `const { tabIndex = hoge } = props`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
     { code: `let tabIndex; tabIndex = 2`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
     { code: `let tabIndex = 0; tabIndex += 1`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
+    { code: `let tabIndex = 0; tabIndex++`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
+    { code: `for (let tabIndex = 0; tabIndex < 3; tabIndex++) {}`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
+    { code: `function move(tabIndex = 1) {}`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
+    // 単項演算子は -1 のみ許容する
+    { code: `<button tabIndex={!0} />`, errors: [{ message: TABINDEX_VALUE_ERROR, column: 19, endColumn: 21 }] },
+    { code: `<button tabIndex={-"-1"} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={+1} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `const tabIndex = !0`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
     { code: `<button tabIndex={index || 1} />`, errors: [{ message: TABINDEX_VALUE_ERROR, column: 19, endColumn: 24 }] },
     // overflowクラスあり + tabIndexなし (文字列リテラル)
     { code: `<Any className="overflow-auto" />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
@@ -258,5 +271,37 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
       code: `const classNameGenerator = tv({ base: \`\${baseClassName} overflow-scroll\` })`,
       errors: [{ message: TV_OVERFLOW_CLASS_ERROR('overflow-scroll') }],
     },
+  ],
+})
+
+// TypeScriptの構文
+const tsRuleTester = new RuleTester({
+  languageOptions: {
+    parser: require('typescript-eslint').parser,
+    parserOptions: {
+      ecmaFeatures: {
+        jsx: true,
+      },
+    },
+  },
+})
+
+tsRuleTester.run('a11y-scroller-has-tabindex (TypeScript)', rule, {
+  valid: [
+    // 型アサーションなどは値を変えないため、内側の式で判定する
+    { code: `<button tabIndex={(isActive ? 0 : -1) as 0 | -1} />` },
+    { code: `<button tabIndex={isActive ? 0 : (-1 as const)} />` },
+    { code: `<button tabIndex={(isActive ? 0 : -1) satisfies number} />` },
+    { code: `<button tabIndex={props.tabIndex!} />` },
+    { code: `const tabIndex = (isActive ? 0 : -1) as 0 | -1` },
+    { code: `const tabIndex: 0 | -1 = isActive ? 0 : -1` },
+    { code: `type Props = { tabIndex: number }` },
+  ],
+  invalid: [
+    { code: `<button tabIndex={2 as const} />`, errors: [{ message: TABINDEX_VALUE_ERROR, column: 19, endColumn: 20 }] },
+    { code: `<button tabIndex={(isActive ? 0 : 2) as number} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={hoge as number} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={props.hoge!} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `const tabIndex = (index + 1) as number`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
   ],
 })

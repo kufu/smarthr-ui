@@ -37,6 +37,8 @@ const SELECTOR_TABINDEX_VARIABLE = `VariableDeclarator[id.name="${TABINDEX_VARIA
 const SELECTOR_TABINDEX_DEFAULT_VALUE = `AssignmentPattern[left.name="${TABINDEX_VARIABLE_NAME}"]`
 // - tabIndex = xxx
 const SELECTOR_TABINDEX_ASSIGNMENT = `AssignmentExpression[left.name="${TABINDEX_VARIABLE_NAME}"]`
+// - tabIndex++, tabIndex--
+const SELECTOR_TABINDEX_UPDATE = `UpdateExpression[argument.name="${TABINDEX_VARIABLE_NAME}"]`
 
 const TABINDEX_VARIABLE_ERROR = `${TABINDEX_VARIABLE_NAME}という名前の変数には0, -1以外の値を設定しないでください${DETAIL_LINK}
  - ${TABINDEX_VARIABLE_NAME}という名前の変数はtabIndex属性に指定する値として扱うため、0, -1になることが確定している値のみ設定できます (例: const ${TABINDEX_VARIABLE_NAME} = isActive ? 0 : -1)
@@ -62,11 +64,13 @@ const findInvalidTabIndexValue = (node) => {
       // props?.tabIndex
       return findInvalidTabIndexValue(node.expression) && node
     case 'UnaryExpression':
-      if (node.argument.type !== 'Literal') {
-        return node
-      }
-
-      return node.operator === '-' && node.argument.value === 1 ? null : findInvalidTabIndexValue(node.argument)
+      // HINT: 単項演算子は -1 のみ許容する。!0(true)、-"-1"(1) などは0, -1にならない
+      return node.operator === '-' && node.argument.type === 'Literal' && node.argument.value === 1 ? null : node
+    case 'TSAsExpression':
+    case 'TSSatisfiesExpression':
+    case 'TSNonNullExpression':
+      // HINT: 型アサーションなどは値を変えないため、内側の式をチェックする ((a ? 0 : -1) as 0 | -1, props.tabIndex!)
+      return findInvalidTabIndexValue(node.expression)
     case 'ConditionalExpression':
       return findInvalidTabIndexValue(node.consequent) || findInvalidTabIndexValue(node.alternate)
     case 'LogicalExpression':
@@ -155,6 +159,8 @@ module.exports = {
       // tabIndexという名前の変数に代入する値のチェック
       [SELECTOR_TABINDEX_VARIABLE]: (node) => reportInvalidTabIndexVariable(node.init),
       [SELECTOR_TABINDEX_DEFAULT_VALUE]: (node) => reportInvalidTabIndexVariable(node.right),
+      // HINT: tabIndex++ などは、0, -1になることが確定しないためエラー
+      [SELECTOR_TABINDEX_UPDATE]: (node) => context.report({ node, message: TABINDEX_VARIABLE_ERROR }),
       [SELECTOR_TABINDEX_ASSIGNMENT]: (node) => {
         // HINT: tabIndex += 1 などの複合代入は、0, -1になることが確定しないためエラー
         if (node.operator === '=') {
