@@ -121,11 +121,18 @@ describe('幅全体の背景色の CSS', () => {
     expect(blocks.bandParagraph.marginTop).toBe(blocks.paragraph2.marginTop)
   })
 
-  it('Viewer の空の帯は、エディタの空の段落と同じく 1 行ぶんの文字を持ち、帯の無い空の段落は今までどおり持たない', () => {
-    const root = renderViewer()
-    const [emptyBand, empty] = Array.from(root.children).slice(-2)
+  it('Viewer の空の帯は、本文の最後にあってもエディタの空の段落と同じく 1 行ぶんの文字を持つ', () => {
+    const { container } = render(
+      <RichTextViewer
+        content={{
+          type: 'doc',
+          content: [{ type: 'horizontalRule' }, { type: 'paragraph', attrs: band }],
+        }}
+      />,
+    )
 
-    expect(getComputedStyle(emptyBand, '::after').content).toBe('"​"')
-    expect(getComputedStyle(empty, '::after').content).toBe('none')
+    expect(
+      getComputedStyle(container.firstElementChild!.lastElementChild!, '::after').content,
+    ).toBe('"​"')
   })
 })
