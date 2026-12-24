@@ -28,7 +28,7 @@ const TARGET_ELEMENT_NAMES = 'div|section|article|aside|nav|main|header|footer|u
 const SELECTOR_CLASS_NAME = `JSXOpeningElement[name.name=/^(${TARGET_ELEMENT_NAMES})$/] > JSXAttribute[name.name="className"]`
 
 const DETAIL_LINK = `
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-prefer-panel`
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-prefer-panel`
 
 const pushClasses = (classes, text) => {
   for (const className of text.split(REGEX_SPACES)) {

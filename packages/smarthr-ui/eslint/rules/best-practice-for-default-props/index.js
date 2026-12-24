@@ -267,7 +267,7 @@ module.exports = {
             context.report({
               node: attribute,
               message: `prop "${propName}" はデフォルト値と同じため不要です
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-default-props
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-default-props
  - デフォルト値: ${formattedDefaultValue}
  - コンポーネント: ${componentName}
  - このpropは省略できます（デフォルト値が自動的に適用されます）`,

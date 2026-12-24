@@ -12,7 +12,7 @@ const ruleTester = new RuleTester({
 })
 
 const messageDoNotUseLink = `BulkActionRow内では「Button」コンポーネントを使用してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-bulk-action-row-button
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-bulk-action-row-button
  - BulkActionRowは一括操作用の領域であり、内部のクリッカブルな要素は画面遷移以外の動作を担います。
  - a要素、AnchorButton、Linkは画面遷移を示すセマンティックなマークアップのため、BulkActionRow内では不適切です。
  - もし「すべてのオブジェクトを選択」ボタンの実装であれば、Button[variant="tertiary"]を使用してください。
@@ -21,7 +21,7 @@ const messageDoNotUseLink = `BulkActionRow内では「Button」コンポーネ�
   - https://smarthr.design/products/components/table/#h3-2`
 
 const messageDoNotUsePrefixedButton = `BulkActionRow内では「Button」コンポーネントのみを使用してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-bulk-action-row-button
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-bulk-action-row-button
  - XxxxButtonのようにprefixが付いたButtonコンポーネント（AnchorButton、StyledButtonなど）は使用しないでください。
  - もし「すべてのオブジェクトを選択」ボタンの実装であれば、Button[variant="tertiary"]を使用してください。
  - 参考:
@@ -29,7 +29,7 @@ const messageDoNotUsePrefixedButton = `BulkActionRow内では「Button」コン�
   - https://smarthr.design/products/components/table/#h3-2`
 
 const messageDoNotUseButtonTag = `BulkActionRow内では「Button」コンポーネントのみを使用してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-bulk-action-row-button
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-bulk-action-row-button
  - buttonタグは使用しないでください。
  - もし「すべてのオブジェクトを選択」ボタンの実装であれば、Button[variant="tertiary"]を使用してください。
  - 参考:

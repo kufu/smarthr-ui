@@ -78,7 +78,7 @@ const searchChildren = (node) => {
 }
 
 const DETAIL_LINK_MESSAGE = `
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-layouts`
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-layouts`
 
 const SCHEMA = []
 

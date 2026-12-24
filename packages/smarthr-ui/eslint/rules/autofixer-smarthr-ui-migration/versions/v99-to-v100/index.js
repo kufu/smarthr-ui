@@ -19,7 +19,7 @@ const TARGET_VERSION = 'v100'
 
 // README.mdへのGitHubリンク（エラーメッセージで使用）
 const README_URL =
-  'https://github.com/kufu/tamatebako/blob/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration/versions/v99-to-v100/README.md'
+  'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v99-to-v100/README.md'
 
 // NotificationBar の旧属性名 → 新属性名
 const OLD_ATTRIBUTE_NAME = 'base'

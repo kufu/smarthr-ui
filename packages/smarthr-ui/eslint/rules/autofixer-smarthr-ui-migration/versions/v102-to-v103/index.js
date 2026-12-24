@@ -23,7 +23,7 @@ const TARGET_VERSION = 'v103'
 
 // README.mdへのGitHubリンク（エラーメッセージで使用）
 const README_URL =
-  'https://github.com/kufu/tamatebako/blob/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration/versions/v102-to-v103/README.md'
+  'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v102-to-v103/README.md'
 
 // コンポーネントごとの属性リネーム定義（旧属性名 → 新属性名）
 // `components` は複数コンポーネントが同じ旧属性名を共有する場合に配列で指定する

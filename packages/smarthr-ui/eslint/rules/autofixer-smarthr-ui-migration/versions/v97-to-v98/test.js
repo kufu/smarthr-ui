@@ -48,7 +48,7 @@ const invalid = [
         data: {
           to: 'v98',
           readmeUrl:
-            'https://github.com/kufu/tamatebako/blob/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
+            'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
         },
       },
     ],
@@ -63,7 +63,7 @@ const invalid = [
         data: {
           to: 'v98',
           readmeUrl:
-            'https://github.com/kufu/tamatebako/blob/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
+            'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
         },
       },
     ],
@@ -78,7 +78,7 @@ const invalid = [
         data: {
           to: 'v98',
           readmeUrl:
-            'https://github.com/kufu/tamatebako/blob/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
+            'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
         },
       },
     ],
@@ -97,7 +97,7 @@ const invalid = [
         data: {
           to: 'v98',
           readmeUrl:
-            'https://github.com/kufu/tamatebako/blob/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
+            'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
         },
       },
     ],
@@ -112,7 +112,7 @@ const invalid = [
         data: {
           to: 'v98',
           readmeUrl:
-            'https://github.com/kufu/tamatebako/blob/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
+            'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
         },
       },
     ],
@@ -127,7 +127,7 @@ const invalid = [
         data: {
           to: 'v98',
           readmeUrl:
-            'https://github.com/kufu/tamatebako/blob/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
+            'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
         },
       },
     ],
@@ -148,7 +148,7 @@ const invalid = [
         data: {
           to: 'v98',
           readmeUrl:
-            'https://github.com/kufu/tamatebako/blob/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
+            'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
         },
       },
     ],
@@ -167,7 +167,7 @@ const invalid = [
         data: {
           to: 'v98',
           readmeUrl:
-            'https://github.com/kufu/tamatebako/blob/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
+            'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
         },
       },
     ],
@@ -182,7 +182,7 @@ const invalid = [
         data: {
           to: 'v98',
           readmeUrl:
-            'https://github.com/kufu/tamatebako/blob/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
+            'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
         },
       },
     ],
@@ -197,7 +197,7 @@ const invalid = [
         data: {
           to: 'v98',
           readmeUrl:
-            'https://github.com/kufu/tamatebako/blob/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
+            'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v97-to-v98/README.md',
         },
       },
     ],

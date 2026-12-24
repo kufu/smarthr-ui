@@ -12,7 +12,7 @@ const ruleTester = new RuleTester({
 })
 
 const ERROR_MESSAGE = `ResponseMessageは見出しやラベルでは使用できません。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-response-message
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-response-message
  - ResponseMessageはAPIの実行結果を表示する目的のコンポーネントです
  - 見出しやラベルにアイコンを表示したい場合は、Headingのicon属性、FormControlのlabel.icon属性、Fieldsetのlegend.icon属性、またはsmarthr-ui/Textを使用してください`
 
