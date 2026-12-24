@@ -36,12 +36,12 @@ const getStyledComponentBaseName = (node) => {
     switch (STYLED_COMPONENTS_METHOD) {
       case callee.name: {
         const arg = tag.arguments[0]
-        base = arg.name || arg.value
+        base = arg?.name || arg?.value
         break
       }
       case callee.callee?.name: {
         const arg = callee.arguments[0]
-        base = arg.name || arg.value
+        base = arg?.name || arg?.value
         break
       }
       case callee.object?.name:
@@ -49,7 +49,7 @@ const getStyledComponentBaseName = (node) => {
         break
       case callee.object?.callee?.name:
         const arg = callee.object.arguments[0]
-        base = arg.name || arg.value
+        base = arg?.name || arg?.value
         break
     }
   }
@@ -224,6 +224,11 @@ module.exports = {
         }
       },
       VariableDeclarator: (node) => {
+        // HINT: 分割代入（const { attrs } = styled.button）の場合、コンポーネントの宣言ではないため対象外
+        if (node.id.type !== 'Identifier') {
+          return
+        }
+
         const base = getStyledComponentBaseName(node)
 
         if (base) {

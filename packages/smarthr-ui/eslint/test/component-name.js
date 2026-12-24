@@ -38,6 +38,10 @@ ruleTester.run('component-name', rule, {
   valid: [
     { code: `import styled from 'styled-components'` },
     { code: `import styled, { css } from 'styled-components'` },
+    // 分割代入や、引数のないstyled()の場合も、例外にならない
+    { code: 'const { attrs } = styled.button' },
+    { code: 'const [Hoge] = styled(Fuga)``' },
+    { code: 'const Hoge = styled()``' },
     { code: `import { css } from 'styled-components'` },
 
     { code: `const HogeOrderedFugaList = styled.ol` },
