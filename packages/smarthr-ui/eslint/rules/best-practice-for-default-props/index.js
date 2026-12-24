@@ -243,9 +243,19 @@ module.exports = {
           return
         }
 
+        // HINT: スプレッドより後ろにある属性は、スプレッドの値を上書きしている可能性がある
+        // （例: <Button {...props} type="button" /> は、props.type が "submit" でも "button" になる）
+        // 削除すると挙動が変わりうるため、報告だけ行い、自動修正はしない
+        let precedingSpread = null
+
         // 各attributeをチェック
         for (const attribute of node.attributes) {
-          // JSXAttribute以外（spreadなど）はスキップ
+          if (attribute.type === 'JSXSpreadAttribute') {
+            precedingSpread = attribute
+            continue
+          }
+
+          // JSXAttribute以外はスキップ
           if (attribute.type !== 'JSXAttribute' || typeof attribute.name.name !== 'string') {
             continue
           }
@@ -263,6 +273,22 @@ module.exports = {
           // デフォルト値と実際の値が一致する場合、エラー報告
           if (actualValue !== undefined && isEqual(actualValue, defaultValue)) {
             const formattedDefaultValue = JSON.stringify(defaultValue)
+
+            if (precedingSpread) {
+              const sourceCode = context.sourceCode || context.getSourceCode()
+              const spreadText = sourceCode.getText(precedingSpread)
+
+              context.report({
+                node: attribute,
+                message: `prop "${propName}" はデフォルト値と同じです
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-default-props
+ - デフォルト値: ${formattedDefaultValue}
+ - コンポーネント: ${componentName}
+ - ${spreadText} が "${propName}" を含まない場合は省略できます（デフォルト値が自動的に適用されます）
+ - ${spreadText} の値を上書きしている可能性があるため、自動修正は行いません`,
+              })
+              continue
+            }
 
             context.report({
               node: attribute,
