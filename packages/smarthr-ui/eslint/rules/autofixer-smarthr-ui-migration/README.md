@@ -80,7 +80,7 @@ import { useIntl } from '@/components/parts/smarthr-ui'
 
 #### 前提条件
 
-このオプションを使用するには、`tsconfig.json` で paths 設定が必要です：
+このオプションを使用するには、`tsconfig.json` で paths 設定が必要です。設定が無い場合、このオプションを読み込む移行ルール（v95→v96 〜 v98→v99）が移行の範囲に含まれていると、エラーになります。
 
 ```json
 {
