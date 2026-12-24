@@ -493,6 +493,10 @@ export default {
         },
       })
       addVariant('forced-colors', '@media (forced-colors: active)')
+      // HINT: 名前を mobile ではなく narrow にしているのは、画面幅だけで決まる条件であるため。
+      // useEnvironment の mobile は EnvironmentProvider で明示的に指定でき、画面幅と一致しないことがある。
+      // 同じ名前にすると、mobile を指定すればこの variant も切り替わると誤解されやすい
+      //
       // HINT: theme.screens に max や raw を持つオブジェクトで定義すると、min-* / max-* variant が
       // すべて無効になってしまうため、addVariant で定義している
       addVariant('narrow', `@media ${defaultMediaQuery.SCREEN_SMALL}`)
