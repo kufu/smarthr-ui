@@ -1,6 +1,8 @@
 const PLACEHOLDER_ATTRIBUTE = 'JSXAttribute[name.name="placeholder"]'
 const COMBOBOX_ELEMENT = 'JSXOpeningElement[name.name=/Combo(B|b)ox$/]'
-const EMPTY_SELECTION_FALLBACK_ITEM_ATTRIBUTE = 'JSXAttribute[name.name="emptySelectionFallbackItem"]'
+// HINT: 属性は対象の要素の直下にあるものだけを対象にする
+// 子孫結合子で探すと、属性値の中に入れ子になった要素の属性まで、外側の要素の属性として扱ってしまう
+const hasAttribute = (names) => `:has(> JSXAttribute[name.name=/^(${names.join('|')})$/])`
 const SEARCH_INPUT_NAME = '[name.name=/SearchInput$/]'
 
 /**
@@ -13,14 +15,14 @@ module.exports = {
   },
   create(context) {
     return {
-      [`${COMBOBOX_ELEMENT}:has(${EMPTY_SELECTION_FALLBACK_ITEM_ATTRIBUTE}) ${PLACEHOLDER_ATTRIBUTE}`]: (node) => {
+      [`${COMBOBOX_ELEMENT}${hasAttribute(['emptySelectionFallbackItem'])} > ${PLACEHOLDER_ATTRIBUTE}`]: (node) => {
         context.report({
           node,
           message: `${node.parent.name.name} にはemptySelectionFallbackItemが設定されているため、placeholder属性を閲覧出来ません。削除してください。
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-prohibit-input-placeholder`,
         })
       },
-      [`${COMBOBOX_ELEMENT}:not(:has(${EMPTY_SELECTION_FALLBACK_ITEM_ATTRIBUTE}, JSXAttribute[name.name="dropdownHelpMessage"])) ${PLACEHOLDER_ATTRIBUTE}`]: (node) => {
+      [`${COMBOBOX_ELEMENT}:not(${hasAttribute(['emptySelectionFallbackItem', 'dropdownHelpMessage'])}) > ${PLACEHOLDER_ATTRIBUTE}`]: (node) => {
         const name = node.parent.name.name
 
         context.report({
@@ -32,7 +34,7 @@ module.exports = {
  - 上記以外の説明を行いたい場合、ヒント用要素を設置してください。(例: '<div><${name} /><Hint>ヒント</Hint></div>')`,
         })
       },
-      [`JSXOpeningElement${SEARCH_INPUT_NAME}:not(:has(JSXAttribute[name.name="tooltipMessage"])) ${PLACEHOLDER_ATTRIBUTE}`]: (node) => {
+      [`JSXOpeningElement${SEARCH_INPUT_NAME}:not(${hasAttribute(['tooltipMessage'])}) > ${PLACEHOLDER_ATTRIBUTE}`]: (node) => {
         const inputName = node.parent.name.name
         context.report({
           node,
@@ -40,7 +42,7 @@ module.exports = {
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-prohibit-input-placeholder`,
         })
       },
-      [`JSXOpeningElement[name.name=/((I|^i)nput|(T|^t)extarea|(Date(timeLocal)?|Time|Month|Wareki)Picker)$/]:not(${SEARCH_INPUT_NAME}) ${PLACEHOLDER_ATTRIBUTE}`]: (node) => {
+      [`JSXOpeningElement[name.name=/((I|^i)nput|(T|^t)extarea|(Date(timeLocal)?|Time|Month|Wareki)Picker)$/]:not(${SEARCH_INPUT_NAME}) > ${PLACEHOLDER_ATTRIBUTE}`]: (node) => {
         const name = node.parent.name.name
 
         context.report({
