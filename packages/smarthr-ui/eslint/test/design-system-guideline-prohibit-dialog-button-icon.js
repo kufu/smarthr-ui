@@ -12,101 +12,83 @@ const ruleTester = new RuleTester({
 })
 
 const ERROR_MESSAGE = `Dialogのボタンテキストにアイコンコンポーネントを含めることはできません。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-prohibit-dialog-button-icon
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-prohibit-dialog-button-icon
  - デザインシステムのガイドラインでは、Dialogのボタンはテキストのみとすることが推奨されています
  - アイコンを使用する場合は、ボタンの外側に配置してください`
 
 ruleTester.run('design-system-guideline-prohibit-dialog-button-icon', rule, {
   valid: [
     // ActionDialog: テキストのみ
-    { code: `<ActionDialog actionText="保存" />` },
-    { code: `<ActionDialog actionText={t('save')} />` },
-    { code: `<ActionDialog actionText={actionLabel} />` },
+    { code: `<ActionDialog actionButton="保存" />` },
+    { code: `<ActionDialog actionButton={t('save')} />` },
+    { code: `<ActionDialog actionButton={actionLabel} />` },
 
     // FormDialog: テキストのみ
-    { code: `<FormDialog actionText="送信" />` },
-    { code: `<FormDialog actionText={submitText} />` },
-    { code: `<FormDialog submitButton={{ text: "送信" }} />` },
-    { code: `<FormDialog submitButton={{ text: submitText }} />` },
+    { code: `<FormDialog actionButton="送信" />` },
+    { code: `<FormDialog actionButton={submitText} />` },
+    { code: `<FormDialog actionButton={{ text: "送信" }} />` },
+    { code: `<FormDialog actionButton={{ text: submitText }} />` },
 
-    // RemoteTriggerActionDialog: テキストのみ
-    { code: `<RemoteTriggerActionDialog actionText="確認" />` },
+    // StepFormDialog（ReactNode形式）: テキストのみ
+    { code: `<StepFormDialog submitButton="次へ" />` },
+    { code: `<StepFormDialog submitButton={nextLabel} />` },
 
-    // RemoteTriggerFormDialog: テキストのみ
-    { code: `<RemoteTriggerFormDialog actionText="登録" />` },
-
-    // StepFormDialog（旧API）: テキストのみ
-    { code: `<StepFormDialog submitLabel="次へ" />` },
-    { code: `<StepFormDialog submitLabel={nextLabel} />` },
-
-    // StepFormDialog（新API）: テキストのみ
+    // StepFormDialog（Object形式）: テキストのみ
     { code: `<StepFormDialog submitButton={{ text: "送信" }} />` },
     { code: `<StepFormDialog submitButton={{ text: submitText }} />` },
     { code: `<StepFormDialog closeButton={{ text: "閉じる" }} />` },
     { code: `<StepFormDialog backButton={{ text: "戻る" }} />` },
     { code: `<StepFormDialog submitButton={{ text: "送信", theme: "primary" }} />` },
 
-    // カスタムDialog: actionTextやボタン属性がない場合は対象外
+    // ボタン属性がない場合は対象外
     { code: `<MessageDialog>message</MessageDialog>` },
     { code: `<ModelessDialog>content</ModelessDialog>` },
     { code: `<CustomDialog title="確認">content</CustomDialog>` },
 
     // カスタムDialog: テキストのみの場合は許容
-    { code: `<CustomDialog actionText="保存" />` },
+    { code: `<CustomDialog actionButton="保存" />` },
     { code: `<ConfirmDialog submitButton={{ text: "確認" }} />` },
   ],
   invalid: [
     // ActionDialog: アイコンを含む
     {
-      code: `<ActionDialog actionText={<><Icon name="check" />保存</>} />`,
+      code: `<ActionDialog actionButton={<><Icon name="check" />保存</>} />`,
       errors: [{ message: ERROR_MESSAGE }]
     },
     {
-      code: `<ActionDialog actionText={<Icon name="check" />} />`,
+      code: `<ActionDialog actionButton={<Icon name="check" />} />`,
       errors: [{ message: ERROR_MESSAGE }]
     },
     {
-      code: `<ActionDialog actionText={<FaCheckIcon />} />`,
+      code: `<ActionDialog actionButton={<FaCheckIcon />} />`,
       errors: [{ message: ERROR_MESSAGE }]
     },
 
     // FormDialog: アイコンを含む
     {
-      code: `<FormDialog actionText={<><Icon name="send" />送信</>} />`,
+      code: `<FormDialog actionButton={<><Icon name="send" />送信</>} />`,
       errors: [{ message: ERROR_MESSAGE }]
     },
     {
-      code: `<FormDialog submitButton={{ text: <><Icon name="send" />送信</> }} />`,
+      code: `<FormDialog actionButton={{ text: <><Icon name="send" />送信</> }} />`,
       errors: [{ message: ERROR_MESSAGE }]
     },
     {
-      code: `<FormDialog submitButton={{ text: <Icon name="send" /> }} />`,
+      code: `<FormDialog actionButton={{ text: <Icon name="send" /> }} />`,
       errors: [{ message: ERROR_MESSAGE }]
     },
 
-    // RemoteTriggerActionDialog: アイコンを含む
+    // StepFormDialog（ReactNode形式）: アイコンを含む
     {
-      code: `<RemoteTriggerActionDialog actionText={<Icon name="confirm" />} />`,
+      code: `<StepFormDialog submitButton={<><Icon name="next" />次へ</>} />`,
+      errors: [{ message: ERROR_MESSAGE }]
+    },
+    {
+      code: `<StepFormDialog submitButton={<Icon name="next" />} />`,
       errors: [{ message: ERROR_MESSAGE }]
     },
 
-    // RemoteTriggerFormDialog: アイコンを含む
-    {
-      code: `<RemoteTriggerFormDialog actionText={<><Icon />登録</>} />`,
-      errors: [{ message: ERROR_MESSAGE }]
-    },
-
-    // StepFormDialog（旧API）: アイコンを含む
-    {
-      code: `<StepFormDialog submitLabel={<><Icon name="next" />次へ</>} />`,
-      errors: [{ message: ERROR_MESSAGE }]
-    },
-    {
-      code: `<StepFormDialog submitLabel={<Icon name="next" />} />`,
-      errors: [{ message: ERROR_MESSAGE }]
-    },
-
-    // StepFormDialog（新API）: アイコンを含む
+    // StepFormDialog（Object形式）: アイコンを含む
     {
       code: `<StepFormDialog submitButton={{ text: <><Icon name="send" />送信</> }} />`,
       errors: [{ message: ERROR_MESSAGE }]
@@ -126,7 +108,7 @@ ruleTester.run('design-system-guideline-prohibit-dialog-button-icon', rule, {
 
     // カスタムDialog: アイコンを含む
     {
-      code: `<CustomDialog actionText={<><Icon name="save" />保存</>} />`,
+      code: `<CustomDialog actionButton={<><Icon name="save" />保存</>} />`,
       errors: [{ message: ERROR_MESSAGE }]
     },
     {

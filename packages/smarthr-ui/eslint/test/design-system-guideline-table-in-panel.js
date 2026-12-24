@@ -12,7 +12,7 @@ const ruleTester = new RuleTester({
 })
 
 const DETAIL_LINK = `
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-table-in-panel`
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-table-in-panel`
 const CONDITIONAL_HINT = `
  - 前後の要素が条件によって表示されない場合、接する端が変わります。条件に合わせてrounded属性の値を切り替えてください(例: rounded={condition ? 'bottom' : 'all'})`
 const errorMessage = ({ table = 'Table', panel = 'Panel', edges, rounded, conditional = false }) =>

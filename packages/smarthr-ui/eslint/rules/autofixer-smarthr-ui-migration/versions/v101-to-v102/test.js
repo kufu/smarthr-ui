@@ -5,7 +5,7 @@
 const v101ToV102Options = [{ from: '101', to: '102' }]
 
 const README_URL =
-  'https://github.com/kufu/tamatebako/blob/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration/versions/v101-to-v102/README.md'
+  'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v101-to-v102/README.md'
 
 // ============================================================
 // validテストケース（エラーにならないコード）

@@ -14,7 +14,7 @@ const ruleTester = new RuleTester({
 const SECTIONING_CONTENT_REGEX = /^(article|aside|nav|section)$/
 const errorMessage = ({ tag = 'div', bg = 'shr-bg-white', rounded = 'shr-rounded-m', shadow, padding = [], panel }) =>
   `${tag}要素にPanelと同等のスタイル(${bg}, ${rounded})が指定されています。smarthr-ui/Panelコンポーネントを利用してください
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-prefer-panel
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-prefer-panel
  - Panelは強制カラーモード・ハイコントラスト設定の場合に枠線を表示するなど、classの指定だけでは不足しやすい対応を含んでいます
  - 現在の記述の場合、${panel} に置き換えたうえで、${[bg, rounded, shadow, ...padding].filter(Boolean).join('・')}をclassNameから削除してください
    - 枠線を常に表示している場合、枠線のclassはPanelのclassNameにそのまま指定してください${

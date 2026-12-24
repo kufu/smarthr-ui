@@ -9,6 +9,11 @@ const ANCHER_LIKE_REGEX = /(Anchor(Button)?|Link|^a)$/
 const HELP_LINK_REGEX = /HelpLink$/
 
 const checkSupportURL = (node, context) => {
+  // HINT: 値のない属性（<a href>）は value が null になる
+  if (!node) {
+    return false
+  }
+
   switch (node.type) {
     case 'Literal': {
       return SUPPORT_URL_PREFIX_REGEX.test(node.value)
@@ -73,7 +78,7 @@ module.exports = {
           context.report({
             node,
             message: `ヘルプページ用のリンクは smarthr-ui/HelpLink コンポーネントを利用してください
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-help-link-with-support-href`,
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-help-link-with-support-href`,
           });
         }
       },

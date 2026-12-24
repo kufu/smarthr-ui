@@ -45,7 +45,7 @@ const LITERAL_TYPE = '[value.type="Literal"]'
 
 const TEXT_OPENING = 'JSXOpeningElement[name.name="Text"]'
 const HAS_ANY_ATTR = ':has(JSXAttribute)'
-const HAS_TEXT_PROPS = ':has(JSXAttribute[name.name=/^(size|weight|color|leading|italic|whiteSpace|maxLines|styleType|icon|prefixIcon|suffixIcon|iconGap)$/])'
+const HAS_TEXT_PROPS = ':has(JSXAttribute[name.name=/^(emphasis|size|weight|color|leading|italic|whiteSpace|maxLines|styleType|icon)$/])'
 const CHILD_CLASSNAME_LITERAL = `> ${ATTR_CLASSNAME}${LITERAL_TYPE}`
 const HAS_CONVERTIBLE_SHR_CLASS = `[value.value=/${CONVERTIBLE_SHR_PATTERN}/]`
 const HAS_SPREAD = ':has(JSXSpreadAttribute)'
@@ -156,7 +156,7 @@ module.exports = {
         context.report({
           node: openingElement,
           message: `classNameで指定されたshr-プレフィックスのクラスは、Textコンポーネントの属性に置き換えてください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-text-component
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - 推奨: <Text ${propSuggestions}${nonConvertible ? ` className="${nonConvertible}"` : ''}>
  - 変換可能なクラス: ${convertible}
  - shr-プレフィックスのクラスをTextの属性に置き換えることで、型安全性が向上し、意図がより明確になります`,
@@ -187,7 +187,7 @@ module.exports = {
         context.report({
           node: openingElement,
           message: `classNameで指定されたshr-プレフィックスのクラスは、Textコンポーネントの属性に置き換えてください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-text-component
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - 変換可能なクラス: ${convertible}
  - spread attributes ({...props}) があるため自動修正できません。手動で修正してください
  - shr-プレフィックスのクラスをTextの属性に置き換えることで、型安全性が向上し、意図がより明確になります`,
@@ -199,7 +199,7 @@ module.exports = {
         context.report({
           node,
           message: `属性を持たないTextコンポーネントは、<span>に置き換えるか、要素を削除してテキストのみにすることを検討してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-text-component
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - Textコンポーネントに属性がない場合、直接HTML要素を使用するか、不要な要素を削除することでシンプルになります
  - weight、size、color等の属性がある場合は、Textコンポーネントのまま利用してください`,
         })
@@ -215,11 +215,11 @@ module.exports = {
           node,
           message: asValue
             ? `as属性のみを持つTextコンポーネントは、ネイティブHTML要素（<${tagName}>）に置き換えてください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-text-component
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - Textコンポーネントにas以外の属性がない場合、直接HTML要素を使用することでシンプルになります
  - weight、size、color等の属性がある場合は、Textコンポーネントのまま利用してください`
             : `Textコンポーネントの機能を使用していないため、ネイティブHTML要素（<span>）に置き換えてください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-text-component
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - 推奨: <span>
  - Textコンポーネントの機能（weight、size、color等）を使用しない場合は、直接HTML要素を使用することでシンプルになります`,
           fix(fixer) {
@@ -232,7 +232,10 @@ module.exports = {
               fixes.push(fixer.removeRange([tokenBefore.range[1], asAttrNode.range[1]]))
             }
             fixes.push(fixer.replaceText(node.name, tagName))
-            fixes.push(fixer.replaceText(jsxElement.closingElement.name, tagName))
+            // HINT: 自己終了タグ（<Text />）には閉じタグが存在しない
+            if (jsxElement.closingElement) {
+              fixes.push(fixer.replaceText(jsxElement.closingElement.name, tagName))
+            }
             return fixes
           },
         })
@@ -252,11 +255,11 @@ module.exports = {
           node,
           message: asValue
             ? `Textコンポーネントの機能を使用していないため、ネイティブHTML要素に置き換えてください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-text-component
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - <${tagName}>要素にclassNameを移動してください
  - Textコンポーネントの機能（weight、size、color等）を使用しない場合は、直接HTML要素を使用することでシンプルになります`
             : `Textコンポーネントの機能を使用していないため、ネイティブHTML要素（<span>）に置き換えてください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-text-component
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - 推奨: <span${classNameText}>
  - Textコンポーネントの機能（weight、size、color等）を使用しない場合は、直接HTML要素を使用することでシンプルになります`,
           fix(fixer) {
@@ -269,7 +272,10 @@ module.exports = {
               fixes.push(fixer.removeRange([tokenBefore.range[1], asAttrNode.range[1]]))
             }
             fixes.push(fixer.replaceText(node.name, tagName))
-            fixes.push(fixer.replaceText(jsxElement.closingElement.name, tagName))
+            // HINT: 自己終了タグ（<Text />）には閉じタグが存在しない
+            if (jsxElement.closingElement) {
+              fixes.push(fixer.replaceText(jsxElement.closingElement.name, tagName))
+            }
             return fixes
           },
         })
@@ -282,7 +288,7 @@ module.exports = {
           context.report({
             node: classNameAttrNode.parent,
             message: `Textコンポーネントの属性とclassNameで矛盾する指定があります。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-text-component
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - 変換可能なクラス: ${convertible}
  - Textコンポーネントの属性（size、weight、color等）とclassNameのshr-プレフィックスのクラスを同時に使用すると、意図しない挙動になる可能性があります
  - どちらか一方のみを使用してください`,

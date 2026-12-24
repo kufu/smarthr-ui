@@ -13,6 +13,10 @@ const DEFAULT_PROPS = {
     wide: false,
     variant: 'secondary',
   },
+  // HINT: 実体はControlledTooltipだが、Balloonという名前で公開している
+  Balloon: {
+    as: 'div',
+  },
   Button: {
     type: 'button',
     size: 'M',
@@ -31,26 +35,17 @@ const DEFAULT_PROPS = {
   Container: {
     size: 'DEFAULT',
   },
-  ControlledTooltip: {
-    as: 'div',
-  },
   DropdownCloser: {
     as: 'div',
   },
   DropZone: {
     multiple: true,
   },
-  FormGroup: {
-    as: 'div',
-  },
   Heading: {
     type: 'sectionTitle',
   },
   InformationPanel: {
     type: 'info',
-  },
-  LineClamp: {
-    maxLines: 3,
   },
   Loader: {
     size: 'M',
@@ -72,9 +67,6 @@ const DEFAULT_PROPS = {
   Panel: {
     as: 'div',
   },
-  Portal: {
-    as: 'div',
-  },
   Reel: {
     as: 'div',
     gap: 0.5,
@@ -90,12 +82,6 @@ const DEFAULT_PROPS = {
   },
   SegmentedControl: {
     size: 'M',
-  },
-  Sidebar: {
-    align: 'stretch',
-    contentsMinWidth: '50%',
-    gap: 1,
-    right: false,
   },
   SideMenu: {
     elementAs: 'ul',
@@ -281,7 +267,7 @@ module.exports = {
             context.report({
               node: attribute,
               message: `prop "${propName}" はデフォルト値と同じため不要です
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-default-props
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-default-props
  - デフォルト値: ${formattedDefaultValue}
  - コンポーネント: ${componentName}
  - このpropは省略できます（デフォルト値が自動的に適用されます）`,

@@ -2,7 +2,8 @@ const JSON5 = require('json5')
 const path = require('path')
 const fs = require('fs')
 
-const replacePaths = (() => {
+// tsconfig.json の compilerOptions.paths を読み込む
+const loadReplacePaths = () => {
   const cwd = process.cwd()
   const eslintrc = (() => {
     let file = `${cwd}/.eslintrc.js`
@@ -38,13 +39,10 @@ const replacePaths = (() => {
       [key.replace(regexp, '')]: values.map((v) => v.replace(regexp, '')),
     }
   }, {})
-})()
+}
 
-const rootPath = (() => {
-  if (!replacePaths) {
-    return ''
-  }
-
+const loadRootPath = () => {
+  const replacePaths = loadReplacePaths()
   const p = (replacePaths['@/'] || replacePaths['~/'] || [])[0]
 
   if (!p) {
@@ -52,6 +50,26 @@ const rootPath = (() => {
   }
 
   return path.resolve(`${process.cwd()}/${p.replace(/\/\*$/, '')}`)
-})()
+}
 
-module.exports = { replacePaths, rootPath }
+let rootPath
+
+/**
+ * tsconfig.json の compilerOptions.paths から、フロントエンドのroot dirを取得する
+ *
+ * HINT: tsconfig.json、もしくは compilerOptions.paths が無い場合は例外を投げる。
+ * このファイルの読み込み時に実行すると、root dirを必要としないルールまで読み込めなくなるため、
+ * root dirを必要とするルールが実行されるとき（createの中）に呼び出すこと。
+ *
+ * @returns {string} root dirの絶対パス。'@/'・'~/' のどちらも設定されていない場合は空文字
+ */
+const getRootPath = () => {
+  // 読み込みは初回のみ行い、結果を使い回す
+  if (rootPath === undefined) {
+    rootPath = loadRootPath()
+  }
+
+  return rootPath
+}
+
+module.exports = { getRootPath }

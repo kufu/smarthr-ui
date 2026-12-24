@@ -14,7 +14,7 @@ const MAYBE = 1
 const ALWAYS = 2
 
 const DETAIL_LINK = `
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-table-in-panel`
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-table-in-panel`
 
 const isMeaningfulChild = (c) =>
   !(

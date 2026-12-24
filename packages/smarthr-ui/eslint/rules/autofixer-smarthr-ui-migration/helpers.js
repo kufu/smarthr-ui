@@ -4,7 +4,7 @@
  * このファイルは複数のバージョン間で共通して使用されるヘルパー関数を提供します。
  */
 
-const { rootPath } = require('../../libs/common')
+const { getRootPath } = require('../../libs/common')
 
 /**
  * smarthrUiAliasで指定されたパスと現在のファイルパスがマッチするか判定
@@ -15,7 +15,8 @@ const { rootPath } = require('../../libs/common')
  */
 function isFileMatchingSmarthrUiAlias(filename, smarthrUiAlias) {
   // rootPathを使って絶対パスで比較を試みる
-  const resolved = smarthrUiAlias.replace(/^@\//, `${rootPath}/`)
+  // HINT: tsconfig.json の paths 設定が必要になるのは、smarthrUiAliasオプションを指定した場合のみ
+  const resolved = smarthrUiAlias.replace(/^@\//, `${getRootPath()}/`)
   if (filename.includes(resolved)) {
     return true
   }
@@ -63,7 +64,8 @@ function setupSmarthrUiAliasOptions(context, options) {
     validSources.push(customSmarthrUiAlias)
   }
 
-  const filename = context.getFilename()
+  // HINT: context.getFilename() はESLint v10で削除されたため、context.filename を優先する
+  const filename = context.filename || context.getFilename()
   const isAliasFile = customSmarthrUiAlias && isFileMatchingSmarthrUiAlias(
     filename,
     customSmarthrUiAlias
