@@ -110,9 +110,6 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     { code: `<div className="overflow-auto" tabIndex={props.tabIndex} />` },
     { code: `<div className="overflow-auto" tabIndex={tabIndex ?? 0} />` },
     { code: `<div className={isLoaded && 'overflow-x-scroll'} tabIndex={isLoaded ? 0 : undefined} />` },
-    // インタラクティブでない要素: tabIndexが設定されない場合は問題ない
-    { code: `<div tabIndex={undefined} />` },
-    { code: `<div tabIndex />` },
     { code: `<div className="overflow-auto" tabIndex={0} />` },
     { code: `<div className="overflow-x-auto" tabIndex={0} />` },
     { code: `<div className="overflow-y-scroll" tabIndex={0} />` },
@@ -145,11 +142,11 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
   ],
   invalid: [
     // tabIndex値のチェック: 無効な値
-    { code: `<Any tabIndex={-2} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
-    { code: `<Any tabIndex="1" />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
-    { code: `<Any tabIndex="2" />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
-    { code: `<Any tabIndex={1} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
-    { code: `<Any tabIndex={10} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={-2} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex="1" />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex="2" />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={1} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={10} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
     // 条件式・論理式の結果になりうる値はチェックする
     { code: `<button tabIndex={isActive ? 0 : 2} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
     // 該当する値が複数ある場合も、1つの属性に対して報告するエラーは1つ（最初に見つけた値）
@@ -227,8 +224,12 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     { code: `<div tabIndex={tabIndex} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
     { code: `<Stack tabIndex={props.tabIndex} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('Stack') }] },
     { code: `<div className={className} tabIndex={tabIndex ?? -1} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
-    // 0, -1になることが確定していない値は、tabIndexの値のエラーのみ報告する
-    { code: `<div tabIndex={hoge} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    // インタラクティブでない要素: tabIndex属性が設定されていること自体が問題のため、値に関わらずエラー
+    { code: `<div tabIndex={undefined} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    { code: `<div tabIndex />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    { code: `<div tabIndex={hoge} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }, { message: TABINDEX_VALUE_ERROR }] },
+    { code: `<Any tabIndex={1} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('Any') }, { message: TABINDEX_VALUE_ERROR }] },
+    { code: `<div className={className} tabIndex={hoge} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }, { message: TABINDEX_VALUE_ERROR }] },
     // scroll可能な要素: tabIndexが0になりえない場合はエラー
     { code: `<div className="overflow-auto" tabIndex={isActive ? -1 : undefined} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
     { code: `<div className="overflow-auto" tabIndex={undefined} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },

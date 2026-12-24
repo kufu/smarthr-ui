@@ -13,7 +13,7 @@ scroll可能な要素にtabindex属性を設定することを推奨し、イン
    - 関数の引数（`items.map((item, tabIndex) => ...)`）、オブジェクトのプロパティ（`{ tabIndex: 5 }`）、分割代入（`const { tabIndex } = props`）などで設定される値はチェックしません
    - `tabIndex` という名前は、tabindex属性に指定する値にのみ利用してください。タブの並び順などのtabindex属性と関係のない値には、`tabOrder` などの別の名前を利用してください
 3. インタラクティブでない要素に不要なtabindex属性が設定されていないか
-   - 条件式や `tabIndex` という名前の変数などで、tabindexが設定されうる場合（`tabIndex={isActive ? 0 : -1}`、`tabIndex={tabIndex}`）もエラーにします
+   - tabindex属性が設定されていること自体をエラーにします。値がリテラル以外の場合（`tabIndex={isActive ? 0 : -1}`、`tabIndex={tabIndex}`）もエラーになります
 4. tailwind-variantsの`tv`内でscroll可能にするクラス（overflow-auto、overflow-scrollなど）が指定されていないか
 
 ## なぜscroll可能な要素にtabindex属性を設定するべきなのか
@@ -140,7 +140,7 @@ const tabIndex = tabs.indexOf(current)
 ```
 
 ```jsx
-// 条件式やtabIndexという名前の変数でtabindexが設定されうる場合も、インタラクティブでない要素ではエラー
+// インタラクティブでない要素にtabindex属性が設定されている場合、値に関わらずエラー
 <div tabIndex={isActive ? 0 : -1} />
 <div tabIndex={tabIndex} />
 ```
