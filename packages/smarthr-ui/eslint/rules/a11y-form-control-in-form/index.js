@@ -1,7 +1,7 @@
-const targetRegex = /((F|^f)ieldset|(F|^f)orm(Group|Control))(s)?$/
-const wrapperRegex = /((F|^f)ieldset(s)?|(F|^f)orm((Group|Control)(s)?)?|FormDialog|FilterDropdown)$/
+const targetRegex = /((F|^f)ieldset|(F|^f)ormControl)(s)?$/
+const wrapperRegex = /((F|^f)ieldset(s)?|(F|^f)orm(Control(s)?)?|FormDialog|FilterDropdown)$/
 const ignoreCheckParentTypeRegex = /^(Program|ExportNamedDeclaration)$/
-const declaratorTargetRegex = /(Fieldset|Form(Group|Control))(s)?$/
+const declaratorTargetRegex = /(Fieldset|FormControl)(s)?$/
 const asRegex = /^(as|forwardedAs)$/
 const bareTagRegex = /^(form|fieldset)$/
 
