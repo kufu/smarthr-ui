@@ -74,9 +74,9 @@ describe('libs/common', () => {
   })
 
   describe('autofixer-smarthr-ui-migration', () => {
-    // HINT: smarthrUiAliasオプションを扱う移行ルールが範囲に含まれる場合のみ、tsconfig.json を読み込む。
-    // このテストは、aliasを扱う v97→v98 の移行ルールに依存している。
-    // v97→v98 を削除する場合は、aliasを扱う別のversionに変更すること（aliasを扱うversionが無くなった場合は、このdescribeごと削除する）
+    // HINT: smarthrUiAliasオプションを読み込む移行ルールが範囲に含まれる場合のみ、tsconfig.json を読み込む。
+    // このテストは、オプションを読み込む v97→v98 の移行ルールに依存している。
+    // v97→v98 を削除する場合は、オプションを読み込む別のversionに変更すること（該当するversionが無くなった場合は、このdescribeごと削除する）
     const options = { from: '97', to: '98' }
 
     it('smarthrUiAliasを指定しない場合、tsconfig.json が無くても実行できる', () => {
@@ -88,7 +88,7 @@ describe('libs/common', () => {
         /^error: .*tsconfig\.json を設置してください$/,
       )
     })
-    it('smarthrUiAliasを指定しても、aliasを扱わない移行ルールだけの場合は、tsconfig.json が無くても実行できる', () => {
+    it('smarthrUiAliasを指定しても、オプションを読み込まない移行ルールだけの場合は、tsconfig.json が無くても実行できる', () => {
       assert.strictEqual(
         runInDirectory(directories.noTsconfig, 'autofixer-smarthr-ui-migration', [{ from: '102', to: '103', smarthrUiAlias: '@/components/smarthr-ui' }]),
         'ok',
