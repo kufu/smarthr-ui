@@ -28,6 +28,8 @@ formとしてマークアップされている要素の子要素として存在�
 
 実行ディレクトリに `tsconfig.json` が無い場合、または `compilerOptions.paths` が設定されていない場合、このルールを有効にするとエラーになります。
 
+読み込むファイルは、実行ディレクトリの `tsconfig.json` です。実行ディレクトリに `.eslintrc.js` または `.eslintrc` があり、`parserOptions.project` が指定されている場合は、そのファイルを読み込みます（`eslint.config.js` などのflat configの設定は参照しません）。
+
 ```json
 {
   "compilerOptions": {
