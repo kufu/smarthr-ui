@@ -113,7 +113,8 @@ module.exports = {
     }
 
     const { from, to } = options
-    const sourceCode = context.getSourceCode()
+    // HINT: context.getSourceCode() はESLint v10で削除されたため、context.sourceCode を優先する
+    const sourceCode = context.sourceCode || context.getSourceCode()
 
     const outOfRange = getOutOfRangeReport(from, to)
 

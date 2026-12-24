@@ -153,7 +153,7 @@ smarthr-ui v[YY]のリリースノート: [GitHubリリースページのURL]
      }
 
      const isAliasFile = customSmarthrUiAlias && isFileMatchingSmarthrUiAlias(
-       context.getFilename(),
+       context.filename,
        customSmarthrUiAlias
      )
 

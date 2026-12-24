@@ -64,7 +64,8 @@ function setupSmarthrUiAliasOptions(context, options) {
     validSources.push(customSmarthrUiAlias)
   }
 
-  const filename = context.getFilename()
+  // HINT: context.getFilename() はESLint v10で削除されたため、context.filename を優先する
+  const filename = context.filename || context.getFilename()
   const isAliasFile = customSmarthrUiAlias && isFileMatchingSmarthrUiAlias(
     filename,
     customSmarthrUiAlias
