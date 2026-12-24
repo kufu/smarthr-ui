@@ -13,13 +13,11 @@ const BREAK_OR_MEDIA = 'br, img, iframe, video'
 const isPlaceholderBreak = (br: HTMLElement) => {
   const block = br.closest(BLOCK_SELECTOR)
 
-  // 先頭の br かを先に見るのは、br ごとにブロック全体を調べると、改行の多いブロックで読み込みが遅くなるため
-  return (
-    block !== null &&
-    block.querySelector(BREAK_OR_MEDIA) === br &&
-    block.querySelectorAll(BREAK_OR_MEDIA).length === 1 &&
-    !hasParagraphText(block)
-  )
+  if (!block) return false
+
+  const targets = block.querySelectorAll(BREAK_OR_MEDIA)
+
+  return targets.length === 1 && targets[0] === br && !hasParagraphText(block)
 }
 
 export const patchPlaceholderBreak = (extension: AnyExtension): AnyExtension => {
