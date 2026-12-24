@@ -96,6 +96,9 @@ const requireMultiInputInFormControlWithRoleGroup = () => `HogeFormControl内に
 ruleTester.run('a11y-input-in-form-control', rule, {
   valid: [
     { code: '<input type="hidden" />' },
+    // 値のない属性でも、例外にならない
+    { code: '<HogeFormControl><input type /></HogeFormControl>' },
+    { code: '<HogeFormControl role><input /></HogeFormControl>' },
     { code: '<HogeFormGroup />' },
     { code: '<HogeFormControl><DraggableArea><FugaFormControl><Input /></FugaFormControl></DraggableArea></HogeFormControl>' },
     { code: '<HogeFormControl><ActionDialog><FugaFormControl><Input /></FugaFormControl></ActionDialog></HogeFormControl>' },
@@ -157,6 +160,10 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: '<FormControl><HogeFieldset /></FormControl>', errors: [ { message: invalidChildreninFormControl('HogeFieldset') } ] },
     { code: '<FormControl><HogeFormControl /></FormControl>', errors: [ { message: invalidChildreninFormControl('HogeFormControl') } ] },
     { code: '<HogeFormControl role="group"><HogeInput /></HogeFormControl>', errors: [ { message: requireMultiInputInFormControlWithRoleGroup() } ] },
+    // 値のない属性や引数のないreturnでも、例外にならない
+    { code: '<HogeFormControl role="group"><HogeInput />{() => { return }}</HogeFormControl>', errors: [ { message: requireMultiInputInFormControlWithRoleGroup() } ] },
+    { code: '<Stack as><input /></Stack>', errors: [ { message: noLabeledInput('input') } ] },
+    { code: '<Stack forwardedAs><input /></Stack>', errors: [ { message: noLabeledInput('input') } ] },
     { code: '<HogeFormControl><HogeRadioButtons /></HogeFormControl>', errors: [ { message: invalidRadioInFormControl('HogeRadioButtons') } ] },
     { code: '<HogeFormControl><HogeCheckBoxes /></HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() } ] },
     { code: "<HogeFormControl>{ dateInput ? <DateInput /> : <Input /> }<CheckBox /></HogeFormControl>", errors: [ { message: invalidMultiInputsInFormControl() } ]},

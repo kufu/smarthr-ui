@@ -19,8 +19,9 @@ const az_REGEX = /[a-z]/
 
 const IGNORE_INPUT_CHECK_PARENT_TYPE = /^(Program|ExportNamedDeclaration)$/
 
-const findRoleGroup = (a) => a.name?.name === 'role' && a.value.value === 'group'
-const findAsSectioning = (a) => AS_REGEX.test(a.name?.name) && BARE_SECTIONING_TAG_REGEX.test(a.value.value)
+// HINT: 値のない属性（<FormControl role>）は value が null になる
+const findRoleGroup = (a) => a.name?.name === 'role' && a.value?.value === 'group'
+const findAsSectioning = (a) => AS_REGEX.test(a.name?.name) && BARE_SECTIONING_TAG_REGEX.test(a.value?.value)
 
 const SCHEMA = [
   {
@@ -85,7 +86,7 @@ module.exports = {
                     isPseudoLabel = true
                     break
                   case 'type':
-                    switch (i.value.value) {
+                    switch (i.value?.value) {
                       case 'radio':
                         isTypeRadio = true
                         break
@@ -337,6 +338,11 @@ module.exports = {
 
           if (!node.selfClosing && isRoleGroup && FORM_CONTROL_REGEX.test(nodeName)) {
             const searchChildren = (n, count = 0) => {
+              // HINT: 引数のないreturn（return;）などは、子要素が存在しない
+              if (!n) {
+                return count
+              }
+
               switch (n.type) {
                 case 'BinaryExpression':
                 case 'Identifier':
