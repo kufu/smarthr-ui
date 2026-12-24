@@ -6,20 +6,15 @@
  * 使用例:
  * {
  *   "rules": {
- *     "smarthr/autofixer-smarthr-ui-migration": ["error", { "from": "90", "to": "91" }]
+ *     "smarthr/autofixer-smarthr-ui-migration": ["error", { "from": "104", "to": "105" }]
  *   }
  * }
  *
- * 複数バージョンをまたぐ移行も可能です（例: 90→93）。
- * この場合、存在する移行ルール（v90→v91など）を自動的に適用し、
+ * 複数バージョンをまたぐ移行も可能です（例: 100→103）。
+ * この場合、存在する移行ルール（v100→v101など）を自動的に適用し、
  * 実装されていないバージョンについては警告を表示します。
  */
 
-const v90ToV91 = require('./versions/v90-to-v91/index')
-const v91ToV92 = require('./versions/v91-to-v92/index')
-const v92ToV93 = require('./versions/v92-to-v93/index')
-const v93ToV94 = require('./versions/v93-to-v94/index')
-const v94ToV95 = require('./versions/v94-to-v95/index')
 const v95ToV96 = require('./versions/v95-to-v96/index')
 const v96ToV97 = require('./versions/v96-to-v97/index')
 const v97ToV98 = require('./versions/v97-to-v98/index')
@@ -33,11 +28,6 @@ const v104ToV105 = require('./versions/v104-to-v105/index')
 
 // サポートしているバージョン間の移行モジュール
 const VERSION_MODULES = {
-  'v90-v91': v90ToV91,
-  'v91-v92': v91ToV92,
-  'v92-v93': v92ToV93,
-  'v93-v94': v93ToV94,
-  'v94-v95': v94ToV95,
   'v95-v96': v95ToV96,
   'v96-v97': v96ToV97,
   'v97-v98': v97ToV98,
@@ -49,6 +39,20 @@ const VERSION_MODULES = {
   'v103-v104': v103ToV104,
   'v104-v105': v104ToV105,
 }
+
+// 移行ルールを持っているバージョンの範囲（キーは 'vXX-vYY' 形式）
+const MODULE_VERSIONS = Object.keys(VERSION_MODULES).map((key) => key.split('-').map((v) => parseInt(v.slice(1))))
+// 移行ルールを持っているもっとも古い移行元のバージョン
+const OLDEST_FROM_VERSION = Math.min(...MODULE_VERSIONS.map(([from]) => from))
+// HINT: インストールされているsmarthr-uiのメジャーバージョン。このルールはsmarthr-uiに含まれるため、自身のpackage.jsonから取得できる
+const INSTALLED_MAJOR_VERSION = parseInt(require('../../../package.json').version)
+// 移行先として指定できるもっとも新しいバージョン
+// HINT: 新しいバージョンの移行ルールは、package.jsonのversionが上がる前（破壊的変更のPR）に追加される。
+// その時点でも追加した移行ルールを実行できるよう、移行ルールを持っているもっとも新しい移行先も含めて判定する
+const NEWEST_TO_VERSION = Math.max(INSTALLED_MAJOR_VERSION, ...MODULE_VERSIONS.map(([, to]) => to))
+
+const README_URL =
+  'https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration'
 
 module.exports = {
   meta: {
@@ -75,15 +79,12 @@ module.exports = {
       },
     ],
     messages: {
-      missingOptions: 'オプションで from と to を指定してください。例: { "from": "90", "to": "91" }',
+      missingOptions: 'オプションで from と to を指定してください。例: { "from": "104", "to": "105" }',
       unsupportedVersion: 'サポートされていないバージョンです: {{from}} to {{to}}',
-      conflictingMigration: 'v{{from}}→v{{to}}の一気実行はコンポーネント名の衝突により正しく動作しません。段階的に実行してください: 1. { "from": "{{from}}", "to": "{{middle}}" } を実行 2. { "from": "{{middle}}", "to": "{{to}}" } を実行',
+      notInstalledVersion: `インストールされているsmarthr-uiは v{{installed}} で、v{{to}} への移行ルールを持っていません。先にsmarthr-uiを v{{to}} に更新してから実行してください。詳細: ${README_URL}`,
+      removedVersion: `このバージョンのsmarthr-uiは、v{{from}} からの移行ルールを持っていません（持っているのは v{{oldest}} 以降からの移行ルールです）。途中のバージョンのsmarthr-uiを経由して、段階的に移行してください。詳細: ${README_URL}`,
+      conflictingMigration: 'v{{from}}→v{{to}}は一度に実行すると正しく動作しません。段階的に実行してください: 1. { "from": "{{from}}", "to": "{{middle}}" } を実行 2. { "from": "{{middle}}", "to": "{{to}}" } を実行',
       skippedVersion: 'v{{version}} の自動修正ルールが実装されていません。変更内容は https://github.com/kufu/smarthr-ui/releases から対応するversionの情報を確認してください',
-      ...v90ToV91.messages,
-      ...v91ToV92.messages,
-      ...v92ToV93.messages,
-      ...v93ToV94.messages,
-      ...v94ToV95.messages,
       ...v95ToV96.messages,
       ...v96ToV97.messages,
       ...v97ToV98.messages,
@@ -113,6 +114,16 @@ module.exports = {
 
     const { from, to } = options
     const sourceCode = context.getSourceCode()
+
+    const outOfRange = getOutOfRangeReport(from, to)
+
+    if (outOfRange) {
+      return {
+        Program(node) {
+          context.report({ node, ...outOfRange })
+        },
+      }
+    }
 
     // バージョン間の移行パスを生成
     const migrationResult = getMigrationPath(from, to)
@@ -146,7 +157,7 @@ module.exports = {
     const { path, skipped } = migrationResult
 
     // 各ステップのチェッカーを収集してマージ
-    // 例: v90→v92 なら [v90→v91のチェッカー] を収集
+    // 例: v100→v102 なら [v100→v101のチェッカー, v101→v102のチェッカー] を収集
     const checkersList = path.map((stepKey) => {
       const module = VERSION_MODULES[stepKey]
       return module.createCheckers(context, sourceCode, options)
@@ -155,7 +166,7 @@ module.exports = {
     const mergedCheckers = mergeCheckers(checkersList)
 
     // スキップされたバージョンがある場合は警告を追加
-    // 例: v90→v93 で v92 の移行ルールがない場合、v92 について警告
+    // 例: v100→v103 で v102 の移行ルールがない場合、v102 について警告
     if (skipped.length > 0) {
       addSkippedVersionWarnings(mergedCheckers, context, skipped)
     }
@@ -165,25 +176,54 @@ module.exports = {
 }
 
 /**
+ * このバージョンのsmarthr-uiが移行ルールを持っていない範囲を指定された場合の、報告内容を返す
+ *
+ * @param {string} from - 移行元バージョン
+ * @param {string} to - 移行先バージョン
+ * @returns {{ messageId: string, data: object } | null} 範囲内の場合はnull
+ */
+function getOutOfRangeReport(from, to) {
+  const fromNum = parseInt(from)
+  const toNum = parseInt(to)
+
+  // HINT: fromとtoの大小が不正な場合は、従来通りunsupportedVersionとして報告する
+  if (fromNum >= toNum) {
+    return null
+  }
+
+  // 移行先が、インストールされているsmarthr-uiより新しい（smarthr-uiを更新する前に実行している）
+  if (toNum > NEWEST_TO_VERSION) {
+    return { messageId: 'notInstalledVersion', data: { to, installed: INSTALLED_MAJOR_VERSION } }
+  }
+
+  // 移行元が、移行ルールを持っている範囲より古い
+  if (fromNum < OLDEST_FROM_VERSION) {
+    return { messageId: 'removedVersion', data: { from, oldest: OLDEST_FROM_VERSION } }
+  }
+
+  return null
+}
+
+/**
  * バージョン間の移行パスを生成する
  *
- * @param {string} from - 移行元バージョン（例: "90"）
- * @param {string} to - 移行先バージョン（例: "91"）
+ * @param {string} from - 移行元バージョン（例: "100"）
+ * @param {string} to - 移行先バージョン（例: "101"）
  * @returns {{ path: string[], skipped: number[], conflict?: boolean, conflictData?: object } | null} 移行パス情報、または無効な場合はnull
  *
  * @example
- * getMigrationPath('90', '91')
- * // => { path: ['v90-v91'], skipped: [] }
+ * getMigrationPath('100', '101')
+ * // => { path: ['v100-v101'], skipped: [] }
  *
  * @example
- * getMigrationPath('90', '93')
- * // 92のモジュールがない場合
- * // => { path: ['v90-v91'], skipped: [92, 93] }
+ * getMigrationPath('100', '103')
+ * // 102のモジュールがない場合
+ * // => { path: ['v100-v101'], skipped: [102, 103] }
  *
  * @example
- * getMigrationPath('90', '92')
- * // v90-v91とv91-v92の組み合わせは衝突
- * // => { path: ['v90-v91', 'v91-v92'], skipped: [], conflict: true, conflictData: {...} }
+ * getMigrationPath('95', '97')
+ * // v95-v96とv96-v97の組み合わせは一気実行できない
+ * // => { path: ['v95-v96', 'v96-v97'], skipped: [], conflict: true, conflictData: {...} }
  */
 function getMigrationPath(from, to) {
   const fromNum = parseInt(from)
@@ -212,22 +252,6 @@ function getMigrationPath(from, to) {
   // 適用可能なステップが1つもない場合は、完全にサポート外
   if (path.length === 0) {
     return null
-  }
-
-  // コンポーネント名衝突の検出
-  // v90→v91とv91→v92の両方が含まれる場合、ActionDialogの名前が衝突する
-  // (v90のActionDialog→ControlledActionDialog、v90のRemoteTriggerActionDialog→ActionDialog)
-  if (path.includes('v90-v91') && path.includes('v91-v92')) {
-    return {
-      path,
-      skipped,
-      conflict: true,
-      conflictData: {
-        from,
-        to,
-        middle: '91',
-      },
-    }
   }
 
   // v96→v97は検出のみのルール（手動対応必須）のため、他のバージョンとの一気実行を禁止
@@ -266,7 +290,7 @@ function mergeCheckers(checkersList) {
         merged[selector] = checkers[selector]
       } else {
         // 既に存在するセレクターの場合、両方のハンドラーを順次実行するようラップ
-        // 例: v90→v91とv91→v92で同じImportDeclarationを処理する場合
+        // 例: v100→v101とv101→v102で同じJSXAttributeを処理する場合
         const existing = merged[selector]
         const additional = checkers[selector]
         merged[selector] = function (node) {
@@ -288,7 +312,7 @@ function mergeCheckers(checkersList) {
  *
  * @param {Object} checkers - チェッカーオブジェクト（この関数内で直接変更される）
  * @param {Object} context - ESLintのcontext
- * @param {number[]} skippedVersions - スキップされたバージョン番号の配列（例: [92, 93]）
+ * @param {number[]} skippedVersions - スキップされたバージョン番号の配列（例: [102, 103]）
  */
 function addSkippedVersionWarnings(checkers, context, skippedVersions) {
   const existingProgramHandler = checkers.Program
@@ -309,3 +333,6 @@ function addSkippedVersionWarnings(checkers, context, skippedVersions) {
     })
   }
 }
+
+module.exports.OLDEST_FROM_VERSION = OLDEST_FROM_VERSION
+module.exports.NEWEST_TO_VERSION = NEWEST_TO_VERSION
