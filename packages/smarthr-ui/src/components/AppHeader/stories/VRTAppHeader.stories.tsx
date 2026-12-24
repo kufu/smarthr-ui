@@ -1,5 +1,6 @@
 import { userEvent, within } from 'storybook/test'
 
+import { EnvironmentProvider } from '../../../hooks/client/useEnvironment'
 import { AppHeader } from '../AppHeader'
 
 import { args } from './args'
@@ -93,6 +94,14 @@ export const VRTNoNavigations: Story = {
   args: {
     navigations: undefined,
   },
+}
+
+export const VRTFixedMobile: Story = {
+  render: (props) => (
+    <EnvironmentProvider environment={{ mobile: true }}>
+      <AppHeader {...props} />
+    </EnvironmentProvider>
+  ),
 }
 
 export const VRTTenant: Story = {

@@ -23,7 +23,7 @@ import type { HeaderProps, InternalHeaderProps } from '../../types'
 
 const classNameGenerator = tv({
   slots: {
-    wrapper: 'max-[751px]:!shr-hidden',
+    wrapper: '',
     appsButton: [
       'shr-border-none shr-bg-transparent shr-px-0.25 shr-font-normal shr-text-white',
       'hover:shr-border-transparent hover:shr-bg-transparent',
@@ -31,10 +31,18 @@ const classNameGenerator = tv({
       'forced-colors:shr-border-shorthand',
     ],
   },
+  variants: {
+    responsive: {
+      true: {
+        wrapper: 'narrow:!shr-hidden',
+      },
+    },
+  },
 })
 
 export const DesktopHeader: FC<InternalHeaderProps> = ({
   enableNew,
+  responsive,
   className = '',
   appName,
   tenants,
@@ -59,10 +67,10 @@ export const DesktopHeader: FC<InternalHeaderProps> = ({
     const { wrapper, appsButton } = classNameGenerator()
 
     return {
-      wrapper: wrapper({ className }),
+      wrapper: wrapper({ responsive, className }),
       appsButton: appsButton(),
     }
-  }, [className])
+  }, [responsive, className])
 
   const { locale } = useIntl()
 
@@ -154,6 +162,7 @@ export const DesktopHeader: FC<InternalHeaderProps> = ({
           additionalContent={desktopNavigationAdditionalContent}
           releaseNote={releaseNote}
           enableNew={enableNew}
+          responsive={responsive}
         />
       )}
     </>
