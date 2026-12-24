@@ -188,7 +188,8 @@ module.exports = {
           message: ERROR_MESSAGE,
           fix(fixer) {
             // fix実行時のみsourceCodeと関連データを取得（速度最適化）
-            const sourceCode = context.getSourceCode()
+            // HINT: context.getSourceCode() はESLint v10で削除されたため、context.sourceCode を優先する
+            const sourceCode = context.sourceCode || context.getSourceCode()
             const responseMessageElement = node.parent
 
             // Heading要素の場合は、Heading全体の子要素を取得してResponseMessageを置き換え
