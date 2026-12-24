@@ -43,11 +43,14 @@ export {
   Dialog,
   FormDialog,
   MessageDialog,
-  ModelessDialog,
   RemoteDialogTrigger,
   StepFormDialog,
   StepFormDialogItem,
 } from './components/Dialog'
+/** @public */
+export { DraggableArea } from './components/DraggableArea'
+/** @public */
+export { ModelessDialog } from './components/DraggableArea'
 /** @public */
 export { Pagination } from './components/Pagination'
 /** @public */

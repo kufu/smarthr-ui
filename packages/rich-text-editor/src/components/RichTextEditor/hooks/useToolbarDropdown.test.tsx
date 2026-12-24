@@ -395,7 +395,7 @@ describe('useToolbarDropdown', () => {
 
   it('ツールバーの外側にあるスクロールコンテナのスクロールでは閉じない', async () => {
     // 段自体はスクロールせず、ツールバーの外側だけがスクロールコンテナという構成。
-    // Dialog の本文（DialogBody の Scroller）や ModelessDialog に置いた場合がこれに当たる。
+    // Dialog の本文（DialogBody の Scroller）や DraggableArea に置いた場合がこれに当たる。
     // 祖先を無制限に遡ると購読先が利用者側のツリー次第になり、デスクトップでも
     // ダイアログ本文のスクロールで閉じてしまう（入力欄を持つものは入力中の値まで失う）
     await openDropdown({ scrollableRow: false, scrollableOutside: true })

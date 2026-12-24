@@ -290,15 +290,15 @@ export const Dropdown: FC<Props> = ({ onOpen, onClose, children }) => {
         }
       }
 
-      const listenerOption = { passive: true }
+      const scrollOption = { capture: true, passive: true }
 
       document.body.addEventListener('click', handleClickBody, false)
-      window.addEventListener('scroll', functions.updateContentStyles, listenerOption)
-      window.addEventListener('resize', functions.updateContentStyles, listenerOption)
+      window.addEventListener('scroll', functions.updateContentStyles, scrollOption)
+      window.addEventListener('resize', functions.updateContentStyles, { passive: true })
 
       return () => {
         document.body.removeEventListener('click', handleClickBody, false)
-        window.removeEventListener('scroll', functions.updateContentStyles)
+        window.removeEventListener('scroll', functions.updateContentStyles, scrollOption)
         window.removeEventListener('resize', functions.updateContentStyles)
       }
     },
