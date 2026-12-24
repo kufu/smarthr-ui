@@ -20,6 +20,9 @@ const generateErrorText = (elementName) => `${elementName}をform要素で囲む
 ruleTester.run('a11y-form-control-in-form', rule, {
   valid: [
     { code: '<input />' },
+    // as, forwardedAsに値がない場合も、例外にならない
+    { code: '<form><div as><FormControl /></div></form>' },
+    { code: '<form><Stack forwardedAs><FormControl /></Stack></form>' },
     { code: '<Select />' },
     { code: '<form><FormControl /></form>' },
     { code: '<HogeFormGroup />' },
@@ -30,6 +33,7 @@ ruleTester.run('a11y-form-control-in-form', rule, {
   ],
   invalid: [
     { code: '<FormControl />', errors: [ { message: generateErrorText('FormControl') } ] },
+    { code: '<div as><FormControl /></div>', errors: [ { message: generateErrorText('FormControl') } ] },
     { code: '<HogeFormGroup><FormControl /></HogeFormGroup>', errors: [ { message: generateErrorText('FormControl') } ] },
     { code: '<fieldset />', errors: [ { message: generateErrorText('fieldset') } ] },
     { code: '<AnyFieldset />', errors: [ { message: generateErrorText('AnyFieldset') } ] },
