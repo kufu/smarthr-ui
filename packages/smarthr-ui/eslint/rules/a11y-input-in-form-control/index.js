@@ -51,8 +51,15 @@ module.exports = {
     const checkAdditionalMultiInputComponents = (name) => additionalMultiInputComponents && additionalMultiInputComponents.test(name)
 
     let formControls = []
-    let conditionalformControls = []
+    // HINT: FormControl系コンポーネントごとに、内包する入力要素が通過した条件式(三項演算子)の分岐を保持する
+    // 同じ条件式の異なる分岐にある入力要素同士は、同時に描画されないため複数の入力要素として扱わない
+    const conditionalBranchesInFormControls = new Map()
     let checkboxFormControls = []
+
+    // 2つの入力要素が、同じ条件式の異なる分岐(consequentとalternate)にあるかを判定する
+    // HINT: 独立した条件式({a ? <Input /> : null}{b ? <Input /> : null})や、同じ分岐内の入力要素は同時に描画されうる
+    const isExclusiveBranches = (branchesA, branchesB) =>
+      branchesA.some((a) => a.branch !== 'test' && branchesB.some((b) => b.branch !== 'test' && a.node === b.node && a.branch !== b.branch))
 
     return {
       JSXOpeningElement: (node) => {
@@ -109,6 +116,8 @@ module.exports = {
           const isCheckbox = !isRadio && (isPureInput && isTypeCheck || CHECKBOX_REGEX.test(nodeName))
 
           const wrapComponentName = isRadio ? 'Fieldset' : 'FormControl'
+          // HINT: searchで直前に処理したnode。条件式のどの分岐から辿ってきたかの判定に利用する
+          let child = node.parent
           const search = (n) => {
             switch (n.type) {
               case 'JSXElement': {
@@ -129,12 +138,14 @@ module.exports = {
                       }
                     }
 
-                    if (conditionalExpressions.length > 0) {
-                      conditionalHit = conditionalformControls.includes(n)
+                    // HINT: 既に検知済みの入力要素すべてと排他的な分岐にある場合のみ、複数の入力要素として扱わない
+                    const conditionalBranches = conditionalBranchesInFormControls.get(n)
 
-                      if (!conditionalHit) {
-                        conditionalformControls.push(n)
-                      }
+                    if (conditionalBranches) {
+                      conditionalHit = conditionalBranches.every((branches) => isExclusiveBranches(branches, conditionalExpressions))
+                      conditionalBranches.push(conditionalExpressions)
+                    } else {
+                      conditionalBranchesInFormControls.set(n, [conditionalExpressions])
                     }
 
                     const isMultiInput = isPreMultiple || hit || isInMap
@@ -217,7 +228,11 @@ module.exports = {
                 break
               }
               case 'ConditionalExpression': {
-                conditionalExpressions.push(n)
+                // HINT: 入力要素が条件式のどの部分(test, consequent, alternate)にあるかを保持する
+                conditionalExpressions.push({
+                  node: n,
+                  branch: n.consequent === child ? 'consequent' : n.alternate === child ? 'alternate' : 'test',
+                })
                 break
               }
               case 'VariableDeclarator': {
@@ -270,6 +285,8 @@ module.exports = {
 
                 break
             }
+
+            child = n
 
             return search(n.parent)
           }

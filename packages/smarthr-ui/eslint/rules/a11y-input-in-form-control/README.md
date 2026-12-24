@@ -71,6 +71,14 @@ fielset要素はmarkupとしては必須でinputを持つ必要性はないこ�
 ```
 
 ```jsx
+// 独立した条件式の入力要素は、同時に描画されうるためNG
+<FormControl title="any heading">
+  {a ? <Input /> : null}
+  {b ? <DatePicker /> : null}
+</FormControl>
+```
+
+```jsx
 // FormControlがネストしてしまっているのでNG
 <FormControl>
   <SubFormControl>
@@ -89,6 +97,13 @@ fielset要素はmarkupとしては必須でinputを持つ必要性はないこ�
 ```jsx
 <FormControl title="any heading">
   <Input />
+</FormControl>
+```
+
+```jsx
+// 同じ条件式（三項演算子）の異なる分岐にある入力要素は、同時に描画されないためOK
+<FormControl title="any heading">
+  {isDate ? <DatePicker /> : <Input />}
 </FormControl>
 ```
 

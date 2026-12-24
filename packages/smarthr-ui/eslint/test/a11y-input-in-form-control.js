@@ -130,6 +130,10 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: '<Fieldset><HogeRadioButtonPanels /></Fieldset>' },
     { code: '<Fieldset><HogeCheckBoxes /></Fieldset>' },
     { code: '<HogeFormControl>{ dateInput ? <DateInput /> : <Input /> }</HogeFormControl>'},
+    // 同じ条件式の排他的な分岐にある入力要素は、同時に描画されないため複数の入力要素として扱わない
+    { code: '<FormControl>{ a ? <Input /> : b ? <DateInput /> : <Textarea /> }</FormControl>'},
+    { code: '<FormControl>{ a ? <Input /> : null }</FormControl>'},
+    { code: '<FormControl>{ a ? <div><Input /></div> : <Stack>{ b ? <DateInput /> : <Textarea /> }</Stack> }</FormControl>'},
     { code: '<Input aria-label="hoge" />' },
     { code: '<Select aria-labelledby="hoge" />' },
   ],
@@ -167,6 +171,14 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: '<HogeFormControl><HogeRadioButtons /></HogeFormControl>', errors: [ { message: invalidRadioInFormControl('HogeRadioButtons') } ] },
     { code: '<HogeFormControl><HogeCheckBoxes /></HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() } ] },
     { code: "<HogeFormControl>{ dateInput ? <DateInput /> : <Input /> }<CheckBox /></HogeFormControl>", errors: [ { message: invalidMultiInputsInFormControl() } ]},
+    // 独立した条件式にある入力要素は、同時に描画されうるため複数の入力要素として扱う
+    { code: '<HogeFormControl>{ a ? <Input /> : <DateInput /> }{ b ? <Input /> : <DateInput /> }</HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() }, { message: invalidMultiInputsInFormControl() } ]},
+    { code: '<HogeFormControl>{ a ? <Input /> : null }{ b ? <DateInput /> : null }</HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() } ]},
+    { code: '<HogeFormControl>{ a ? <Input /> : null }<div>{ b ? null : <DateInput /> }</div></HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() } ]},
+    // 同じ条件式の同じ分岐にある入力要素は、同時に描画されるため複数の入力要素として扱う
+    { code: '<HogeFormControl>{ a ? <><Input /><DateInput /></> : null }</HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() } ]},
+    { code: '<HogeFormControl>{ a ? <Input /> : <><DateInput /><Textarea /></> }</HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() } ]},
+    { code: '<HogeFormControl>{ a ? <Input /> : <div>{ b ? <DateInput /> : null }<Textarea /></div> }</HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() } ]},
     { code: '<input title="any"/>', errors: [ { message: noLabeledInput('input') } ] },
     { code: '<select title="any"/>', errors: [ { message: noLabeledSelect('select') } ] },
     { code: '<HogeFormControl role="group"><HogeInput /><HogeSelect /></HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() } ] },
