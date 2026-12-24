@@ -18,6 +18,8 @@ const STATUS_ICON_MAP = {
 const HEADING_PATTERN = '((^h[1-6])|Heading)$'
 const HEADING_TAG_REGEX = /^h[1-6]$/
 const HEADING_COMPONENT_REGEX = /Heading$/
+// smarthr-uiをre-exportしているモジュール（例: @/components/parts/smarthr-ui）のパス
+const SMARTHR_UI_ALIAS_REGEX = /(^|\/)smarthr-ui$/
 
 // セレクタパターン
 const RESPONSE_MESSAGE = 'JSXOpeningElement[name.name=/ResponseMessage$/]'
@@ -200,10 +202,14 @@ function fixImports(fixer, sourceCode, responseMessageNode, names) {
     scope = scope.upper
   }
 
-  // HINT: smarthr-ui、もしくはResponseMessageをimportしているモジュール（smarthr-uiをre-exportしているモジュールなど）を、
+  // HINT: smarthr-ui、もしくはResponseMessageをimportしている、パスの末尾がsmarthr-uiのモジュール（smarthr-uiをre-exportしているモジュール）を、
   // smarthr-uiのコンポーネントのimport元として扱う
+  // ResponseMessageだけをexportしているモジュールなどにimportを追加すると、存在しないexportを参照してしまうため、パスで限定する
   const responseMessageDefinition = variables.get(responseMessageNode.name.name)?.defs[0]
-  const responseMessageImport = responseMessageDefinition?.type === 'ImportBinding' ? responseMessageDefinition.parent : null
+  const responseMessageImport =
+    responseMessageDefinition?.type === 'ImportBinding' && SMARTHR_UI_ALIAS_REGEX.test(responseMessageDefinition.parent.source.value)
+      ? responseMessageDefinition.parent
+      : null
   const sources = ['smarthr-ui', responseMessageImport?.source.value]
   const missingNames = []
 
@@ -227,7 +233,7 @@ function fixImports(fixer, sourceCode, responseMessageNode, names) {
     return []
   }
 
-  // smarthr-ui（無ければResponseMessageをimportしているモジュール）のimport文に追加する
+  // smarthr-ui（無ければResponseMessageをimportしている、smarthr-uiをre-exportしているモジュール）のimport文に追加する
   const imports = sourceCode.ast.body.filter(
     (n) => n.type === 'ImportDeclaration' && n.importKind !== 'type' && n.specifiers.some((specifier) => specifier.type === 'ImportSpecifier'),
   )

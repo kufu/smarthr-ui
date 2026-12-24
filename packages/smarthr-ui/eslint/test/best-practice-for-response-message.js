@@ -118,6 +118,11 @@ ruleTester.run('best-practice-for-response-message', rule, {
     },
     // smarthr-uiをimportしていない場合、ResponseMessageをimportしているモジュールのimportに追加する
     {
+      code: `import { ResponseMessage } from '../smarthr-ui'\nconst a = <h1><ResponseMessage>Account</ResponseMessage></h1>`,
+      output: `import { ResponseMessage, FaCircleInfoIcon, Text } from '../smarthr-ui'\nconst a = <h1><Text icon={{ prefix: <FaCircleInfoIcon /> }}>Account</Text></h1>`,
+      errors: [{ message: ERROR_MESSAGE }],
+    },
+    {
       code: `import { Heading, ResponseMessage } from '@/components/smarthr-ui'\nconst a = <Heading><ResponseMessage status="success">Xxxx</ResponseMessage></Heading>`,
       output: `import { Heading, ResponseMessage, FaCircleCheckIcon } from '@/components/smarthr-ui'\nconst a = <Heading icon={{ prefix: <FaCircleCheckIcon /> }}>Xxxx</Heading>`,
       errors: [{ message: ERROR_MESSAGE }],
@@ -154,6 +159,11 @@ ruleTester.run('best-practice-for-response-message', rule, {
     ...[
       // importが無い
       'const a = <Heading><ResponseMessage status="success">Xxxx</ResponseMessage></Heading>',
+      // ResponseMessageだけをexportしているモジュールからimportしている（追加するコンポーネントをexportしているとは限らない）
+      `import { ResponseMessage } from './ResponseMessage'\nconst a = <h1><ResponseMessage>Account</ResponseMessage></h1>`,
+      `import { Heading } from 'another-ui'\nimport { CustomResponseMessage } from '@/components/CustomResponseMessage'\nconst a = <Heading><CustomResponseMessage status="success">Xxxx</CustomResponseMessage></Heading>`,
+      // パスの末尾がsmarthr-uiではないモジュールからimportしたコンポーネントは流用しない
+      `import { ResponseMessage, Text, FaCircleInfoIcon } from './ResponseMessage'\nconst a = <h1><ResponseMessage>Account</ResponseMessage></h1>`,
       // 同名の別の束縛がある
       `import { Heading, ResponseMessage } from 'smarthr-ui'\nconst FaCircleCheckIcon = () => null\nconst a = <Heading><ResponseMessage status="success">Xxxx</ResponseMessage></Heading>`,
       `import { ResponseMessage } from 'smarthr-ui'\nimport { Text } from 'another-ui'\nconst a = <h1><ResponseMessage status="success">Xxxx</ResponseMessage></h1>`,

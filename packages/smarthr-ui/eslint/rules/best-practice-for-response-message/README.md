@@ -40,7 +40,7 @@ ResponseMessageには成功・エラー・警告などの意味が含まれて�
 - **FormControl/Fieldset**: `label`/`legend`属性をオブジェクト形式に変換し、`icon`プロパティを追加
 - **h1-h6/label/legend要素**: ResponseMessageを`<Text icon={...}>`に置き換え
 - **icon.gap**: 未指定（Textコンポーネントのデフォルト値0.25が使用されます）
-- **import**: 自動修正後のコードが利用するアイコン（`FaCircleInfoIcon` など）と `Text` がimportされていない場合、smarthr-ui（無ければResponseMessageをimportしているモジュール）のimport文に追加
+- **import**: 自動修正後のコードが利用するアイコン（`FaCircleInfoIcon` など）と `Text` がimportされていない場合、smarthr-uiのimport文に追加。smarthr-uiのimport文が無い場合は、ResponseMessageをimportしているモジュールのパスの末尾が `smarthr-ui`（例: `@/components/parts/smarthr-ui`）であれば、そのimport文に追加
 
 ### 自動修正されないケース
 
@@ -52,7 +52,7 @@ ResponseMessageには成功・エラー・警告などの意味が含まれて�
 - ResponseMessageの`status`属性が静的に決まらない（`status={kind}` など）
 - ResponseMessageに`status`以外の属性が指定されている
 - ResponseMessageに子要素がない
-- 利用するコンポーネントをimportできない（smarthr-uiやResponseMessageのimport文が無い、同じ名前の別の変数が存在する）
+- 利用するコンポーネントをimportできない（smarthr-uiのimport文が無く、ResponseMessageのimport元もパスの末尾が `smarthr-ui` のモジュールではない、同じ名前の別の変数が存在する）
 
 ## rules
 
