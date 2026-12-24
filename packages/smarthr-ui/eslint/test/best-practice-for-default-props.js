@@ -551,7 +551,7 @@ ruleTester.run('best-practice-for-default-props', rule, {
     {
       code: '<Scroller {...rest} as="div">content</Scroller>',
       output: null,
-      errors: [{ message: /prop "as" はデフォルト値と同じです[\s\S]*{\.\.\.rest} が "as" を含まない場合は省略できます/ }],
+      errors: [{ message: /prop "as" はデフォルト値と同じです[\s\S]*これより前にあるスプレッド属性のいずれも "as" を含まない場合は省略できます/ }],
     },
     {
       code: '<Button {...props} type="button">ボタン</Button>',
@@ -565,6 +565,43 @@ ruleTester.run('best-practice-for-default-props', rule, {
         { message: /prop "size" はデフォルト値と同じため不要です/ },
         { message: /prop "type" はデフォルト値と同じです/ },
       ],
+    },
+    // スプレッドが複数ある場合、いずれのスプレッドの値も上書きしている可能性があるため、自動修正しない
+    {
+      code: '<Button {...baseProps} {...extraProps} type="button">ボタン</Button>',
+      output: null,
+      errors: [{ message: /prop "type" はデフォルト値と同じです[\s\S]*これより前にあるスプレッド属性のいずれも "type" を含まない場合は省略できます/ }],
+    },
+    // スプレッドに挟まれている場合も、前にあるスプレッドの値を上書きしている可能性があるため、自動修正しない
+    {
+      code: '<Button {...a} size="M" {...b}>ボタン</Button>',
+      output: null,
+      errors: [{ message: /prop "size" はデフォルト値と同じです/ }],
+    },
+    // スプレッドより後ろに複数ある場合、すべて自動修正しない
+    {
+      code: '<Button {...props} size="M" type="button">ボタン</Button>',
+      output: null,
+      errors: [{ message: /prop "size" はデフォルト値と同じです/ }, { message: /prop "type" はデフォルト値と同じです/ }],
+    },
+    // 値を省略した真偽値の属性
+    {
+      code: '<Table {...props} reel>content</Table>',
+      output: null,
+      errors: [{ message: /prop "reel" はデフォルト値と同じです/ }],
+    },
+    // optionsで追加したデフォルト値
+    {
+      code: '<Foo {...props} bar="x" />',
+      output: null,
+      options: [{ defaultProps: { Foo: { bar: 'x' } } }],
+      errors: [{ message: /prop "bar" はデフォルト値と同じです/ }],
+    },
+    // 入れ子の要素のスプレッドは、外側の要素の属性に影響しない
+    {
+      code: '<Stack as="div"><Button {...props} type="button">ボタン</Button></Stack>',
+      output: '<Stack><Button {...props} type="button">ボタン</Button></Stack>',
+      errors: [{ message: /prop "as" はデフォルト値と同じため不要です/ }, { message: /prop "type" はデフォルト値と同じです/ }],
     },
     // スプレッドより前にある場合は、削除しても結果が変わらないため、自動修正する
     {

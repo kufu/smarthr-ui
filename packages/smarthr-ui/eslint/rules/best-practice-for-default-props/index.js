@@ -243,15 +243,15 @@ module.exports = {
           return
         }
 
-        // HINT: スプレッドより後ろにある属性は、スプレッドの値を上書きしている可能性がある
+        // HINT: スプレッドより後ろにある属性は、それより前にあるすべてのスプレッドの値を上書きしている可能性がある
         // （例: <Button {...props} type="button" /> は、props.type が "submit" でも "button" になる）
         // 削除すると挙動が変わりうるため、報告だけ行い、自動修正はしない
-        let precedingSpread = null
+        let hasPrecedingSpread = false
 
         // 各attributeをチェック
         for (const attribute of node.attributes) {
           if (attribute.type === 'JSXSpreadAttribute') {
-            precedingSpread = attribute
+            hasPrecedingSpread = true
             continue
           }
 
@@ -274,18 +274,15 @@ module.exports = {
           if (actualValue !== undefined && isEqual(actualValue, defaultValue)) {
             const formattedDefaultValue = JSON.stringify(defaultValue)
 
-            if (precedingSpread) {
-              const sourceCode = context.sourceCode || context.getSourceCode()
-              const spreadText = sourceCode.getText(precedingSpread)
-
+            if (hasPrecedingSpread) {
               context.report({
                 node: attribute,
                 message: `prop "${propName}" はデフォルト値と同じです
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-default-props
  - デフォルト値: ${formattedDefaultValue}
  - コンポーネント: ${componentName}
- - ${spreadText} が "${propName}" を含まない場合は省略できます（デフォルト値が自動的に適用されます）
- - ${spreadText} の値を上書きしている可能性があるため、自動修正は行いません`,
+ - これより前にあるスプレッド属性のいずれも "${propName}" を含まない場合は省略できます（デフォルト値が自動的に適用されます）
+ - スプレッド属性の値を上書きしている可能性があるため、自動修正は行いません。意図して上書きしている場合は、eslint-disable-next-line で理由を明示してください`,
               })
               continue
             }
