@@ -21,6 +21,9 @@ ruleTester.run('a11y-help-link-with-support-href', rule, {
     { code: `<HelpLink href={path.support.hoge} />` },
     { code: `<HelpLink href={supportURL} />` },
     { code: `<HelpLink href={supportHref} />` },
+    // hrefに値がない場合も、例外にならない
+    { code: `<a href>any</a>` },
+    { code: `<HogeLink href />` },
   ],
   invalid: [
     { code: `<Anchor href="//support.hoge">any</Anchor>`, errors: [{ message: errorText }] },
