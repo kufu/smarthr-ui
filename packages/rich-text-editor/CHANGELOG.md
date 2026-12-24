@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.3](https://github.com/kufu/smarthr-ui/compare/rich-text-editor-v0.2.2...rich-text-editor-v0.2.3) (2026-12-24)
+
+
+### Features
+
+* **DraggableArea:** ModelessDialogをDraggableAreaとしてDialog外に独立させる ([#7713](https://github.com/kufu/smarthr-ui/issues/7713)) ([11ddf48](https://github.com/kufu/smarthr-ui/commit/11ddf48a4fa31383ba7537061068911f07697e79))
+
+
+### Bug Fixes
+
+* **RichTextViewer:** Enter だけで作った空行が表示されない不具合を修正する ([#7758](https://github.com/kufu/smarthr-ui/issues/7758)) ([9a6ba1a](https://github.com/kufu/smarthr-ui/commit/9a6ba1a8a793f5c61f11cad1b56124904000a147))
+
 ## [0.2.2](https://github.com/kufu/smarthr-ui/compare/rich-text-editor-v0.2.1...rich-text-editor-v0.2.2) (2026-12-18)
 
 
