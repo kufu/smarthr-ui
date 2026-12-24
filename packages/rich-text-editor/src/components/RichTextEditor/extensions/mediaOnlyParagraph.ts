@@ -61,6 +61,12 @@ const isFirstInListItem = (paragraph: Element) => {
   return listItem !== null && !hasBefore(listItem, paragraph, hasText)
 }
 
+// ProseMirror は skip した要素のスタイルを読まないため、段落を読み飛ばすと中の文字の書式が消える
+const hasTextFormat = ({ style }: HTMLElement) =>
+  /^(bold(er)?|[5-9]\d{2,})$/.test(style.fontWeight) ||
+  style.fontStyle === 'italic' ||
+  /underline|line-through/.test(style.getPropertyValue('text-decoration'))
+
 // 画像や動画はブロックとして段落の外へ出るため、前に中身が無いと段落が空のまま残る
 const startsWithMedia = (paragraph: Element) => {
   const media = paragraph.querySelector('img, iframe, video')
@@ -110,7 +116,8 @@ export const MEDIA_PARAGRAPH_PARSE_RULES: TagParseRule[] = [
     priority: 60,
     skip: true,
     getAttrs: (element) =>
-      (containsOnlyMedia(element) || startsWithMedia(element)) && !isFirstInListItem(element)
+      (containsOnlyMedia(element) || (startsWithMedia(element) && !hasTextFormat(element))) &&
+      !isFirstInListItem(element)
         ? null
         : false,
   },
