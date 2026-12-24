@@ -46,6 +46,8 @@
 
 ## 実績
 
+以下は過去の移行ルールでの対応例です（該当の移行ルールは、保持する範囲から外れたため削除済みです）。
+
 ### v92-to-v93: DropZone
 - decorators.selectButtonLabel → selectButtonLabel 属性へ移行
 - 空のdecoratorsは削除
