@@ -143,12 +143,18 @@ describe('画像か動画で始まり、文字が続く段落の読み込み', (
     ['font-style: italic', 'italic'],
     ['text-decoration: underline', 'underline'],
     ['text-decoration: line-through', 'strike'],
-  ])('段落に付いた文字の書式（%s）は、画像の前に空の段落が残っても、後ろの文字に残す', (style, mark) => {
-    const { content } = generateJSON(`<p style="${style};">${IMG}後</p>`, createSchemaExtensions())
+  ])(
+    '段落に付いた文字の書式（%s）は、画像の前に空の段落が残っても、後ろの文字に残す',
+    (style, mark) => {
+      const { content } = generateJSON(
+        `<p style="${style};">${IMG}後</p>`,
+        createSchemaExtensions(),
+      )
 
-    expect(content.map(toOutline)).toEqual([['paragraph'], ['image'], ['paragraph', '後']])
-    expect(content.at(-1).content[0].marks).toMatchObject([{ type: mark }])
-  })
+      expect(content.map(toOutline)).toEqual([['paragraph'], ['image'], ['paragraph', '後']])
+      expect(content.at(-1).content[0].marks).toMatchObject([{ type: mark }])
+    },
+  )
 
   it.each(['font-weight: 400', 'font-style: normal', 'text-decoration: none'])(
     '文字の書式にならないスタイル（%s）の段落は、画像の前に空の段落を作らない',
