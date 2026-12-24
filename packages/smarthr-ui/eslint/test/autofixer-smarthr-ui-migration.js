@@ -16,9 +16,8 @@ const v102ToV103Tests = require('../rules/autofixer-smarthr-ui-migration/version
 const v103ToV104Tests = require('../rules/autofixer-smarthr-ui-migration/versions/v103-to-v104/test')
 const v104ToV105Tests = require('../rules/autofixer-smarthr-ui-migration/versions/v104-to-v105/test')
 
+const { OLDEST_FROM_VERSION, NEWEST_TO_VERSION } = rule
 const INSTALLED_MAJOR_VERSION = parseInt(require('../../package.json').version)
-// HINT: 移行ルールを持っているもっとも古い移行元のバージョン（versions/以下のもっとも古いディレクトリ）
-const OLDEST_FROM_VERSION = 90
 
 const ruleTester = new RuleTester({
   languageOptions: {
@@ -66,11 +65,11 @@ ruleTester.run('autofixer-smarthr-ui-migration', rule, {
     // 移行先が、インストールされているsmarthr-uiより新しい（smarthr-uiを更新する前に実行している）
     {
       code: `import { ActionDialog } from 'smarthr-ui'`,
-      options: [{ from: String(INSTALLED_MAJOR_VERSION), to: String(INSTALLED_MAJOR_VERSION + 1) }],
+      options: [{ from: String(NEWEST_TO_VERSION), to: String(NEWEST_TO_VERSION + 1) }],
       errors: [
         {
           messageId: 'notInstalledVersion',
-          data: { to: String(INSTALLED_MAJOR_VERSION + 1), installed: INSTALLED_MAJOR_VERSION },
+          data: { to: String(NEWEST_TO_VERSION + 1), installed: INSTALLED_MAJOR_VERSION },
         },
       ],
     },
