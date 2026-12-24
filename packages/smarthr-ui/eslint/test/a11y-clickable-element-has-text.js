@@ -128,6 +128,29 @@ ruleTester.run('a11y-clickable-element-has-text', rule, {
     { code: `<audio src={url}><source src={src} /></audio>` },
     { code: `<address><Any /></address>` },
     { code: `<abbr title={title}><Any /></abbr>` },
+    // 改行・空白を含んでいても、テキストがあれば問題ない
+    { code: `<button onClick={save}>
+  保存
+</button>` },
+    { code: `<button>
+  <Icon />
+  保存
+</button>` },
+    { code: `<button>
+  <Icon alt="保存" />
+</button>` },
+    { code: `<button>
+  <span>
+    {label}
+  </span>
+</button>` },
+    { code: `<button>
+  {/* comment */}
+  {label}
+</button>` },
+    { code: `<a>
+  <AnyComponent />
+</a>`, options: [{ componentsWithText: ['AnyComponent'] }] },
     // 子要素として描画される式は、テキストがあるものとして扱う
     { code: `<button onClick={save}>{label}</button>` },
     { code: `<button onClick={save}><>{label}</></button>` },
@@ -141,6 +164,25 @@ ruleTester.run('a11y-clickable-element-has-text', rule, {
   invalid: [
     // a要素は対象
     { code: `<a className={className}><Any /></a>`, errors: [{ message: defaultErrorMessage }] },
+    // 改行・空白のみのテキストは、テキストがあるものとして扱わない
+    { code: `<button>
+  <Icon />
+</button>`, errors: [{ message: defaultErrorMessage }] },
+    { code: `<button onClick={save}>
+  <span>
+    <Icon />
+  </span>
+</button>`, errors: [{ message: defaultErrorMessage }] },
+    { code: `<a href="/"> <Icon /> </a>`, errors: [{ message: defaultErrorMessage }] },
+    { code: `<Button>
+
+</Button>`, errors: [{ message: defaultErrorMessage }] },
+    // コメントのみの式は、テキストがあるものとして扱わない
+    { code: `<button>{/* comment */}<Icon /></button>`, errors: [{ message: defaultErrorMessage }] },
+    { code: `<button>
+  {/* comment */}
+  <Icon />
+</button>`, errors: [{ message: defaultErrorMessage }] },
     // 属性の式は描画されないため、テキストがあるものとして扱わない
     { code: `<button onClick={save}><svg aria-hidden="true" /></button>`, errors: [{ message: defaultErrorMessage }] },
     { code: `<Button onClick={() => save()} disabled={isDisabled}><Icon /></Button>`, errors: [{ message: defaultErrorMessage }] },

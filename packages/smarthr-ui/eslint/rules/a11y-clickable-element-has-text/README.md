@@ -28,6 +28,15 @@ ButtonやAnchor,Link コンポーネントなどクリック可能（クリッ�
 <button onClick={save}><svg aria-hidden="true" /></button>
 ```
 
+改行・空白のみのテキストや、コメントのみの式（`{/* comment */}`）は、テキストを設定したものとして扱いません。
+
+```jsx
+// テキストが設定されていないためエラー
+<button onClick={save}>
+  <Icon />
+</button>
+```
+
 ### 画像、もしくはそれに類する要素の場合
 
 画像要素の場合は `alt` 等、代替テキストを設定してください。
