@@ -232,7 +232,10 @@ module.exports = {
               fixes.push(fixer.removeRange([tokenBefore.range[1], asAttrNode.range[1]]))
             }
             fixes.push(fixer.replaceText(node.name, tagName))
-            fixes.push(fixer.replaceText(jsxElement.closingElement.name, tagName))
+            // HINT: 自己終了タグ（<Text />）には閉じタグが存在しない
+            if (jsxElement.closingElement) {
+              fixes.push(fixer.replaceText(jsxElement.closingElement.name, tagName))
+            }
             return fixes
           },
         })
@@ -269,7 +272,10 @@ module.exports = {
               fixes.push(fixer.removeRange([tokenBefore.range[1], asAttrNode.range[1]]))
             }
             fixes.push(fixer.replaceText(node.name, tagName))
-            fixes.push(fixer.replaceText(jsxElement.closingElement.name, tagName))
+            // HINT: 自己終了タグ（<Text />）には閉じタグが存在しない
+            if (jsxElement.closingElement) {
+              fixes.push(fixer.replaceText(jsxElement.closingElement.name, tagName))
+            }
             return fixes
           },
         })
