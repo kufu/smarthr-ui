@@ -121,6 +121,13 @@ ruleTester.run('a11y-clickable-element-has-text', rule, {
     {
       code: `<a><img src="hoge.jpg" alt={\`\${label}\`} /></a>`,
     },
+    // aから始まるクリッカブルではない要素は対象外
+    { code: `<article><Any /></article>` },
+    { code: `<article className={className}><Any /></article>` },
+    { code: `<aside style={style}><Any /></aside>` },
+    { code: `<audio src={url}><source src={src} /></audio>` },
+    { code: `<address><Any /></address>` },
+    { code: `<abbr title={title}><Any /></abbr>` },
     // 子要素として描画される式は、テキストがあるものとして扱う
     { code: `<button onClick={save}>{label}</button>` },
     { code: `<button onClick={save}><>{label}</></button>` },
@@ -132,6 +139,8 @@ ruleTester.run('a11y-clickable-element-has-text', rule, {
     { code: `<a href={url} aria-labelledby={id}><Icon /></a>` },
   ],
   invalid: [
+    // a要素は対象
+    { code: `<a className={className}><Any /></a>`, errors: [{ message: defaultErrorMessage }] },
     // 属性の式は描画されないため、テキストがあるものとして扱わない
     { code: `<button onClick={save}><svg aria-hidden="true" /></button>`, errors: [{ message: defaultErrorMessage }] },
     { code: `<Button onClick={() => save()} disabled={isDisabled}><Icon /></Button>`, errors: [{ message: defaultErrorMessage }] },

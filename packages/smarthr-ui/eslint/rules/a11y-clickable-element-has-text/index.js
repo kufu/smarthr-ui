@@ -26,8 +26,9 @@ module.exports = {
     // 属性の式(onClick={save} など)は描画されないため、JSXExpressionContainerの親が要素・フラグメントの場合に限定する
     const childExpression = 'JSXExpressionContainer[parent.type=/^JSX(Element|Fragment)$/]'
 
+    // HINT: a要素は完全一致で判定する。前方一致(^a)にすると、article, aside, audioなどのクリッカブルではない要素も対象になってしまう
     return {
-      [`JSXElement[openingElement.name.name=/((^b|B)utton|Anchor|Link|^a)/]:has(JSXClosingElement):not(:has(:matches(JSXAttribute[name.name=/^(text|alt|aria-label(ledby)?)$/]:not(:matches([value=null],[value.value=""])),JSXText,${childExpression},JSXOpeningElement[name.name=/(SmartHRLogo|Text|Message${customComponents})$/])))`]: (node) => {
+      [`JSXElement[openingElement.name.name=/((^b|B)utton|Anchor|Link|^a$)/]:has(JSXClosingElement):not(:has(:matches(JSXAttribute[name.name=/^(text|alt|aria-label(ledby)?)$/]:not(:matches([value=null],[value.value=""])),JSXText,${childExpression},JSXOpeningElement[name.name=/(SmartHRLogo|Text|Message${customComponents})$/])))`]: (node) => {
         context.report({
           node,
           message: `a, buttonなどのクリッカブルな要素内にはテキストを設定してください
