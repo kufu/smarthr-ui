@@ -38,6 +38,10 @@ const notHaveHeadingLayoutMessage = (elementName, attrName, tagName) => `<${elem
 ruleTester.run('a11y-heading-in-sectioning-content', rule, {
   valid: [
     { code: '<PageHeading>hoge</PageHeading>' },
+    // 値のない属性や想定外の構文でも、例外にならない
+    { code: "const StyledDiv = styled['div']``" },
+    { code: 'const StyledAny = styled[tagName]``' },
+    { code: '<Section><Heading>hoge</Heading>{() => { return }}</Section>' },
     { code: '<DraggableArea header={<Heading>hoge</Heading>}>abc</DraggableArea>' },
     { code: '<ModelessDialog header={<Heading>hoge</Heading>}>abc</ModelessDialog>' },
     { code: '<Section><Heading>hoge</Heading></Section>' },
@@ -86,6 +90,11 @@ ruleTester.run('a11y-heading-in-sectioning-content', rule, {
     { code: '<Section><Heading>hoge</Heading><Heading>fuga</Heading></Section>', errors: [ { message: lowerMessage } ] },
     { code: '<Section><PageHeading>hoge</PageHeading></Section>', errors: [ { message: pageInSectionMessage } ] },
     { code: '<Section><Heading tag="h2">hoge</Heading></Section>', errors: [ { message: noTagAttrMessage } ] },
+    // 値のない属性や想定外の構文でも、例外にならない
+    { code: '<Section><Heading tag>hoge</Heading></Section>', errors: [ { message: noTagAttrMessage } ] },
+    { code: '<Stack as><Heading>hoge</Heading></Stack>', errors: [ { message } ] },
+    { code: "const StyledSection = styled['section']``", errors: [ { message: `"section"を利用せず、smarthr-ui/Sectionを拡張してください。Headingのレベルが自動計算されるようになります。(例: "styled.section" -> "styled(Section)")` } ] },
+    { code: '<Section>{() => { return }}</Section>', errors: [ { message: notHaveHeadingMessage('Section') } ] },
     { code: '<Section><Heading unrecommendedTag="h2">hoge</Heading></Section>', errors: [ { message: noTagAttrMessage } ] },
     { code: '<Section></Section>', errors: [ { message: notHaveHeadingMessage('Section') } ] },
     { code: '<Aside><HogeSection></HogeSection></Aside>', errors: [ { message: notHaveHeadingMessage('Aside') }, { message: notHaveHeadingMessage('HogeSection') } ] },
