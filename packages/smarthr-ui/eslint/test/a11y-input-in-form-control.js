@@ -172,7 +172,11 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: '<HogeFormControl><HogeCheckBoxes /></HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() } ] },
     { code: "<HogeFormControl>{ dateInput ? <DateInput /> : <Input /> }<CheckBox /></HogeFormControl>", errors: [ { message: invalidMultiInputsInFormControl() } ]},
     // 独立した条件式にある入力要素は、同時に描画されうるため複数の入力要素として扱う
-    { code: '<HogeFormControl>{ a ? <Input /> : <DateInput /> }{ b ? <Input /> : <DateInput /> }</HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() }, { message: invalidMultiInputsInFormControl() } ]},
+    { code: '<HogeFormControl>{ a ? <Input /> : <DateInput /> }{ b ? <Input /> : <DateInput /> }</HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() } ]},
+    // 複数の入力要素を含んでいるエラーは、入力要素の数に関わらずFormControlごとに1回だけ報告する
+    { code: '<HogeFormControl><Input /><DateInput /><Textarea /></HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() } ]},
+    { code: '<HogeFormControl>{ a ? <Input /> : <DateInput /> }{ b ? <Input /> : <DateInput /> }{ c ? <Input /> : <DateInput /> }</HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() } ]},
+    { code: '<Stack><HogeFormControl><Input /><DateInput /><Textarea /></HogeFormControl><HogeFormControl><Input /><DateInput /></HogeFormControl></Stack>', errors: [ { message: invalidMultiInputsInFormControl() }, { message: invalidMultiInputsInFormControl() } ]},
     { code: '<HogeFormControl>{ a ? <Input /> : null }{ b ? <DateInput /> : null }</HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() } ]},
     { code: '<HogeFormControl>{ a ? <Input /> : null }<div>{ b ? null : <DateInput /> }</div></HogeFormControl>', errors: [ { message: invalidMultiInputsInFormControl() } ]},
     // 同じ条件式の同じ分岐にある入力要素は、同時に描画されるため複数の入力要素として扱う

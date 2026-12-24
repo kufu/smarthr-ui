@@ -55,6 +55,8 @@ module.exports = {
     // 同じ条件式の異なる分岐にある入力要素同士は、同時に描画されないため複数の入力要素として扱わない
     const conditionalBranchesInFormControls = new Map()
     let checkboxFormControls = []
+    // HINT: 複数の入力要素を含んでいるエラーは、入力要素の数に関わらずFormControl系コンポーネントごとに1回だけ報告する
+    const reportedMultiInputFormControls = new Set()
 
     // 2つの入力要素が、同じ条件式の異なる分岐(consequentとalternate)にあるかを判定する
     // HINT: 独立した条件式({a ? <Input /> : null}{b ? <Input /> : null})や、同じ分岐内の入力要素は同時に描画されうる
@@ -162,7 +164,8 @@ module.exports = {
  - Fieldsetで同じname属性のラジオボタン全てを囲むことで正しくグループ化され、適切なタイトル・説明を追加出来ます` : ''}${isPureInput ? `
  - 可能なら${nodeName}は${convertComp}への変更を検討してください。難しい場合は ${nodeName} と結びつくlabel要素が必ず存在するよう、マークアップする必要があることに注意してください。` : ''}`,
                         });
-                      } else if (isMultiInput && !conditionalHit) {
+                      } else if (isMultiInput && !conditionalHit && !reportedMultiInputFormControls.has(n)) {
+                        reportedMultiInputFormControls.add(n)
                         context.report({
                           node: n,
                           message: `${name} が複数の入力要素を含んでいます。ラベルと入力要素の紐づけが正しく行われない可能性があるため、以下の方法のいずれかで修正してください。
