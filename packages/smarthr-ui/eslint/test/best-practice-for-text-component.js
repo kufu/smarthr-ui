@@ -43,6 +43,12 @@ const errorConvertibleShrWithSpread = (convertible) => `classNameで指定され
  - spread attributes ({...props}) があるため自動修正できません。手動で修正してください
  - shr-プレフィックスのクラスをTextの属性に置き換えることで、型安全性が向上し、意図がより明確になります`
 
+const errorConvertibleShrDuplicated = (convertible, props) => `classNameで指定されたshr-プレフィックスのクラスは、Textコンポーネントの属性に置き換えてください。
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
+ - 変換可能なクラス: ${convertible}
+ - 同じ属性（${props}）に置き換えられるクラスが複数あるため自動修正できません。適用したいクラスだけを残して、手動で修正してください
+ - shr-プレフィックスのクラスをTextの属性に置き換えることで、型安全性が向上し、意図がより明確になります`
+
 const errorConflictingProps = (convertible) => `Textコンポーネントの属性とclassNameで矛盾する指定があります。
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - 変換可能なクラス: ${convertible}
@@ -141,5 +147,43 @@ ruleTester.run('best-practice-for-text-component', rule, {
     // spread attributes + 変換可能なclassName（fixなし、警告のみ）
     { code: `<Text {...props} className="shr-text-sm">text</Text>`, errors: [{ message: errorConvertibleShrWithSpread('shr-text-sm') }] },
     { code: `<Text {...props} className="shr-text-sm shr-font-bold">text</Text>`, errors: [{ message: errorConvertibleShrWithSpread('shr-text-sm, shr-font-bold') }] },
+    // 同じ属性に置き換えられるクラスが複数ある場合は、属性が重複するため自動修正しない
+    {
+      code: `<Text className="shr-text-sm shr-text-lg">content</Text>`,
+      output: null,
+      errors: [{ message: errorConvertibleShrDuplicated('shr-text-sm, shr-text-lg', 'size') }],
+    },
+    {
+      code: `<Text className="shr-text-sm shr-font-bold custom shr-text-sm shr-font-normal">content</Text>`,
+      output: null,
+      errors: [{ message: errorConvertibleShrDuplicated('shr-text-sm, shr-font-bold, shr-text-sm, shr-font-normal', 'size, weight') }],
+    },
+    // 置き換える属性が異なる場合は自動修正する（shr-text-lgはsize、shr-text-blackはcolor）
+    {
+      code: `<Text className="shr-text-lg shr-text-black">content</Text>`,
+      output: `<Text size="L" color="TEXT_BLACK">content</Text>`,
+      errors: [{ message: errorConvertibleShr('size="L" color="TEXT_BLACK"', 'shr-text-lg, shr-text-black') }],
+    },
+    // 残すクラスは、元の記述（引用符・文字参照）のまま出力する
+    {
+      code: `<Text className='shr-text-lg before:content-["x"]'>content</Text>`,
+      output: `<Text size="L" className='before:content-["x"]'>content</Text>`,
+      errors: [{ message: /classNameで指定されたshr-プレフィックスのクラスは/ }],
+    },
+    {
+      code: `<Text className="shr-text-lg custom&quot;x">content</Text>`,
+      output: `<Text size="L" className="custom&quot;x">content</Text>`,
+      errors: [{ message: /classNameで指定されたshr-プレフィックスのクラスは/ }],
+    },
+    {
+      code: `<Text className="shr-text-lg [&amp;>li]:shr-ml-1 [&>p]:shr-mt-1">content</Text>`,
+      output: `<Text size="L" className="[&amp;>li]:shr-ml-1 [&>p]:shr-mt-1">content</Text>`,
+      errors: [{ message: /classNameで指定されたshr-プレフィックスのクラスは/ }],
+    },
+    {
+      code: `<Text className='custom shr-font-bold'>content</Text>`,
+      output: `<Text weight="bold" className='custom'>content</Text>`,
+      errors: [{ message: errorConvertibleShr('weight="bold" className="custom"', 'shr-font-bold') }],
+    },
   ]
 })
