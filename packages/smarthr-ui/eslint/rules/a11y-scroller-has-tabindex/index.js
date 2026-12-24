@@ -8,14 +8,19 @@ const REGEX_SPACES = /\s+/
 
 const TABINDEX = 'JSXAttribute[name.name="tabIndex"]'
 const CLASS_NAME = 'JSXAttribute[name.name="className"]'
-const ROLE_APPLICATION_ATTRIBUTE = 'JSXAttribute[name.name="role"][value.value="application"]'
+// HINT: 以下のroleを持つ要素は、インタラクティブな要素として意図的にtabIndexを設定しているものとして扱う
+// - application: キーボード操作を独自に実装する領域
+// - option, tab, menuitem など: 複合ウィジェット(listbox, tablist, menu, tree, grid)の項目
+//   - 選択中の項目のみtabIndex={0}、それ以外をtabIndex={-1}にする実装(roving tabindex)が必要になる
+const FOCUSABLE_ROLES = ['application', 'option', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'treeitem', 'gridcell', 'row', 'columnheader', 'rowheader']
+const FOCUSABLE_ROLE_ATTRIBUTE = `JSXAttribute[name.name="role"][value.value=/^(${FOCUSABLE_ROLES.join('|')})$/]`
 const OVERFLOW_CLASSNAME_LITERAL = `${CLASS_NAME}[value.value=${REGEX_OVERFLOW_CLASSNAME}]`
 const OVERFLOW_CLASSNAME_EXPRESSION = `${CLASS_NAME}[value.type="JSXExpressionContainer"]`
 
 const INTERACTIVE_COMPONENT_PATTERN = `/(${INTERACTIVE_COMPONENT_NAMES})/`
 // HINT: 属性値にネストした別要素の属性を拾わないよう、:has内は直下の属性(>)のみを対象にする
 // tabIndex属性の値が0になりうるかは、セレクタでは判定できないためhandler内で判定する(canBeTabStop)
-const NON_INTERACTIVE_ELEMENT = `JSXOpeningElement:not([name.name=${INTERACTIVE_COMPONENT_PATTERN}]):not(:has(> ${AS_FORM_PART_ATTRIBUTE})):not(:has(> ${ROLE_APPLICATION_ATTRIBUTE}))`
+const NON_INTERACTIVE_ELEMENT = `JSXOpeningElement:not([name.name=${INTERACTIVE_COMPONENT_PATTERN}]):not(:has(> ${AS_FORM_PART_ATTRIBUTE})):not(:has(> ${FOCUSABLE_ROLE_ATTRIBUTE}))`
 
 const SELECTOR_OVERFLOW_CLASS_LITERAL = `JSXOpeningElement:has(> ${OVERFLOW_CLASSNAME_LITERAL})`
 const SELECTOR_OVERFLOW_CLASS_EXPRESSION = `JSXOpeningElement > ${OVERFLOW_CLASSNAME_EXPRESSION}`
@@ -153,10 +158,11 @@ module.exports = {
  - 推奨: smarthr-ui/Scrollerコンポーネントを利用すると、tabIndexが自動的に設定されます`,
       })
 
+    // HINT: <Foo.Bar> などの形式の場合、node.name.nameでは要素名を取得できないため、ソースコードから取得する
     const reportTabIndexError = (node) =>
       context.report({
         node,
-        message: `${node.name.name}にtabIndex属性は設定しないでください
+        message: `${(context.sourceCode || context.getSourceCode()).getText(node.name)}にtabIndex属性は設定しないでください
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-scroller-has-tabindex
  - tabIndex属性はインタラクティブな要素、もしくはscroll可能な要素にのみ設定してください
  - 対応方法1: 対象の要素がインタラクティブなコンポーネントの場合、名称を調整してください

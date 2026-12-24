@@ -118,6 +118,22 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     { code: `<div role="application" tabIndex={0} />` },
     { code: `<div role="application" tabIndex={-1} />` },
     { code: `<Any role="application" tabIndex={0} />` },
+    // 複合ウィジェットの項目を表すroleを持つ要素のtabIndex（選択中の項目のみtabIndex={0}にする実装が必要なため許可）
+    { code: `<li role="option" tabIndex={isActive ? 0 : -1} />` },
+    { code: `<li role="option" tabIndex={-1} />` },
+    { code: `<div role="tab" tabIndex={tabIndex} />` },
+    { code: `<li role="menuitem" tabIndex={isActive ? 0 : -1} />` },
+    { code: `<li role="menuitemcheckbox" tabIndex={0} />` },
+    { code: `<li role="menuitemradio" tabIndex={0} />` },
+    { code: `<li role="treeitem" tabIndex={isActive ? 0 : -1} />` },
+    { code: `<td role="gridcell" tabIndex={isActive ? 0 : -1} />` },
+    { code: `<tr role="row" tabIndex={tabIndex} />` },
+    { code: `<th role="columnheader" tabIndex={tabIndex} />` },
+    { code: `<th role="rowheader" tabIndex={tabIndex} />` },
+    { code: `<ListItem role="option" tabIndex={props.tabIndex} />` },
+    { code: `<li role="option" className={className} tabIndex={isActive ? 0 : -1} />` },
+    // スプレッド属性のみの場合は、tabIndexが設定されているかを判定できないためチェックしない
+    { code: `<div {...props} />` },
     // 条件式でoverflowクラスを指定 + tabIndex={0}
     { code: `<Any className={isLoaded ? 'overflow-y-auto' : 'foo'} tabIndex={0} />` },
     { code: `<Any className={isLoaded ? 'foo' : 'shr-overflow-auto'} tabIndex={0} />` },
@@ -216,8 +232,23 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     { code: `<div tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
     { code: `<Stack tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('Stack') }] },
     { code: `<span tabIndex={-1} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('span') }] },
-    // role="application"以外のroleを持つ要素は引き続きエラー
+    // 許可していないroleを持つ要素は引き続きエラー
     { code: `<div role="button" tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    { code: `<div role="tabpanel" tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    { code: `<ul role="listbox" tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('ul') }] },
+    { code: `<div role="options" tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    // 入れ子になった要素のroleは、外側の要素の判定に使わない
+    { code: `<div tabIndex={0} icon={<span role="option" />} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    // roleの値が静的に決まらない場合はエラー
+    { code: `<li role={role} tabIndex={isActive ? 0 : -1} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('li') }] },
+    // <Foo.Bar> などの形式の要素名
+    { code: `<Foo.Bar tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('Foo.Bar') }] },
+    { code: `<Foo.Bar tabIndex={tabIndex} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('Foo.Bar') }] },
+    { code: `<Foo.Bar.Baz className={className} tabIndex={tabIndex} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('Foo.Bar.Baz') }] },
+    { code: `<ui:div tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('ui:div') }] },
+    // スプレッド属性と併用している場合
+    { code: `<div tabIndex={tabIndex} {...props} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    { code: `<div {...props} tabIndex={isActive ? 0 : -1} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
     // インタラクティブでない要素: 条件式・tabIndexという名前の変数でtabIndexが設定されうる場合もエラー
     { code: `<div tabIndex={isActive ? 0 : -1} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
     { code: `<div tabIndex={isActive ? 0 : undefined} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },

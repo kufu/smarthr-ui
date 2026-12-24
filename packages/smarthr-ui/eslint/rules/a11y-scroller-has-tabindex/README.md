@@ -41,6 +41,9 @@ tabindex属性は本来、インタラクティブな要素（ボタン、入力
 
 - overflow系のclassName（overflow-auto、overflow-scrollなど）を持つ要素（scroll可能な要素として許可）
 - `role="application"` を持つ要素（キーボード操作可能にする意図的なtabIndexとして許可）
+- 複合ウィジェットの項目を表すroleを持つ要素（選択中の項目のみ `tabIndex={0}`、それ以外を `tabIndex={-1}` にする実装が必要なため許可）
+  - `option`、`tab`、`menuitem`、`menuitemcheckbox`、`menuitemradio`、`treeitem`、`gridcell`、`row`、`columnheader`、`rowheader`
+  - roleは文字列で直接指定している場合のみ判定します（`role={role}` のような指定は判定できません）
 
 ### tv内でscroll可能にするクラスを指定することの問題について
 
@@ -225,6 +228,13 @@ const Component = (props) => <button tabIndex={props.tabIndex} />
 <div role="application" tabIndex={0}>
   <CustomWidget />
 </div>
+```
+
+```jsx
+// 複合ウィジェットの項目を表すroleを持つ要素は、選択中の項目のみtabIndex={0}にする実装が必要なため許可される
+<ul role="listbox">
+  <li role="option" tabIndex={isSelected ? 0 : -1}>項目</li>
+</ul>
 ```
 
 ```jsx
