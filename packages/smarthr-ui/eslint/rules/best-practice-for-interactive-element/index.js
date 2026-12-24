@@ -87,7 +87,8 @@ module.exports = {
         });
       },
       [`JSXOpeningElement:not(${targetNameProp}):not(:has(${AS_FORM_PART_ATTRIBUTE})) > JSXAttribute[name.name=${INTERACTIVE_ON_REGEX}]:not([value.expression.name=${DELEGATE_REGEX}])`]: (node) => {
-        switch (node.value.expression.type) {
+        // HINT: 値のない属性（<Stack onClick />）は value が null、文字列（onClick="handler"）は expression を持たない
+        switch (node.value?.expression?.type) {
           case 'MemberExpression':
             if (DELEGATE_REGEX.test(context.sourceCode.getText(node.expression))) {
               return
