@@ -5,7 +5,7 @@ const ERROR_MESSAGE = `ResponseMessageは見出しやラベルでは使用でき
  - ResponseMessageはAPIの実行結果を表示する目的のコンポーネントです
  - 見出しやラベルにアイコンを表示したい場合は、Headingのicon属性、FormControlのlabel.icon属性、Fieldsetのlegend.icon属性、またはsmarthr-ui/Textを使用してください`
 
-// status/type値とアイコンのマッピング（smarthr-uiの仕様に基づく）
+// status値とアイコンのマッピング（smarthr-uiの仕様に基づく）
 const STATUS_ICON_MAP = {
   info: 'FaCircleInfoIcon',
   success: 'FaCircleCheckIcon',
@@ -132,16 +132,13 @@ function findParentComponent(current) {
 /**
  * ResponseMessageを適切な形式に修正
  */
-function fixResponseMessage(fixer, parent, responseMessageElement, children, iconName, iconGap) {
+function fixResponseMessage(fixer, parent, responseMessageElement, children, iconName) {
   // 既にicon属性がある場合は自動修正しない（早期リターン）
   if (parent.iconAttr) {
     return null
   }
 
-  // iconGapが0.25（デフォルト値）の場合は省略
-  const iconTemplate = iconGap === 0.25
-    ? `{ prefix: <${iconName} /> }`
-    : `{ prefix: <${iconName} />, gap: ${iconGap} }`
+  const iconTemplate = `{ prefix: <${iconName} /> }`
 
   if (parent.attr) {
     // FormControl/Fieldset の場合
@@ -200,31 +197,18 @@ module.exports = {
               ? getHeadingChildrenWithResponseMessageReplaced(parent.element, responseMessageElement, sourceCode)
               : getJSXElementChildren(responseMessageElement, sourceCode)
 
-            // status/type属性とiconGap属性を取得（速度最適化）
-            let statusAttr = null
-            let iconGapAttr = null
-            for (const attr of node.attributes) {
-              if (attr.type !== 'JSXAttribute') continue
-              if (attr.name.name === 'status' || attr.name.name === 'type') {
-                statusAttr = attr
-              }
-              if (attr.name.name === 'iconGap') {
-                iconGapAttr = attr
-              }
-            }
+            // status属性を取得
+            const statusAttr = node.attributes.find((attr) => attr.type === 'JSXAttribute' && attr.name.name === 'status')
 
             const statusValue = statusAttr ? getAttributeValue(statusAttr, sourceCode) || 'info' : 'info'
             const iconName = STATUS_ICON_MAP[statusValue] || 'FaCircleInfoIcon'
-            // ResponseMessageのiconGapのデフォルト値は0.25
-            const iconGapValue = iconGapAttr ? getAttributeValue(iconGapAttr, sourceCode) : 0.25
 
             return fixResponseMessage(
               fixer,
               parent,
               responseMessageElement,
               children,
-              iconName,
-              iconGapValue
+              iconName
             )
           },
         })
