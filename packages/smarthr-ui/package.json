@@ -75,6 +75,7 @@
     "eslint/libs",
     "eslint/rules",
     "!eslint/rules/**/test.js",
+    "!eslint/rules/**/*.md",
     "esm",
     "lib",
     "smarthr-ui.css",
