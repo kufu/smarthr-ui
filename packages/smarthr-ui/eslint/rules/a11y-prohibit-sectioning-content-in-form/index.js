@@ -1,4 +1,4 @@
-const { rootPath } = require('../../libs/common')
+const { getRootPath } = require('../../libs/common')
 
 const asRegex = /^(as|forwardedAs)$/
 const asFormRegex = /^(form|fieldset)$/
@@ -16,8 +16,6 @@ const wrapperRegex = new RegExp(`(${formControlRegexStr}|(F|^f)orm(Dialog)?)$`)
 const extRegex = /\.[a-z0-9]+?$/
 const ignoreNavRegex = /(Side|Index)Nav$/
 const formPartCheckParentTypeRegex = /^(Program|ExportNamedDeclaration)$/
-
-const rootPathSlashed = `${rootPath}/`
 
 const searchBubbleUpForSectioningContent = (node) => {
   switch (node.type) {
@@ -110,7 +108,7 @@ module.exports = {
     schema: [],
   },
   create(context) {
-    const filenames = context.filename.replace(rootPathSlashed, '').replace(extRegex, '').split('/')
+    const filenames = context.filename.replace(`${getRootPath()}/`, '').replace(extRegex, '').split('/')
     const isInnerForm = filenames.some(includeWrapper)
     const notified = []
 

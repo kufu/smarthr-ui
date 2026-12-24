@@ -73,7 +73,7 @@ autofixer-smarthr-ui-migrationルールに新しいバージョン（v[XX]→v[Y
 - rules/autofixer-smarthr-ui-migration/versions/v102-to-v103/README.md（ユーザー向け移行ガイド）
 - rules/autofixer-smarthr-ui-migration/versions/v102-to-v103/test.js（テストケース）
 - test/autofixer-smarthr-ui-migration.js（メインテスト）
-- libs/common.js（rootPathの取得、tsconfig.jsonのpaths設定読み込み）
+- libs/common.js（getRootPathによるroot dirの取得、tsconfig.jsonのpaths設定読み込み）
 
 ## 対応する変更
 
@@ -126,7 +126,7 @@ smarthr-ui v[YY]のリリースノート: [GitHubリリースページのURL]
 
    **smarthrUiAliasオプションを利用する場合:**
    ```javascript
-   const { rootPath } = require('../../../../libs/common')
+   const { getRootPath } = require('../../../../libs/common')
 
    createCheckers(context, sourceCode, options = {}) {
      const customSmarthrUiAlias = options.smarthrUiAlias
@@ -435,7 +435,7 @@ createCheckers(context, sourceCode, options = {}) {
   - [ ] messages定義が含まれている
   - [ ] createCheckers関数が実装されている（`createCheckers(context, sourceCode, options = {})`）
   - [ ] smarthrUiAliasオプションに対応している場合：
-    - [ ] `const { rootPath } = require('../../../../libs/common')` をimport
+    - [ ] `const { getRootPath } = require('../../../../libs/common')` をimportし、`createCheckers` の中で呼び出す（ファイルの読み込み時には呼び出さない）
     - [ ] `validSources`に`customSmarthrUiAlias`を追加
     - [ ] `isAliasFile`でファイル判定を実装
   - [ ] ヘルパー関数にJSDocコメントがある
