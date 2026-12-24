@@ -55,6 +55,9 @@ ruleTester.run('best-practice-for-text-component', rule, {
     { code: `<p>content</p>` },
     { code: `<span>text</span>` },
     // Textのスタイリング属性がある場合は許容
+    { code: `<Text emphasis>content</Text>` },
+    { code: `<Text emphasis children={label} />` },
+    { code: `<Text emphasis className="custom">content</Text>` },
     { code: `<Text weight="bold">content</Text>` },
     { code: `<Text size="M">text</Text>` },
     { code: `<Text color="TEXT_GREY">text</Text>` },
@@ -95,6 +98,13 @@ ruleTester.run('best-practice-for-text-component', rule, {
 
     // パターン1-4: className + as（変換不可能なクラスのみ）
     { code: `<Text as="p" className="custom">content</Text>`, output: `<p className="custom">content</p>`, errors: [{ message: errorUnnecessaryAsClassName('p') }] },
+
+    // 自己終了タグ（閉じタグが無い場合も変換できる）
+    { code: `<Text />`, errors: [{ message: ERROR_NO_ATTRS }] },
+    { code: `<Text key="item-1" />`, output: `<span key="item-1" />`, errors: [{ message: errorUnnecessaryClassName('') }] },
+    { code: `<Text as="p" />`, output: `<p />`, errors: [{ message: errorAsOnly('p') }] },
+    { code: `<Text className="custom" />`, output: `<span className="custom" />`, errors: [{ message: errorUnnecessaryClassName('custom') }] },
+    { code: `<Text as="p" className="custom" />`, output: `<p className="custom" />`, errors: [{ message: errorUnnecessaryAsClassName('p') }] },
 
     // パターン2-1: classNameのみ（すべて変換可能）
     { code: `<Text className="shr-text-sm">text</Text>`, output: `<Text size="S">text</Text>`, errors: [{ message: errorConvertibleShr('size="S"', 'shr-text-sm') }] },

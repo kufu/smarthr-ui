@@ -45,7 +45,7 @@ const LITERAL_TYPE = '[value.type="Literal"]'
 
 const TEXT_OPENING = 'JSXOpeningElement[name.name="Text"]'
 const HAS_ANY_ATTR = ':has(JSXAttribute)'
-const HAS_TEXT_PROPS = ':has(JSXAttribute[name.name=/^(size|weight|color|leading|italic|whiteSpace|maxLines|styleType|icon)$/])'
+const HAS_TEXT_PROPS = ':has(JSXAttribute[name.name=/^(emphasis|size|weight|color|leading|italic|whiteSpace|maxLines|styleType|icon)$/])'
 const CHILD_CLASSNAME_LITERAL = `> ${ATTR_CLASSNAME}${LITERAL_TYPE}`
 const HAS_CONVERTIBLE_SHR_CLASS = `[value.value=/${CONVERTIBLE_SHR_PATTERN}/]`
 const HAS_SPREAD = ':has(JSXSpreadAttribute)'
@@ -232,7 +232,10 @@ module.exports = {
               fixes.push(fixer.removeRange([tokenBefore.range[1], asAttrNode.range[1]]))
             }
             fixes.push(fixer.replaceText(node.name, tagName))
-            fixes.push(fixer.replaceText(jsxElement.closingElement.name, tagName))
+            // HINT: 自己終了タグ（<Text />）には閉じタグが存在しない
+            if (jsxElement.closingElement) {
+              fixes.push(fixer.replaceText(jsxElement.closingElement.name, tagName))
+            }
             return fixes
           },
         })
@@ -269,7 +272,10 @@ module.exports = {
               fixes.push(fixer.removeRange([tokenBefore.range[1], asAttrNode.range[1]]))
             }
             fixes.push(fixer.replaceText(node.name, tagName))
-            fixes.push(fixer.replaceText(jsxElement.closingElement.name, tagName))
+            // HINT: 自己終了タグ（<Text />）には閉じタグが存在しない
+            if (jsxElement.closingElement) {
+              fixes.push(fixer.replaceText(jsxElement.closingElement.name, tagName))
+            }
             return fixes
           },
         })
