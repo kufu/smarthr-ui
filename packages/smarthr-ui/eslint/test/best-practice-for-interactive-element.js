@@ -79,6 +79,9 @@ ruleTester.run('best-practice-for-interactive-element', rule, {
   invalid: [
     { code: `<ActionDialog role="alertdialog" />`, errors: [ { message: interactiveError('ActionDialog') } ] },
     { code: `<Dialog onClick={onClick} />`, errors: [ { message: uninteractiveError('Dialog') } ] },
+    // イベント属性に値がない、もしくは文字列の場合も、例外にならない
+    { code: `<Stack onClick />`, errors: [ { message: uninteractiveError('Stack') } ] },
+    { code: `<Stack onClick="handler" />`, errors: [ { message: uninteractiveError('Stack') } ] },
     { code: `<button role="presentation">...</button>`, errors: [{ message: interactiveError('button') }] },
     { code: `<Hoge as="form" role="menu" />`, errors: [{ message: `<Hoge as="form">にrole属性は指定しないでください。
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-interactive-element` }] },
