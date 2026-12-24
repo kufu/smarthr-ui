@@ -7,11 +7,13 @@ scroll可能な要素にtabindex属性を設定することを推奨し、イン
 このルールは以下の4つのチェックを行います：
 
 1. scroll可能な要素（overflow-auto、overflow-scrollなどのクラスを持つ要素）にtabIndex={0}が設定されているか
+   - 条件式や `tabIndex` という名前の変数などで、tabindexが0になりうる場合（`tabIndex={isScrollable ? 0 : undefined}`、`tabIndex={tabIndex}`）は、設定されているものとして扱います
 2. tabindex属性に0, -1以外の値（1以上の値や、変数などの0, -1になることが確定していない値）が設定されていないか
    - `tabIndex` という名前の変数・プロパティは設定できます。代わりに、`tabIndex` という名前の変数に設定する値をチェックします
    - 関数の引数（`items.map((item, tabIndex) => ...)`）、オブジェクトのプロパティ（`{ tabIndex: 5 }`）、分割代入（`const { tabIndex } = props`）などで設定される値はチェックしません
    - `tabIndex` という名前は、tabindex属性に指定する値にのみ利用してください。タブの並び順などのtabindex属性と関係のない値には、`tabOrder` などの別の名前を利用してください
 3. インタラクティブでない要素に不要なtabindex属性が設定されていないか
+   - tabindex属性が設定されていること自体をエラーにします。値がリテラル以外の場合（`tabIndex={isActive ? 0 : -1}`、`tabIndex={tabIndex}`）もエラーになります
 4. tailwind-variantsの`tv`内でscroll可能にするクラス（overflow-auto、overflow-scrollなど）が指定されていないか
 
 ## なぜscroll可能な要素にtabindex属性を設定するべきなのか
@@ -39,6 +41,9 @@ tabindex属性は本来、インタラクティブな要素（ボタン、入力
 
 - overflow系のclassName（overflow-auto、overflow-scrollなど）を持つ要素（scroll可能な要素として許可）
 - `role="application"` を持つ要素（キーボード操作可能にする意図的なtabIndexとして許可）
+- 複合ウィジェットの項目を表すroleを持つ要素（選択中の項目のみ `tabIndex={0}`、それ以外を `tabIndex={-1}` にする実装が必要なため許可）
+  - `option`、`tab`、`menuitem`、`menuitemcheckbox`、`menuitemradio`、`treeitem`、`gridcell`、`row`、`columnheader`、`rowheader`
+  - roleは文字列で直接指定している場合のみ判定します（`role={role}` のような指定は判定できません）
 
 ### tv内でscroll可能にするクラスを指定することの問題について
 
@@ -138,6 +143,17 @@ const tabIndex = tabs.indexOf(current)
 ```
 
 ```jsx
+// インタラクティブでない要素にtabindex属性が設定されている場合、値に関わらずエラー
+<div tabIndex={isActive ? 0 : -1} />
+<div tabIndex={tabIndex} />
+```
+
+```jsx
+// scroll可能な要素のtabindexが0になりえない場合はエラー
+<div className="overflow-auto" tabIndex={isActive ? -1 : undefined} />
+```
+
+```jsx
 // インタラクティブでない要素に不要なtabindex属性が設定されている
 <div tabIndex={0}>
   <p>テキスト</p>
@@ -173,6 +189,12 @@ const Component = (props) => <button tabIndex={props.tabIndex} />
 ```
 
 ```jsx
+// scroll可能な要素のtabindexが0になりうる
+<div className="overflow-auto" tabIndex={isScrollable ? 0 : undefined} />
+<div className="overflow-auto" tabIndex={tabIndex} />
+```
+
+```jsx
 // scroll可能な要素にtabIndex={0}が設定されている
 <Any className="overflow-y-auto" tabIndex={0}>
   <Table />
@@ -181,7 +203,7 @@ const Component = (props) => <button tabIndex={props.tabIndex} />
 
 ```jsx
 // 有効な値（-1）が設定されている
-<Any tabIndex={-1} />
+<button tabIndex={-1}>クリック</button>
 ```
 
 ```jsx
@@ -206,6 +228,13 @@ const Component = (props) => <button tabIndex={props.tabIndex} />
 <div role="application" tabIndex={0}>
   <CustomWidget />
 </div>
+```
+
+```jsx
+// 複合ウィジェットの項目を表すroleを持つ要素は、選択中の項目のみtabIndex={0}にする実装が必要なため許可される
+<ul role="listbox">
+  <li role="option" tabIndex={isSelected ? 0 : -1}>項目</li>
+</ul>
 ```
 
 ```jsx

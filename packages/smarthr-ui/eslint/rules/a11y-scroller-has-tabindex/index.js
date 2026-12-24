@@ -8,19 +8,24 @@ const REGEX_SPACES = /\s+/
 
 const TABINDEX = 'JSXAttribute[name.name="tabIndex"]'
 const CLASS_NAME = 'JSXAttribute[name.name="className"]'
-const ROLE_APPLICATION_ATTRIBUTE = 'JSXAttribute[name.name="role"][value.value="application"]'
-// HINT: 属性値にネストした別要素の属性を拾わないよう、:has内は直下の属性(>)のみを対象にする
-const NOT_TABSTOP = `JSXOpeningElement:not(:has(> ${TABINDEX}:matches([value.value="0"],[value.expression.value=0])))`
+// HINT: 以下のroleを持つ要素は、インタラクティブな要素として意図的にtabIndexを設定しているものとして扱う
+// - application: キーボード操作を独自に実装する領域
+// - option, tab, menuitem など: 複合ウィジェット(listbox, tablist, menu, tree, grid)の項目
+//   - 選択中の項目のみtabIndex={0}、それ以外をtabIndex={-1}にする実装(roving tabindex)が必要になる
+const FOCUSABLE_ROLES = ['application', 'option', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'treeitem', 'gridcell', 'row', 'columnheader', 'rowheader']
+const FOCUSABLE_ROLE_ATTRIBUTE = `JSXAttribute[name.name="role"][value.value=/^(${FOCUSABLE_ROLES.join('|')})$/]`
 const OVERFLOW_CLASSNAME_LITERAL = `${CLASS_NAME}[value.value=${REGEX_OVERFLOW_CLASSNAME}]`
 const OVERFLOW_CLASSNAME_EXPRESSION = `${CLASS_NAME}[value.type="JSXExpressionContainer"]`
 
 const INTERACTIVE_COMPONENT_PATTERN = `/(${INTERACTIVE_COMPONENT_NAMES})/`
-const TABINDEX_ELEMENT = `JSXOpeningElement:not([name.name=${INTERACTIVE_COMPONENT_PATTERN}]):not(:has(> ${AS_FORM_PART_ATTRIBUTE})):not(:has(> ${ROLE_APPLICATION_ATTRIBUTE})):has(> ${TABINDEX}:matches([value.value=/^(0|-1)$/],[value.expression.value=0],[value.expression.operator="-"][value.expression.argument.value=1]))`
+// HINT: 属性値にネストした別要素の属性を拾わないよう、:has内は直下の属性(>)のみを対象にする
+// tabIndex属性の値が0になりうるかは、セレクタでは判定できないためhandler内で判定する(canBeTabStop)
+const NON_INTERACTIVE_ELEMENT = `JSXOpeningElement:not([name.name=${INTERACTIVE_COMPONENT_PATTERN}]):not(:has(> ${AS_FORM_PART_ATTRIBUTE})):not(:has(> ${FOCUSABLE_ROLE_ATTRIBUTE}))`
 
-const SELECTOR_OVERFLOW_CLASS_LITERAL = `${NOT_TABSTOP}:has(> ${OVERFLOW_CLASSNAME_LITERAL})`
-const SELECTOR_OVERFLOW_CLASS_EXPRESSION = `${NOT_TABSTOP} > ${OVERFLOW_CLASSNAME_EXPRESSION}`
-const SELECTOR_TABINDEX_ERROR = `${TABINDEX_ELEMENT}:not(:has(> ${OVERFLOW_CLASSNAME_LITERAL})):not(:has(> ${OVERFLOW_CLASSNAME_EXPRESSION}))`
-const SELECTOR_TABINDEX_EXPRESSION = `${TABINDEX_ELEMENT} > ${OVERFLOW_CLASSNAME_EXPRESSION}`
+const SELECTOR_OVERFLOW_CLASS_LITERAL = `JSXOpeningElement:has(> ${OVERFLOW_CLASSNAME_LITERAL})`
+const SELECTOR_OVERFLOW_CLASS_EXPRESSION = `JSXOpeningElement > ${OVERFLOW_CLASSNAME_EXPRESSION}`
+const SELECTOR_TABINDEX_ERROR = `${NON_INTERACTIVE_ELEMENT}:not(:has(> ${OVERFLOW_CLASSNAME_LITERAL})):not(:has(> ${OVERFLOW_CLASSNAME_EXPRESSION})):has(> ${TABINDEX})`
+const SELECTOR_TABINDEX_EXPRESSION = `${NON_INTERACTIVE_ELEMENT}:has(> ${TABINDEX}) > ${OVERFLOW_CLASSNAME_EXPRESSION}`
 
 const TV_CALL = 'CallExpression[callee.name="tv"]'
 const SELECTOR_TV_OVERFLOW_CLASS = `${TV_CALL} :matches(Literal, TemplateElement)`
@@ -80,6 +85,43 @@ const findInvalidTabIndexValue = (node) => {
   return node
 }
 
+// tabIndex属性に指定された式が、0になりうる(tabキーでfocusできる状態になりうる)かを判定する
+// HINT: 判定の基準はfindInvalidTabIndexValueと揃える
+// - tabIndexという名前の変数・プロパティは値を特定できないため、0になりうるものとして扱う
+// - 0, -1になることが確定していない式(findInvalidTabIndexValueがエラーにする式)は、0にならないものとして扱う
+const canBeTabStopExpression = (node) => {
+  switch (node.type) {
+    case 'Literal':
+      return REGEX_VALID_TABINDEX.test(node.value) && Number(node.value) === 0
+    case 'Identifier':
+      return node.name === TABINDEX_VARIABLE_NAME
+    case 'MemberExpression':
+      return !findInvalidTabIndexValue(node)
+    case 'ChainExpression':
+    case 'TSAsExpression':
+    case 'TSSatisfiesExpression':
+    case 'TSNonNullExpression':
+      return canBeTabStopExpression(node.expression)
+    case 'ConditionalExpression':
+      return canBeTabStopExpression(node.consequent) || canBeTabStopExpression(node.alternate)
+    case 'LogicalExpression':
+      return canBeTabStopExpression(node.left) || canBeTabStopExpression(node.right)
+  }
+
+  return false
+}
+// 要素(JSXOpeningElement)のtabIndex属性が、0になりうるかを判定する
+const canBeTabStop = (openingElement) => {
+  const attribute = openingElement.attributes.find((attr) => attr.type === 'JSXAttribute' && attr.name.name === 'tabIndex')
+
+  // HINT: 値のない属性（<div tabIndex />）は、0にならないものとして扱う
+  if (!attribute?.value) {
+    return false
+  }
+
+  return canBeTabStopExpression(attribute.value.type === 'JSXExpressionContainer' ? attribute.value.expression : attribute.value)
+}
+
 const findScrollerClass = (className) => REGEX_OVERFLOW_CLASSNAME.test(className)
 const hasScrollerClassInQuasi = (quasi) => REGEX_OVERFLOW_CLASSNAME.test(quasi.value.cooked)
 // classNameに指定された式の中に、scroll可能にするclassを含む文字列が存在するかを判定する
@@ -116,10 +158,11 @@ module.exports = {
  - 推奨: smarthr-ui/Scrollerコンポーネントを利用すると、tabIndexが自動的に設定されます`,
       })
 
+    // HINT: <Foo.Bar> などの形式の場合、node.name.nameでは要素名を取得できないため、ソースコードから取得する
     const reportTabIndexError = (node) =>
       context.report({
         node,
-        message: `${node.name.name}にtabIndex属性は設定しないでください
+        message: `${(context.sourceCode || context.getSourceCode()).getText(node.name)}にtabIndex属性は設定しないでください
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-scroller-has-tabindex
  - tabIndex属性はインタラクティブな要素、もしくはscroll可能な要素にのみ設定してください
  - 対応方法1: 対象の要素がインタラクティブなコンポーネントの場合、名称を調整してください
@@ -170,14 +213,19 @@ module.exports = {
         }
       },
       // overflowクラス（文字列リテラル）+ tabIndex={0}なし
-      [SELECTOR_OVERFLOW_CLASS_LITERAL]: reportScrollerError,
+      [SELECTOR_OVERFLOW_CLASS_LITERAL]: (node) => {
+        if (!canBeTabStop(node)) {
+          reportScrollerError(node)
+        }
+      },
       // overflowクラス（TemplateLiteral、条件式など）+ tabIndex={0}なし
       [SELECTOR_OVERFLOW_CLASS_EXPRESSION]: (node) => {
-        if (hasScrollerClass(node.value.expression)) {
+        if (hasScrollerClass(node.value.expression) && !canBeTabStop(node.parent)) {
           reportScrollerError(node.parent)
         }
       },
       // tabIndex on non-interactive elements (Literal)
+      // HINT: インタラクティブでない要素にtabIndex属性が設定されていること自体が問題のため、値に関わらずエラーにする
       [SELECTOR_TABINDEX_ERROR]: reportTabIndexError,
       // tabIndex on non-interactive elements (TemplateLiteral、条件式など)
       [SELECTOR_TABINDEX_EXPRESSION]: (node) => {
