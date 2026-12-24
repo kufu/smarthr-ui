@@ -60,7 +60,23 @@ smarthr-uiが持っている移行の定義は、**直近10メジャーバージ
 
 ### smarthr-ui の alias を使用している場合
 
-プロジェクトで smarthr-ui を独自のパスから re-export している場合（例: `@/components/parts/smarthr-ui`）、`smarthrUiAlias` オプションを指定することで、alias ファイル内のコンポーネント定義も自動修正の対象になります。
+プロジェクトで smarthr-ui を独自のパスから re-export している場合（例: `@/components/parts/smarthr-ui`）、`smarthrUiAlias` オプションを指定すると、一部の移行ルールで alias パスからの import を検出できます。
+
+現在、このオプションで動作が変わるのは **v98→v99** の移行ルールだけです。alias パスから `useIntl` を import しているファイルが、移行の対象として検出されるようになります。
+
+```typescript
+// smarthrUiAlias を指定しなくても検出される
+import { useIntl } from 'smarthr-ui'
+
+// smarthrUiAlias: '@/components/parts/smarthr-ui' を指定すると検出される
+import { useIntl } from '@/components/parts/smarthr-ui'
+```
+
+それ以外の移行ルールは、このオプションを指定しても動作が変わりません。
+
+- コンポーネントの属性などを対象にする移行ルールは、JSXのコンポーネント名で判定するため、import元に関わらず検出されます
+- v97→v98 の `useDevice`・`useDecorator` は、`smarthr-ui` から直接importしている場合だけ検出されます（alias パスからの import は検出されません）
+- alias ファイル内のコード（re-exportしているコンポーネントの定義など）を書き換える移行ルールはありません
 
 #### 前提条件
 
@@ -84,49 +100,13 @@ smarthr-uiが持っている移行の定義は、**直近10メジャーバージ
     "smarthr/autofixer-smarthr-ui-migration": [
       "error",
       {
-        "from": "97",
-        "to": "98",
+        "from": "98",
+        "to": "99",
         "smarthrUiAlias": "@/components/parts/smarthr-ui"
       }
     ]
   }
 }
-```
-
-#### 動作
-
-このオプションを指定すると、以下が検出の対象になります。
-
-1. **`smarthr-ui` からの直接 import**（`smarthrUiAlias` 指定に関わらず常に対象）
-   ```typescript
-   import { useDevice } from 'smarthr-ui'
-   ```
-
-2. **alias パスからの import**（`smarthr-ui` からの import と同じように扱われます）
-   ```typescript
-   import { useDevice } from '@/components/parts/smarthr-ui'
-   ```
-
-3. **alias ファイル内のコード**（`smarthrUiAlias` で指定されたパス配下のファイル）
-
-具体的に何が検出・自動修正されるかは、バージョンごとの移行ガイドを参照してください。
-
-#### alias ファイルとして扱われる範囲
-
-`smarthrUiAlias` で指定されたパス配下のすべてのファイルが対象になります。
-
-**ディレクトリ形式:**
-```
-@/components/parts/smarthr-ui/
-├── index.tsx               # ✅ 対象
-├── ActionDialog.tsx        # ✅ 対象
-└── dialogs/
-    └── MessageDialog.tsx   # ✅ 対象（サブディレクトリも含む）
-```
-
-**単一ファイル形式:**
-```
-@/components/parts/smarthr-ui.tsx   # ✅ 対象
 ```
 
 ## サポートされているバージョン
@@ -213,7 +193,7 @@ module.exports = {
 
 このルールは `import { Component } from 'smarthr-ui'` のように**直接smarthr-uiからインポートしているコード**を主な対象としています。
 
-独自のsmarthr-uiラッパー（例: `@/components/parts/smarthr-ui`）を使用しているプロジェクトでは、`smarthrUiAlias` オプションを指定してください。ただし、ラッパーが属性名やコンポーネント名を変えて公開している場合は、自動修正の対象にならない、または修正後にラッパー側の調整が必要になることがあります。その場合は手動で対応してください。
+独自のsmarthr-uiラッパー（例: `@/components/parts/smarthr-ui`）を使用しているプロジェクトでは、ラッパーが属性名やコンポーネント名を変えて公開している場合、自動修正の対象にならない、または修正後にラッパー側の調整が必要になることがあります。その場合は手動で対応してください。`smarthrUiAlias` オプションで検出できる範囲については、[smarthr-ui の alias を使用している場合](#smarthr-ui-の-alias-を使用している場合)を参照してください。
 
 ### 移行完了後に必要な作業
 
