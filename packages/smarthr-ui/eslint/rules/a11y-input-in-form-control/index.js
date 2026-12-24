@@ -6,8 +6,8 @@ const INPUT_REGEX = /(i|I)nput$/
 const RADIO_BUTTONS_REGEX = /RadioButton(Panel)?(s)?$/
 const CHECKBOX_REGEX = /Check(B|b)ox(s|es)?$/
 const SELECT_REGEX = /(S|s)elect(s)?$/
-const FROM_CONTROLS_REGEX = /(Form(Control|Group)|(F|^f)ieldset)$/
-const FORM_CONTROL_REGEX = /(Form(Control|Group))$/
+const FROM_CONTROLS_REGEX = /(FormControl|(F|^f)ieldset)$/
+const FORM_CONTROL_REGEX = /(FormControl)$/
 const FIELDSET_REGEX = /Fieldset$/
 const DIALOG_REGEX = /(Dialog(WithTrigger)?|DraggableArea)$/
 const SECTIONING_REGEX = /(((A|^a)(rticle|side))|(N|^n)av|(S|^s)ection|^SectioningFragment)$/
@@ -175,7 +175,7 @@ module.exports = {
    - 画面上に表示するラベルが存在しない場合でも、必ずその入力要素は何であるか、どんな値を入力すればいいのか？を伝えるため、ラベルの設定は必須です。
      - この場合、FormControlのdangerouslyTitleHidden属性をtrueにして、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)
  - 方法2: ${nodeName} がlabel要素を含むコンポーネントである場合、名称を${FORM_CONTROL_REGEX}にマッチするものに変更してください
-   - smarthr-ui/FormControl、smarthr-ui/FormGroup はlabel要素を内包しています
+   - smarthr-ui/FormControl はlabel要素を内包しています
  - 方法3: ${nodeName} がRadioButton、もしくはCheckboxを表すコンポーネントの場合、名称を${LABELED_INPUTS_REGEX}にマッチするものに変更してください
    - smarthr-ui/RadioButton、smarthr-ui/RadioButtonPanel、smarthr-ui/Checkbox はlabel要素を内包しています
  - 方法4: ${name} が smarthr-ui/Fieldset、もしくはそれを拡張しているコンポーネントではない場合、名称を ${FIELDSET_REGEX} にマッチしないものに変更してください
