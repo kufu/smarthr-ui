@@ -92,7 +92,7 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     { code: `const { tabIndex } = props` },
     { code: `const [tabIndex, setTabIndex] = useState(1)` },
     // 以下の経路で設定される値は、チェックしない
-    { code: `items.map((item, tabIndex) => <li tabIndex={tabIndex} />)` },
+    { code: `items.map((item, tabIndex) => <button tabIndex={tabIndex} />)` },
     { code: `const attrs = { tabIndex: 5 }` },
     { code: `<button tabIndex={item.tabIndex} />` },
     { code: `element.tabIndex = 3` },
@@ -103,6 +103,16 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     { code: `<button tabIndex={undefined} />` },
     { code: `<button tabIndex={isActive ? 0 : undefined} />` },
     // overflowクラスを持つ要素のtabIndex
+    // scroll可能な要素: tabIndexが0になりうる場合は問題ない
+    { code: `<div className="overflow-auto" tabIndex={isScrollable ? 0 : undefined} />` },
+    { code: `<div className="overflow-auto" tabIndex={isActive ? 0 : -1} />` },
+    { code: `<div className="overflow-auto" tabIndex={tabIndex} />` },
+    { code: `<div className="overflow-auto" tabIndex={props.tabIndex} />` },
+    { code: `<div className="overflow-auto" tabIndex={tabIndex ?? 0} />` },
+    { code: `<div className={isLoaded && 'overflow-x-scroll'} tabIndex={isLoaded ? 0 : undefined} />` },
+    // インタラクティブでない要素: tabIndexが設定されない場合は問題ない
+    { code: `<div tabIndex={undefined} />` },
+    { code: `<div tabIndex />` },
     { code: `<div className="overflow-auto" tabIndex={0} />` },
     { code: `<div className="overflow-x-auto" tabIndex={0} />` },
     { code: `<div className="overflow-y-scroll" tabIndex={0} />` },
@@ -211,6 +221,19 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     { code: `<span tabIndex={-1} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('span') }] },
     // role="application"以外のroleを持つ要素は引き続きエラー
     { code: `<div role="button" tabIndex={0} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    // インタラクティブでない要素: 条件式・tabIndexという名前の変数でtabIndexが設定されうる場合もエラー
+    { code: `<div tabIndex={isActive ? 0 : -1} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    { code: `<div tabIndex={isActive ? 0 : undefined} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    { code: `<div tabIndex={tabIndex} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    { code: `<Stack tabIndex={props.tabIndex} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('Stack') }] },
+    { code: `<div className={className} tabIndex={tabIndex ?? -1} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
+    // 0, -1になることが確定していない値は、tabIndexの値のエラーのみ報告する
+    { code: `<div tabIndex={hoge} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    // scroll可能な要素: tabIndexが0になりえない場合はエラー
+    { code: `<div className="overflow-auto" tabIndex={isActive ? -1 : undefined} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    { code: `<div className="overflow-auto" tabIndex={undefined} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    { code: `<div className="overflow-auto" tabIndex />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
+    { code: `<div className="overflow-auto" tabIndex={hoge} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }, { message: TABINDEX_VALUE_ERROR }] },
     // 条件式でoverflowクラスを指定 + tabIndexなし
     { code: `<Any className={isLoaded ? 'overflow-y-auto' : 'foo'} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
     { code: `<Any className={isLoaded ? 'foo' : 'shr-overflow-auto'} />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
@@ -293,6 +316,7 @@ tsRuleTester.run('a11y-scroller-has-tabindex (TypeScript)', rule, {
     { code: `<button tabIndex={isActive ? 0 : (-1 as const)} />` },
     { code: `<button tabIndex={(isActive ? 0 : -1) satisfies number} />` },
     { code: `<button tabIndex={props.tabIndex!} />` },
+    { code: `<div className="overflow-auto" tabIndex={(isScrollable ? 0 : undefined) as 0 | undefined} />` },
     { code: `const tabIndex = (isActive ? 0 : -1) as 0 | -1` },
     { code: `const tabIndex: 0 | -1 = isActive ? 0 : -1` },
     { code: `type Props = { tabIndex: number }` },
@@ -302,6 +326,7 @@ tsRuleTester.run('a11y-scroller-has-tabindex (TypeScript)', rule, {
     { code: `<button tabIndex={(isActive ? 0 : 2) as number} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
     { code: `<button tabIndex={hoge as number} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
     { code: `<button tabIndex={props.hoge!} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<div tabIndex={(isActive ? 0 : -1) as 0 | -1} />`, errors: [{ message: NON_INTERACTIVE_TABINDEX_ERROR('div') }] },
     { code: `const tabIndex = (index + 1) as number`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
   ],
 })

@@ -7,11 +7,13 @@ scroll可能な要素にtabindex属性を設定することを推奨し、イン
 このルールは以下の4つのチェックを行います：
 
 1. scroll可能な要素（overflow-auto、overflow-scrollなどのクラスを持つ要素）にtabIndex={0}が設定されているか
+   - 条件式や `tabIndex` という名前の変数などで、tabindexが0になりうる場合（`tabIndex={isScrollable ? 0 : undefined}`、`tabIndex={tabIndex}`）は、設定されているものとして扱います
 2. tabindex属性に0, -1以外の値（1以上の値や、変数などの0, -1になることが確定していない値）が設定されていないか
    - `tabIndex` という名前の変数・プロパティは設定できます。代わりに、`tabIndex` という名前の変数に設定する値をチェックします
    - 関数の引数（`items.map((item, tabIndex) => ...)`）、オブジェクトのプロパティ（`{ tabIndex: 5 }`）、分割代入（`const { tabIndex } = props`）などで設定される値はチェックしません
    - `tabIndex` という名前は、tabindex属性に指定する値にのみ利用してください。タブの並び順などのtabindex属性と関係のない値には、`tabOrder` などの別の名前を利用してください
 3. インタラクティブでない要素に不要なtabindex属性が設定されていないか
+   - 条件式や `tabIndex` という名前の変数などで、tabindexが設定されうる場合（`tabIndex={isActive ? 0 : -1}`、`tabIndex={tabIndex}`）もエラーにします
 4. tailwind-variantsの`tv`内でscroll可能にするクラス（overflow-auto、overflow-scrollなど）が指定されていないか
 
 ## なぜscroll可能な要素にtabindex属性を設定するべきなのか
@@ -138,6 +140,17 @@ const tabIndex = tabs.indexOf(current)
 ```
 
 ```jsx
+// 条件式やtabIndexという名前の変数でtabindexが設定されうる場合も、インタラクティブでない要素ではエラー
+<div tabIndex={isActive ? 0 : -1} />
+<div tabIndex={tabIndex} />
+```
+
+```jsx
+// scroll可能な要素のtabindexが0になりえない場合はエラー
+<div className="overflow-auto" tabIndex={isActive ? -1 : undefined} />
+```
+
+```jsx
 // インタラクティブでない要素に不要なtabindex属性が設定されている
 <div tabIndex={0}>
   <p>テキスト</p>
@@ -170,6 +183,12 @@ const tabIndex = isActive ? 0 : -1
 
 const Component = ({ tabIndex = -1 }) => <button tabIndex={tabIndex} />
 const Component = (props) => <button tabIndex={props.tabIndex} />
+```
+
+```jsx
+// scroll可能な要素のtabindexが0になりうる
+<div className="overflow-auto" tabIndex={isScrollable ? 0 : undefined} />
+<div className="overflow-auto" tabIndex={tabIndex} />
 ```
 
 ```jsx

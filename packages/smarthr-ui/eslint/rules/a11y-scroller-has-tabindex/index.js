@@ -9,18 +9,18 @@ const REGEX_SPACES = /\s+/
 const TABINDEX = 'JSXAttribute[name.name="tabIndex"]'
 const CLASS_NAME = 'JSXAttribute[name.name="className"]'
 const ROLE_APPLICATION_ATTRIBUTE = 'JSXAttribute[name.name="role"][value.value="application"]'
-// HINT: 属性値にネストした別要素の属性を拾わないよう、:has内は直下の属性(>)のみを対象にする
-const NOT_TABSTOP = `JSXOpeningElement:not(:has(> ${TABINDEX}:matches([value.value="0"],[value.expression.value=0])))`
 const OVERFLOW_CLASSNAME_LITERAL = `${CLASS_NAME}[value.value=${REGEX_OVERFLOW_CLASSNAME}]`
 const OVERFLOW_CLASSNAME_EXPRESSION = `${CLASS_NAME}[value.type="JSXExpressionContainer"]`
 
 const INTERACTIVE_COMPONENT_PATTERN = `/(${INTERACTIVE_COMPONENT_NAMES})/`
-const TABINDEX_ELEMENT = `JSXOpeningElement:not([name.name=${INTERACTIVE_COMPONENT_PATTERN}]):not(:has(> ${AS_FORM_PART_ATTRIBUTE})):not(:has(> ${ROLE_APPLICATION_ATTRIBUTE})):has(> ${TABINDEX}:matches([value.value=/^(0|-1)$/],[value.expression.value=0],[value.expression.operator="-"][value.expression.argument.value=1]))`
+// HINT: 属性値にネストした別要素の属性を拾わないよう、:has内は直下の属性(>)のみを対象にする
+// tabIndex属性の値がtabIndexを設定しうるか・tabIndex={0}になりうるかは、セレクタでは判定できないためhandler内で判定する(getTabIndexState)
+const NON_INTERACTIVE_ELEMENT = `JSXOpeningElement:not([name.name=${INTERACTIVE_COMPONENT_PATTERN}]):not(:has(> ${AS_FORM_PART_ATTRIBUTE})):not(:has(> ${ROLE_APPLICATION_ATTRIBUTE}))`
 
-const SELECTOR_OVERFLOW_CLASS_LITERAL = `${NOT_TABSTOP}:has(> ${OVERFLOW_CLASSNAME_LITERAL})`
-const SELECTOR_OVERFLOW_CLASS_EXPRESSION = `${NOT_TABSTOP} > ${OVERFLOW_CLASSNAME_EXPRESSION}`
-const SELECTOR_TABINDEX_ERROR = `${TABINDEX_ELEMENT}:not(:has(> ${OVERFLOW_CLASSNAME_LITERAL})):not(:has(> ${OVERFLOW_CLASSNAME_EXPRESSION}))`
-const SELECTOR_TABINDEX_EXPRESSION = `${TABINDEX_ELEMENT} > ${OVERFLOW_CLASSNAME_EXPRESSION}`
+const SELECTOR_OVERFLOW_CLASS_LITERAL = `JSXOpeningElement:has(> ${OVERFLOW_CLASSNAME_LITERAL})`
+const SELECTOR_OVERFLOW_CLASS_EXPRESSION = `JSXOpeningElement > ${OVERFLOW_CLASSNAME_EXPRESSION}`
+const SELECTOR_TABINDEX_ERROR = `${NON_INTERACTIVE_ELEMENT}:not(:has(> ${OVERFLOW_CLASSNAME_LITERAL})):not(:has(> ${OVERFLOW_CLASSNAME_EXPRESSION})):has(> ${TABINDEX})`
+const SELECTOR_TABINDEX_EXPRESSION = `${NON_INTERACTIVE_ELEMENT}:has(> ${TABINDEX}) > ${OVERFLOW_CLASSNAME_EXPRESSION}`
 
 const TV_CALL = 'CallExpression[callee.name="tv"]'
 const SELECTOR_TV_OVERFLOW_CLASS = `${TV_CALL} :matches(Literal, TemplateElement)`
@@ -78,6 +78,57 @@ const findInvalidTabIndexValue = (node) => {
   }
 
   return node
+}
+
+// tabIndex属性に指定された式が取りうる値から、以下を判定する
+// - tabStop: 0になりうる(tabキーでfocusできる状態になりうる)
+// - specified: 0, -1になりうる(tabIndexが設定されうる)
+// HINT: 判定の基準はfindInvalidTabIndexValueと揃える
+// - tabIndexという名前の変数・プロパティは値を特定できないが、0, -1のいずれかとして扱う
+// - 0, -1になることが確定していない式(findInvalidTabIndexValueがエラーにする式)は、tabIndexを設定していないものとして扱う
+const mergeTabIndexState = (a, b) => ({ tabStop: a.tabStop || b.tabStop, specified: a.specified || b.specified })
+const TABINDEX_STATE_NONE = { tabStop: false, specified: false }
+const TABINDEX_STATE_NOT_TABSTOP = { tabStop: false, specified: true }
+const TABINDEX_STATE_TABSTOP = { tabStop: true, specified: true }
+const getTabIndexStateFromExpression = (node) => {
+  switch (node.type) {
+    case 'Literal':
+      if (!REGEX_VALID_TABINDEX.test(node.value)) {
+        return TABINDEX_STATE_NONE
+      }
+
+      return Number(node.value) === 0 ? TABINDEX_STATE_TABSTOP : TABINDEX_STATE_NOT_TABSTOP
+    case 'Identifier':
+      // HINT: undefinedは属性を設定しない場合と同じ
+      return node.name === TABINDEX_VARIABLE_NAME ? TABINDEX_STATE_TABSTOP : TABINDEX_STATE_NONE
+    case 'MemberExpression':
+      return findInvalidTabIndexValue(node) ? TABINDEX_STATE_NONE : TABINDEX_STATE_TABSTOP
+    case 'UnaryExpression':
+      // -1
+      return findInvalidTabIndexValue(node) ? TABINDEX_STATE_NONE : TABINDEX_STATE_NOT_TABSTOP
+    case 'ChainExpression':
+    case 'TSAsExpression':
+    case 'TSSatisfiesExpression':
+    case 'TSNonNullExpression':
+      return getTabIndexStateFromExpression(node.expression)
+    case 'ConditionalExpression':
+      return mergeTabIndexState(getTabIndexStateFromExpression(node.consequent), getTabIndexStateFromExpression(node.alternate))
+    case 'LogicalExpression':
+      return mergeTabIndexState(getTabIndexStateFromExpression(node.left), getTabIndexStateFromExpression(node.right))
+  }
+
+  return TABINDEX_STATE_NONE
+}
+// 要素(JSXOpeningElement)のtabIndex属性の状態を返す
+const getTabIndexState = (openingElement) => {
+  const attribute = openingElement.attributes.find((attr) => attr.type === 'JSXAttribute' && attr.name.name === 'tabIndex')
+
+  // HINT: 値のない属性（<div tabIndex />）は、tabIndexを設定していないものとして扱う
+  if (!attribute?.value) {
+    return TABINDEX_STATE_NONE
+  }
+
+  return getTabIndexStateFromExpression(attribute.value.type === 'JSXExpressionContainer' ? attribute.value.expression : attribute.value)
 }
 
 const findScrollerClass = (className) => REGEX_OVERFLOW_CLASSNAME.test(className)
@@ -170,18 +221,26 @@ module.exports = {
         }
       },
       // overflowクラス（文字列リテラル）+ tabIndex={0}なし
-      [SELECTOR_OVERFLOW_CLASS_LITERAL]: reportScrollerError,
+      [SELECTOR_OVERFLOW_CLASS_LITERAL]: (node) => {
+        if (!getTabIndexState(node).tabStop) {
+          reportScrollerError(node)
+        }
+      },
       // overflowクラス（TemplateLiteral、条件式など）+ tabIndex={0}なし
       [SELECTOR_OVERFLOW_CLASS_EXPRESSION]: (node) => {
-        if (hasScrollerClass(node.value.expression)) {
+        if (hasScrollerClass(node.value.expression) && !getTabIndexState(node.parent).tabStop) {
           reportScrollerError(node.parent)
         }
       },
       // tabIndex on non-interactive elements (Literal)
-      [SELECTOR_TABINDEX_ERROR]: reportTabIndexError,
+      [SELECTOR_TABINDEX_ERROR]: (node) => {
+        if (getTabIndexState(node).specified) {
+          reportTabIndexError(node)
+        }
+      },
       // tabIndex on non-interactive elements (TemplateLiteral、条件式など)
       [SELECTOR_TABINDEX_EXPRESSION]: (node) => {
-        if (!hasScrollerClass(node.value.expression)) {
+        if (!hasScrollerClass(node.value.expression) && getTabIndexState(node.parent).specified) {
           reportTabIndexError(node.parent)
         }
       },
