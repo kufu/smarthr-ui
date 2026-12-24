@@ -22,8 +22,12 @@ module.exports = {
     // HINT: SmartHRLogo コンポーネントは内部でaltを持っているため対象外にする
     const customComponents = componentsWithText.length > 0 ? `|^(${componentsWithText.join('|')})` : ''
 
+    // HINT: 子要素として描画される式({label})のみ、テキストがあるものとして扱う
+    // 属性の式(onClick={save} など)は描画されないため、JSXExpressionContainerの親が要素・フラグメントの場合に限定する
+    const childExpression = 'JSXExpressionContainer[parent.type=/^JSX(Element|Fragment)$/]'
+
     return {
-      [`JSXElement[openingElement.name.name=/((^b|B)utton|Anchor|Link|^a)/]:has(JSXClosingElement):not(:has(:matches(JSXAttribute[name.name=/^(text|alt|aria-label(ledby)?)$/]:not(:matches([value=null],[value.value=""])),JSXText,JSXExpressionContainer,JSXOpeningElement[name.name=/(SmartHRLogo|Text|Message${customComponents})$/])))`]: (node) => {
+      [`JSXElement[openingElement.name.name=/((^b|B)utton|Anchor|Link|^a)/]:has(JSXClosingElement):not(:has(:matches(JSXAttribute[name.name=/^(text|alt|aria-label(ledby)?)$/]:not(:matches([value=null],[value.value=""])),JSXText,${childExpression},JSXOpeningElement[name.name=/(SmartHRLogo|Text|Message${customComponents})$/])))`]: (node) => {
         context.report({
           node,
           message: `a, buttonなどのクリッカブルな要素内にはテキストを設定してください

@@ -21,6 +21,13 @@ ButtonやAnchor,Link コンポーネントなどクリック可能（クリッ�
 <AnyAnchor>{hoge}</AnyAnchor>
 ```
 
+テキストを設定したものとして扱うのは、子要素として設定した変数のみです。`onClick` などの属性に設定した変数は対象になりません。
+
+```jsx
+// テキストが設定されていないためエラー
+<button onClick={save}><svg aria-hidden="true" /></button>
+```
+
 ### 画像、もしくはそれに類する要素の場合
 
 画像要素の場合は `alt` 等、代替テキストを設定してください。

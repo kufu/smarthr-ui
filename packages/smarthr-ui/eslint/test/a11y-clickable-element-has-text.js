@@ -121,8 +121,24 @@ ruleTester.run('a11y-clickable-element-has-text', rule, {
     {
       code: `<a><img src="hoge.jpg" alt={\`\${label}\`} /></a>`,
     },
+    // 子要素として描画される式は、テキストがあるものとして扱う
+    { code: `<button onClick={save}>{label}</button>` },
+    { code: `<button onClick={save}><>{label}</></button>` },
+    { code: `<button onClick={save}><span className={className}>{label}</span></button>` },
+    { code: `<button onClick={save}>{isSaving ? <Loader /> : <Icon />}</button>` },
+    // 代替テキスト用の属性は、値が式でもテキストがあるものとして扱う
+    { code: `<button onClick={save}><Icon alt={alt} /></button>` },
+    { code: `<button onClick={save} aria-label={label}><Icon /></button>` },
+    { code: `<a href={url} aria-labelledby={id}><Icon /></a>` },
   ],
   invalid: [
+    // 属性の式は描画されないため、テキストがあるものとして扱わない
+    { code: `<button onClick={save}><svg aria-hidden="true" /></button>`, errors: [{ message: defaultErrorMessage }] },
+    { code: `<Button onClick={() => save()} disabled={isDisabled}><Icon /></Button>`, errors: [{ message: defaultErrorMessage }] },
+    { code: `<a href={url}><img src={src} /></a>`, errors: [{ message: defaultErrorMessage }] },
+    { code: `<Link href={url} className={className} style={{ color }}><Icon /></Link>`, errors: [{ message: defaultErrorMessage }] },
+    { code: `<button><Icon onClick={save} className={className} /></button>`, errors: [{ message: defaultErrorMessage }] },
+    { code: `<button><Icon title={title} /></button>`, errors: [{ message: defaultErrorMessage }] },
     {
       code: `<a><img src="hoge.jpg" /></a>`,
       errors: [{ message: defaultErrorMessage }]
