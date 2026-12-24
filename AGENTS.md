@@ -140,6 +140,10 @@ smarthr-uiのコンポーネント名・属性・デフォルト値などを前�
 
 なお `eslint-plugin-smarthr` は同じルールを同梱しており、`smarthr-ui/eslint` を公開していないバージョンのsmarthr-uiを利用しているプロダクトでは、同梱されているルールが使われる。
 
+**ルールのドキュメント**
+
+各ルールのドキュメントは `packages/smarthr-ui/eslint/rules/<rule-name>/README.md` で管理している（npmパッケージには含めていない）。ルールの検知対象・オプション・自動修正の内容を変更する場合は、同じPRでREADMEも更新すること。`autofixer-smarthr-ui-migration` は、バージョンごとの移行ガイド（`versions/vXX-to-vYY/README.md`）と開発者向けの資料（`DEVELOPER.md` など）も同じディレクトリにある。
+
 **ルールのテスト**
 
 ```sh
