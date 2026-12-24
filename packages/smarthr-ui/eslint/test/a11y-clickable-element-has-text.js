@@ -14,7 +14,7 @@ const defaultErrorMessage = `a, buttonなどのクリッカブルな要素内に
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-clickable-element-has-text
  - 要素内にアイコン、画像のみを設置する場合はaltなどの代替テキスト用属性を指定してください
   - SVG component の場合、altを属性として受け取れるようにした上で '<svg role="img" aria-label={alt}>' のように指定してください
- - クリッカブルな要素内に設置しているコンポーネントがテキストを含んでいる場合、"XxxxText" のように末尾に "Text" もしくは "Message" という名称を設定してください`
+ - クリッカブルな要素内に設置しているコンポーネントがテキストを含んでいる場合、"XxxxText" のように末尾に "Text"、"Message"、"Localizer" のいずれかの名称を設定してください`
 
 ruleTester.run('a11y-clickable-element-has-text', rule, {
   valid: [
@@ -95,6 +95,18 @@ ruleTester.run('a11y-clickable-element-has-text', rule, {
     },
     {
       code: `<a><FormattedMessage /></a>`,
+    },
+    {
+      code: `<a><Localizer id="hoge" defaultText="ほげ" /></a>`,
+    },
+    {
+      code: `<button onClick={save}>
+  <Icon />
+  <Localizer id="hoge" defaultText="ほげ" />
+</button>`,
+    },
+    {
+      code: `<a><HogeLocalizer /></a>`,
     },
     {
       code: `<button><Hoge text="any" /></button>`,
@@ -228,6 +240,10 @@ ruleTester.run('a11y-clickable-element-has-text', rule, {
     },
     {
       code: `<a><TextWithHoge /></a>`,
+      errors: [{ message: defaultErrorMessage }]
+    },
+    {
+      code: `<a><LocalizerWithHoge /></a>`,
       errors: [{ message: defaultErrorMessage }]
     },
     {

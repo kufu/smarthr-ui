@@ -66,7 +66,7 @@ a, button要素を拡張したコンポーネントがテキストを適切に�
 <HogeAnchor />
 ```
 
-またchildrenにわたすコンポーネントがテキストを内包している場合、childrenに渡すコンポーネントの名称のsuffixが `Text` になっていれば、correctとして扱われます。
+またchildrenにわたすコンポーネントがテキストを内包している場合、childrenに渡すコンポーネントの名称のsuffixが `Text`、`Message`、`Localizer` のいずれかになっていれば、correctとして扱われます。
 
 ```jsx
 // children内に XxxText 形式のコンポーネントが渡されているのでOK

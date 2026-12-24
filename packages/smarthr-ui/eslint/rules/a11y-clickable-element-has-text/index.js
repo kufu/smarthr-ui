@@ -32,14 +32,14 @@ module.exports = {
 
     // HINT: a要素は完全一致で判定する。前方一致(^a)にすると、article, aside, audioなどのクリッカブルではない要素も対象になってしまう
     return {
-      [`JSXElement[openingElement.name.name=/((^b|B)utton|Anchor|Link|^a$)/]:has(JSXClosingElement):not(:has(:matches(JSXAttribute[name.name=/^(text|alt|aria-label(ledby)?)$/]:not(:matches([value=null],[value.value=""])),${text},${childExpression},JSXOpeningElement[name.name=/(SmartHRLogo|Text|Message${customComponents})$/])))`]: (node) => {
+      [`JSXElement[openingElement.name.name=/((^b|B)utton|Anchor|Link|^a$)/]:has(JSXClosingElement):not(:has(:matches(JSXAttribute[name.name=/^(text|alt|aria-label(ledby)?)$/]:not(:matches([value=null],[value.value=""])),${text},${childExpression},JSXOpeningElement[name.name=/(SmartHRLogo|Text|Message|Localizer${customComponents})$/])))`]: (node) => {
         context.report({
           node,
           message: `a, buttonなどのクリッカブルな要素内にはテキストを設定してください
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-clickable-element-has-text
  - 要素内にアイコン、画像のみを設置する場合はaltなどの代替テキスト用属性を指定してください
   - SVG component の場合、altを属性として受け取れるようにした上で '<svg role="img" aria-label={alt}>' のように指定してください
- - クリッカブルな要素内に設置しているコンポーネントがテキストを含んでいる場合、"XxxxText" のように末尾に "Text" もしくは "Message" という名称を設定してください`,
+ - クリッカブルな要素内に設置しているコンポーネントがテキストを含んでいる場合、"XxxxText" のように末尾に "Text"、"Message"、"Localizer" のいずれかの名称を設定してください`,
         });
       },
     }
