@@ -17,7 +17,6 @@ const OVERFLOW_CLASSNAME_EXPRESSION = `${CLASS_NAME}[value.type="JSXExpressionCo
 const INTERACTIVE_COMPONENT_PATTERN = `/(${INTERACTIVE_COMPONENT_NAMES})/`
 const TABINDEX_ELEMENT = `JSXOpeningElement:not([name.name=${INTERACTIVE_COMPONENT_PATTERN}]):not(:has(> ${AS_FORM_PART_ATTRIBUTE})):not(:has(> ${ROLE_APPLICATION_ATTRIBUTE})):has(> ${TABINDEX}:matches([value.value=/^(0|-1)$/],[value.expression.value=0],[value.expression.operator="-"][value.expression.argument.value=1]))`
 
-const SELECTOR_INVALID_TABINDEX = `${TABINDEX} Literal:not(:matches([value=/^(0|-1)$/],[value=0],[value=1][parent.operator="-"]))`
 const SELECTOR_OVERFLOW_CLASS_LITERAL = `${NOT_TABSTOP}:has(> ${OVERFLOW_CLASSNAME_LITERAL})`
 const SELECTOR_OVERFLOW_CLASS_EXPRESSION = `${NOT_TABSTOP} > ${OVERFLOW_CLASSNAME_EXPRESSION}`
 const SELECTOR_TABINDEX_ERROR = `${TABINDEX_ELEMENT}:not(:has(> ${OVERFLOW_CLASSNAME_LITERAL})):not(:has(> ${OVERFLOW_CLASSNAME_EXPRESSION}))`
@@ -25,6 +24,29 @@ const SELECTOR_TABINDEX_EXPRESSION = `${TABINDEX_ELEMENT} > ${OVERFLOW_CLASSNAME
 
 const TV_CALL = 'CallExpression[callee.name="tv"]'
 const SELECTOR_TV_OVERFLOW_CLASS = `${TV_CALL} :matches(Literal, TemplateElement)`
+
+const REGEX_VALID_TABINDEX = /^(0|-1)$/
+
+// tabIndexの値になりうる式の中から、0, -1以外の値を探す
+// HINT: 条件式の条件部分や関数の引数などはtabIndexの値にならないため、対象にしない
+const findInvalidTabIndexValues = (node) => {
+  switch (node.type) {
+    case 'Literal':
+      return REGEX_VALID_TABINDEX.test(node.value) ? [] : [node]
+    case 'UnaryExpression':
+      if (node.argument.type !== 'Literal' || (node.operator === '-' && node.argument.value === 1)) {
+        return []
+      }
+
+      return findInvalidTabIndexValues(node.argument)
+    case 'ConditionalExpression':
+      return [...findInvalidTabIndexValues(node.consequent), ...findInvalidTabIndexValues(node.alternate)]
+    case 'LogicalExpression':
+      return [...findInvalidTabIndexValues(node.left), ...findInvalidTabIndexValues(node.right)]
+  }
+
+  return []
+}
 
 const findScrollerClass = (className) => REGEX_OVERFLOW_CLASSNAME.test(className)
 const hasScrollerClassInQuasi = (quasi) => REGEX_OVERFLOW_CLASSNAME.test(quasi.value.cooked)
@@ -76,13 +98,23 @@ module.exports = {
 
     return {
       // tabIndex値のチェック
-      [SELECTOR_INVALID_TABINDEX]: (node) =>
-        context.report({
-          node,
-          message: `tabIndex属性には0, -1以外の値を設定しないでください
+      [TABINDEX]: (node) => {
+        // HINT: 値のない属性（<div tabIndex />）は対象外
+        if (!node.value) {
+          return
+        }
+
+        const value = node.value.type === 'JSXExpressionContainer' ? node.value.expression : node.value
+
+        findInvalidTabIndexValues(value).forEach((invalidValue) => {
+          context.report({
+            node: invalidValue,
+            message: `tabIndex属性には0, -1以外の値を設定しないでください
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-scroller-has-tabindex
  - focus可能な要素の順序が意図しづらい状態になってしまうため0、もしくは-1に変更してください`,
-        }),
+          })
+        })
+      },
       // overflowクラス（文字列リテラル）+ tabIndex={0}なし
       [SELECTOR_OVERFLOW_CLASS_LITERAL]: reportScrollerError,
       // overflowクラス（TemplateLiteral、条件式など）+ tabIndex={0}なし

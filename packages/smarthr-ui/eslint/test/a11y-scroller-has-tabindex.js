@@ -60,6 +60,11 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     { code: `<input tabIndex={-1} />` },
     { code: `<Anchor tabIndex={0} />` },
     { code: `<Button tabIndex={-1} />` },
+    // 条件式の条件部分や関数の引数にある値は、tabIndexの値ではないためチェックしない
+    { code: `<button tabIndex={activeIndex === 2 ? 0 : -1} />` },
+    { code: `<button tabIndex={type === 'tab' ? 0 : -1} />` },
+    { code: `<button tabIndex={items.length > 1 && isActive ? 0 : -1} />` },
+    { code: `<button tabIndex={getTabIndex(2)} />` },
     // overflowクラスを持つ要素のtabIndex
     { code: `<div className="overflow-auto" tabIndex={0} />` },
     { code: `<div className="overflow-x-auto" tabIndex={0} />` },
@@ -98,6 +103,12 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     { code: `<Any tabIndex="2" />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
     { code: `<Any tabIndex={1} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
     { code: `<Any tabIndex={10} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    // 条件式・論理式の結果になりうる値はチェックする
+    { code: `<button tabIndex={isActive ? 0 : 2} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={isActive ? 1 : -2} />`, errors: [{ message: TABINDEX_VALUE_ERROR }, { message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={isActive ? 0 : isNext ? -1 : 3} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={index || 1} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={activeIndex === 2 ? 3 : -1} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
     // overflowクラスあり + tabIndexなし (文字列リテラル)
     { code: `<Any className="overflow-auto" />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
     { code: `<Any className="overflow-scroll" />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },

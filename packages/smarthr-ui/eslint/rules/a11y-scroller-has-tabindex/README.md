@@ -109,6 +109,11 @@ const classNameGenerator = tv({
 ```
 
 ```jsx
+// 条件式・論理式の場合、結果になりうる値に0,-1以外が含まれているとエラー
+<button tabIndex={isActive ? 0 : 2} />
+```
+
+```jsx
 // インタラクティブでない要素に不要なtabindex属性が設定されている
 <div tabIndex={0}>
   <p>テキスト</p>
@@ -123,6 +128,11 @@ const classNameGenerator = tv({
 ```
 
 ## ✅ Correct
+
+```jsx
+// 条件式の条件部分にある値は、tabindexの値ではないためチェックしない
+<button tabIndex={activeIndex === 2 ? 0 : -1} />
+```
 
 ```jsx
 // scroll可能な要素にtabIndex={0}が設定されている
