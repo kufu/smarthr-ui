@@ -16,7 +16,7 @@ const INTERACTIVE_COMPONENT_NAMES = `(${[
   '(B|b)utton(s)?',
   '(Check|Combo)(B|b)ox(es|s)?',
   '(Date(timeLocal)?|Time|Month|Wareki)Picker(s)?',
-  '(F|f)orm(Control|Group|Dialog)?(s)?',
+  '(F|f)orm(Control|Dialog)?(s)?',
   '(I|i)nput(File)?(s)?',
   '(L|l)egend(s)$',
   '(S|s)elect(s)?',
