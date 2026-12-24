@@ -22,7 +22,6 @@ export const MobileHeader: FC<InternalHeaderProps> = ({
   featuresError,
   handleOpenAppLauncher,
   releaseNote,
-  className = '',
   tenants,
   children,
   helpPageUrl,
@@ -77,7 +76,6 @@ export const MobileHeader: FC<InternalHeaderProps> = ({
               {...rest}
               currentTenantId={isMenuAvailable ? undefined : currentTenantId}
               tenants={isMenuAvailable ? undefined : tenants}
-              className={className}
               onTenantSelect={isMenuAvailable ? undefined : onTenantSelect}
             >
               {children}
