@@ -29,7 +29,24 @@ decorators属性に関する移行ルールを作成する際は、**必ず [DEC
 7. VERSION_MODULES に登録（`index.js`）
 8. メインテストファイルを更新（`test/autofixer-smarthr-ui-migration.js`）
 9. README を更新（サポートバージョンテーブル）
-10. **このDEVELOPER.mdを更新**（最新versionへの参照を更新）
+10. **もっとも古いversionの移行ルールを削除**（下記「保持するversionの範囲」を参照）
+11. **このDEVELOPER.mdを更新**（最新versionへの参照を更新）
+
+## 保持するversionの範囲
+
+移行ルールは、**直近10メジャーバージョン分**だけを保持します（例: v104→v105 が最新の場合、v95→v96 〜 v104→v105）。
+
+新しいversionを追加するときは、同じPRでもっとも古いversionを削除してください。
+
+1. `versions/vXX-to-vYY/` ディレクトリを削除（もっとも古いもの）
+2. `index.js` の `require`、`VERSION_MODULES`、`meta.messages` から削除
+3. `eslint/test/autofixer-smarthr-ui-migration.js` の読み込みを削除
+4. 削除するversionだけに関係する衝突検出（`getMigrationPath()` 内）とそのテストがあれば削除
+5. README.md のサポートバージョンテーブルから削除
+
+利用者は「smarthr-uiを更新してから実行する」「一度に移行できるのは10メジャーバージョンまで」という前提で使います（README.md の「実行する順序」を参照）。保持している範囲より古いversionを指定された場合は、`removedVersion` のメッセージで段階的な移行を案内します。
+
+なお、移行先に指定できるversionの上限は、「`package.json` のメジャーバージョン」と「移行ルールを持っているもっとも新しい移行先」の大きいほうです。新しいversionの移行ルールは `package.json` のversionが上がる前（破壊的変更のPR）に追加するため、追加した時点でテストや実プロダクトでの検証ができるようにしています。
 
 ## ファイル構成
 
@@ -39,7 +56,7 @@ eslint/rules/autofixer-smarthr-ui-migration/
 ├── README.md                             # 使い方と概要
 ├── DEVELOPER.md                         # このファイル
 ├── versions/
-│   ├── v90-to-v91/                     # v90→v91の移行ルール
+│   ├── v104-to-v105/                   # v104→v105の移行ルール
 │   │   ├── index.js                   # 移行ルール実装
 │   │   ├── README.md                  # 移行ガイド（ユーザー向け）
 │   │   ├── REFERENCE.md               # 実装参考（開発者向け）
@@ -182,7 +199,7 @@ smarthr-ui v[YY]のリリースノート: [GitHubリリースページのURL]
    const v[XX]Tov[YY] = require('./versions/v[XX]-to-v[YY]/index')
 
    const VERSION_MODULES = {
-     'v90-v91': v90ToV91,
+     'v104-v105': v104ToV105,
      'v[XX]-v[YY]': v[XX]Tov[YY], // ← 追加
    }
    ```
@@ -193,12 +210,12 @@ smarthr-ui v[YY]のリリースノート: [GitHubリリースページのURL]
 
    ruleTester.run('autofixer-smarthr-ui-migration', rule, {
      valid: [
-       ...v90ToV91Tests.valid,
+       ...v104ToV105Tests.valid,
        ...v[XX]Tov[YY]Tests.valid, // ← 追加
      ],
      invalid: [
        // ... 共通テストケース ...
-       ...v90ToV91Tests.invalid,
+       ...v104ToV105Tests.invalid,
        ...v[XX]Tov[YY]Tests.invalid, // ← 追加
      ],
    })
@@ -219,7 +236,11 @@ smarthr-ui v[YY]のリリースノート: [GitHubリリースページのURL]
 
 ## 複数バージョンスキップ時の考慮事項
 
-複数のバージョンをスキップする移行（例: v90→v93）では、コンポーネント名の衝突が発生する可能性があります。
+複数のバージョンをスキップする移行（例: v100→v103）では、コンポーネント名の衝突が発生する可能性があります。
+
+以下は、過去に実際にあった v90→v92 の例です。該当の移行ルールと衝突検出は、保持する範囲から外れたため削除済みで、コード例は当時のものです。
+
+現在の `getMigrationPath()` には、同じ仕組みを使って v95→v96 と v96→v97 の一気実行を禁止する実装があります（こちらはコンポーネント名の衝突ではなく、v96→v97 が検出のみのルールであることが理由です）。
 
 ### 問題が起こるケース
 
@@ -255,7 +276,7 @@ import { ControlledActionDialog, ControlledActionDialog } from 'smarthr-ui'
 function getMigrationPath(from, to) {
   // ... 既存のロジック ...
 
-  // コンポーネント名衝突の検出
+  // コンポーネント名衝突の検出（v90→v92の例。該当の移行ルールとともに削除済み）
   if (path.includes('v90-v91') && path.includes('v91-v92')) {
     return {
       path,
@@ -331,7 +352,7 @@ create(context) {
 
 ### 参考実装
 
-- [v91→v92追加時のコミット](https://github.com/kufu/tamatebako/commit/dc29036): v90→v92衝突検出の実装例
+- [v91→v92追加時のコミット](https://github.com/kufu/tamatebako/commit/dc29036): v90→v92衝突検出の実装例（該当の移行ルールは削除済み）
 
 ## 共通機能：smarthrUiAlias オプション
 
@@ -418,7 +439,7 @@ createCheckers(context, sourceCode, options = {}) {
 
 実装が完了したら、**必ずこのDEVELOPER.mdを更新**してください：
 
-1. 「参考にするファイル」セクション（AIアシスタント用プロンプト内）で、v90-to-v91を今回追加したversionに変更
+1. 「参考にするファイル」セクション（AIアシスタント用プロンプト内）で、参照しているversionを今回追加したversionに変更
 2. 「実装の参考ポイント」セクションの「最新version」リンクを今回追加したversionに更新
 3. `versions/vXX-to-vYY/REFERENCE.md` を作成（前versionのREFERENCE.mdをベースに、今回特有のパターンを追加）
 
@@ -454,6 +475,7 @@ createCheckers(context, sourceCode, options = {}) {
   - [ ] module.exportsでvalidとinvalidをエクスポート
 
 ### 登録と統合
+- [ ] もっとも古いversionの移行ルールを削除（「保持するversionの範囲」を参照）
 - [ ] `index.js`のVERSION_MODULESに登録
 - [ ] `test/autofixer-smarthr-ui-migration.js` を更新（version別テストをインポート）
 - [ ] README.mdのサポートバージョンテーブルに追加
@@ -464,7 +486,7 @@ createCheckers(context, sourceCode, options = {}) {
 ### 動作確認
 - [ ] `pnpm ui test:eslint-rules` が通過
 - [ ] オプション `{ from: "[XX]", to: "[YY]" }` で動作確認
-- [ ] 複数バージョンスキップ（例: `{ from: "90", to: "[YY]" }`）でも動作確認
+- [ ] 複数バージョンスキップ（例: `{ from: "[XXの2つ前]", to: "[YY]" }`）でも動作確認
 - [ ] smarthrUiAliasオプション対応がある場合：
   - [ ] `{ from: "[XX]", to: "[YY]", smarthrUiAlias: "@/components/parts/smarthr-ui" }` で動作確認
   - [ ] aliasファイル内のexport変数名が置換されることを確認
