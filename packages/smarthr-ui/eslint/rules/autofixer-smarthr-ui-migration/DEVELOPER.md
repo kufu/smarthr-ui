@@ -40,11 +40,13 @@ decorators属性に関する移行ルールを作成する際は、**必ず [DEC
 
 1. `versions/vXX-to-vYY/` ディレクトリを削除（もっとも古いもの）
 2. `index.js` の `require`、`VERSION_MODULES`、`meta.messages` から削除
-3. `eslint/test/autofixer-smarthr-ui-migration.js` の読み込みと、`OLDEST_FROM_VERSION` を更新
+3. `eslint/test/autofixer-smarthr-ui-migration.js` の読み込みを削除
 4. 削除するversionだけに関係する衝突検出（`getMigrationPath()` 内）とそのテストがあれば削除
 5. README.md のサポートバージョンテーブルから削除
 
 利用者は「smarthr-uiを更新してから実行する」「一度に移行できるのは10メジャーバージョンまで」という前提で使います（README.md の「実行する順序」を参照）。保持している範囲より古いversionを指定された場合は、`removedVersion` のメッセージで段階的な移行を案内します。
+
+なお、移行先に指定できるversionの上限は、「`package.json` のメジャーバージョン」と「移行ルールを持っているもっとも新しい移行先」の大きいほうです。新しいversionの移行ルールは `package.json` のversionが上がる前（破壊的変更のPR）に追加するため、追加した時点でテストや実プロダクトでの検証ができるようにしています。
 
 ## ファイル構成
 
@@ -236,7 +238,9 @@ smarthr-ui v[YY]のリリースノート: [GitHubリリースページのURL]
 
 複数のバージョンをスキップする移行（例: v100→v103）では、コンポーネント名の衝突が発生する可能性があります。
 
-以下は、過去に実際にあった v90→v92 の例です（該当の移行ルールは、保持する範囲から外れたため削除済みです）。
+以下は、過去に実際にあった v90→v92 の例です。該当の移行ルールと衝突検出は、保持する範囲から外れたため削除済みで、コード例は当時のものです。
+
+現在の `getMigrationPath()` には、同じ仕組みを使って v95→v96 と v96→v97 の一気実行を禁止する実装があります（こちらはコンポーネント名の衝突ではなく、v96→v97 が検出のみのルールであることが理由です）。
 
 ### 問題が起こるケース
 
@@ -272,8 +276,8 @@ import { ControlledActionDialog, ControlledActionDialog } from 'smarthr-ui'
 function getMigrationPath(from, to) {
   // ... 既存のロジック ...
 
-  // コンポーネント名衝突の検出
-  if (path.includes('v95-v96') && path.includes('v96-v97')) {
+  // コンポーネント名衝突の検出（v90→v92の例。該当の移行ルールとともに削除済み）
+  if (path.includes('v90-v91') && path.includes('v91-v92')) {
     return {
       path,
       skipped,
@@ -281,7 +285,7 @@ function getMigrationPath(from, to) {
       conflictData: {
         from,
         to,
-        middle: '96',
+        middle: '91',
       },
     }
   }
@@ -340,16 +344,15 @@ create(context) {
    - 衝突するバージョン組み合わせでエラーが表示されることを確認
    ```javascript
    {
-     code: `import { Chip } from 'smarthr-ui'`,
-     options: [{ from: '95', to: '97' }],
-     errors: [{ messageId: 'conflictingMigration', data: { from: '95', to: '97', middle: '96' } }],
+     code: `import { ActionDialog } from 'smarthr-ui'`,
+     options: [{ from: '90', to: '92' }],
+     errors: [{ messageId: 'conflictingMigration', data: { from: '90', to: '92', middle: '91' } }],
    },
    ```
 
 ### 参考実装
 
 - [v91→v92追加時のコミット](https://github.com/kufu/tamatebako/commit/dc29036): v90→v92衝突検出の実装例（該当の移行ルールは削除済み）
-- 現在の `getMigrationPath()` にある、v95→v96 と v96→v97 の一気実行を禁止する実装
 
 ## 共通機能：smarthrUiAlias オプション
 
