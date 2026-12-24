@@ -29,19 +29,19 @@ ruleTester.run('best-practice-for-remote-trigger-dialog', rule, {
   ],
   invalid: [
     { code: '<ActionDialog {...args} id={hoge}>content.</ActionDialog>', errors: [ { message: `ActionDialogのid属性には直接文字列を指定してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-remote-trigger-dialog
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-remote-trigger-dialog
  - 変数などは利用できません（これは関連するTriggerとDialogを検索しやすくするためです）` } ] },
     { code: '<FormDialog {...args} id={hoge}>content.</FormDialog>', errors: [ { message: `FormDialogのid属性には直接文字列を指定してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-remote-trigger-dialog
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-remote-trigger-dialog
  - 変数などは利用できません（これは関連するTriggerとDialogを検索しやすくするためです）` } ] },
     { code: '<MessageDialog {...args} id={hoge}>content.</MessageDialog>', errors: [ { message: `MessageDialogのid属性には直接文字列を指定してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-remote-trigger-dialog
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-remote-trigger-dialog
  - 変数などは利用できません（これは関連するTriggerとDialogを検索しやすくするためです）` } ] },
     { code: '<ModelessDialog {...args} id={hoge}>content.</ModelessDialog>', errors: [ { message: `ModelessDialogのid属性には直接文字列を指定してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-remote-trigger-dialog
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-remote-trigger-dialog
  - 変数などは利用できません（これは関連するTriggerとDialogを検索しやすくするためです）` } ] },
     { code: '<RemoteDialogTrigger targetId={hoge}>open.</RemoteDialogTrigger>', errors: [ { message: `RemoteDialogTriggerのtargetId属性には直接文字列を指定してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-remote-trigger-dialog
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-remote-trigger-dialog
  - 変数などは利用できません（これは関連するTriggerとDialogを検索しやすくするためです）` } ] },
   ]
 })

@@ -14,7 +14,7 @@ module.exports = {
         context.report({
           node,
           message: `Dialogのボタンテキストにアイコンコンポーネントを含めることはできません。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-prohibit-dialog-button-icon
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-prohibit-dialog-button-icon
  - デザインシステムのガイドラインでは、Dialogのボタンはテキストのみとすることが推奨されています
  - アイコンを使用する場合は、ボタンの外側に配置してください`,
         })

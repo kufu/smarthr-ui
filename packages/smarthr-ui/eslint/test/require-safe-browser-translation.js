@@ -12,13 +12,13 @@ const ruleTester = new RuleTester({
 })
 
 const errorMessage = (label) => `${label}が条件によって出入りしています。ブラウザの自動翻訳機能を利用している場合、Reactがクラッシュする可能性があります
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/require-safe-browser-translation
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/require-safe-browser-translation
  - 意味づけ・スタイルのために要素で囲むべきテキストの場合、適切な要素で囲んでください(spanに限らず、テキストと一緒に出入りする要素であれば問題ありません)
  - 現状のマークアップが正しい場合、smarthr-ui/SafeBrowserTranslationで囲み、意味づけ・スタイルのための要素ではないことを明確にしてください
  - いずれの場合も、条件分岐の内側でテキストを囲んでください。条件分岐の外側を囲んでも解決しません`
 
 const DETAIL_LINK = `
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/require-safe-browser-translation`
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/require-safe-browser-translation`
 const ERROR_POSITION = `SafeBrowserTranslationは、条件分岐もしくはmapメソッドによって出入りするテキストを直接囲む位置で利用してください${DETAIL_LINK}
  - テキストが出入りしない場合、もしくは親の要素と一緒に出入りする場合、SafeBrowserTranslationは不要なため削除してください
  - 別の場所にある条件分岐・mapメソッドによって出入りする場合、その条件分岐・mapメソッドの内側に移動してください

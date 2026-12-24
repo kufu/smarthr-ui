@@ -11,7 +11,7 @@ module.exports = {
       context.report({
         node,
         message: `${node.parent.name.name}の${node.name.name}属性には直接文字列を指定してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-remote-trigger-dialog
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-remote-trigger-dialog
  - 変数などは利用できません（これは関連するTriggerとDialogを検索しやすくするためです）`,
       })
     }

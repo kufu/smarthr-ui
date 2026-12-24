@@ -55,7 +55,7 @@ module.exports = {
         context.report({
           node,
           message: `${node.name.name} にname属性を指定してください${MESSAGE_UNDEFINED_NAME_PART}
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-has-name-attribute`,
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-has-name-attribute`,
         })
       },
       [`JSXOpeningElement:matches([name.name=/RadioButton(Panel)?$/],[name.name=/(I|^i)nput?$/]:has(JSXAttribute[name.name="type"][value.value="radio"])):not(:has(${NAME_ATTRIBUTE}))${notHasSpreadAttribute}`]: (node) => {
@@ -63,7 +63,7 @@ module.exports = {
           node,
           message: `${node.name.name} にグループとなる他のinput[radio]と同じname属性を指定してください
  - 適切に指定することで同じname属性を指定したinput[radio]とグループが確立され、適切なキーボード操作を行えるようになります${MESSAGE_UNDEFINED_NAME_PART}
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-has-name-attribute`,
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-has-name-attribute`,
         })
       },
       [`JSXOpeningElement[name.name=/((I|^i)nput|(T|^t)extarea|(S|^s)elect|InputFile|RadioButton(Panel)?|(Check|Combo)(B|b)ox|(Date(timeLocal)?|Time|Month|Wareki)Picker|DropZone)$/]${notHasSpreadAttribute} ${NAME_ATTRIBUTE}[value.value]:not([value.value=${INPUT_NAME_REGEX}])`]: (node) => {
@@ -71,7 +71,7 @@ module.exports = {
         context.report({
           node,
           message: `${node.parent.name.name} のname属性の値(${value})はブラウザの自動補完が適切に行えない可能性があるため${MESSAGE_PART_FORMAT}
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-has-name-attribute`,
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-has-name-attribute`,
         })
       },
     }

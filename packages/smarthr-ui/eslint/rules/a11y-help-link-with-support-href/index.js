@@ -73,7 +73,7 @@ module.exports = {
           context.report({
             node,
             message: `ヘルプページ用のリンクは smarthr-ui/HelpLink コンポーネントを利用してください
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-help-link-with-support-href`,
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-help-link-with-support-href`,
           });
         }
       },

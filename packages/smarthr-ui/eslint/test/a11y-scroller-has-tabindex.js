@@ -14,21 +14,21 @@ const ruleTester = new RuleTester({
 const { INTERACTIVE_COMPONENT_NAMES } = require('../rules/best-practice-for-interactive-element')
 
 const TABINDEX_VALUE_ERROR = `tabIndex属性には0, -1以外の値を設定しないでください
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-scroller-has-tabindex
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-scroller-has-tabindex
  - focus可能な要素の順序が意図しづらい状態になってしまうため0、もしくは-1に変更してください`
 const SCROLLER_HAS_TABINDEX_ERROR = `scroll可能な要素にはtabIndex={0}を設定してください
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-scroller-has-tabindex
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-scroller-has-tabindex
  - tabIndex={0}を設定することでキーボード操作でアクセスしやすくなります
  - 推奨: smarthr-ui/Scrollerコンポーネントを利用すると、tabIndexが自動的に設定されます`
 const NON_INTERACTIVE_TABINDEX_ERROR = (name) => `${name}にtabIndex属性は設定しないでください
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-scroller-has-tabindex
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-scroller-has-tabindex
  - tabIndex属性はインタラクティブな要素、もしくはscroll可能な要素にのみ設定してください
  - 対応方法1: 対象の要素がインタラクティブなコンポーネントの場合、名称を調整してください
    - "${new RegExp(`(${INTERACTIVE_COMPONENT_NAMES})`)}" の正規表現にmatchするコンポーネントに変更、もしくは名称を調整してください
  - 対応方法2: 対象の要素がscroll可能な要素の場合、smarthr-ui/Scrollerコンポーネントの利用を検討してください
  - 対応方法3: 対象の要素がインタラクティブな要素でない場合、tabIndex属性を削除してください`
 const TV_OVERFLOW_CLASS_ERROR = (className) => `tv内でscroll可能にするclass(${className})を指定しないでください
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-scroller-has-tabindex
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-scroller-has-tabindex
  - tv内で指定した場合、適用先の要素にtabIndex={0}が設定されているかをチェックできません
  - 推奨: smarthr-ui/Scrollerコンポーネントを利用してください。tabIndexが自動的に設定されます
    - 状態によってscroll可能かどうかが変わる場合も、常にScrollerを利用して問題ありません。内容がはみ出さない限りscrollは発生しません

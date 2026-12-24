@@ -4,7 +4,7 @@ const DIALOG_REGEX = /Dialog(WithTrigger)?$/
 const PENDING_NAME_REGEX = /((^l|L)oading|(^p|P)(ending|rocessing)|(^s|S)(aving|ending|ubmit(ting)?))/
 
 const DETAIL_LINK_MESSAGE = `
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-prohibit-disabled-while-pending`
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-prohibit-disabled-while-pending`
 
 const findPendingIdentifier = (expr) => {
   if (expr) {
