@@ -45,7 +45,7 @@ const LITERAL_TYPE = '[value.type="Literal"]'
 
 const TEXT_OPENING = 'JSXOpeningElement[name.name="Text"]'
 const HAS_ANY_ATTR = ':has(JSXAttribute)'
-const HAS_TEXT_PROPS = ':has(JSXAttribute[name.name=/^(size|weight|color|leading|italic|whiteSpace|maxLines|styleType|icon|prefixIcon|suffixIcon|iconGap)$/])'
+const HAS_TEXT_PROPS = ':has(JSXAttribute[name.name=/^(size|weight|color|leading|italic|whiteSpace|maxLines|styleType|icon)$/])'
 const CHILD_CLASSNAME_LITERAL = `> ${ATTR_CLASSNAME}${LITERAL_TYPE}`
 const HAS_CONVERTIBLE_SHR_CLASS = `[value.value=/${CONVERTIBLE_SHR_PATTERN}/]`
 const HAS_SPREAD = ':has(JSXSpreadAttribute)'
