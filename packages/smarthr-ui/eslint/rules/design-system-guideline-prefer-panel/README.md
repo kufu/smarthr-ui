@@ -41,7 +41,9 @@ classのprefixは変わる可能性があるため、特定のprefixに依存せ
 - `xxx-` 形式(tailwindcss v3): `shr-bg-white`、`shr-rte-bg-white` など
 - `xxx:` 形式(tailwindcss v4): `shr:bg-white` など
 
-`xxx:` 形式のprefixは `hover:` などの修飾子と区別できないため、`className` に指定されているすべてのclassが同じ `xxx:` から始まる場合のみprefixとして扱います。
+`xxx:` 形式のprefixは `hover:` などの修飾子と区別できないため、`className` に指定されているすべてのclassが同じ `xxx:` から始まる場合のみprefixとして扱います。ただし、`hover:`・`md:`・`dark:` などのtailwindcssが標準で提供している修飾子は、prefixとして扱いません。
+
+独自に定義した修飾子（`sp:` など）は、すべてのclassが同じ修飾子から始まる場合にprefixとして扱われ、誤検知になります。その場合は `eslint-disable-next-line` で無効にしてください。
 
 prefixを利用せず、かつsmarthr-uiのtailwindcssの設定を利用していない場合、`rounded-l` は「左側のみの角丸」を表すため誤検知になります。その場合はこのルールを無効にしてください。
 
