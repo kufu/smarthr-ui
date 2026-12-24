@@ -16,7 +16,12 @@ const { INTERACTIVE_COMPONENT_NAMES } = require('../rules/best-practice-for-inte
 const TABINDEX_VALUE_ERROR = `tabIndex属性には0, -1以外の値を設定しないでください
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-scroller-has-tabindex
  - focus可能な要素の順序が意図しづらい状態になってしまうため0、もしくは-1に変更してください
- - 変数や関数の結果など、0, -1になることが確定していない値も設定できません。値を切り替える場合は条件式を利用してください (例: tabIndex={isActive ? 0 : -1})`
+ - 変数や関数の結果など、0, -1になることが確定していない値も設定できません。値を切り替える場合は条件式を利用してください (例: tabIndex={isActive ? 0 : -1})
+ - tabIndexという名前の変数・プロパティは設定できます (例: tabIndex={tabIndex}, tabIndex={props.tabIndex})`
+const TABINDEX_VARIABLE_ERROR = `tabIndexという名前の変数には0, -1以外の値を設定しないでください
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-scroller-has-tabindex
+ - tabIndexという名前の変数はtabIndex属性に指定する値として扱うため、0, -1になることが確定している値のみ設定できます (例: const tabIndex = isActive ? 0 : -1)
+ - tabIndex属性と関係のない値(タブの並び順など)の場合は、tabOrderなどの別の名前に変更してください`
 const SCROLLER_HAS_TABINDEX_ERROR = `scroll可能な要素にはtabIndex={0}を設定してください
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-scroller-has-tabindex
  - tabIndex={0}を設定することでキーボード操作でアクセスしやすくなります
@@ -70,6 +75,25 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     { code: `<button tabIndex={type === 'tab' ? 0 : -1} />` },
     { code: `<button tabIndex={items.length > 1 && isActive ? 0 : -1} />` },
     { code: `<button tabIndex={getIndex(2) > index ? 0 : -1} />` },
+    // tabIndexという名前の変数・プロパティは許容する
+    { code: `<button tabIndex={tabIndex} />` },
+    { code: `<button tabIndex={props.tabIndex} />` },
+    { code: `<button tabIndex={props?.tabIndex} />` },
+    { code: `<button tabIndex={isActive ? 0 : tabIndex} />` },
+    { code: `<button tabIndex={tabIndex ?? -1} />` },
+    { code: `<button tabIndex={tabIndex || 0} />` },
+    // tabIndexという名前の変数に、0, -1になることが確定している値を設定している
+    { code: `const tabIndex = isActive ? 0 : -1` },
+    { code: `const tabIndex = selected || (!value && index === 0) ? 0 : -1` },
+    { code: `const tabIndex = props.tabIndex ?? -1` },
+    { code: `let tabIndex; tabIndex = isActive ? 0 : undefined` },
+    { code: `const Component = ({ tabIndex = -1 }) => <button tabIndex={tabIndex} />` },
+    // 分割代入・useStateなどは、代入する値を特定できないためチェックしない
+    { code: `const { tabIndex } = props` },
+    { code: `const [tabIndex, setTabIndex] = useState(1)` },
+    // tabIndex以外の名前の変数はチェックしない
+    { code: `const tabOrder = tabs.indexOf(current)` },
+    { code: `const activeTabIndex = 2` },
     // undefinedは属性を設定しない場合と同じ結果になるため許容する
     { code: `<button tabIndex={undefined} />` },
     { code: `<button tabIndex={isActive ? 0 : undefined} />` },
@@ -119,18 +143,32 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     { code: `<button tabIndex={isActive ? 0 : isNext ? -1 : 3} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
     { code: `<button tabIndex={activeIndex === 2 ? 3 : -1} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
     // 変数や関数の結果などの、0, -1になることが確定していない値はエラー
-    { code: `<button tabIndex={tabIndex} />`, errors: [{ message: TABINDEX_VALUE_ERROR, column: 19, endColumn: 27 }] },
-    { code: `<button tabIndex={props.tabIndex} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={hoge} />`, errors: [{ message: TABINDEX_VALUE_ERROR, column: 19, endColumn: 23 }] },
+    { code: `<button tabIndex={actualTabIndex} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={props.hoge} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={props['tabIndex']} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={props.tabIndex.value} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={isActive ? 0 : hoge} />`, errors: [{ message: TABINDEX_VALUE_ERROR, column: 34, endColumn: 38 }] },
     { code: `<button tabIndex={getTabIndex(2)} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
     { code: `<button tabIndex={index + 1} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
     { code: `<button tabIndex={index - 1} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
     { code: `<button tabIndex={\`0\`} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
     { code: `<button tabIndex={-(isActive ? 2 : 0)} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
-    { code: `<button tabIndex={isActive ? 0 : tabIndex} />`, errors: [{ message: TABINDEX_VALUE_ERROR, column: 34, endColumn: 42 }] },
     // 論理式は、左辺の値がそのままtabIndexの値になりうるためエラー
-    { code: `<button tabIndex={tabIndex ?? -1} />`, errors: [{ message: TABINDEX_VALUE_ERROR, column: 19, endColumn: 27 }] },
-    { code: `<button tabIndex={tabIndex || 0} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={hoge ?? -1} />`, errors: [{ message: TABINDEX_VALUE_ERROR, column: 19, endColumn: 23 }] },
+    { code: `<button tabIndex={hoge || 0} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={tabIndex ?? hoge} />`, errors: [{ message: TABINDEX_VALUE_ERROR, column: 31, endColumn: 35 }] },
     { code: `<button tabIndex={isActive && 0} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    // tabIndexという名前の変数には、0, -1になることが確定している値のみ設定できる
+    { code: `const tabIndex = 1`, errors: [{ message: TABINDEX_VARIABLE_ERROR, column: 18, endColumn: 19 }] },
+    { code: `const tabIndex = isActive ? 0 : 2`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
+    { code: `const tabIndex = tabs.indexOf(current)`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
+    { code: `const tabIndex = hoge ?? 0`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
+    { code: `let tabIndex = index + 1`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
+    { code: `const Component = ({ tabIndex = 1 }) => <button tabIndex={tabIndex} />`, errors: [{ message: TABINDEX_VARIABLE_ERROR, column: 33, endColumn: 34 }] },
+    { code: `const { tabIndex = hoge } = props`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
+    { code: `let tabIndex; tabIndex = 2`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
+    { code: `let tabIndex = 0; tabIndex += 1`, errors: [{ message: TABINDEX_VARIABLE_ERROR }] },
     { code: `<button tabIndex={index || 1} />`, errors: [{ message: TABINDEX_VALUE_ERROR, column: 19, endColumn: 24 }] },
     // overflowクラスあり + tabIndexなし (文字列リテラル)
     { code: `<Any className="overflow-auto" />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
