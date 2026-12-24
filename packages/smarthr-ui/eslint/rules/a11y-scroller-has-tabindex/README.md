@@ -203,7 +203,7 @@ const Component = (props) => <button tabIndex={props.tabIndex} />
 
 ```jsx
 // 有効な値（-1）が設定されている
-<Any tabIndex={-1} />
+<button tabIndex={-1}>クリック</button>
 ```
 
 ```jsx
