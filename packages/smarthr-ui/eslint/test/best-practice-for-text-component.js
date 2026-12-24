@@ -55,6 +55,9 @@ ruleTester.run('best-practice-for-text-component', rule, {
     { code: `<p>content</p>` },
     { code: `<span>text</span>` },
     // Textのスタイリング属性がある場合は許容
+    { code: `<Text emphasis>content</Text>` },
+    { code: `<Text emphasis children={label} />` },
+    { code: `<Text emphasis className="custom">content</Text>` },
     { code: `<Text weight="bold">content</Text>` },
     { code: `<Text size="M">text</Text>` },
     { code: `<Text color="TEXT_GREY">text</Text>` },
