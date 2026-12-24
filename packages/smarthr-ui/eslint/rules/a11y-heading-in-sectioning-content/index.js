@@ -12,7 +12,8 @@ const ignoreHeadingCheckParentTypeRegex = /^(Program|ExportNamedDeclaration)$/
 const headingAttributeRegex = /^(heading|title)$/
 const tagAttrRegex = /^(tag|unrecommendedTag)$/
 
-const includeSectioningAsAttr = (a) => asRegex.test(a.name?.name) && bareTagRegex.test(a.value.value)
+// HINT: 値のない属性（<Stack as>）は value が null になる
+const includeSectioningAsAttr = (a) => asRegex.test(a.name?.name) && bareTagRegex.test(a.value?.value)
 
 const headingMessage = `smarthr-ui/Headingと紐づく内容の範囲（アウトライン）が曖昧になっています。
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-heading-in-sectioning-content
@@ -35,7 +36,8 @@ const VariableDeclaratorBareToSHR = (context, node) => {
   const tag = node.init.tag || node.init
 
   if (tag.object?.name === 'styled') {
-    const message = reportMessageBareToSHR(tag.property.name, true)
+    // HINT: styled['div'] のようなブラケット記法の場合、property は Literal になる
+    const message = reportMessageBareToSHR(tag.computed ? tag.property.value : tag.property.name, true)
 
     if (message) {
       context.report({
@@ -46,6 +48,11 @@ const VariableDeclaratorBareToSHR = (context, node) => {
   }
 }
 const reportMessageBareToSHR = (tagName, visibleExample) => {
+  // HINT: styled[tagName] のように、タグ名が静的に決まらない場合は対象外
+  if (typeof tagName !== 'string') {
+    return
+  }
+
   const matcher = tagName.match(bareTagRegex)
 
   if (matcher) {
@@ -104,6 +111,11 @@ const searchBubbleUpSections = (node) => {
   return searchBubbleUpSections(node.parent)
 }
 const searchChildren = (n) => {
+  // HINT: 引数のないreturn（return;）などは、子要素が存在しない
+  if (!n) {
+    return false
+  }
+
   switch (n.type) {
     case 'BinaryExpression':
     case 'Identifier':
@@ -149,7 +161,7 @@ const searchChildren = (n) => {
       } else if (
         (
           headingRegex.test(name) &&
-          !noHeadingTagNamesRegex.test(n.openingElement.attributes.find(findTagAttr)?.value.value)
+          !noHeadingTagNamesRegex.test(n.openingElement.attributes.find(findTagAttr)?.value?.value)
         ) ||
         forInSearchChildren(n.openingElement.attributes)
       ) {
@@ -208,7 +220,7 @@ module.exports = {
         } else if (headingRegex.test(elementName)) {
           const tagAttr = node.attributes.find(findTagAttr)
 
-          if (!noHeadingTagNamesRegex.test(tagAttr?.value.value)) {
+          if (!noHeadingTagNamesRegex.test(tagAttr?.value?.value)) {
             const result = searchBubbleUp(node.parent)
             let hit = false
 
