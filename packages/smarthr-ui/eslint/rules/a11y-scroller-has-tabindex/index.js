@@ -17,7 +17,6 @@ const OVERFLOW_CLASSNAME_EXPRESSION = `${CLASS_NAME}[value.type="JSXExpressionCo
 const INTERACTIVE_COMPONENT_PATTERN = `/(${INTERACTIVE_COMPONENT_NAMES})/`
 const TABINDEX_ELEMENT = `JSXOpeningElement:not([name.name=${INTERACTIVE_COMPONENT_PATTERN}]):not(:has(> ${AS_FORM_PART_ATTRIBUTE})):not(:has(> ${ROLE_APPLICATION_ATTRIBUTE})):has(> ${TABINDEX}:matches([value.value=/^(0|-1)$/],[value.expression.value=0],[value.expression.operator="-"][value.expression.argument.value=1]))`
 
-const SELECTOR_INVALID_TABINDEX = `${TABINDEX} Literal:not(:matches([value=/^(0|-1)$/],[value=0],[value=1][parent.operator="-"]))`
 const SELECTOR_OVERFLOW_CLASS_LITERAL = `${NOT_TABSTOP}:has(> ${OVERFLOW_CLASSNAME_LITERAL})`
 const SELECTOR_OVERFLOW_CLASS_EXPRESSION = `${NOT_TABSTOP} > ${OVERFLOW_CLASSNAME_EXPRESSION}`
 const SELECTOR_TABINDEX_ERROR = `${TABINDEX_ELEMENT}:not(:has(> ${OVERFLOW_CLASSNAME_LITERAL})):not(:has(> ${OVERFLOW_CLASSNAME_EXPRESSION}))`
@@ -25,6 +24,61 @@ const SELECTOR_TABINDEX_EXPRESSION = `${TABINDEX_ELEMENT} > ${OVERFLOW_CLASSNAME
 
 const TV_CALL = 'CallExpression[callee.name="tv"]'
 const SELECTOR_TV_OVERFLOW_CLASS = `${TV_CALL} :matches(Literal, TemplateElement)`
+
+const REGEX_VALID_TABINDEX = /^(0|-1)$/
+
+const DETAIL_LINK = `
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-scroller-has-tabindex`
+const TABINDEX_VARIABLE_NAME = 'tabIndex'
+// HINT: tabIndexという名前の変数は、tabIndex属性に指定する値として扱い、代入する値をチェックする
+// - const tabIndex = xxx, let tabIndex = xxx
+const SELECTOR_TABINDEX_VARIABLE = `VariableDeclarator[id.name="${TABINDEX_VARIABLE_NAME}"][init]`
+// - ({ tabIndex = xxx }) => {} などのデフォルト値
+const SELECTOR_TABINDEX_DEFAULT_VALUE = `AssignmentPattern[left.name="${TABINDEX_VARIABLE_NAME}"]`
+// - tabIndex = xxx
+const SELECTOR_TABINDEX_ASSIGNMENT = `AssignmentExpression[left.name="${TABINDEX_VARIABLE_NAME}"]`
+// - tabIndex++, tabIndex--
+const SELECTOR_TABINDEX_UPDATE = `UpdateExpression[argument.name="${TABINDEX_VARIABLE_NAME}"]`
+
+const TABINDEX_VARIABLE_ERROR = `${TABINDEX_VARIABLE_NAME}という名前の変数には0, -1以外の値を設定しないでください${DETAIL_LINK}
+ - ${TABINDEX_VARIABLE_NAME}という名前の変数はtabIndex属性に指定する値として扱うため、0, -1になることが確定している値のみ設定できます (例: const ${TABINDEX_VARIABLE_NAME} = isActive ? 0 : -1)
+ - tabIndex属性と関係のない値(タブの並び順など)の場合は、tabOrderなどの別の名前に変更してください`
+
+// tabIndexの値になりうる式の中から、0, -1になることが確定していないものを探し、最初に見つけたものを返す
+// HINT: tabIndexには0, -1のみを許容するため、変数や関数の結果などの静的に値が決まらない式もエラーにする
+// - 条件式(a ? 0 : -1)は、結果になりうる値(consequent, alternate)のみチェックする。条件部分はtabIndexの値にならないため対象にしない
+// - 論理式(a || 0, a ?? -1)は、左辺の値がそのままtabIndexの値になりうるため、両辺をチェックする
+// - tabIndexという名前の変数・プロパティ(tabIndex, props.tabIndex)は許容する
+//   - 変数に代入する値、コンポーネントのtabIndex属性に指定する値を別途チェックしているため
+// - 1つの属性に対して複数のエラーを報告しないよう、該当する式が複数あっても最初の1つのみを返す
+const findInvalidTabIndexValue = (node) => {
+  switch (node.type) {
+    case 'Literal':
+      return REGEX_VALID_TABINDEX.test(node.value) ? null : node
+    case 'Identifier':
+      // HINT: undefinedは属性を設定しない場合と同じ結果になるため許容する
+      return node.name === TABINDEX_VARIABLE_NAME || node.name === 'undefined' ? null : node
+    case 'MemberExpression':
+      return !node.computed && node.property.name === TABINDEX_VARIABLE_NAME ? null : node
+    case 'ChainExpression':
+      // props?.tabIndex
+      return findInvalidTabIndexValue(node.expression) && node
+    case 'UnaryExpression':
+      // HINT: 単項演算子は -1 のみ許容する。!0(true)、-"-1"(1) などは0, -1にならない
+      return node.operator === '-' && node.argument.type === 'Literal' && node.argument.value === 1 ? null : node
+    case 'TSAsExpression':
+    case 'TSSatisfiesExpression':
+    case 'TSNonNullExpression':
+      // HINT: 型アサーションなどは値を変えないため、内側の式をチェックする ((a ? 0 : -1) as 0 | -1, props.tabIndex!)
+      return findInvalidTabIndexValue(node.expression)
+    case 'ConditionalExpression':
+      return findInvalidTabIndexValue(node.consequent) || findInvalidTabIndexValue(node.alternate)
+    case 'LogicalExpression':
+      return findInvalidTabIndexValue(node.left) || findInvalidTabIndexValue(node.right)
+  }
+
+  return node
+}
 
 const findScrollerClass = (className) => REGEX_OVERFLOW_CLASSNAME.test(className)
 const hasScrollerClassInQuasi = (quasi) => REGEX_OVERFLOW_CLASSNAME.test(quasi.value.cooked)
@@ -74,15 +128,47 @@ module.exports = {
  - 対応方法3: 対象の要素がインタラクティブな要素でない場合、tabIndex属性を削除してください`,
       })
 
+    const reportInvalidTabIndexVariable = (valueNode) => {
+      const invalidValue = findInvalidTabIndexValue(valueNode)
+
+      if (invalidValue) {
+        context.report({ node: invalidValue, message: TABINDEX_VARIABLE_ERROR })
+      }
+    }
+
     return {
       // tabIndex値のチェック
-      [SELECTOR_INVALID_TABINDEX]: (node) =>
-        context.report({
-          node,
-          message: `tabIndex属性には0, -1以外の値を設定しないでください
- - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-scroller-has-tabindex
- - focus可能な要素の順序が意図しづらい状態になってしまうため0、もしくは-1に変更してください`,
-        }),
+      [TABINDEX]: (node) => {
+        // HINT: 値のない属性（<div tabIndex />）は対象外
+        if (!node.value) {
+          return
+        }
+
+        const invalidValue = findInvalidTabIndexValue(node.value.type === 'JSXExpressionContainer' ? node.value.expression : node.value)
+
+        if (invalidValue) {
+          context.report({
+            node: invalidValue,
+            message: `tabIndex属性には0, -1以外の値を設定しないでください${DETAIL_LINK}
+ - focus可能な要素の順序が意図しづらい状態になってしまうため0、もしくは-1に変更してください
+ - 変数や関数の結果など、0, -1になることが確定していない値も設定できません。値を切り替える場合は条件式を利用してください (例: tabIndex={isActive ? 0 : -1})
+ - ${TABINDEX_VARIABLE_NAME}という名前の変数・プロパティは設定できます (例: tabIndex={${TABINDEX_VARIABLE_NAME}}, tabIndex={props.${TABINDEX_VARIABLE_NAME}})`,
+          })
+        }
+      },
+      // tabIndexという名前の変数に代入する値のチェック
+      [SELECTOR_TABINDEX_VARIABLE]: (node) => reportInvalidTabIndexVariable(node.init),
+      [SELECTOR_TABINDEX_DEFAULT_VALUE]: (node) => reportInvalidTabIndexVariable(node.right),
+      // HINT: tabIndex++ などは、0, -1になることが確定しないためエラー
+      [SELECTOR_TABINDEX_UPDATE]: (node) => context.report({ node, message: TABINDEX_VARIABLE_ERROR }),
+      [SELECTOR_TABINDEX_ASSIGNMENT]: (node) => {
+        // HINT: tabIndex += 1 などの複合代入は、0, -1になることが確定しないためエラー
+        if (node.operator === '=') {
+          reportInvalidTabIndexVariable(node.right)
+        } else {
+          context.report({ node, message: TABINDEX_VARIABLE_ERROR })
+        }
+      },
       // overflowクラス（文字列リテラル）+ tabIndex={0}なし
       [SELECTOR_OVERFLOW_CLASS_LITERAL]: reportScrollerError,
       // overflowクラス（TemplateLiteral、条件式など）+ tabIndex={0}なし

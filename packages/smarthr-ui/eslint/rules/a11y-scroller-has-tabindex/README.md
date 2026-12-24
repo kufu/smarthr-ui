@@ -7,7 +7,10 @@ scroll可能な要素にtabindex属性を設定することを推奨し、イン
 このルールは以下の4つのチェックを行います：
 
 1. scroll可能な要素（overflow-auto、overflow-scrollなどのクラスを持つ要素）にtabIndex={0}が設定されているか
-2. tabindex属性に0, -1以外の値（1以上の値）が設定されていないか
+2. tabindex属性に0, -1以外の値（1以上の値や、変数などの0, -1になることが確定していない値）が設定されていないか
+   - `tabIndex` という名前の変数・プロパティは設定できます。代わりに、`tabIndex` という名前の変数に設定する値をチェックします
+   - 関数の引数（`items.map((item, tabIndex) => ...)`）、オブジェクトのプロパティ（`{ tabIndex: 5 }`）、分割代入（`const { tabIndex } = props`）などで設定される値はチェックしません
+   - `tabIndex` という名前は、tabindex属性に指定する値にのみ利用してください。タブの並び順などのtabindex属性と関係のない値には、`tabOrder` などの別の名前を利用してください
 3. インタラクティブでない要素に不要なtabindex属性が設定されていないか
 4. tailwind-variantsの`tv`内でscroll可能にするクラス（overflow-auto、overflow-scrollなど）が指定されていないか
 
@@ -109,6 +112,32 @@ const classNameGenerator = tv({
 ```
 
 ```jsx
+// 条件式の場合、結果になりうる値に0,-1以外が含まれているとエラー
+<button tabIndex={isActive ? 0 : 2} />
+```
+
+```jsx
+// 変数や関数の結果など、0,-1になることが確定していない値はエラー
+<button tabIndex={hoge} />
+<button tabIndex={getTabIndex()} />
+<button tabIndex={index + 1} />
+// 論理式は、左辺の値がそのままtabindexの値になりうるためエラー
+<button tabIndex={hoge ?? -1} />
+<button tabIndex={hoge || 0} />
+```
+
+```jsx
+// tabIndexという名前の変数に、0,-1になることが確定していない値を設定するとエラー
+const tabIndex = index + 1
+const tabIndex = hoge ?? 0
+let tabIndex = 0
+tabIndex++
+const Component = ({ tabIndex = 1 }) => <button tabIndex={tabIndex} />
+// tabindex属性と関係のない値の場合は、tabOrderなどの別の名前に変更する
+const tabIndex = tabs.indexOf(current)
+```
+
+```jsx
 // インタラクティブでない要素に不要なtabindex属性が設定されている
 <div tabIndex={0}>
   <p>テキスト</p>
@@ -123,6 +152,25 @@ const classNameGenerator = tv({
 ```
 
 ## ✅ Correct
+
+```jsx
+// 条件式は、結果になりうる値がすべて0,-1であれば問題ない
+<button tabIndex={isActive ? 0 : -1} />
+// 条件式の条件部分にある値は、tabindexの値ではないためチェックしない
+<button tabIndex={activeIndex === 2 ? 0 : -1} />
+// undefinedは属性を設定しない場合と同じ結果になるため問題ない
+<button tabIndex={isActive ? 0 : undefined} />
+```
+
+```jsx
+// tabIndexという名前の変数・プロパティは設定できる
+// 変数に設定する値、コンポーネントのtabIndex属性に指定する値を別途チェックしているため
+const tabIndex = isActive ? 0 : -1
+<button tabIndex={tabIndex} />
+
+const Component = ({ tabIndex = -1 }) => <button tabIndex={tabIndex} />
+const Component = (props) => <button tabIndex={props.tabIndex} />
+```
 
 ```jsx
 // scroll可能な要素にtabIndex={0}が設定されている
