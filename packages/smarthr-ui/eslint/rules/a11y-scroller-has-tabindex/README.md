@@ -7,7 +7,7 @@ scroll可能な要素にtabindex属性を設定することを推奨し、イン
 このルールは以下の4つのチェックを行います：
 
 1. scroll可能な要素（overflow-auto、overflow-scrollなどのクラスを持つ要素）にtabIndex={0}が設定されているか
-2. tabindex属性に0, -1以外の値（1以上の値）が設定されていないか
+2. tabindex属性に0, -1以外の値（1以上の値や、変数などの0, -1になることが確定していない値）が設定されていないか
 3. インタラクティブでない要素に不要なtabindex属性が設定されていないか
 4. tailwind-variantsの`tv`内でscroll可能にするクラス（overflow-auto、overflow-scrollなど）が指定されていないか
 
@@ -109,8 +109,18 @@ const classNameGenerator = tv({
 ```
 
 ```jsx
-// 条件式・論理式の場合、結果になりうる値に0,-1以外が含まれているとエラー
+// 条件式の場合、結果になりうる値に0,-1以外が含まれているとエラー
 <button tabIndex={isActive ? 0 : 2} />
+```
+
+```jsx
+// 変数や関数の結果など、0,-1になることが確定していない値はエラー
+<button tabIndex={tabIndex} />
+<button tabIndex={getTabIndex()} />
+<button tabIndex={index + 1} />
+// 論理式は、左辺の値がそのままtabindexの値になりうるためエラー
+<button tabIndex={tabIndex ?? -1} />
+<button tabIndex={tabIndex || 0} />
 ```
 
 ```jsx
@@ -130,8 +140,12 @@ const classNameGenerator = tv({
 ## ✅ Correct
 
 ```jsx
+// 条件式は、結果になりうる値がすべて0,-1であれば問題ない
+<button tabIndex={isActive ? 0 : -1} />
 // 条件式の条件部分にある値は、tabindexの値ではないためチェックしない
 <button tabIndex={activeIndex === 2 ? 0 : -1} />
+// undefinedは属性を設定しない場合と同じ結果になるため問題ない
+<button tabIndex={isActive ? 0 : undefined} />
 ```
 
 ```jsx

@@ -15,7 +15,8 @@ const { INTERACTIVE_COMPONENT_NAMES } = require('../rules/best-practice-for-inte
 
 const TABINDEX_VALUE_ERROR = `tabIndex属性には0, -1以外の値を設定しないでください
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-scroller-has-tabindex
- - focus可能な要素の順序が意図しづらい状態になってしまうため0、もしくは-1に変更してください`
+ - focus可能な要素の順序が意図しづらい状態になってしまうため0、もしくは-1に変更してください
+ - 変数や関数の結果など、0, -1になることが確定していない値も設定できません。値を切り替える場合は条件式を利用してください (例: tabIndex={isActive ? 0 : -1})`
 const SCROLLER_HAS_TABINDEX_ERROR = `scroll可能な要素にはtabIndex={0}を設定してください
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-scroller-has-tabindex
  - tabIndex={0}を設定することでキーボード操作でアクセスしやすくなります
@@ -60,11 +61,18 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     { code: `<input tabIndex={-1} />` },
     { code: `<Anchor tabIndex={0} />` },
     { code: `<Button tabIndex={-1} />` },
-    // 条件式の条件部分や関数の引数にある値は、tabIndexの値ではないためチェックしない
+    // 条件式は、結果になりうる値がすべて0, -1であれば許容する
+    { code: `<button tabIndex={isActive ? 0 : -1} />` },
+    { code: `<button tabIndex={isActive ? "0" : "-1"} />` },
+    { code: `<button tabIndex={isActive ? 0 : isNext ? 0 : -1} />` },
+    // 条件式の条件部分にある値は、tabIndexの値ではないためチェックしない
     { code: `<button tabIndex={activeIndex === 2 ? 0 : -1} />` },
     { code: `<button tabIndex={type === 'tab' ? 0 : -1} />` },
     { code: `<button tabIndex={items.length > 1 && isActive ? 0 : -1} />` },
-    { code: `<button tabIndex={getTabIndex(2)} />` },
+    { code: `<button tabIndex={getIndex(2) > index ? 0 : -1} />` },
+    // undefinedは属性を設定しない場合と同じ結果になるため許容する
+    { code: `<button tabIndex={undefined} />` },
+    { code: `<button tabIndex={isActive ? 0 : undefined} />` },
     // overflowクラスを持つ要素のtabIndex
     { code: `<div className="overflow-auto" tabIndex={0} />` },
     { code: `<div className="overflow-x-auto" tabIndex={0} />` },
@@ -107,8 +115,21 @@ ruleTester.run('a11y-scroller-has-tabindex', rule, {
     { code: `<button tabIndex={isActive ? 0 : 2} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
     { code: `<button tabIndex={isActive ? 1 : -2} />`, errors: [{ message: TABINDEX_VALUE_ERROR }, { message: TABINDEX_VALUE_ERROR }] },
     { code: `<button tabIndex={isActive ? 0 : isNext ? -1 : 3} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
-    { code: `<button tabIndex={index || 1} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
     { code: `<button tabIndex={activeIndex === 2 ? 3 : -1} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    // 変数や関数の結果などの、0, -1になることが確定していない値はエラー
+    { code: `<button tabIndex={tabIndex} />`, errors: [{ message: TABINDEX_VALUE_ERROR, column: 19, endColumn: 27 }] },
+    { code: `<button tabIndex={props.tabIndex} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={getTabIndex(2)} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={index + 1} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={index - 1} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={\`0\`} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={-(isActive ? 2 : 0)} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={isActive ? 0 : tabIndex} />`, errors: [{ message: TABINDEX_VALUE_ERROR, column: 34, endColumn: 42 }] },
+    // 論理式は、左辺の値がそのままtabIndexの値になりうるためエラー
+    { code: `<button tabIndex={tabIndex ?? -1} />`, errors: [{ message: TABINDEX_VALUE_ERROR, column: 19, endColumn: 27 }] },
+    { code: `<button tabIndex={tabIndex || 0} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={isActive && 0} />`, errors: [{ message: TABINDEX_VALUE_ERROR }] },
+    { code: `<button tabIndex={index || 1} />`, errors: [{ message: TABINDEX_VALUE_ERROR }, { message: TABINDEX_VALUE_ERROR }] },
     // overflowクラスあり + tabIndexなし (文字列リテラル)
     { code: `<Any className="overflow-auto" />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
     { code: `<Any className="overflow-scroll" />`, errors: [{ message: SCROLLER_HAS_TABINDEX_ERROR }] },
