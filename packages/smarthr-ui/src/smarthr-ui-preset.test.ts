@@ -67,6 +67,37 @@ describe('twMergeConfig', () => {
       })
     })
 
+    describe('backgroundImage', () => {
+      it('OVERLAYが背景色を削除せずに併用できること', () => {
+        expect(tv({ base: 'shr-bg-main shr-bg-OVERLAY' })()).toBe('shr-bg-main shr-bg-OVERLAY')
+      })
+
+      it('OVERLAYをshr-bg-noneで打ち消せること', () => {
+        expect(tv({ base: ['shr-bg-OVERLAY', 'shr-bg-none'] })()).toBe('shr-bg-none')
+      })
+
+      it.each(['hover:shr-bg-transparent', 'hover:shr-bg-main', 'hover:shr-bg-[#fff]'])(
+        '同じ条件の背景色 %s を後から指定するとOVERLAYが削除されること',
+        (className) => {
+          expect(tv({ base: 'hover:shr-bg-OVERLAY' })({ className })).toBe(className)
+        },
+      )
+
+      it('条件が異なる背景色を後から指定してもOVERLAYが削除されないこと', () => {
+        expect(tv({ base: 'hover:shr-bg-OVERLAY' })({ className: 'shr-bg-transparent' })).toBe(
+          'hover:shr-bg-OVERLAY shr-bg-transparent',
+        )
+      })
+
+      it('背景色で打ち消した後に再度OVERLAYを指定できること', () => {
+        expect(
+          tv({ base: ['hover:shr-bg-OVERLAY', 'hover:shr-bg-transparent'] })({
+            className: 'hover:shr-bg-OVERLAY',
+          }),
+        ).toBe('hover:shr-bg-transparent hover:shr-bg-OVERLAY')
+      })
+    })
+
     describe('borderShorthand', () => {
       it('border-shorthand関連のクラスが正しくマージされること', () => {
         const testClassNameGenerator = tv({
