@@ -57,8 +57,8 @@ const classNameGenerator = tv({
         appsButton: [
           'shr-px-0.5 shr-font-bold shr-text-black',
           '[&_.smarthr-ui-Icon]:aria-expanded:shr-rotate-180',
-          'hover:shr-bg-white-darken',
-          'focus-visible:shr-bg-white-darken',
+          'hover:shr-bg-OVERLAY',
+          'focus-visible:shr-bg-OVERLAY',
         ],
       },
     },

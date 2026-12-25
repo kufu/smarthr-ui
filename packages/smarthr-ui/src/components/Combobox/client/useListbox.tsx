@@ -62,7 +62,7 @@ const classNameGenerator = tv({
     wrapper: 'shr-absolute',
     dropdownList: [
       'smarthr-ui-Combobox-dropdownList',
-      'shr-absolute shr-z-overlap shr-box-border shr-min-w-full shr-rounded-m shr-bg-white shr-py-0.5 shr-shadow-layer-3 forced-colors:shr-outline forced-colors:shr-outline-1',
+      'shr-absolute shr-z-overlap shr-box-border shr-min-w-full shr-rounded-m shr-bg-PLAIN shr-py-0.5 shr-shadow-layer-3 forced-colors:shr-outline forced-colors:shr-outline-1',
       /* 縦スクロールに気づきやすくするために8個目のアイテムが半分見切れるように max-height を算出
       = (アイテムのフォントサイズ + アイテムの上下padding) * 7.5 + コンテナの上padding */
       'shr-max-h-[calc((theme(fontSize.base)_+_theme(spacing[0.5])_*_2)_*_7.5_+_theme(spacing[0.5]))]',
@@ -72,7 +72,7 @@ const classNameGenerator = tv({
       'shr-whitespace-[initial] shr-border-b-shorthand shr-mx-0.5 shr-mb-0.5 shr-mt-0 shr-px-0.5 shr-pb-0.5 shr-pt-0 shr-text-sm',
     loaderWrapper: 'shr-flex shr-items-center shr-justify-center shr-p-1',
     noItems:
-      'smarthr-ui-Combobox-noItems shr-my-0 shr-block shr-bg-white shr-px-1 shr-py-0.5 shr-text-base',
+      'smarthr-ui-Combobox-noItems shr-my-0 shr-block shr-bg-PLAIN shr-px-1 shr-py-0.5 shr-text-base',
   },
 })
 

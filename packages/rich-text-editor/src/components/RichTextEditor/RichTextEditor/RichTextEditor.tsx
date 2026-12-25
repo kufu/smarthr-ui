@@ -48,7 +48,7 @@ const classNameGenerator = tv({
       'smarthr-ui-RichTextEditor',
       // box-border は width 指定時に枠線を含めた実寸にするため。
       // Textarea・Input と揃えないと、同じ width を指定しても並べたときに幅がずれる。
-      'shr-rte-border-shorthand shr-rte-relative shr-rte-box-border shr-rte-rounded-m',
+      'shr-rte-border-shorthand shr-rte-relative shr-rte-box-border shr-rte-rounded-m shr-rte-border-EDITABLE',
       'contrast-more:shr-rte-border-high-contrast',
       'focus-within:shr-rte-focus-indicator--outer',
       // ブロックの ⋮⋮ のドラッグ中は、落とし先を BlockHandle が線で示す。標準のカーソルは別の位置を指しうる
@@ -87,7 +87,7 @@ const classNameGenerator = tv({
   variants: {
     disabled: {
       true: {
-        wrapper: 'shr-rte-pointer-events-none shr-rte-border-default/50 shr-rte-bg-white-darken',
+        wrapper: 'shr-rte-pointer-events-none shr-rte-border-DISABLED shr-rte-bg-white-darken',
         toolbarWrapper: 'shr-rte-bg-white-darken',
         content: '[&_.ProseMirror]:shr-rte-text-disabled',
       },
@@ -100,7 +100,7 @@ const classNameGenerator = tv({
     },
     error: {
       true: {
-        wrapper: 'shr-rte-border-danger',
+        wrapper: 'shr-rte-border-NEGATIVE',
       },
     },
     resizable: {

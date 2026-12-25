@@ -94,7 +94,7 @@ const classNameGenerator = tv({
     caretDownLayout: [
       'shr-relative -shr-me-0.5 shr-p-0.5',
       'before:shr-border-0',
-      'before:shr-absolute before:shr-inset-x-0 before:shr-inset-y-0.25 before:shr-w-0 before:shr-border-l before:shr-border-solid before:shr-border-default before:shr-content-[""]',
+      'before:shr-absolute before:shr-inset-x-0 before:shr-inset-y-0.25 before:shr-w-0 before:shr-border-l before:shr-border-solid before:shr-border-MAIN before:shr-content-[""]',
     ],
     caretDownIcon: 'shr-block',
     clearButton: [

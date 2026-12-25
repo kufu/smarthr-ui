@@ -25,7 +25,7 @@ const classNameGenerator = tv({
       '[&_.smarthr-ui-Icon]:-shr-m-0.25',
       '[&_.smarthr-ui-Icon]:shr-box-content',
       '[&_.smarthr-ui-Icon]:shr-p-0.25',
-      '[&_.smarthr-ui-Icon]:shr-text-grey',
+      '[&_.smarthr-ui-Icon]:shr-text-SUB',
     ],
   },
 })

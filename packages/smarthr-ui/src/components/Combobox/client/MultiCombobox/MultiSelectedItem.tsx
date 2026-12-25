@@ -39,7 +39,7 @@ const classNameGenerator = tv({
       DELETE_BUTTON_SELECTOR,
       'shr-relative',
       'shr-group/deleteButton',
-      'shr-shrink shr-rounded-full shr-leading-[0] shr-text-black',
+      'shr-shrink shr-rounded-full shr-leading-[0] shr-text-MAIN',
       'focus-visible:shr-outline-none',
       'aria-disabled:shr-cursor-not-allowed',
     ],

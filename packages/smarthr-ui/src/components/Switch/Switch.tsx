@@ -12,20 +12,21 @@ const classNameGenerator = tv({
   slots: {
     wrapper: [
       // Switch 本体
-      'shr-border-shorthand shr-relative shr-inline-flex shr-h-fit shr-w-[calc(theme(fontSize.base)*2)] shr-items-center shr-rounded-full shr-bg-white',
+      'shr-border-shorthand shr-relative shr-inline-flex shr-h-fit shr-w-[calc(theme(fontSize.base)*2)] shr-items-center shr-rounded-full shr-border-EDITABLE shr-bg-PLAIN',
       // 理想的には padding: 2px; だが、box-shadow を outline で使用しているため、border と padding で2pxの疑似余白を作っている。
       'shr-p-px',
       // :focus-visible-within の代替, なぜかhasが機能しないので以下の書き方で代用している
       'has-[:focus-visible]:shr-focus-indicator--outer [&:has(:focus-visible)]:shr-focus-indicator--outer',
-      'has-[:checked]:shr-border-[theme(colors.main)] has-[:checked]:shr-bg-main',
-      'has-[:disabled]:shr-border-[theme(borderColor.default)] has-[:disabled]:shr-bg-border',
+      'has-[:checked]:shr-border-ACCENT has-[:checked]:shr-bg-ACCENT',
+      'has-[:disabled]:shr-border-DISABLED has-[:disabled]:shr-bg-DISABLED',
       'forced-colors:has-[:disabled]:shr-border-[GrayText]',
       'supports-[not_selector(:has(+_*))]:shr-border-[revert] supports-[not_selector(:has(+_*))]:shr-bg-[revert]',
 
       // Switch ツマミ
-      'before:shr-box-border before:shr-inline-block before:shr-size-[theme(fontSize.base)] before:shr-scale-[calc(2/3)] before:shr-rounded-full before:shr-border before:shr-border-solid before:shr-border-[theme(textColor.grey)] before:shr-bg-[theme(textColor.grey)] before:shr-transition-[transform,margin] before:shr-duration-150 before:shr-ease-out before:shr-content-[""]',
-      'has-[input:disabled:not(:checked)]:before:shr-border-[theme(textColor.disabled)] has-[input:disabled:not(:checked)]:before:shr-bg-[theme(textColor.disabled)]',
-      'has-[:checked]:before:shr-border-shorthand has-[:checked]:before:shr-ms-[theme(fontSize.base)] has-[:checked]:before:shr-scale-100 has-[:checked]:before:shr-bg-white',
+      'before:shr-box-border before:shr-inline-block before:shr-size-[theme(fontSize.base)] before:shr-scale-[calc(2/3)] before:shr-rounded-full before:shr-border before:shr-border-solid before:shr-border-[theme(textColor.SUB)] before:shr-bg-[theme(textColor.SUB)] before:shr-transition-[transform,margin] before:shr-duration-150 before:shr-ease-out before:shr-content-[""]',
+      'has-[input:disabled:not(:checked)]:before:shr-border-[theme(textColor.DISABLED)] has-[input:disabled:not(:checked)]:before:shr-bg-[theme(textColor.DISABLED)]',
+      // ダークモードでも白のままにするため、PLAIN ではなく TEXT_WHITE を使う
+      'has-[:checked]:before:shr-border-shorthand has-[:checked]:before:shr-ms-[theme(fontSize.base)] has-[:checked]:before:shr-scale-100 has-[:checked]:before:shr-bg-[theme(textColor.WHITE)]',
       'forced-colors:has-[input:not(:disabled)]:before:shr-bg-[ButtonBorder]',
       'forced-colors:has-[:disabled:not(:checked)]:before:shr-border-solid forced-colors:has-[:disabled:not(:checked)]:before:shr-border-[GrayText]',
       'forced-colors:has-[:disabled:checked]:before:shr-border-[GrayText]',
@@ -43,7 +44,7 @@ const classNameGenerator = tv({
     ],
     icon: [
       'shr-text-[length:theme(fontSize.2xs)]',
-      'shr-fill-white',
+      'shr-fill-[theme(textColor.WHITE)]',
       'forced-colors:shr-fill-[ButtonText]',
       'forced-colors:[:disabled~.smarthr-ui-Switch-iconWrapper_&]:shr-fill-[GrayText]',
     ],

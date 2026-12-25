@@ -16,11 +16,11 @@ type Props = Omit<ComboboxOption<unknown>, 'item'> &
 
 const classNameGenerator = tv({
   base: [
-    'shr-relative shr-block shr-min-w-full shr-cursor-pointer shr-border-none shr-px-1 shr-py-0.5 shr-text-left shr-text-base shr-leading-tight shr-text-black',
-    'aria-selected:shr-text-white',
-    'disabled:shr-cursor-not-allowed disabled:shr-text-disabled',
-    'data-[active=true]:shr-focus-indicator data-[active=true]:aria-selected:shr-bg-main',
-    'data-[active=false]:shr-bg-white data-[active=false]:aria-selected:shr-bg-main',
+    'shr-relative shr-block shr-min-w-full shr-cursor-pointer shr-border-none shr-px-1 shr-py-0.5 shr-text-left shr-text-base shr-leading-tight shr-text-MAIN',
+    'aria-selected:shr-text-WHITE',
+    'disabled:shr-cursor-not-allowed disabled:shr-text-DISABLED',
+    'data-[active=true]:shr-focus-indicator data-[active=true]:aria-selected:shr-bg-ACCENT',
+    'data-[active=false]:shr-bg-PLAIN data-[active=false]:aria-selected:shr-bg-ACCENT',
     '[&[data-active=true]]:shr-z-1', // pseudoエレメントがliの::afterと衝突しないために子要素に適用しますが、次のエレメントに被られるからz-indexを一時的に変更します
 
     // ::before: フォーカスリングと上のアイテムの下端の間の隙間を埋めるために、上端から1px外側に1pxの横線を描画する。

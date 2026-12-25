@@ -120,8 +120,7 @@ const classNameGenerator = tv({
       className: {
         wrapper: 'shr-bg-main shr-text-white',
         icon: 'shr-text-white',
-        closeButton:
-          'shr-text-white focus-visible:[&]:shr-focus-indicator hover:[&]:shr-bg-main-darken focus-visible:[&]:shr-bg-main-darken',
+        closeButton: 'shr-text-white focus-visible:[&]:shr-focus-indicator',
       },
     },
     {
@@ -129,8 +128,7 @@ const classNameGenerator = tv({
       bold: true,
       className: {
         wrapper: 'shr-bg-warning-yellow shr-text-black',
-        closeButton:
-          'shr-text-black hover:[&]:shr-bg-warning-yellow-darken focus-visible:[&]:shr-bg-warning-yellow-darken',
+        closeButton: 'shr-text-black',
       },
     },
     {
@@ -139,8 +137,7 @@ const classNameGenerator = tv({
       className: {
         wrapper: 'shr-bg-danger shr-text-white',
         icon: 'shr-text-white',
-        closeButton:
-          'shr-text-white hover:[&]:shr-bg-danger-darken focus-visible:[&]:shr-bg-danger-darken',
+        closeButton: 'shr-text-white',
       },
     },
   ],

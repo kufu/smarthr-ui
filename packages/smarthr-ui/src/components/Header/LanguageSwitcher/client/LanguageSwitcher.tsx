@@ -75,11 +75,7 @@ const classNameGenerator = tv({
   variants: {
     invert: {
       true: {
-        switchButton: [
-          'shr-text-black',
-          'hover:shr-bg-white-darken',
-          'focus-visible:shr-bg-white-darken',
-        ],
+        switchButton: ['shr-text-black', 'hover:shr-bg-OVERLAY', 'focus-visible:shr-bg-OVERLAY'],
       },
     },
     enableNew: {

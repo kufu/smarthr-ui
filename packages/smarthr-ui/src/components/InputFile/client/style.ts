@@ -33,33 +33,30 @@ export const classNameGenerator = tv({
       secondary: {
         inputWrapper: [
           'shr-bg-white',
-          'hover:shr-border-darken hover:shr-bg-white-darken hover:shr-text-black',
+          'hover:shr-text-black hover:shr-bg-OVERLAY',
           'has-[:disabled]:shr-border-disabled has-[:disabled]:shr-bg-white-darken has-[:disabled]:shr-text-disabled',
-          'has-[:disabled]:hover:shr-border-disabled has-[:disabled]:hover:shr-text-disabled',
+          'has-[:disabled]:hover:shr-bg-none has-[:disabled]:hover:shr-text-disabled',
         ],
       },
       tertiary: {
         inputWrapper: [
           'shr-border-transparent shr-bg-transparent shr-font-normal shr-text-link',
-          'hover:shr-bg-white-darken',
+          'hover:shr-bg-OVERLAY',
           'has-[:disabled]:shr-bg-transparent has-[:disabled]:shr-text-link/50',
-          'has-[:disabled]:hover:shr-bg-transparent',
         ],
       },
       skeleton: {
         inputWrapper: [
           'shr-border-white shr-bg-transparent shr-text-white',
-          'hover:shr-border-white-darken hover:shr-bg-overlay hover:shr-text-white-darken',
+          'hover:shr-bg-OVERLAY',
           'has-[:disabled]:shr-border-white/50 has-[:disabled]:shr-bg-transparent has-[:disabled]:shr-text-white/50',
-          'has-[:disabled]:hover:shr-border-white/50 has-[:disabled]:hover:shr-bg-transparent has-[:disabled]:hover:shr-text-white/50',
         ],
       },
       text: {
         inputWrapper: [
           'shr-border-transparent shr-bg-transparent shr-text-black',
-          'hover:shr-bg-white-darken',
+          'hover:shr-bg-OVERLAY',
           'has-[:disabled]:shr-bg-transparent has-[:disabled]:shr-text-disabled',
-          'has-[:disabled]:hover:shr-bg-transparent',
         ],
       },
     } satisfies Record<NonNullable<Props['variant']>, { inputWrapper: string[] }>,

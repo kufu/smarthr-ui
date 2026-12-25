@@ -37,59 +37,49 @@ const baseClassNameGenerator = tv({
     variant: {
       primary: {
         wrapper: [
-          'shr-border-main',
-          'shr-bg-main',
-          'shr-text-white',
-          'focus-visible:shr-border-main-darken',
-          'focus-visible:shr-bg-main-darken',
-          'hover:shr-border-main-darken',
-          'hover:shr-bg-main-darken',
+          /* 枠線の下まで背景を広げ、OVERLAYを枠線部分にも重ねる */
+          'shr-border-transparent',
+          'shr-bg-ACCENT',
+          'shr-text-WHITE',
+          'focus-visible:shr-bg-OVERLAY',
+          'hover:shr-bg-OVERLAY',
         ],
       },
       secondary: {
         wrapper: [
-          'shr-border-default',
-          'shr-bg-white',
-          'shr-text-black',
-          'focus-visible:shr-border-darken',
-          'focus-visible:shr-bg-white-darken',
-          'focus-visible:contrast-more:shr-border-high-contrast',
-          'hover:shr-border-darken',
-          'hover:shr-bg-white-darken',
-          'hover:contrast-more:shr-border-high-contrast',
+          'shr-border-MAIN',
+          'shr-bg-PLAIN',
+          'shr-text-MAIN',
+          'focus-visible:shr-bg-OVERLAY',
+          'hover:shr-bg-OVERLAY',
         ],
       },
       danger: {
         wrapper: [
-          'shr-border-danger',
-          'shr-bg-danger',
-          'shr-text-white',
-          'focus-visible:shr-border-danger-darken',
-          'focus-visible:shr-bg-danger-darken',
-          'hover:shr-border-danger-darken',
-          'hover:shr-bg-danger-darken',
+          /* 枠線の下まで背景を広げ、OVERLAYを枠線部分にも重ねる */
+          'shr-border-transparent',
+          'shr-bg-NEGATIVE',
+          'shr-text-WHITE',
+          'focus-visible:shr-bg-OVERLAY',
+          'hover:shr-bg-OVERLAY',
         ],
       },
       skeleton: {
         wrapper: [
           'shr-border-white',
           'shr-bg-transparent',
-          'shr-text-white',
-          'focus-visible:shr-border-white-darken',
-          'focus-visible:shr-bg-overlay',
-          'focus-visible:shr-text-white-darken',
-          'hover:shr-border-white-darken',
-          'hover:shr-bg-overlay',
-          'hover:shr-text-white-darken',
+          'shr-text-WHITE',
+          'focus-visible:shr-bg-OVERLAY',
+          'hover:shr-bg-OVERLAY',
         ],
       },
       text: {
         wrapper: [
           'shr-border-transparent',
           'shr-bg-transparent',
-          'shr-text-black',
-          'focus-visible:shr-bg-white-darken',
-          'hover:shr-bg-white-darken',
+          'shr-text-MAIN',
+          'focus-visible:shr-bg-OVERLAY',
+          'hover:shr-bg-OVERLAY',
         ],
       },
       tertiary: {},
@@ -132,6 +122,8 @@ export const buttonClassNameGenerator = tv({
       'aria-disabled:shr-cursor-not-allowed',
       /* alpha color を使用しているので、背景色と干渉させない */
       'aria-disabled:shr-bg-clip-padding',
+      /* 無効時はhover・focusしてもOVERLAYを重ねない */
+      'aria-disabled:shr-bg-none',
       /* disabled ではなく aria-disabled で文字色が変わらないため、強制カラーモード時の色を指定 */
       'aria-disabled:forced-colors:shr-border-[GrayText] aria-disabled:forced-colors:shr-text-[GrayText]',
       '[&_.smarthr-ui-Icon]:forced-colors:aria-disabled:shr-fill-[GrayText]',
@@ -151,9 +143,9 @@ export const buttonClassNameGenerator = tv({
     variant: {
       primary: {
         wrapper: [
-          'aria-disabled:shr-border-main/50',
-          'aria-disabled:shr-bg-main/50',
-          'aria-disabled:shr-text-white/50',
+          'aria-disabled:shr-border-ACCENT/50',
+          'aria-disabled:shr-bg-ACCENT/50',
+          'aria-disabled:shr-text-WHITE/50',
         ],
         loader: [
           '[&_.smarthr-ui-Loader-line]:shr-border-white/50',
@@ -162,30 +154,30 @@ export const buttonClassNameGenerator = tv({
       },
       secondary: {
         wrapper: [
-          'aria-disabled:shr-border-disabled',
+          'aria-disabled:shr-border-DISABLED',
           'aria-disabled:shr-bg-white-darken',
-          'aria-disabled:shr-text-disabled',
+          'aria-disabled:shr-text-DISABLED',
         ],
-        loader: '[&_.smarthr-ui-Loader-line]:shr-border-disabled',
+        loader: '[&_.smarthr-ui-Loader-line]:shr-border-DISABLED',
       },
       tertiary: {
         wrapper: [
           'shr-border-transparent',
           'shr-bg-transparent',
-          'shr-text-link',
+          'shr-text-ACCENT',
           'shr-font-normal',
-          'focus-visible:shr-bg-white-darken',
-          'hover:shr-bg-white-darken',
+          'focus-visible:shr-bg-OVERLAY',
+          'hover:shr-bg-OVERLAY',
           'aria-disabled:shr-bg-transparent',
-          'aria-disabled:shr-text-link/50',
+          'aria-disabled:shr-text-ACCENT/50',
         ],
         loader: '[&_.smarthr-ui-Loader-line]:shr-border-link/50',
       },
       danger: {
         wrapper: [
-          'aria-disabled:shr-border-danger/50',
-          'aria-disabled:shr-bg-danger/50',
-          'aria-disabled:shr-text-white/50',
+          'aria-disabled:shr-border-NEGATIVE/50',
+          'aria-disabled:shr-bg-NEGATIVE/50',
+          'aria-disabled:shr-text-WHITE/50',
         ],
         loader: [
           '[&_.smarthr-ui-Loader-line]:shr-border-white/50',
@@ -196,7 +188,7 @@ export const buttonClassNameGenerator = tv({
         wrapper: [
           'aria-disabled:shr-border-white/50',
           'aria-disabled:shr-bg-transparent',
-          'aria-disabled:shr-text-white/50',
+          'aria-disabled:shr-text-WHITE/50',
         ],
         loader: [
           '[&_.smarthr-ui-Loader-line]:shr-border-white/50',
@@ -207,9 +199,9 @@ export const buttonClassNameGenerator = tv({
         wrapper: [
           'aria-disabled:shr-border-transparent',
           'aria-disabled:shr-bg-transparent',
-          'aria-disabled:shr-text-disabled',
+          'aria-disabled:shr-text-DISABLED',
         ],
-        loader: '[&_.smarthr-ui-Loader-line]:shr-border-disabled',
+        loader: '[&_.smarthr-ui-Loader-line]:shr-border-DISABLED',
       },
     },
   },
@@ -224,6 +216,8 @@ export const anchorClassNameGenerator = tv({
       '[&:not([href])]:shr-cursor-not-allowed',
       /* alpha color を使用しているので、背景色と干渉させない */
       '[&:not([href])]:shr-bg-clip-padding',
+      /* 無効時はhover・focusしてもOVERLAYを重ねない */
+      '[&:not([href])]:shr-bg-none',
       '[&_.smarthr-ui-Icon]:forced-colors:shr-fill-[LinkText]',
       '[&:not([href])_.smarthr-ui-Icon]:forced-colors:shr-fill-[CanvasText]',
       /* アイコンにcolor propで固定色が指定されていても、無効化時は無効化色に揃える。
@@ -238,37 +232,37 @@ export const anchorClassNameGenerator = tv({
     variant: {
       primary: {
         wrapper: [
-          '[&:not([href])]:shr-border-main/50',
-          '[&:not([href])]:shr-bg-main/50',
-          '[&:not([href])]:shr-text-white/50',
+          '[&:not([href])]:shr-border-ACCENT/50',
+          '[&:not([href])]:shr-bg-ACCENT/50',
+          '[&:not([href])]:shr-text-WHITE/50',
         ],
       },
       secondary: {
         wrapper: [
-          '[&:not([href])]:shr-border-disabled',
+          '[&:not([href])]:shr-border-DISABLED',
           '[&:not([href])]:shr-bg-white-darken',
-          '[&:not([href])]:shr-text-disabled',
+          '[&:not([href])]:shr-text-DISABLED',
         ],
       },
       danger: {
         wrapper: [
-          '[&:not([href])]:shr-border-danger/50',
-          '[&:not([href])]:shr-bg-danger/50',
-          '[&:not([href])]:shr-text-white/50',
+          '[&:not([href])]:shr-border-NEGATIVE/50',
+          '[&:not([href])]:shr-bg-NEGATIVE/50',
+          '[&:not([href])]:shr-text-WHITE/50',
         ],
       },
       skeleton: {
         wrapper: [
           '[&:not([href])]:shr-border-white/50',
           '[&:not([href])]:shr-bg-transparent',
-          '[&:not([href])]:shr-text-white/50',
+          '[&:not([href])]:shr-text-WHITE/50',
         ],
       },
       text: {
         wrapper: [
           '[&:not([href])]:shr-border-transparent',
           '[&:not([href])]:shr-bg-transparent',
-          '[&:not([href])]:shr-text-disabled',
+          '[&:not([href])]:shr-text-DISABLED',
         ],
       },
     },

@@ -141,16 +141,16 @@ export type ListItemProps<Slot extends ElementType<{ className?: string; childre
 const classNameGenerator = tv({
   slots: {
     li: ['smarthr-ui-ListItem', 'shr-flex shr-list-none shr-flex-col shr-bg-white'],
-    slot: 'shr-no-underline focus-visible:shr-focus-indicator [&[href]:hover]:shr-bg-white-darken',
+    slot: 'shr-no-underline focus-visible:shr-focus-indicator [&[href]:hover]:shr-bg-OVERLAY',
     content: 'shr-flex shr-flex-col [:focus-visible>&]:shr-focus-indicator',
   },
   variants: {
     divider: {
       full: {
-        li: 'after:shr-border-b-shorthand after:shr-flex after:shr-flex-col after:shr-content-[""]',
+        li: 'after:shr-border-b-shorthand after:shr-flex after:shr-flex-col after:shr-border-SUB after:shr-content-[""]',
       },
       content: {
-        li: 'after:shr-border-b-shorthand after:shr-flex after:shr-flex-col after:shr-content-[""]',
+        li: 'after:shr-border-b-shorthand after:shr-flex after:shr-flex-col after:shr-border-SUB after:shr-content-[""]',
       },
       false: {},
     },

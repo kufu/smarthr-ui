@@ -107,13 +107,13 @@ const classNameGenerator = tv({
       'shr-box-border shr-inline-flex shr-min-w-[15em] shr-rounded-m shr-border shr-border-solid shr-px-0.5 shr-py-0.25 shr-align-bottom',
       'contrast-more:shr-border-high-contrast',
       'has-[[role=combobox][aria-expanded=true]]:shr-focus-indicator',
-      'shr-cursor-text shr-border-default shr-bg-white',
+      'shr-cursor-text shr-border-EDITABLE shr-bg-PLAIN',
       'has-[[role=combobox]:disabled]:shr-cursor-not-allowed',
-      'has-[[role=combobox]:disabled]:shr-border-default/50',
+      'has-[[role=combobox]:disabled]:shr-border-DISABLED',
       'has-[[role=combobox]:disabled]:shr-bg-white-darken',
-      'has-[[role=combobox]:disabled]:shr-text-disabled',
+      'has-[[role=combobox]:disabled]:shr-text-DISABLED',
       // HINT: disabled と詳細度が同じ [0,2,0] のため、CSS ソース順でこちらを後に置くことで error 時の border 色を優先させる
-      'has-[[role=combobox][aria-invalid]]:shr-border-danger',
+      'has-[[role=combobox][aria-invalid]]:shr-border-NEGATIVE',
     ],
     inputArea: 'shr-flex shr-flex-1 shr-flex-wrap shr-gap-0.5',
     selectedList:
@@ -126,13 +126,13 @@ const classNameGenerator = tv({
     ],
     input: [
       'smarthr-ui-MultiCombobox-input',
-      'shr-w-full shr-min-w-[5em] shr-border-none shr-text-base shr-text-black shr-outline-none shr-outline-0',
+      'shr-w-full shr-min-w-[5em] shr-border-none shr-text-base shr-text-MAIN shr-outline-none shr-outline-0',
       'disabled:shr-hidden',
     ],
     placeholderEl: 'smarthr-ui-MultiCombobox-placeholder shr-my-0 shr-self-center',
     suffixWrapper: [
       'shr-relative -shr-me-0.5 shr-ms-0.5 shr-p-0.5',
-      'before:shr-absolute before:shr-inset-x-0 before:shr-inset-y-0.25 before:shr-w-0 before:shr-border-0 before:shr-border-l before:shr-border-solid before:shr-border-default before:shr-content-[""]',
+      'before:shr-absolute before:shr-inset-x-0 before:shr-inset-y-0.25 before:shr-w-0 before:shr-border-0 before:shr-border-l before:shr-border-solid before:shr-border-MAIN before:shr-content-[""]',
     ],
     suffixIcon: 'shr-block',
   },

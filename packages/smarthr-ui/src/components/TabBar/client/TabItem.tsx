@@ -17,7 +17,7 @@ const classNameGenerator = tv({
       'smarthr-ui-TabItem',
       'shr-group/tabitem',
       'shr-relative shr-inline-flex shr-grow shr-items-center shr-justify-center shr-gap-0.5 shr-px-1 shr-py-0.75',
-      'hover:shr-bg-white-darken',
+      'hover:shr-bg-OVERLAY',
       'focus-visible:shr-focus-indicator focus-visible:shr-z-1',
       'aria-disabled:shr-cursor-not-allowed aria-disabled:shr-bg-transparent',
       'aria-selected:before:shr-absolute aria-selected:before:shr-inset-x-0 aria-selected:before:shr-bottom-0 aria-selected:before:shr-z-1 aria-selected:before:shr-block aria-selected:before:shr-h-0.25 aria-selected:before:shr-bg-main aria-selected:before:shr-content-[""]',

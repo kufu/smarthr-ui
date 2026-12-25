@@ -37,9 +37,9 @@ const classNameGenerator = tv({
     wrapper: [
       'smarthr-ui-SideNav-item shr-relative',
       'data-[current=true]:shr-bg-main data-[current=true]:shr-text-white',
-      'data-[current=true]:after:shr-absolute data-[current=true]:after:-shr-right-0.25 data-[current=true]:after:shr-top-1/2 data-[current=true]:after:-shr-translate-y-1/2 data-[current=true]:after:shr-translate-x-0 data-[current=true]:after:shr-border-b-4 data-[current=true]:after:shr-border-l-4 data-[current=true]:after:shr-border-r-0 data-[current=true]:after:shr-border-t-4 data-[current=true]:after:shr-border-solid data-[current=true]:after:shr-border-b-transparent data-[current=true]:after:shr-border-l-main data-[current=true]:after:shr-border-r-transparent data-[current=true]:after:shr-border-t-transparent data-[current=true]:after:shr-content-[""]',
-      'data-[current=false]:hover:shr-bg-column-darken',
-      '[[data-bg-color=WHITE]_&]:data-[current=false]:hover:shr-bg-white-darken',
+      // 選択中であることを示す右端の三角。hover時のOVERLAYも含めて項目と同じ色にするため、背景を引き継いで切り抜く
+      'data-[current=true]:after:shr-absolute data-[current=true]:after:-shr-right-0.25 data-[current=true]:after:shr-top-1/2 data-[current=true]:after:shr-h-[8px] data-[current=true]:after:shr-w-[4px] data-[current=true]:after:-shr-translate-y-1/2 data-[current=true]:after:shr-content-[""] data-[current=true]:after:[background:inherit] data-[current=true]:after:[clip-path:polygon(0_0,100%_50%,0_100%)]',
+      'hover:shr-bg-OVERLAY',
       '[&:has(:focus-visible)]:shr-z-1', // pseudoエレメントがliの::afterと衝突しないために子要素に適用しますが、次のエレメントに被られるからz-indexを一時的に変更します
     ],
     button: [

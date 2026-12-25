@@ -47,8 +47,8 @@ const classNameGenerator = tv({
     button: [
       'smarthr-ui-AccordionPanel-trigger',
       'shr-group shr-w-full shr-cursor-pointer shr-appearance-none shr-border-none shr-bg-transparent shr-px-1 shr-py-0.75 shr-text-left shr-text-inherit shr-text-color-inherit',
-      'disabled:shr-cursor-not-allowed disabled:shr-bg-white-darken disabled:shr-text-disabled',
-      'hover:shr-bg-white-darken',
+      'disabled:shr-cursor-not-allowed disabled:shr-bg-white-darken disabled:shr-bg-none disabled:shr-text-disabled',
+      'hover:shr-bg-OVERLAY',
       'focus-visible:shr-focus-indicator',
       // Panel 直下に AccordionPanel がある場合、背景が付き抜けないように角丸を指定（Panel に overflow: hidden を与えるとフォーカスリングが表示されなくなる）
       '[.smarthr-ui-Panel_>_.smarthr-ui-AccordionPanel_.smarthr-ui-AccordionPanel-item:first-child_&]:shr-rounded-t-l [.smarthr-ui-Panel_>_.smarthr-ui-AccordionPanel_.smarthr-ui-AccordionPanel-item:last-child_&]:shr-rounded-b-l',

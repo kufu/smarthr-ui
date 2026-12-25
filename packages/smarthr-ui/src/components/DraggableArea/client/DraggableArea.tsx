@@ -117,13 +117,10 @@ const classNameGenerator = tv({
     headerEl: [
       'smarthr-ui-DraggableArea-header smarthr-ui-ModelessDialog-header shr-border-b-shorthand shr-relative shr-flex shr-cursor-move shr-items-center',
       'shr-rounded-tl-l shr-rounded-tr-l shr-pe-1 shr-ps-1.5',
-      'hover:shr-bg-white-darken',
+      'hover:shr-bg-OVERLAY',
       /* Handlerにフォーカスが当たっているときは、headerもフォーカス状態のスタイルにする。 */
       'has-[.smarthr-ui-DraggableArea-handle:focus-visible]:shr-focus-indicator',
-      'has-[.smarthr-ui-DraggableArea-handle:focus-visible]:shr-bg-white-darken',
-      'has-[.smarthr-ui-DraggableArea-handle:focus-visible]:shr-transition-colors',
-      'has-[.smarthr-ui-DraggableArea-handle:focus-visible]:shr-duration-100',
-      'has-[.smarthr-ui-DraggableArea-handle:focus-visible]:shr-ease-in-out',
+      'has-[.smarthr-ui-DraggableArea-handle:focus-visible]:shr-bg-OVERLAY',
     ],
     handler: [
       'smarthr-ui-DraggableArea-handle smarthr-ui-ModelessDialog-handle',
