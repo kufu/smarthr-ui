@@ -1,7 +1,6 @@
 import { type ReactNode, memo, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
-import { color as defaultColorPalette, textColor } from '../../tailwind'
 import { VisuallyHiddenText } from '../VisuallyHiddenText'
 
 import type { ExtendElementPropsWithRef } from '../../types'
@@ -14,15 +13,15 @@ import type { IconType } from 'react-icons'
 type LiteralUnion<T extends U, U = string> = T | (U & Record<never, never>)
 
 export const colorSet = {
-  TEXT_BLACK: 'black',
-  TEXT_WHITE: 'white',
-  TEXT_GREY: 'grey',
-  TEXT_DISABLED: 'disabled',
-  TEXT_LINK: 'link',
-  MAIN: 'main',
-  DANGER: 'danger',
-  WARNING: 'warning-yellow',
-  BRAND: 'brand',
+  TEXT_BLACK: 'var(--shr-color-black)',
+  TEXT_WHITE: 'var(--shr-color-white)',
+  TEXT_GREY: 'var(--shr-text-color-grey)',
+  TEXT_DISABLED: 'var(--shr-text-color-disabled)',
+  TEXT_LINK: 'var(--shr-color-link)',
+  MAIN: 'var(--shr-color-main)',
+  DANGER: 'var(--shr-color-danger)',
+  WARNING: 'var(--shr-color-warning-yellow)',
+  BRAND: 'var(--shr-color-brand)',
 } as const
 
 const existsColor = (color: string): color is keyof typeof colorSet => color in colorSet
@@ -70,12 +69,7 @@ export const generateIcon = (SvgIcon: IconType) => {
           : alt !== undefined || (ariaLabel === undefined && ariaLabelledby === undefined)
             ? true
             : undefined
-      const replacedColor =
-        color && existsColor(color)
-          ? colorSet[color] in textColor
-            ? textColor[colorSet[color] as keyof typeof textColor]
-            : (defaultColorPalette[colorSet[color] as keyof typeof defaultColorPalette] as string)
-          : color
+      const replacedColor = color && existsColor(color) ? colorSet[color] : color
 
       const classNames = useMemo(() => {
         const { icon, wrapperWithAlt } = classNameGenerator()

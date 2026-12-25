@@ -19,7 +19,6 @@ import { useAnimationFrame } from '../../../../hooks/client/useAnimationFrame'
 import { useAreaClickCallbackRef } from '../../../../hooks/client/useAreaClickCallbackRef'
 import { useLayoutEffectRef } from '../../../../hooks/client/useLayoutEffectRef'
 import { useMergeRefs } from '../../../../hooks/client/useMergeRefs'
-import { useTheme } from '../../../../hooks/client/useTheme'
 import { useLatest } from '../../../../hooks/useLatest'
 import { useIntl } from '../../../../intl'
 import { FaCalendarDaysIcon } from '../../../Icon'
@@ -160,7 +159,6 @@ export const WarekiPicker: FC<Props> = ({
   ref,
   ...rest
 }) => {
-  const theme = useTheme()
   const { locale } = useIntl()
   const hasAlternative = showAlternative !== false
   const classNames = useMemo(() => {
@@ -448,11 +446,7 @@ export const WarekiPicker: FC<Props> = ({
   )
 
   const caretIconColor =
-    isInputFocused || isCalendarShown
-      ? theme.textColor.black
-      : disabled
-        ? theme.textColor.disabled
-        : theme.textColor.grey
+    isInputFocused || isCalendarShown ? 'TEXT_BLACK' : disabled ? 'TEXT_DISABLED' : 'TEXT_GREY'
 
   return (
     <div

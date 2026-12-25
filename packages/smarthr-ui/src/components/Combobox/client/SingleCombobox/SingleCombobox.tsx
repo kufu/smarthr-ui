@@ -17,7 +17,6 @@ import { useAnimationFrame } from '../../../../hooks/client/useAnimationFrame'
 import { useAreaClickCallbackRef } from '../../../../hooks/client/useAreaClickCallbackRef'
 import { useLayoutEffectRef } from '../../../../hooks/client/useLayoutEffectRef'
 import { useMergeRefs } from '../../../../hooks/client/useMergeRefs'
-import { useTheme } from '../../../../hooks/client/useTheme'
 import { useLatest } from '../../../../hooks/useLatest'
 import { Localizer, useLocalize } from '../../../../intl'
 import { UnstyledButton } from '../../../Button'
@@ -190,7 +189,6 @@ export const SingleCombobox = <T,>({
   form,
   ...rest
 }: Props<T>) => {
-  const theme = useTheme()
   const triggerRef = useRef<HTMLDivElement>(null)
   const clearButtonRef = useRef<HTMLButtonElement>(null)
   const [isFocused, setIsFocused] = useState(false)
@@ -483,10 +481,10 @@ export const SingleCombobox = <T,>({
   }, [latest])
 
   const caretIconColor = isFocused
-    ? theme.textColor.black
+    ? 'TEXT_BLACK'
     : disabled || readOnly
-      ? theme.textColor.disabled
-      : theme.textColor.grey
+      ? 'TEXT_DISABLED'
+      : 'TEXT_GREY'
 
   const listBoxCallbackRef = useAreaClickCallbackRef(
     isFocused ? [triggerRef, clearButtonRef] : null,
