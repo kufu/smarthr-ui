@@ -554,7 +554,7 @@ export const SingleCombobox = <T,>({
         role="combobox"
         type="text"
         form={form}
-        name={name ? `query_${name}` : undefined}
+        // HINT: 検索文字列はフォームの送信対象ではないため、nameは設定しない。選択値はhidden inputで送信する
         // HINT: 選択済みならInputにはラベル文字が入っている
         // actualRequiredはアイテムが選択されているか？も同時に検証するため、requiredがtrueの場合actualRequiredもtrueであることは保証されない
         // requiredを設定することでスクリーンリーダーなどに常に必須であることが正しく伝わる
