@@ -7,13 +7,13 @@ minimumReleaseAge: 10080
 allowBuilds:
   esbuild: true
 overrides:
-  js-yaml@>=4.0.0 <=5.2.1: '>=5.5.0'
+  js-yaml@>=4.0.0 <=5.2.1: '>=5.5.1'
   # minimatch@11はCJSのdefault exportを廃止しておりeslint-plugin-import(minimatch@3系依存)が
   # 壊れるため、全体ではなくsucraseが使うglob/minimatchにのみ適用する
-  'sucrase>glob': '>=14.0.7'
+  'sucrase>glob': '>=14.0.9'
   # GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c: glob@13.0.6(AbortSignal bypass、ignore patternsの
   # braceExpandMax未適用)の脆弱性修正。sucrase>globと同様パス指定にし、minimatch@3系には影響しない
-  '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.7'
+  '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.9'
 auditConfig:
   ignoreGhsas:
     # HINT: GHSA-c6wh-w8c3-cv3g: glob@<=14.0.5(absolute ignore patternのバイパス)。
