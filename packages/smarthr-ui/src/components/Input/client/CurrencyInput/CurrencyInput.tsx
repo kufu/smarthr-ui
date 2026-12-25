@@ -45,7 +45,6 @@ export const CurrencyInput: FC<Props> = ({
     value,
     defaultValue,
     resetFrame,
-    isFocused,
   })
 
   const functions = useMemo(() => {
@@ -59,7 +58,8 @@ export const CurrencyInput: FC<Props> = ({
     const formatCurrencyValue = (raw = '') => {
       // HINT: フォーカス中は通常の入力時と同様にカンマなしの値にする(カンマがあると入力継続時に不正な値になる)。
       // autoFocusを指定した場合、マウント時点でフォーカスされているが、isFocusedにはまだ反映されていない。
-      // そのためisFocusedではなく、実際にフォーカスされているかどうかで判定する
+      // そのためisFocusedではなく、実際にフォーカスされているかどうかで判定する。
+      // なおautoFocusによるフォーカスはinnerRefが設定される前に発生するため、handleFocusではカンマを取り除けない
       formatValue(innerRef.current?.matches(':focus') ? removeComma(raw) : formatNumericString(raw))
     }
 
@@ -79,23 +79,14 @@ export const CurrencyInput: FC<Props> = ({
         // - 非制御時はdefaultValue、制御時もvalue属性の文字列(フォーマット前の値)にそのまま戻される
         // - 制御時はresetされてもvalueが変わらず再レンダリングが発生しないため、ここでフォーマットし直す必要がある
         // resetイベントは実際に値がリセットされる前に発火するため、次のフレームで値を読み直す。
-        // フォーカス中は通常の入力時と同様にカンマなしの値にする(カンマがあると入力継続時に不正な値になる)。
-        // 初期値にカンマが含まれている場合("1,000"など)、ネイティブのresetはその文字列をそのまま戻すため、
-        // フォーカス時(handleFocus)と同様にカンマを取り除く。
+        // 初期値にカンマが含まれている場合("1,000"など)、ネイティブのresetはその文字列をそのまま戻すが、
+        // フォーカス中はformatCurrencyValueがカンマを取り除く。
         // フォーカスが外れた際はisFocusedを監視しているuseEffectが改めてフォーマットする
         const handleReset = () => {
           latest.resetFrame.request(() => {
-            if (!innerRef.current) {
-              return
-            }
-
-            // HINT: 制御時はvalueを正とする(isFocusedを監視しているuseEffectと同じ)
-            const raw = latest.value ?? innerRef.current.value
-
-            if (latest.isFocused) {
-              formatValue(removeComma(raw))
-            } else {
-              formatCurrencyValue(raw)
+            if (innerRef.current) {
+              // HINT: 制御時はvalueを正とする(isFocusedを監視しているuseEffectと同じ)
+              formatCurrencyValue(latest.value ?? innerRef.current.value)
             }
           })
         }
