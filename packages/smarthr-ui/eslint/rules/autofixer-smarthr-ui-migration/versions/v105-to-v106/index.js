@@ -1,0 +1,231 @@
+/**
+ * smarthr-ui v105 → v106 移行ルール
+ *
+ * v106での破壊的変更に対応します。
+ *
+ * 対応する破壊的変更:
+ * 1. 代替のあるアイコンの削除: 代替のアイコンに置き換えます（ICON_REPLACEMENTS を参照）
+ * 2. FaFloppyDiskIcon の削除: 代替が無いため検出のみ
+ *
+ * 参考: https://github.com/kufu/smarthr-ui/releases/tag/smarthr-ui-v106.0.0
+ */
+
+const { setupSmarthrUiAliasOptions } = require('../../helpers')
+
+// ============================================================
+// 定数定義
+// ============================================================
+
+// v106を示す定数（メッセージで使用）
+const TARGET_VERSION = 'v106'
+
+// README.mdへのGitHubリンク（エラーメッセージで使用）
+const README_URL =
+  'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v105-to-v106/README.md'
+
+// 削除されたアイコンと、代替のアイコン
+const ICON_REPLACEMENTS = new Map([
+  ['FaChevronDownIcon', 'FaAngleDownIcon'],
+  ['FaChevronLeftIcon', 'FaAngleLeftIcon'],
+  ['FaChevronRightIcon', 'FaAngleRightIcon'],
+  ['FaPenIcon', 'FaPencilIcon'],
+  ['FaPenToSquareIcon', 'FaPencilIcon'],
+  ['FaUserLargeIcon', 'FaUserIcon'],
+])
+
+// 削除されたアイコンのうち、代替が無いもの
+const REMOVED_ICONS = new Set(['FaFloppyDiskIcon'])
+
+// ============================================================
+// ヘルパー関数
+// ============================================================
+
+/**
+ * ノードの位置から参照できる変数を、スコープを遡って探す
+ */
+function findVariable(sourceCode, node, name) {
+  let scope = sourceCode.getScope(node)
+
+  while (scope) {
+    const variable = scope.set.get(name)
+
+    if (variable) {
+      return variable
+    }
+
+    scope = scope.upper
+  }
+
+  return null
+}
+
+/**
+ * import・exportされている名前を取得する
+ */
+const getName = (node) => node.name ?? node.value
+
+const isTypeImport = (specifier) => specifier.importKind === 'type' || specifier.parent.importKind === 'type'
+
+/**
+ * import文から、指定されたImportSpecifierを取り除くfixを生成する
+ */
+function removeSpecifier(fixer, sourceCode, specifier) {
+  const declaration = specifier.parent
+
+  if (declaration.specifiers.length === 1) {
+    return fixer.remove(declaration)
+  }
+
+  const before = sourceCode.getTokenBefore(specifier)
+
+  if (before.value === ',') {
+    return fixer.removeRange([before.range[0], specifier.range[1]])
+  }
+
+  const after = sourceCode.getTokenAfter(specifier)
+
+  if (after.value === ',') {
+    return fixer.removeRange([specifier.range[0], sourceCode.getTokenAfter(after).range[0]])
+  }
+
+  return fixer.remove(specifier)
+}
+
+/**
+ * アイコンを参照している箇所を置き換えるfixを生成する
+ */
+function replaceReference(fixer, node, oldName, newName) {
+  const { parent } = node
+
+  // `{ FaPenIcon }` はプロパティ名を変えないよう、`{ FaPenIcon: FaPencilIcon }` にする
+  if (parent.type === 'Property' && parent.shorthand) {
+    return fixer.replaceText(parent, `${oldName}: ${newName}`)
+  }
+
+  // `export { FaPenIcon }` は公開している名前を変えないよう、`export { FaPencilIcon as FaPenIcon }` にする
+  if (parent.type === 'ExportSpecifier' && getName(parent.exported) === oldName) {
+    return fixer.replaceText(parent, `${newName} as ${oldName}`)
+  }
+
+  return fixer.replaceText(node, newName)
+}
+
+// ============================================================
+// モジュールエクスポート
+// ============================================================
+
+module.exports = {
+  messages: {
+    replaceRemovedIcon:
+      'smarthr-ui {{to}} では {{oldName}} が削除されました。{{newName}} を使用してください。詳細: {{readmeUrl}}',
+    removedIcon:
+      'smarthr-ui {{to}} では {{oldName}} が削除されました。代替のアイコンは無いため、別のアイコンを使用するか、アイコンを使わない表現に変更してください。詳細: {{readmeUrl}}',
+  },
+
+  createCheckers(context, sourceCode, options) {
+    const { validSources } = setupSmarthrUiAliasOptions(context, options)
+    const importSpecifiers = []
+    const jsxNames = []
+
+    const report = (node, oldName, fix) => {
+      const newName = ICON_REPLACEMENTS.get(oldName)
+
+      if (newName) {
+        context.report({
+          node,
+          messageId: 'replaceRemovedIcon',
+          data: { oldName, newName, to: TARGET_VERSION, readmeUrl: README_URL },
+          fix,
+        })
+      } else if (REMOVED_ICONS.has(oldName)) {
+        context.report({
+          node,
+          messageId: 'removedIcon',
+          data: { oldName, to: TARGET_VERSION, readmeUrl: README_URL },
+        })
+      }
+    }
+
+    const collectJSXName = (node) => {
+      if (node.name.type === 'JSXIdentifier') {
+        jsxNames.push(node.name)
+      }
+    }
+
+    /**
+     * importと、そのアイコンを参照している箇所をまとめて置き換えるfixを返す。
+     * 安全に置き換えられない場合はnullを返す（検出のみになる）
+     */
+    const createFix = (specifier) => {
+      const oldName = getName(specifier.imported)
+      const newName = ICON_REPLACEMENTS.get(oldName)
+
+      if (!newName) {
+        return null
+      }
+
+      // `import { FaPenIcon as EditIcon }` は、importする名前だけを置き換えればよい
+      if (specifier.local.name !== oldName) {
+        return (fixer) => fixer.replaceText(specifier.imported, newName)
+      }
+
+      const [variable] = sourceCode.getDeclaredVariables(specifier)
+      // HINT: JSXの要素名を参照として扱うかはESLintのバージョンやパーサーによって異なるため、
+      // 自前で集めたものと合わせ、Setで重複を取り除く
+      const references = [
+        ...new Set([
+          ...variable.references.map(({ identifier }) => identifier),
+          ...jsxNames.filter((node) => node.name === oldName && findVariable(sourceCode, node, oldName) === variable),
+        ]),
+      ]
+
+      // 代替のアイコンが、既にsmarthr-uiからimportされている場合はそれを使う
+      const existing = importSpecifiers.find(
+        (item) =>
+          getName(item.imported) === newName &&
+          item.local.name === newName &&
+          (!isTypeImport(item) || isTypeImport(specifier)),
+      )
+      const existingVariable = existing ? sourceCode.getDeclaredVariables(existing)[0] : null
+
+      // 代替のアイコンと同名の、別の変数がある場合は、名前が衝突するため自動修正しない
+      if ([specifier, ...references].some((node) => findVariable(sourceCode, node, newName) !== existingVariable)) {
+        return null
+      }
+
+      return (fixer) => [
+        existing ? removeSpecifier(fixer, sourceCode, specifier) : fixer.replaceText(specifier.imported, newName),
+        ...references.map((node) => replaceReference(fixer, node, oldName, newName)),
+      ]
+    }
+
+    return {
+      ImportDeclaration(node) {
+        if (validSources.includes(node.source.value)) {
+          importSpecifiers.push(...node.specifiers.filter(({ type }) => type === 'ImportSpecifier'))
+        }
+      },
+
+      JSXOpeningElement: collectJSXName,
+      JSXClosingElement: collectJSXName,
+
+      // `export { FaPenIcon } from 'smarthr-ui'`
+      // HINT: 公開している名前を変えるべきか判断できないため、検出のみ
+      ExportNamedDeclaration(node) {
+        if (node.source && validSources.includes(node.source.value)) {
+          node.specifiers.forEach((specifier) => report(specifier, getName(specifier.local)))
+        }
+      },
+
+      'Program:exit'() {
+        importSpecifiers.forEach((specifier) => {
+          const oldName = getName(specifier.imported)
+
+          if (ICON_REPLACEMENTS.has(oldName) || REMOVED_ICONS.has(oldName)) {
+            report(specifier, oldName, createFix(specifier))
+          }
+        })
+      },
+    }
+  },
+}

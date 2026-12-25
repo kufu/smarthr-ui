@@ -34,7 +34,7 @@ decorators属性に関する移行ルールを作成する際は、**必ず [DEC
 
 ## 保持するversionの範囲
 
-移行ルールは、**直近10メジャーバージョン分**だけを保持します（例: v104→v105 が最新の場合、v95→v96 〜 v104→v105）。
+移行ルールは、**直近10メジャーバージョン分**だけを保持します（例: v105→v106 が最新の場合、v96→v97 〜 v105→v106）。
 
 新しいversionを追加するときは、同じPRでもっとも古いversionを削除してください。
 
@@ -56,7 +56,7 @@ eslint/rules/autofixer-smarthr-ui-migration/
 ├── README.md                             # 使い方と概要
 ├── DEVELOPER.md                         # このファイル
 ├── versions/
-│   ├── v104-to-v105/                   # v104→v105の移行ルール
+│   ├── v105-to-v106/                   # v105→v106の移行ルール
 │   │   ├── index.js                   # 移行ルール実装
 │   │   ├── README.md                  # 移行ガイド（ユーザー向け）
 │   │   ├── REFERENCE.md               # 実装参考（開発者向け）
@@ -84,8 +84,9 @@ autofixer-smarthr-ui-migrationルールに新しいバージョン（v[XX]→v[Y
 ## 参考にするファイル
 
 必ず以下のファイルを読んで、実装パターンを踏襲してください（最新のversionディレクトリを参照）：
-- rules/autofixer-smarthr-ui-migration/versions/v104-to-v105/REFERENCE.md（最新version。コードの書き換えが不要な場合の判断基準と実装）
-- rules/autofixer-smarthr-ui-migration/versions/v102-to-v103/REFERENCE.md（チェッカーを持つ直近のversion。実装パターンの詳細説明）
+- rules/autofixer-smarthr-ui-migration/versions/v105-to-v106/REFERENCE.md（最新version。exportされている名前を置き換える場合の実装パターン）
+- rules/autofixer-smarthr-ui-migration/versions/v104-to-v105/REFERENCE.md（コードの書き換えが不要な場合の判断基準と実装）
+- rules/autofixer-smarthr-ui-migration/versions/v102-to-v103/REFERENCE.md（属性をリネームする場合の実装パターンの詳細説明）
 - rules/autofixer-smarthr-ui-migration/versions/v102-to-v103/index.js（実装例）
 - rules/autofixer-smarthr-ui-migration/versions/v102-to-v103/README.md（ユーザー向け移行ガイド）
 - rules/autofixer-smarthr-ui-migration/versions/v102-to-v103/test.js（テストケース）
@@ -199,7 +200,7 @@ smarthr-ui v[YY]のリリースノート: [GitHubリリースページのURL]
    const v[XX]Tov[YY] = require('./versions/v[XX]-to-v[YY]/index')
 
    const VERSION_MODULES = {
-     'v104-v105': v104ToV105,
+     'v105-v106': v105ToV106,
      'v[XX]-v[YY]': v[XX]Tov[YY], // ← 追加
    }
    ```
@@ -210,12 +211,12 @@ smarthr-ui v[YY]のリリースノート: [GitHubリリースページのURL]
 
    ruleTester.run('autofixer-smarthr-ui-migration', rule, {
      valid: [
-       ...v104ToV105Tests.valid,
+       ...v105ToV106Tests.valid,
        ...v[XX]Tov[YY]Tests.valid, // ← 追加
      ],
      invalid: [
        // ... 共通テストケース ...
-       ...v104ToV105Tests.invalid,
+       ...v105ToV106Tests.invalid,
        ...v[XX]Tov[YY]Tests.invalid, // ← 追加
      ],
    })
@@ -240,7 +241,7 @@ smarthr-ui v[YY]のリリースノート: [GitHubリリースページのURL]
 
 以下は、過去に実際にあった v90→v92 の例です。該当の移行ルールと衝突検出は、保持する範囲から外れたため削除済みで、コード例は当時のものです。
 
-現在の `getMigrationPath()` には、同じ仕組みを使って v95→v96 と v96→v97 の一気実行を禁止する実装があります（こちらはコンポーネント名の衝突ではなく、v96→v97 が検出のみのルールであることが理由です）。
+現在の `getMigrationPath()` に、一気実行を禁止している組み合わせはありません。`create()` 側の処理と `conflictingMigration` のメッセージは残しているため、必要になった場合は `getMigrationPath()` で `conflict` を返してください。
 
 ### 問題が起こるケース
 
@@ -593,9 +594,9 @@ https://github.com/kufu/smarthr-ui/releases
 
 各versionディレクトリに`REFERENCE.md`があり、実装パターンや注意点が記載されています。
 
-**最新version:** [v104-to-v105/REFERENCE.md](./versions/v104-to-v105/REFERENCE.md)
+**最新version:** [v105-to-v106/REFERENCE.md](./versions/v105-to-v106/REFERENCE.md)
 
-v103-to-v104, v104-to-v105 はコードの書き換えが不要でチェッカーを持たないversionです。チェッカーの実装例は、チェッカーを持つ直近のversionである [v102-to-v103/REFERENCE.md](./versions/v102-to-v103/REFERENCE.md) を参照してください。
+v103-to-v104, v104-to-v105 はコードの書き換えが不要でチェッカーを持たないversionです。属性をリネームする場合の実装例は [v102-to-v103/REFERENCE.md](./versions/v102-to-v103/REFERENCE.md) を参照してください。
 
 このドキュメントには以下が含まれます：
 - ファイル構造と各セクションの説明
