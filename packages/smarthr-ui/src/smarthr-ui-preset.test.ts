@@ -1,7 +1,10 @@
+import postcss from 'postcss'
 import { tv } from 'tailwind-variants'
+import tailwindcss, { type Config } from 'tailwindcss'
 
 // configureTwMergeをimportして設定を適用
 import './configureTwMerge'
+import preset from './smarthr-ui-preset'
 
 describe('twMergeConfig', () => {
   describe('classGroups', () => {
@@ -148,5 +151,41 @@ describe('twMergeConfig', () => {
         expect(result).toContain('shr-focus-indicator--inner')
       })
     })
+  })
+})
+
+const buildCss = async (className: string, theme?: Config['theme']) => {
+  const { css } = await postcss([
+    tailwindcss({
+      presets: [preset],
+      content: [{ raw: className, extension: 'html' }],
+      theme,
+    }),
+  ]).process('@tailwind utilities; @tailwind variants;', { from: undefined })
+
+  return css.replace(/\s+/g, ' ')
+}
+
+describe('narrow variant', () => {
+  it('SCREEN_SMALLのメディアクエリでスタイルが出力される', async () => {
+    expect(await buildCss('narrow:shr-hidden')).toContain(
+      '@media (max-width: 751px) { .narrow\\:shr-hidden { display: none',
+    )
+  })
+
+  it('narrowを定義しても、min-* / max-* variantが無効にならない', async () => {
+    const css = await buildCss('max-[500px]:shr-hidden min-[501px]:shr-hidden max-md:shr-hidden')
+
+    expect(css).toContain('.max-\\[500px\\]\\:shr-hidden')
+    expect(css).toContain('.min-\\[501px\\]\\:shr-hidden')
+    expect(css).toContain('.max-md\\:shr-hidden')
+  })
+
+  it('利用側がscreensをオブジェクトで定義していても、narrowが出力される', async () => {
+    const css = await buildCss('narrow:shr-hidden', {
+      extend: { screens: { sp: { max: '751px' } } },
+    })
+
+    expect(css).toContain('.narrow\\:shr-hidden')
   })
 })

@@ -38,7 +38,7 @@ class MockMediaQueryList {
 }
 
 // EnvironmentProviderが実際に監視するクエリ（themes/createMediaQuery.tsのdefaultMediaQuery）
-const SCREEN_SMALL_QUERY = '(width <= 751px)'
+const SCREEN_SMALL_QUERY = '(max-width: 751px)'
 
 const Consumer = () => {
   const { mobile, matches } = useEnvironment()
