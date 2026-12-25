@@ -54,6 +54,13 @@ describe('colorTokens', () => {
     expect(css).toMatch(/-text-main \{[^}]*rgb\(0 119 199/)
   })
 
+  it('OVERLAY が背景色を上書きせず、背景画像として重なること', async () => {
+    const css = await generateCss([withPrefix('bg-OVERLAY')])
+
+    expect(css).toMatch(/-bg-OVERLAY \{[^}]*background-image: var\(--shr-overlay-image\)/)
+    expect(css).not.toContain('background-color')
+  })
+
   it('defaultColor から同じ値を参照できること', () => {
     expect(defaultColor).toMatchObject({
       ...colorTokens.background,
