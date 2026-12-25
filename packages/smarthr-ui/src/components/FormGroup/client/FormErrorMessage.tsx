@@ -6,7 +6,7 @@ import { Text } from '../../Text'
 
 import type { ObjectErrorMessageType } from './type'
 
-// HINT: メッセージの種類ごとの初期値。警告は入力値自体が正常な場合の通知のため、割り込んで読み上げるalertではなくstatusにする
+// HINT: メッセージの種類ごとの表示。警告は入力値自体が正常な場合の通知のため、割り込んで読み上げるalertではなくstatusにする
 const TYPE_MAP = {
   error: {
     className: 'smarthr-ui-FormControl-errorMessage',
@@ -22,15 +22,15 @@ const TYPE_MAP = {
   },
 } as const
 
-// HINT: メッセージ1件分の意匠。icon・roleが未指定の場合はtypeに応じた初期値、iconがnullの場合はアイコンを非表示にする
-export const FormErrorMessage = memo<
-  PropsWithChildren<Pick<ObjectErrorMessageType, 'type' | 'icon' | 'role'>>
->(({ type = 'error', icon, role, children }) => {
-  const defaults = TYPE_MAP[type]
+// HINT: メッセージ1件分の意匠。アイコン・roleはtypeによって決まる
+export const FormErrorMessage = memo<PropsWithChildren<Pick<ObjectErrorMessageType, 'type'>>>(
+  ({ type = 'error', children }) => {
+    const { className, icon, role } = TYPE_MAP[type]
 
-  return (
-    <Text as="p" className={defaults.className} icon={icon === undefined ? defaults.icon : icon}>
-      <LiveRegion role={role ?? defaults.role}>{children}</LiveRegion>
-    </Text>
-  )
-})
+    return (
+      <Text as="p" className={className} icon={icon}>
+        <LiveRegion role={role}>{children}</LiveRegion>
+      </Text>
+    )
+  },
+)

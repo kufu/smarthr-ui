@@ -23,12 +23,12 @@ export type ObjectLabelType = {
 
 export type ObjectErrorMessageType = {
   text: ReactNode
-  /** メッセージの種類。`warning` の場合は警告として表示し、入力要素を error にする対象から外す（入力値自体は正常な場合に指定する）。初期値は `error` */
+  /**
+   * メッセージの種類。初期値は `error`
+   * - `error`: エラーアイコン付きで表示し、入力要素を error にする
+   * - `warning`: 警告アイコン付きで表示し、入力要素を error にする対象から外す（入力値自体は正常な場合に指定する）
+   */
   type?: 'error' | 'warning'
-  /** メッセージ左に設置するアイコン。未指定の場合は `type` に応じたアイコン、`null` の場合は非表示 */
-  icon?: IconType | null
-  /** メッセージを読み上げる際の role。未指定の場合、`type` が `error` なら `alert`、`warning` なら `status` */
-  role?: 'alert' | 'status'
 }
 export type ErrorMessageType = ReactNode | ObjectErrorMessageType
 
@@ -45,7 +45,7 @@ export type CommonProps = ExtendElementPropsWithoutRef<
     helpMessage?: ReactNode
     /** タイトルの下に表示する入力例 */
     exampleMessage?: ReactNode
-    /** タイトルの下に表示するエラーメッセージ。`{ text, type, icon, role }` 形式で警告としての表示、アイコンの差し替え・非表示などを指定できる */
+    /** タイトルの下に表示するエラーメッセージ。`{ text, type }` 形式で警告として表示できる */
     errorMessages?: ErrorMessageType | ErrorMessageType[]
     /** エラーがある場合に自動的に入力要素を error にするかどうか */
     autoBindErrorInput?: boolean

@@ -31,7 +31,6 @@ const _errorMessages = {
   単一: 'エラーメッセージ',
   複数: ['エラーメッセージ1', 'エラーメッセージ2'],
   警告: ['エラーメッセージ', { text: '警告メッセージ', type: 'warning' }],
-  アイコンなし: { text: 'エラーメッセージ', icon: null },
 }
 
 export default {

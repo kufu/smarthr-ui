@@ -44,7 +44,6 @@ export default {
       '入力されていません',
       '20文字以上入力してください。',
       { text: '警告メッセージ', type: 'warning' },
-      { text: 'アイコンなしのメッセージ', icon: null },
     ],
     supplementaryMessage: '補足メッセージがあればここに入れます。',
   },

@@ -1,6 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
 
-import { WarningIcon } from '../../Icon'
 import { Input } from '../../Input'
 
 import { FormControl } from './FormControl'
@@ -72,32 +71,6 @@ describe('FormControl', () => {
     expect(container.querySelector('.smarthr-ui-FormControl-errorMessage-Icon')).toBeInTheDocument()
   })
 
-  it('errorMessagesのiconを指定した場合はアイコンが差し替わり、nullの場合は非表示になる', () => {
-    const { container } = render(
-      <form>
-        <FormControl
-          errorMessages={[
-            'default',
-            { text: 'warning', icon: <WarningIcon data-testid="custom-icon" /> },
-            { text: 'no icon', icon: null },
-          ]}
-          label="label"
-        >
-          <Input name="test" />
-        </FormControl>
-      </form>,
-    )
-
-    const messages = container.querySelectorAll('.smarthr-ui-FormControl-errorMessage')
-
-    expect(messages).toHaveLength(3)
-    expect(messages[0].querySelector('.smarthr-ui-FormControl-errorMessage-Icon')).not.toBeNull()
-    expect(messages[1].querySelector('.smarthr-ui-FormControl-errorMessage-Icon')).toBeNull()
-    expect(messages[1].querySelector('[data-testid="custom-icon"]')).not.toBeNull()
-    expect(messages[2].querySelector('svg')).toBeNull()
-    expect(messages[2]).toHaveTextContent('no icon')
-  })
-
   it('errorMessagesがtype:warningのものだけの場合、表示とaria-describedbyへの関連付けはされるが、aria-invalidは付与されない', () => {
     const { container } = render(
       <form>
@@ -156,29 +129,6 @@ describe('FormControl', () => {
     expect(warning.querySelector('.smarthr-ui-FormControl-errorMessage-Icon')).toBeNull()
     expect(warning.querySelector('[role="status"]')).not.toBeNull()
     expect(warning.querySelector('[role="alert"]')).toBeNull()
-  })
-
-  it('errorMessagesのroleを指定した場合、typeに関わらず指定したroleになる', () => {
-    const { container } = render(
-      <form>
-        <FormControl
-          errorMessages={[
-            { text: 'error', role: 'status' },
-            { text: 'warning', type: 'warning', role: 'alert' },
-          ]}
-          label="label"
-        >
-          <Input name="test" />
-        </FormControl>
-      </form>,
-    )
-
-    expect(
-      container.querySelector('.smarthr-ui-FormControl-errorMessage [role="status"]'),
-    ).not.toBeNull()
-    expect(
-      container.querySelector('.smarthr-ui-FormControl-warningMessage [role="alert"]'),
-    ).not.toBeNull()
   })
 
   it('errorMessagesがエラーから警告のみに変わるとaria-invalidが外れ、エラーに戻ると再度付与される', async () => {

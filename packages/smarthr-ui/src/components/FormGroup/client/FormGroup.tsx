@@ -211,8 +211,8 @@ export const FormGroup: FC<Props> = ({
       )}
       {visibleErrorMessages && (
         <div id={errorMessagesId}>
-          {errorMessages.map(({ text, type, icon, role }, index) => (
-            <FormErrorMessage key={index} role={role} type={type} icon={icon}>
+          {errorMessages.map(({ text, type }, index) => (
+            <FormErrorMessage key={index} type={type}>
               {text}
             </FormErrorMessage>
           ))}
