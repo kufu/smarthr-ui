@@ -104,6 +104,7 @@ const EXPECTED_NAMES = {
   'IndexNav$': 'IndexNav$',
   'InputFile$': 'InputFile$',
   'Link$': 'Link$',
+  'Localizer$': 'Localizer$',
   'Message$': 'Message$',
   'ModelessDialog$': 'ModelessDialog$',
   'Pagination$': 'Pagination$',
