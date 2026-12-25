@@ -42,7 +42,7 @@ const EMPTY_ERROR_MESSAGES: ObjectErrorMessageType[] = []
 // HINT: Object形式かどうかはtextの有無で判定する。
 // 配列やSetなど、textを持たないobjectはReactNodeとしてそのまま表示する
 const isObjectErrorMessage = (message: ErrorMessageType): message is ObjectErrorMessageType =>
-  Boolean(message) && typeof message === 'object' && 'text' in message
+  message !== null && typeof message === 'object' && 'text' in message
 const toObjectErrorMessage = (message: ErrorMessageType): ObjectErrorMessageType =>
   isObjectErrorMessage(message) ? message : { text: message }
 const isInvalidErrorMessage = ({ type }: ObjectErrorMessageType) => type !== 'warning'
