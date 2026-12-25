@@ -59,6 +59,8 @@ ruleTester.run('component-name', rule, {
     { code: 'const FugaSmartHRLogo = styled(SmartHRLogo)``' },
     { code: 'const FugaText = styled(HogeText)(() => ``)' },
     { code: 'const FugaMessage = styled(HogeMessage)(() => ``)' },
+    { code: 'const FugaLocalizer = styled(HogeLocalizer)(() => ``)' },
+    { code: `import { Localizer as FugaLocalizer } from './hoge'` },
 
     { code: `const HogeInput = styled.input` },
     { code: `const HogeTextarea = styled(Textarea)` },
@@ -166,6 +168,8 @@ ruleTester.run('component-name', rule, {
     { code: 'const Hoge = styled.button``', errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /Button$/ }) } ]  },
     { code: 'const Fuga = styled(SmartHRLogo)``', errors: [ { message: messageInheritance({ extended: 'Fuga', matcher: /SmartHRLogo$/ }) } ]  },
     { code: 'const Hoge = styled(HogeMessage)``', errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /Message$/ }) } ]  },
+    { code: 'const Hoge = styled(HogeLocalizer)``', errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /Localizer$/ }) } ]  },
+    { code: `import { FugaLocalizer as FugaLocalizerFuga } from './hoge'`, errors: [ { message: messageImportAs({ extended: 'FugaLocalizerFuga', matcher: /Localizer$/, base: 'FugaLocalizer' }) } ] },
     { code: 'const HogeButton = styled.div``', errors: [ { message: messageProperName({ extended: 'HogeButton', matcher: /(B|^b)utton$/, suffix: 'Button', base: 'div' }) } ]  },
 
     { code: `import { DatePicker as DatePickerHoge } from './hoge'`, errors: [ { message: messageImportAs({ extended: 'DatePickerHoge', matcher: /(Date(timeLocal)?|Time|Month|Wareki)Picker$/, base: 'DatePicker' }) } ] },

@@ -33,6 +33,18 @@ styled-componentなどでコンポーネントを作成する際の命名規則�
 const Hoge = styled.select
 ```
 
+テキストを含むコンポーネント（名称の末尾が `Text`、`Message`、`Localizer` のコンポーネント）を拡張する場合も同様です。これらの名称は `smarthr/a11y-clickable-element-has-text` などが、テキストを含むコンポーネントかどうかの判定に利用します。
+
+```jsx
+// NG: 翻訳したテキストを表示するLocalizerを拡張しているのに、Hogeという名称では推測できない
+const Hoge = styled(FugaLocalizer)
+import { FugaLocalizer as Hoge } from 'any'
+
+// OK
+const HogeLocalizer = styled(FugaLocalizer)
+import { FugaLocalizer as HogeLocalizer } from 'any'
+```
+
 ### 誤解を招く名称になっていないか
 
 実際の要素とは異なる要素を連想させる名称の場合、エラーになります。

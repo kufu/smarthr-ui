@@ -21,6 +21,30 @@ ButtonやAnchor,Link コンポーネントなどクリック可能（クリッ�
 <AnyAnchor>{hoge}</AnyAnchor>
 ```
 
+変数をテキストを設定したものとして扱うのは、子要素として設定した場合です。`onClick` などの属性に設定した変数は対象になりません。
+
+```jsx
+// テキストが設定されていないためエラー
+<button onClick={save}><svg aria-hidden="true" /></button>
+```
+
+ただし、代替テキスト用の属性（`text`、`alt`、`aria-label`、`aria-labelledby`）は例外です。これらの属性に変数を設定した場合は、テキストを設定したものとして扱われます。
+
+```jsx
+// 代替テキスト用の属性に変数が設定されているのでOK
+<button aria-label={label}><Icon /></button>
+<button onClick={save}><Icon alt={alt} /></button>
+```
+
+改行・空白のみのテキストや、コメントのみの式（`{/* comment */}`）は、テキストを設定したものとして扱いません。
+
+```jsx
+// テキストが設定されていないためエラー
+<button onClick={save}>
+  <Icon />
+</button>
+```
+
 ### 画像、もしくはそれに類する要素の場合
 
 画像要素の場合は `alt` 等、代替テキストを設定してください。
@@ -50,7 +74,7 @@ a, button要素を拡張したコンポーネントがテキストを適切に�
 <HogeAnchor />
 ```
 
-またchildrenにわたすコンポーネントがテキストを内包している場合、childrenに渡すコンポーネントの名称のsuffixが `Text` になっていれば、correctとして扱われます。
+またchildrenにわたすコンポーネントがテキストを内包している場合、childrenに渡すコンポーネントの名称のsuffixが `Text`、`Message`、`Localizer` のいずれかになっていれば、correctとして扱われます。
 
 ```jsx
 // children内に XxxText 形式のコンポーネントが渡されているのでOK
