@@ -37,9 +37,9 @@ const baseClassNameGenerator = tv({
     variant: {
       primary: {
         wrapper: [
-          'shr-border-main',
-          'shr-bg-main',
-          'shr-text-white',
+          'shr-border-ACCENT',
+          'shr-bg-ACCENT',
+          'shr-text-WHITE',
           'focus-visible:shr-border-main-darken',
           'focus-visible:shr-bg-main-darken',
           'hover:shr-border-main-darken',
@@ -48,9 +48,9 @@ const baseClassNameGenerator = tv({
       },
       secondary: {
         wrapper: [
-          'shr-border-default',
-          'shr-bg-white',
-          'shr-text-black',
+          'shr-border-MAIN',
+          'shr-bg-PLAIN',
+          'shr-text-MAIN',
           'focus-visible:shr-border-darken',
           'focus-visible:shr-bg-white-darken',
           'focus-visible:contrast-more:shr-border-high-contrast',
@@ -61,9 +61,9 @@ const baseClassNameGenerator = tv({
       },
       danger: {
         wrapper: [
-          'shr-border-danger',
-          'shr-bg-danger',
-          'shr-text-white',
+          'shr-border-NEGATIVE',
+          'shr-bg-NEGATIVE',
+          'shr-text-WHITE',
           'focus-visible:shr-border-danger-darken',
           'focus-visible:shr-bg-danger-darken',
           'hover:shr-border-danger-darken',
@@ -74,12 +74,12 @@ const baseClassNameGenerator = tv({
         wrapper: [
           'shr-border-white',
           'shr-bg-transparent',
-          'shr-text-white',
+          'shr-text-WHITE',
           'focus-visible:shr-border-white-darken',
-          'focus-visible:shr-bg-overlay',
+          'focus-visible:shr-bg-OVERLAY',
           'focus-visible:shr-text-white-darken',
           'hover:shr-border-white-darken',
-          'hover:shr-bg-overlay',
+          'hover:shr-bg-OVERLAY',
           'hover:shr-text-white-darken',
         ],
       },
@@ -87,7 +87,7 @@ const baseClassNameGenerator = tv({
         wrapper: [
           'shr-border-transparent',
           'shr-bg-transparent',
-          'shr-text-black',
+          'shr-text-MAIN',
           'focus-visible:shr-bg-white-darken',
           'hover:shr-bg-white-darken',
         ],
@@ -151,9 +151,9 @@ export const buttonClassNameGenerator = tv({
     variant: {
       primary: {
         wrapper: [
-          'aria-disabled:shr-border-main/50',
-          'aria-disabled:shr-bg-main/50',
-          'aria-disabled:shr-text-white/50',
+          'aria-disabled:shr-border-ACCENT/50',
+          'aria-disabled:shr-bg-ACCENT/50',
+          'aria-disabled:shr-text-WHITE/50',
         ],
         loader: [
           '[&_.smarthr-ui-Loader-line]:shr-border-white/50',
@@ -162,30 +162,30 @@ export const buttonClassNameGenerator = tv({
       },
       secondary: {
         wrapper: [
-          'aria-disabled:shr-border-disabled',
+          'aria-disabled:shr-border-DISABLED',
           'aria-disabled:shr-bg-white-darken',
-          'aria-disabled:shr-text-disabled',
+          'aria-disabled:shr-text-DISABLED',
         ],
-        loader: '[&_.smarthr-ui-Loader-line]:shr-border-disabled',
+        loader: '[&_.smarthr-ui-Loader-line]:shr-border-DISABLED',
       },
       tertiary: {
         wrapper: [
           'shr-border-transparent',
           'shr-bg-transparent',
-          'shr-text-link',
+          'shr-text-ACCENT',
           'shr-font-normal',
           'focus-visible:shr-bg-white-darken',
           'hover:shr-bg-white-darken',
           'aria-disabled:shr-bg-transparent',
-          'aria-disabled:shr-text-link/50',
+          'aria-disabled:shr-text-ACCENT/50',
         ],
         loader: '[&_.smarthr-ui-Loader-line]:shr-border-link/50',
       },
       danger: {
         wrapper: [
-          'aria-disabled:shr-border-danger/50',
-          'aria-disabled:shr-bg-danger/50',
-          'aria-disabled:shr-text-white/50',
+          'aria-disabled:shr-border-NEGATIVE/50',
+          'aria-disabled:shr-bg-NEGATIVE/50',
+          'aria-disabled:shr-text-WHITE/50',
         ],
         loader: [
           '[&_.smarthr-ui-Loader-line]:shr-border-white/50',
@@ -196,7 +196,7 @@ export const buttonClassNameGenerator = tv({
         wrapper: [
           'aria-disabled:shr-border-white/50',
           'aria-disabled:shr-bg-transparent',
-          'aria-disabled:shr-text-white/50',
+          'aria-disabled:shr-text-WHITE/50',
         ],
         loader: [
           '[&_.smarthr-ui-Loader-line]:shr-border-white/50',
@@ -207,9 +207,9 @@ export const buttonClassNameGenerator = tv({
         wrapper: [
           'aria-disabled:shr-border-transparent',
           'aria-disabled:shr-bg-transparent',
-          'aria-disabled:shr-text-disabled',
+          'aria-disabled:shr-text-DISABLED',
         ],
-        loader: '[&_.smarthr-ui-Loader-line]:shr-border-disabled',
+        loader: '[&_.smarthr-ui-Loader-line]:shr-border-DISABLED',
       },
     },
   },
@@ -238,37 +238,37 @@ export const anchorClassNameGenerator = tv({
     variant: {
       primary: {
         wrapper: [
-          '[&:not([href])]:shr-border-main/50',
-          '[&:not([href])]:shr-bg-main/50',
-          '[&:not([href])]:shr-text-white/50',
+          '[&:not([href])]:shr-border-ACCENT/50',
+          '[&:not([href])]:shr-bg-ACCENT/50',
+          '[&:not([href])]:shr-text-WHITE/50',
         ],
       },
       secondary: {
         wrapper: [
-          '[&:not([href])]:shr-border-disabled',
+          '[&:not([href])]:shr-border-DISABLED',
           '[&:not([href])]:shr-bg-white-darken',
-          '[&:not([href])]:shr-text-disabled',
+          '[&:not([href])]:shr-text-DISABLED',
         ],
       },
       danger: {
         wrapper: [
-          '[&:not([href])]:shr-border-danger/50',
-          '[&:not([href])]:shr-bg-danger/50',
-          '[&:not([href])]:shr-text-white/50',
+          '[&:not([href])]:shr-border-NEGATIVE/50',
+          '[&:not([href])]:shr-bg-NEGATIVE/50',
+          '[&:not([href])]:shr-text-WHITE/50',
         ],
       },
       skeleton: {
         wrapper: [
           '[&:not([href])]:shr-border-white/50',
           '[&:not([href])]:shr-bg-transparent',
-          '[&:not([href])]:shr-text-white/50',
+          '[&:not([href])]:shr-text-WHITE/50',
         ],
       },
       text: {
         wrapper: [
           '[&:not([href])]:shr-border-transparent',
           '[&:not([href])]:shr-bg-transparent',
-          '[&:not([href])]:shr-text-disabled',
+          '[&:not([href])]:shr-text-DISABLED',
         ],
       },
     },
