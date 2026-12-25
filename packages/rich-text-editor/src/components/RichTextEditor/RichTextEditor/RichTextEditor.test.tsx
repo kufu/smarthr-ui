@@ -946,7 +946,7 @@ describe('RichTextEditor', () => {
           expect(textbox).not.toHaveAttribute('aria-invalid', 'true')
         }
       })
-      expect(wrapperEl()?.className.includes('shr-rte-border-danger')).toBe(expected)
+      expect(wrapperEl()?.className.includes('shr-rte-border-NEGATIVE')).toBe(expected)
     })
 
     it('FormControl のエラーを解除しても error prop が残っていればエラーのまま', async () => {
@@ -962,7 +962,7 @@ describe('RichTextEditor', () => {
       )
 
       expect(textbox).toHaveAttribute('aria-invalid', 'true')
-      expect(wrapperEl()?.className).toContain('shr-rte-border-danger')
+      expect(wrapperEl()?.className).toContain('shr-rte-border-NEGATIVE')
     })
 
     it('error prop を解除しても FormControl のエラーが残っていればエラーのまま', async () => {
@@ -978,7 +978,7 @@ describe('RichTextEditor', () => {
       )
 
       expect(textbox).toHaveAttribute('aria-invalid', 'true')
-      expect(wrapperEl()?.className).toContain('shr-rte-border-danger')
+      expect(wrapperEl()?.className).toContain('shr-rte-border-NEGATIVE')
     })
 
     it('error prop を後から立てると反映される', async () => {
@@ -993,7 +993,7 @@ describe('RichTextEditor', () => {
       )
 
       await waitFor(() => expect(textbox).toHaveAttribute('aria-invalid', 'true'))
-      expect(wrapperEl()?.className).toContain('shr-rte-border-danger')
+      expect(wrapperEl()?.className).toContain('shr-rte-border-NEGATIVE')
     })
 
     it('aria-describedby の変更で error prop のエラーが消えない', async () => {

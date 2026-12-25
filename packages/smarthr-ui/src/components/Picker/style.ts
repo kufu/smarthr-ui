@@ -6,16 +6,16 @@ import { tv } from 'tailwind-variants'
 export const classNameGenerator = tv({
   slots: {
     wrapper: [
-      'shr-border-shorthand shr-inline-block shr-rounded-m shr-bg-white shr-px-0.5 shr-leading-none',
+      'shr-border-shorthand shr-inline-block shr-rounded-m shr-border-EDITABLE shr-bg-PLAIN shr-px-0.5 shr-leading-none',
       'contrast-more:shr-border-high-contrast',
       'focus-within:shr-focus-indicator',
-      'has-[[aria-invalid]]:shr-border-danger',
-      'has-[:disabled]:shr-pointer-events-none has-[:disabled]:shr-bg-white-darken has-[:disabled]:[&&&]:shr-border-default/50',
-      'has-[[readonly]]:shr-border-[theme(backgroundColor.column)] has-[[readonly]]:shr-bg-column',
+      'has-[[aria-invalid]]:shr-border-NEGATIVE',
+      'has-[:disabled]:shr-pointer-events-none has-[:disabled]:shr-bg-white-darken has-[:disabled]:[&&&]:shr-border-DISABLED',
+      'has-[[readonly]]:shr-border-[theme(backgroundColor.GROUP)] has-[[readonly]]:shr-bg-GROUP',
     ],
     inner: [
-      'shr-h-[theme(fontSize.base)] shr-border-none shr-bg-transparent shr-p-[unset] shr-py-0.75 shr-text-base shr-tabular-nums shr-text-black shr-outline-none shr-outline-0',
-      'disabled:shr-text-disabled',
+      'shr-h-[theme(fontSize.base)] shr-border-none shr-bg-transparent shr-p-[unset] shr-py-0.75 shr-text-base shr-tabular-nums shr-text-MAIN shr-outline-none shr-outline-0',
+      'disabled:shr-text-DISABLED',
     ],
   },
   variants: {

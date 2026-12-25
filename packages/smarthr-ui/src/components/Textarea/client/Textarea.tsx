@@ -64,12 +64,12 @@ const getStringLength = (value: TextareaValue) => {
 const classNameGenerator = tv({
   base: [
     'smarthr-ui-Textarea-textarea',
-    'shr-border-shorthand shr-my-[unset] shr-box-border shr-rounded-m shr-bg-white shr-p-0.5 shr-text-base shr-leading-normal shr-text-black shr-opacity-100',
+    'shr-border-shorthand shr-my-[unset] shr-box-border shr-rounded-m shr-border-EDITABLE shr-bg-PLAIN shr-p-0.5 shr-text-base shr-leading-normal shr-text-MAIN shr-opacity-100',
     'contrast-more:shr-border-high-contrast',
-    'placeholder:shr-text-grey',
+    'placeholder:shr-text-SUB',
     'focus-visible:shr-focus-indicator',
-    'disabled:shr-pointer-events-none disabled:shr-bg-column disabled:shr-text-disabled disabled:placeholder:shr-text-disabled',
-    'aria-[invalid]:shr-border-danger',
+    'disabled:shr-pointer-events-none disabled:shr-border-DISABLED disabled:shr-bg-GROUP disabled:shr-text-DISABLED disabled:placeholder:shr-text-DISABLED',
+    'aria-[invalid]:shr-border-NEGATIVE',
   ],
 })
 
@@ -200,7 +200,7 @@ const MaxLettersTextarea: FC<
         id={maxLettersId}
         announceDelay={1000}
         skipInitialAnnounce={true}
-        className={`smarthr-ui-Textarea-counter shr-block shr-text-sm shr-text-black ${countError ? 'shr-text-danger' : ''}`}
+        className={`smarthr-ui-Textarea-counter shr-block shr-text-sm ${countError ? 'shr-text-NEGATIVE' : 'shr-text-MAIN'}`}
       >
         {count > maxLetters ? (
           <Localizer
