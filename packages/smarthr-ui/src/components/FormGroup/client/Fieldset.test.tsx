@@ -219,7 +219,7 @@ describe('Fieldset', () => {
     const getReceiver = (legend: string) =>
       screen
         .getByRole('group', { name: legend })
-        .querySelector<HTMLElement>(':scope > [data-smarthr-ui-error-messages-receiver]')
+        .querySelector<HTMLElement>('[data-smarthr-ui-error-messages-receiver]')
     const getDescribedbyIds = (element: HTMLElement) =>
       (element.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean)
     // HINT: メッセージ1件を囲む、idを持つ要素(入力要素のaria-describedbyが指す要素)を返す
@@ -303,6 +303,8 @@ describe('Fieldset', () => {
       expect(receiver).toContainElement(screen.getByText('姓のエラー'))
       expect(receiver).toContainElement(screen.getByText('名のエラー'))
       expect(receiver).not.toContainElement(screen.getByText('Fieldsetのエラー'))
+      // HINT: Fieldset自身のメッセージと同じ間隔で並ぶよう、同じ要素の中で自身のメッセージの直後に置く
+      expect(getMessageGroup('Fieldsetのエラー').nextElementSibling).toBe(receiver)
       expect(getMessageGroup('姓のエラー').id).not.toBe(getMessageGroup('名のエラー').id)
     })
 

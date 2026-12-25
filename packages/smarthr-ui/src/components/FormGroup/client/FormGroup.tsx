@@ -59,7 +59,8 @@ const isObjectErrorMessage = (message: ErrorMessageType): message is ObjectError
 type ErrorMessagesReceivers = Record<string, HTMLElement | null>
 
 const EMPTY_ERROR_MESSAGES_RECEIVERS: ErrorMessagesReceivers = {}
-const ERROR_MESSAGES_RECEIVER_SELECTOR = `:scope > [${ERROR_MESSAGES_RECEIVER_ATTRIBUTE}]`
+// HINT: 受け皿は子孫のFieldsetの受け皿よりも前にあるため、最初に一致するものが自身の受け皿になる
+const ERROR_MESSAGES_RECEIVER_SELECTOR = `[${ERROR_MESSAGES_RECEIVER_ATTRIBUTE}]`
 const ERROR_MESSAGES_RECEIVER_PROPS = { [ERROR_MESSAGES_RECEIVER_ATTRIBUTE]: '' }
 
 // HINT: 祖先のFieldsetのうち、名前が一致する最も近いものの受け皿を探す。
@@ -280,6 +281,10 @@ export const FormGroup: FC<Props> = ({
   )
   const childrenWrapperRef = useMergeRefs(innerCallbackRef, receiversRef)
 
+  const ownErrorMessagesNode = errorMessagesId && (
+    <ErrorMessages id={errorMessagesId} messages={ownErrorMessages} />
+  )
+
   return (
     <Stack
       {...rest}
@@ -318,7 +323,17 @@ export const FormGroup: FC<Props> = ({
           <i className="shr-not-italic">{exampleMessage}</i>
         </Text>
       )}
-      {errorMessagesId && <ErrorMessages id={errorMessagesId} messages={ownErrorMessages} />}
+      {errorMessagesReceiverId ? (
+        // HINT: 自身のメッセージと、子孫から受け取ったメッセージを、同じ間隔で並べるためにまとめる。
+        // どちらも無い間は、Stackの余白が生じないように非表示にする
+        <div className="[&:not(:has(.smarthr-ui-FormControl-errorMessage))]:shr-hidden">
+          {ownErrorMessagesNode}
+          {/* HINT: 子孫のFormControl/Fieldsetが、groupを指定したメッセージをcreatePortalで表示する受け皿 */}
+          <div {...ERROR_MESSAGES_RECEIVER_PROPS} id={errorMessagesReceiverId} />
+        </div>
+      ) : (
+        ownErrorMessagesNode
+      )}
       {groupedErrorMessages.map(({ group, messages }, index) => {
         const receiver = receivers[group]
 
@@ -331,15 +346,6 @@ export const FormGroup: FC<Props> = ({
           )
         )
       })}
-      {errorMessagesReceiverId && (
-        // HINT: 子孫のFormControl/Fieldsetが、groupを指定したメッセージをcreatePortalで表示する受け皿。
-        // メッセージが無い間は、Stackの余白が生じないように非表示にする
-        <div
-          {...ERROR_MESSAGES_RECEIVER_PROPS}
-          id={errorMessagesReceiverId}
-          className="empty:shr-hidden"
-        />
-      )}
       <div
         ref={childrenWrapperRef}
         className={classNames.childrenWrapper}
