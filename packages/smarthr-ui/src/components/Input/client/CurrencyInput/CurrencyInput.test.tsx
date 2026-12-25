@@ -133,6 +133,43 @@ describe('CurrencyInput', () => {
     expect(input).toHaveValue('1000')
   })
 
+  it('defaultValueにカンマが含まれている場合、フォーカスした状態のままform.reset()を呼ぶと、カンマを取り除いた値に戻り、続けて入力しても不正な値にならないこと', async () => {
+    const user = userEvent.setup()
+
+    const { container } = render(
+      <form>
+        <FormControl label="CurrencyInput">
+          <CurrencyInput name="currency" defaultValue="1,000" />
+        </FormControl>
+      </form>,
+    )
+
+    const input = screen.getByRole('textbox')
+    await user.click(input)
+    await user.clear(input)
+    await user.type(input, '2000000')
+
+    act(() => {
+      container.querySelector('form')!.reset()
+    })
+
+    await act(async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    })
+
+    // HINT: ネイティブのresetはdefaultValueの文字列("1,000")をそのまま戻すため、
+    // フォーカス中はフォーカス時と同様にカンマを取り除く
+    expect(input).toHaveValue('1000')
+
+    await user.type(input, '2')
+
+    expect(input).toHaveValue('10002')
+
+    await user.tab()
+
+    expect(input).toHaveValue('10,002')
+  })
+
   it('StrictMode下でも、非制御で値を変更後form.reset()を呼ぶとdefaultValueのフォーマット済みの値に戻ること', async () => {
     const user = userEvent.setup()
 

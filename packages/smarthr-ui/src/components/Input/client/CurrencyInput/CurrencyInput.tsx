@@ -55,6 +55,7 @@ export const CurrencyInput: FC<Props> = ({
         latest.onFormatValue?.(formatted)
       }
     }
+    const removeComma = (raw: string) => raw.replace(/,/g, '')
     const formatCurrencyValue = (raw = '') => {
       formatValue(formatNumericString(raw))
     }
@@ -73,12 +74,20 @@ export const CurrencyInput: FC<Props> = ({
         // HINT: 非制御時、form.reset()(React 19のaction成功時の自動resetを含む)で
         // ネイティブのdefaultValueへの復帰により失われるフォーマット(カンマ区切り等)をかけ直す。
         // resetイベントは実際に値がリセットされる前に発火するため、次のフレームで値を読み直す。
-        // フォーカス中は通常の入力時と同様にカンマを付けない(付けると入力継続時に不正な値になる)。
-        // フォーカスが外れた際は107行目付近のuseEffectが改めてフォーマットする
+        // フォーカス中は通常の入力時と同様にカンマなしの値にする(カンマがあると入力継続時に不正な値になる)。
+        // defaultValueにカンマが含まれている場合("1,000"など)、ネイティブのresetはその文字列をそのまま戻すため、
+        // フォーカス時(handleFocus)と同様にカンマを取り除く。
+        // フォーカスが外れた際はisFocusedを監視しているuseEffectが改めてフォーマットする
         const handleReset = () => {
           if (latest.value === undefined) {
             latest.resetFrame.request(() => {
-              if (innerRef.current && !latest.isFocused) {
+              if (!innerRef.current) {
+                return
+              }
+
+              if (latest.isFocused) {
+                formatValue(removeComma(innerRef.current.value))
+              } else {
                 formatCurrencyValue(innerRef.current.value)
               }
             })
@@ -95,7 +104,7 @@ export const CurrencyInput: FC<Props> = ({
       formatCurrencyValue,
       handleFocus: (e: FocusEvent<HTMLInputElement>) => {
         setIsFocused(true)
-        formatValue(e.currentTarget.value.replace(/,/g, ''))
+        formatValue(removeComma(e.currentTarget.value))
 
         latest.onFocus?.(e)
       },
