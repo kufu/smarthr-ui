@@ -31,7 +31,7 @@ const classNameGenerator = tv({
     'smarthr-ui-Th',
     'shr-whitespace-nowrap shr-border-0 shr-px-1 shr-py-0.75 shr-text-left shr-align-middle shr-text-sm shr-font-bold shr-leading-tight shr-text-black',
     'aria-[sort]:shr-cursor-pointer',
-    'hover:aria-[sort]:shr-bg-head-darken',
+    'hover:aria-[sort]:shr-bg-OVERLAY',
     '[&:has(:focus-visible)]:aria-[sort]:shr-focus-indicator',
     '[&[aria-sort=none]_.smarthr-ui-Icon]:forced-colors:shr-fill-[GrayText]',
     '[&[aria-sort=ascending]_.smarthr-ui-Icon:first-of-type]:forced-colors:shr-fill-[CanvasText] [&[aria-sort=ascending]_.smarthr-ui-Icon:last-of-type]:forced-colors:shr-fill-[GrayText]',

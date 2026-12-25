@@ -19,7 +19,7 @@ import type { Header } from '../../../Header'
 const classNameGenerator = tv({
   base: [
     'shr-cursor-pointer shr-rounded-s shr-border-none shr-bg-white shr-px-0.5 shr-py-0.25 shr-text-start shr-text-sm',
-    'hover:shr-bg-white-darken',
+    'hover:shr-bg-OVERLAY',
     '[&[aria-expanded="true"]_.smarthr-ui-Icon:last-child]:shr-rotate-180',
   ],
 })

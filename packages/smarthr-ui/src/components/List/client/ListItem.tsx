@@ -141,7 +141,7 @@ export type ListItemProps<Slot extends ElementType<{ className?: string; childre
 const classNameGenerator = tv({
   slots: {
     li: ['smarthr-ui-ListItem', 'shr-flex shr-list-none shr-flex-col shr-bg-white'],
-    slot: 'shr-no-underline focus-visible:shr-focus-indicator [&[href]:hover]:shr-bg-white-darken',
+    slot: 'shr-no-underline focus-visible:shr-focus-indicator [&[href]:hover]:shr-bg-OVERLAY',
     content: 'shr-flex shr-flex-col [:focus-visible>&]:shr-focus-indicator',
   },
   variants: {

@@ -25,7 +25,7 @@ const classNameGenerator = tv({
     content: [
       'shr-flex shr-items-baseline shr-gap-0.5 shr-p-0.75',
       'aria-current-page:shr-bg-grey-9 aria-current-page:shr-font-bold',
-      'hover:shr-bg-head-darken',
+      'hover:shr-bg-OVERLAY',
     ],
     // 視覚調整のためのtranslate 参考: https://github.com/kufu/smarthr-ui/blob/01d127a4888f5698b2bf17be855ce1e985b575ea/packages/smarthr-ui/src/components/Icon/generateIcon.tsx#L73C81-L73C106
     iconWrapper: ['shr-translate-y-[0.125em] shr-text-grey'],

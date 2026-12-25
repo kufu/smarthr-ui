@@ -11,12 +11,12 @@ import type { ItemNode } from './models'
 const classNameGenerator = tv({
   base: [
     'shr-block shr-rounded-m shr-px-1 shr-py-0.5',
-    'hover:shr-bg-white-darken',
+    'hover:shr-bg-OVERLAY',
     'has-[:focus-visible]:shr-focus-indicator',
   ],
   variants: {
     selected: {
-      true: ['shr-bg-white-darken shr-font-bold', 'hover:shr-bg-column-darken'],
+      true: 'shr-bg-white-darken shr-font-bold',
     },
     hasChildren: {
       false: '',
@@ -28,7 +28,6 @@ const classNameGenerator = tv({
       hasChildren: false,
       className: [
         'shr-bg-main shr-text-white',
-        'hover:shr-bg-main-darken',
         'forced-colors:shr-bg-[Highlight]',
         'has-[:focus-visible]:shr-focus-indicator',
       ],
