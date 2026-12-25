@@ -3,6 +3,7 @@ import plugin from 'tailwindcss/plugin'
 
 import {
   aiGradationColors,
+  colorTokens,
   createSpacingByChar,
   defaultColor,
   defaultFontSize,
@@ -21,11 +22,21 @@ type Spacing = {
 }
 const darkenColor = (color: string, amount: number = 0.05) => darken(amount, color)
 
+// HINT: utility 名とトークン名の頭が重なる場合は、重ねずに短くする（TEXT_MAIN は text-TEXT_MAIN ではなく text-MAIN）
+const omitTokenPrefix = (tokens: Record<string, string>, prefix: string) =>
+  Object.fromEntries(
+    Object.entries(tokens).map(([name, value]) => [
+      name.replace(new RegExp(`^${prefix}_`), ''),
+      value,
+    ]),
+  )
+
 // この preset を各プロダクトでも読み込んでもらう想定
 export default {
   content: [],
   theme: {
     backgroundColor: ({ theme }) => ({
+      ...colorTokens.background,
       black: defaultColor.GREY_100,
       white: defaultColor.WHITE,
       'white-darken': theme('colors.white-darken'),
@@ -153,6 +164,7 @@ export default {
       black: defaultColor.GREY_100,
     },
     textColor: ({ theme }) => ({
+      ...omitTokenPrefix(colorTokens.text, 'TEXT'),
       main: theme('colors.main'),
       black: theme('colors.black'),
       white: theme('colors.white'),
@@ -192,6 +204,9 @@ export default {
         6: '6px',
       },
       borderColor: ({ theme }) => ({
+        ...omitTokenPrefix(colorTokens.border, 'BORDER'),
+        // 選択中やエラーなど、状態を示す枠線
+        ...colorTokens.intent,
         default: theme('colors.grey.20'),
         disabled: theme('colors.grey.20 / 50%'),
         darken: darkenColor(theme('colors.grey.20')),

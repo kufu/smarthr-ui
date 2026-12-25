@@ -7,7 +7,7 @@ export {
 export type { AbstractSize, CharRelativeSize, PositiveCharRelativeSize } from './createSpacing'
 export { createSpacingByChar, primitiveTokens } from './createSpacing'
 export { defaultHtmlFontSize, defaultFontSize } from './createFontSize'
-export { aiGradationColors, defaultColor } from './createColor'
+export { aiGradationColors, colorTokens, defaultColor } from './createColor'
 export { defaultTextColor } from './createTextColor'
 export { defaultShadow } from './createShadow'
 export { defaultWidth } from './createWidth'
