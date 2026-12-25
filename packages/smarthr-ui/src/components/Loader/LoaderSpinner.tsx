@@ -1,6 +1,5 @@
-import { tv } from 'tailwind-variants'
-
 import { Localizer } from '../../intl'
+import { tv } from '../../libs/tv'
 import { VisuallyHiddenText } from '../VisuallyHiddenText'
 
 import type { FC, ReactNode } from 'react'

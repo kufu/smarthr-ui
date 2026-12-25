@@ -1,10 +1,10 @@
 'use client'
 
 import { type FC, type MouseEvent, type ReactNode, memo, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useLatest } from '../../../hooks/useLatest'
 import { useObjectAttributes } from '../../../hooks/useObjectAttributes'
+import { tv } from '../../../libs/tv'
 import { UnstyledButton } from '../../Button'
 import { FaCircleInfoIcon } from '../../Icon'
 import { Tooltip } from '../../Tooltip'

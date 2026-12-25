@@ -1,7 +1,7 @@
 import { type FC, type FunctionComponent, type JSX, type ReactNode, memo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useObjectAttributes } from '../../hooks/useObjectAttributes'
+import { tv } from '../../libs/tv'
 import { FaCircleInfoIcon } from '../Icon'
 import { Tooltip } from '../Tooltip'
 

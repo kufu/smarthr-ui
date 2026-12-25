@@ -1,6 +1,6 @@
 import { type FC, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../libs/tv'
 import { backgroundColor, paddingBlock, paddingInline } from '../../tailwind'
 import { Scroller } from '../Scroller'
 

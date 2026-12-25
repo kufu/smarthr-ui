@@ -12,7 +12,6 @@ import {
   useMemo,
   useState,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useAnimationFrame } from '../../../hooks/client/useAnimationFrame'
 import { useLayoutEffectRef } from '../../../hooks/client/useLayoutEffectRef'
@@ -22,6 +21,7 @@ import { useTheme } from '../../../hooks/client/useTheme'
 import { useLatest } from '../../../hooks/useLatest'
 import { Localizer } from '../../../intl'
 import { findDelegateTarget } from '../../../libs/delegate'
+import { tv } from '../../../libs/tv'
 import { FaCircleInfoIcon } from '../../Icon'
 import { LiveRegion } from '../../LiveRegion'
 import { Loader } from '../../Loader'

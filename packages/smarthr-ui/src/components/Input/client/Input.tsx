@@ -1,12 +1,12 @@
 'use client'
 
 import { type FC, type MouseEvent, type ReactNode, type WheelEvent, useId, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
 import { useOnce } from '../../../hooks/client/useOnce'
 import { useTheme } from '../../../hooks/client/useTheme'
 import { findDelegateTarget } from '../../../libs/delegate'
+import { tv } from '../../../libs/tv'
 
 import type { ExtendElementPropsWithRef } from '../../../types'
 

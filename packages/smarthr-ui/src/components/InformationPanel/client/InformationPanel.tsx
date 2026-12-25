@@ -9,10 +9,10 @@ import {
   useMemo,
   useState,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useObjectAttributes } from '../../../hooks/useObjectAttributes'
 import { Localizer } from '../../../intl'
+import { tv } from '../../../libs/tv'
 import { Button } from '../../Button'
 import { Heading } from '../../Heading'
 import { FaCaretDownIcon, FaCaretUpIcon, StatusIcon } from '../../Icon'

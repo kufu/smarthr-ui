@@ -8,8 +8,8 @@ import {
   cloneElement,
   isValidElement,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../libs/tv'
 import { DropdownMenuButton, DropdownMenuGroup } from '../Dropdown'
 
 type Props = PropsWithChildren<{

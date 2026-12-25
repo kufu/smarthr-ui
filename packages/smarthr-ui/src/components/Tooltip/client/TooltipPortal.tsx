@@ -2,11 +2,11 @@
 
 import { type FC, type ReactNode, useCallback, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
-import { tv } from 'tailwind-variants'
 
 import { type SafeAreaInsets, useSafeAreaInsets } from '../../../hooks/client/useSafeAreaInsets'
 import { useTheme } from '../../../hooks/client/useTheme'
 import { debounce } from '../../../libs/debounce'
+import { tv } from '../../../libs/tv'
 import { ControlledTooltip } from '../ControlledTooltip'
 
 import type { ExtendElementPropsWithoutRef } from '../../../types'

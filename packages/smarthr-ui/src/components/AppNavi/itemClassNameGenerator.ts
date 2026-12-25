@@ -1,4 +1,4 @@
-import { tv } from 'tailwind-variants'
+import { tv } from '../../libs/tv'
 
 export const itemClassNameGenerator = tv({
   slots: {

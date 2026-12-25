@@ -1,9 +1,9 @@
 'use client'
 
 import { memo, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useEnvironment } from '../../../hooks/client/useEnvironment'
+import { tv } from '../../../libs/tv'
 import { FaArrowLeftIcon } from '../../Icon'
 import { TextLink } from '../TextLink'
 

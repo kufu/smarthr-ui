@@ -13,10 +13,10 @@ import {
   useRef,
   useState,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useLatest } from '../../../hooks/useLatest'
 import { Localizer } from '../../../intl'
+import { tv } from '../../../libs/tv'
 import { Button } from '../../Button'
 import { FaFolderOpenIcon } from '../../Icon'
 import { VisuallyHiddenText } from '../../VisuallyHiddenText'

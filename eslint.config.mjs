@@ -7,6 +7,21 @@ import bestPracticeForUseLatest from './eslint-local-rules/best-practice-for-use
 import bestPracticeForUseLayoutEffectRef from './eslint-local-rules/best-practice-for-use-layout-effect-ref.js'
 import requireClient from './eslint-local-rules/require-client.js'
 
+const RESTRICTED_IMPORT_PATHS = [
+  {
+    name: 'tailwind-variants',
+    importNames: ['VariantProps'],
+    message:
+      'VariantPropsの利用は禁止されています。tvのvariants定義に依存せず、明示的な型定義を使用してください。',
+  },
+  {
+    name: 'react',
+    importNames: ['ComponentProps'],
+    message:
+      'ComponentPropsの利用は禁止されています。refの有無を明示するため、ComponentPropsWithRefまたはComponentPropsWithoutRefを使用してください。',
+  },
+]
+
 /**
  * @type {import('eslint').Linter.Config[]}
  */
@@ -188,20 +203,7 @@ export default [
       'no-restricted-imports': [
         'error',
         {
-          paths: [
-            {
-              name: 'tailwind-variants',
-              importNames: ['VariantProps'],
-              message:
-                'VariantPropsの利用は禁止されています。tvのvariants定義に依存せず、明示的な型定義を使用してください。',
-            },
-            {
-              name: 'react',
-              importNames: ['ComponentProps'],
-              message:
-                'ComponentPropsの利用は禁止されています。refの有無を明示するため、ComponentPropsWithRefまたはComponentPropsWithoutRefを使用してください。',
-            },
-          ],
+          paths: RESTRICTED_IMPORT_PATHS,
         },
       ],
       'smarthr/a11y-anchor-has-href-attribute': [
@@ -306,6 +308,26 @@ export default [
     rules: {
       'smarthr/best-practice-for-default-props': 'off',
       'smarthr/best-practice-for-object-props': 'off',
+    },
+  },
+  {
+    files: ['packages/smarthr-ui/src/**/*.{ts,tsx}'],
+    ignores: ['packages/smarthr-ui/src/libs/tv.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            ...RESTRICTED_IMPORT_PATHS,
+            {
+              name: 'tailwind-variants',
+              importNames: ['tv'],
+              message:
+                'tailwind-variantsのtvはshr-プレフィックスのクラスの重複を解消できません。src/libs/tvのtvを使用してください。',
+            },
+          ],
+        },
+      ],
     },
   },
 ]

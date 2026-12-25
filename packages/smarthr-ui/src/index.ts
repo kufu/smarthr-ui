@@ -1,6 +1,3 @@
-// eslint-disable-next-line smarthr/require-barrel-import
-import './configureTwMerge'
-
 // components
 /** @public */
 export { DisclosureTrigger, DisclosureContent } from './components/Disclosure'

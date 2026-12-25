@@ -1,10 +1,10 @@
 'use client' // eslint-disable-line local-rules/require-client
 
 import { type MouseEvent, memo, useCallback, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useAvailableLocales, useIntl } from '../../../../intl'
 import { type Locale, localeMap } from '../../../../intl'
+import { tv } from '../../../../libs/tv'
 import { Button } from '../../../Button'
 import { Heading } from '../../../Heading'
 import { FaCheckIcon, FaXmarkIcon } from '../../../Icon'

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../../libs/tv'
 import { type Environment, useEnvironment } from '../useEnvironment'
 
 // tailwind-variantsのslotsから型を抽出する型ヘルパー

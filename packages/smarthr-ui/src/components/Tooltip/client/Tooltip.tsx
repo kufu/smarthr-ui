@@ -11,10 +11,10 @@ import {
   useMemo,
   useState,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useLayoutEffectRef } from '../../../hooks/client/useLayoutEffectRef'
 import { useLatest } from '../../../hooks/useLatest'
+import { tv } from '../../../libs/tv'
 
 import { TooltipPortal } from './TooltipPortal'
 

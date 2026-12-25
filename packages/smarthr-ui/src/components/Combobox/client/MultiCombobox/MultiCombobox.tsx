@@ -11,7 +11,6 @@ import {
   useRef,
   useState,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useAnimationFrame } from '../../../../hooks/client/useAnimationFrame'
 import { useAreaClickCallbackRef } from '../../../../hooks/client/useAreaClickCallbackRef'
@@ -21,6 +20,7 @@ import { useTheme } from '../../../../hooks/client/useTheme'
 import { useLatest } from '../../../../hooks/useLatest'
 import { useLocalize } from '../../../../intl'
 import { findDelegateTarget } from '../../../../libs/delegate'
+import { tv } from '../../../../libs/tv'
 import { FaCaretDownIcon } from '../../../Icon'
 import { Scroller } from '../../../Scroller'
 import { areItemsEqual, getSelectedLabelText } from '../helper'

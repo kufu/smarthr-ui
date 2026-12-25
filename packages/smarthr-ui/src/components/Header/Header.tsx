@@ -8,9 +8,9 @@ import {
   memo,
   useMemo,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useLatest } from '../../hooks/useLatest'
+import { tv } from '../../libs/tv'
 import { Button } from '../Button'
 import { Cluster } from '../Layout'
 import { SmartHRLogo } from '../SmartHRLogo'

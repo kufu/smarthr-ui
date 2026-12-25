@@ -1,7 +1,7 @@
 import { type FC, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { Localizer } from '../../intl'
+import { tv } from '../../libs/tv'
 import { FaCircleCheckIcon, FaCircleXmarkIcon } from '../Icon'
 
 import type { StatusType } from './types'

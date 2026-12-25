@@ -1,10 +1,10 @@
 'use client' // eslint-disable-line local-rules/require-client
 
 import { type FC, type PropsWithChildren, memo, useCallback, useId, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useTheme } from '../../../../hooks/client/useTheme'
 import { Localizer, useLocalize } from '../../../../intl'
+import { tv } from '../../../../libs/tv'
 import { UnstyledButton } from '../../../Button'
 import { Heading } from '../../../Heading'
 import { FaCircleXmarkIcon, FaStarIcon } from '../../../Icon'

@@ -6,9 +6,9 @@ import {
   memo,
   useMemo,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { Localizer } from '../../intl'
+import { tv } from '../../libs/tv'
 import { Button } from '../Button'
 import { FaXmarkIcon, StatusIcon } from '../Icon'
 import { Cluster } from '../Layout'

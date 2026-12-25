@@ -1,9 +1,9 @@
 'use client'
 
 import { type FC, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useEnvironment } from '../../../../hooks/client/useEnvironment'
+import { tv } from '../../../../libs/tv'
 import { paddingBlock, paddingInline } from '../../../../tailwind'
 
 import type { ExtendElementPropsWithRef, Gap } from '../../../../types'
