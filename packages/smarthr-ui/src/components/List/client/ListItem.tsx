@@ -147,10 +147,10 @@ const classNameGenerator = tv({
   variants: {
     divider: {
       full: {
-        li: 'after:shr-border-b-shorthand after:shr-flex after:shr-flex-col after:shr-content-[""]',
+        li: 'after:shr-border-b-shorthand after:shr-flex after:shr-flex-col after:shr-border-SUB after:shr-content-[""]',
       },
       content: {
-        li: 'after:shr-border-b-shorthand after:shr-flex after:shr-flex-col after:shr-content-[""]',
+        li: 'after:shr-border-b-shorthand after:shr-flex after:shr-flex-col after:shr-border-SUB after:shr-content-[""]',
       },
       false: {},
     },
