@@ -515,4 +515,52 @@ describe('CurrencyInput', () => {
 
     expect(input).toHaveValue('10,002')
   })
+
+  it.each(['1000', '1,000'])(
+    'autoFocusを指定し、onFormatValueでstateを更新している場合(制御、value="%s")も、マウント時点でカンマなしの値になり、カンマ付きの値でonFormatValueが呼ばれないこと',
+    async (initialValue) => {
+      const user = userEvent.setup()
+      const onFormatValue = vi.fn()
+
+      const Controlled = () => {
+        const [value, setValue] = useState(initialValue)
+
+        return (
+          <form>
+            <FormControl label="CurrencyInput">
+              <CurrencyInput
+                name="currency"
+                value={value}
+                // eslint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため
+                autoFocus
+                onChange={(e) => setValue(e.currentTarget.value)}
+                onFormatValue={(formatted) => {
+                  onFormatValue(formatted)
+                  setValue(formatted)
+                }}
+              />
+            </FormControl>
+          </form>
+        )
+      }
+
+      render(<Controlled />)
+
+      const input = screen.getByRole('textbox')
+
+      expect(input).toHaveFocus()
+      expect(input).toHaveValue('1000')
+      // HINT: フォーカス中にカンマ付きの値でstateが更新されると、入力継続時に不正な値になる
+      expect(onFormatValue).not.toHaveBeenCalledWith('1,000')
+
+      await user.keyboard('2')
+
+      expect(input).toHaveValue('10002')
+
+      await user.tab()
+
+      expect(input).toHaveValue('10,002')
+      expect(onFormatValue).toHaveBeenLastCalledWith('10,002')
+    },
+  )
 })
