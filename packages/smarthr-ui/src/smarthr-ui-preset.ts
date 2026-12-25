@@ -367,6 +367,38 @@ export default {
         { values: { solid: 'solid', dashed: 'dashed', dotted: 'dotted' } },
       )
 
+      /**
+       * 背景色を上書きせず、その上に半透明の黒を重ねて暗くする（例: 'bg-ACCENT hover:bg-OVERLAY'）
+       * 重ねる色は、文字色(currentColor)の明度から決まる。
+       * - 白文字(= 濃い背景): 10%。濃い背景では、5%だと変化がわかりにくいため
+       * - それ以外: 5%。これ以上濃くすると、PLAIN に重ねた際に TEXT_ACCENT とのコントラスト比 4.5 を下回るため
+       */
+      const overlayImage = (color: string) => `linear-gradient(${color}, ${color})`
+
+      addUtilities({
+        /**
+         * hover:bg-transparent のように背景を透明で上書きしている場合は、OVERLAY も無効にする。
+         * 変数を介すことで、CSS の優先度どおりに後から上書きした側が効く（'[&&]:hover:' や親要素からの指定でも同様）
+         * 同じ条件で両方指定された場合に OVERLAY が優先されるよう、bg-OVERLAY より先に定義している
+         */
+        '.bg-transparent': {
+          '--shr-overlay-image': 'none',
+        },
+      })
+      addUtilities({
+        '.bg-OVERLAY': {
+          // currentColor を使った相対カラー構文に対応していないブラウザ向け
+          '--shr-overlay-image': overlayImage('rgb(0 0 0 / 0.05)'),
+          backgroundImage: 'var(--shr-overlay-image)',
+          // カスタムプロパティは未対応の値でも有効とみなされ、フォールバックが効かないため @supports で分岐する
+          '@supports (color: oklch(from currentColor 0 0 0 / clamp(0.05, l * 0.5 - 0.4, 0.1)))': {
+            '--shr-overlay-image': overlayImage(
+              'oklch(from currentColor 0 0 0 / clamp(0.05, l * 0.5 - 0.4, 0.1))',
+            ),
+          },
+        },
+      })
+
       addComponents({
         /**
          * box-shadow や ring を使った仕組みでは Firefox で欠陥があるため、独自定義している

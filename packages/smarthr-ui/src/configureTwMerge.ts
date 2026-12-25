@@ -10,6 +10,8 @@ defaultConfig.twMergeConfig = {
   classGroups: {
     w: [{ w: [...DEFAULT_WIDTH_KEYS, validators.isArbitraryValue] }],
     basis: [{ basis: [...DEFAULT_WIDTH_KEYS, validators.isArbitraryValue] }],
+    // 登録しないと背景色とみなされ、bg-main などと併用した際に背景色側が削除されてしまう
+    'bg-overlay': [{ bg: ['OVERLAY'] }],
     boxShadow: [
       {
         shadow: [
@@ -56,5 +58,13 @@ defaultConfig.twMergeConfig = {
       },
     ],
     focus: ['focus-indicator', 'focus-indicator--outer', 'focus-indicator-none'],
+  },
+  // 後から指定されたクラスのグループ: そのクラスによって削除されるグループ
+  // hover:bg-transparent のように背景を上書きした場合に、同じ条件（hoverなど）の OVERLAY が残って重ならないようにする
+  // 逆に背景色の後に OVERLAY を指定した場合は、背景色に重ねるため背景色を削除しない
+  conflictingClassGroups: {
+    'bg-color': ['bg-overlay'],
+    'bg-image': ['bg-overlay'],
+    'bg-overlay': ['bg-image'],
   },
 }

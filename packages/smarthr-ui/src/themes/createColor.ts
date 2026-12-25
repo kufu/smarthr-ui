@@ -39,6 +39,9 @@ const primitiveTokens = {
  * Tailwind CSS のクラスでも同じ名前を使う（`GROUP` は `bg-GROUP`）。
  * utility 名と頭が重なる `TEXT_` と `BORDER_` は省く（`TEXT_SUB` は `text-SUB`、`BORDER_MAIN` は `border-MAIN`）。
  * smarthr-ui-preset はこの定義からクラスを作るため、名前を別に書く必要はない
+ *
+ * hover・focus 時に元の色へ重ねる OVERLAY は、文字色によって濃さが変わり1つの色で表せないため、
+ * ここではなく smarthr-ui-preset に `bg-OVERLAY` として定義している
  */
 const intentTokens = {
   /** 主な操作と、選択中の表示 */
@@ -70,8 +73,6 @@ export const colorTokens = {
     BRAND: primitiveTokens.SMARTHR_BLUE,
     /** 操作できない部品の塗り */
     DISABLED: greyScale.GREY_20,
-    /** hover・focus 時に元の色へ重ねる色 */
-    OVERLAY: transparencyScale.TRANSPARENCY_15,
     /** モーダルの背後を覆う幕 */
     SCRIM: transparencyScale.TRANSPARENCY_50,
   },
@@ -127,6 +128,7 @@ const legacySemanticTokens = {
   OUTLINE: primitiveTokens.BLUE_100,
   DANGER: primitiveTokens.RED_100,
   WARNING_YELLOW: primitiveTokens.YELLOW_100,
+  OVERLAY: transparencyScale.TRANSPARENCY_15,
 }
 
 export const defaultColor = {
