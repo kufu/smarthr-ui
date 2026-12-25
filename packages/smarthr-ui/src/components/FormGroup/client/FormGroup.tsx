@@ -2,7 +2,6 @@
 
 import { type FC, type Ref, useCallback, useMemo, useRef } from 'react'
 
-import { toObjectAttributes } from '../../../hooks/useObjectAttributes'
 import { Cluster, Stack } from '../../Layout'
 import { Text } from '../../Text'
 
@@ -40,15 +39,13 @@ type Props = ExtendProps<
 // undefined、もしくは空配列の場合は定数のEMPTY_ERROR_MESSAGESと差し替えることで安定化する
 const EMPTY_ERROR_MESSAGES: ObjectErrorMessageType[] = []
 
-const errorMessageConverter = (text: Exclude<ErrorMessageType, ObjectErrorMessageType>) => ({
-  text,
-})
-// HINT: ReactNodeの配列(入れ子の配列)はObject形式と誤判定されるため、事前に除外する
+// HINT: Object形式かどうかはtextの有無で判定する。
+// 配列やSetなど、textを持たないobjectはReactNodeとしてそのまま表示する
+const isObjectErrorMessage = (message: ErrorMessageType): message is ObjectErrorMessageType =>
+  Boolean(message) && typeof message === 'object' && 'text' in message
 const toObjectErrorMessage = (message: ErrorMessageType): ObjectErrorMessageType =>
-  Array.isArray(message)
-    ? { text: message }
-    : toObjectAttributes<ErrorMessageType, ObjectErrorMessageType>(message, errorMessageConverter)
-const isInvalidErrorMessage = ({ invalid }: ObjectErrorMessageType) => invalid !== false
+  isObjectErrorMessage(message) ? message : { text: message }
+const isInvalidErrorMessage = ({ type }: ObjectErrorMessageType) => type !== 'warning'
 
 export const FormGroup: FC<Props> = ({
   label,
@@ -89,7 +86,7 @@ export const FormGroup: FC<Props> = ({
     ? `${label.htmlFor}_supplementaryMessage`
     : undefined
   const visibleErrorMessages = errorMessages.length > 0
-  // HINT: invalid: false のメッセージ(警告など)しかない場合、入力要素はerrorにしない
+  // HINT: type: 'warning' のメッセージしかない場合、入力要素はerrorにしない
   const invalid = errorMessages.some(isInvalidErrorMessage)
   const errorMessagesId = visibleErrorMessages ? `${label.htmlFor}_errorMessages` : undefined
 
@@ -214,8 +211,8 @@ export const FormGroup: FC<Props> = ({
       )}
       {visibleErrorMessages && (
         <div id={errorMessagesId}>
-          {errorMessages.map(({ text, icon }, index) => (
-            <FormErrorMessage key={index} icon={icon}>
+          {errorMessages.map(({ text, type, icon, role }, index) => (
+            <FormErrorMessage key={index} role={role} type={type} icon={icon}>
               {text}
             </FormErrorMessage>
           ))}

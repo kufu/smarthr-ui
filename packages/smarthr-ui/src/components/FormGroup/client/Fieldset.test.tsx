@@ -170,6 +170,50 @@ describe('Fieldset', () => {
     expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true')
   })
 
+  it('errorMessagesがtype:warningのものだけの場合、子のinput要素にaria-invalidは付与されず、fieldsetのaria-describedbyには関連付けられる', () => {
+    const { container } = render(
+      <form>
+        <Fieldset errorMessages={{ text: 'warning', type: 'warning' }} legend="fieldset-legend">
+          <Input name="test" aria-label="input-accessible-name" />
+        </Fieldset>
+      </form>,
+    )
+
+    expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-invalid')
+    expect(container.querySelector('fieldset')).toHaveAttribute(
+      'aria-describedby',
+      container.querySelector('.smarthr-ui-FormControl-warningMessage')!.parentElement!.id,
+    )
+  })
+
+  it('外側のFieldsetが警告のみの場合、内側のFormControlがerrorMessagesで付与したaria-invalidを消さない', () => {
+    render(
+      <form>
+        <Fieldset errorMessages={{ text: 'warning', type: 'warning' }} legend="fieldset-legend">
+          <FormControl errorMessages="error" label="label">
+            <Input name="test" aria-label="input-accessible-name" />
+          </FormControl>
+        </Fieldset>
+      </form>,
+    )
+
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('外側のFieldsetがエラーを持つ場合、内側のFormControlが警告のみでも入力要素にaria-invalidが付与される', () => {
+    render(
+      <form>
+        <Fieldset errorMessages="error" legend="fieldset-legend">
+          <FormControl errorMessages={{ text: 'warning', type: 'warning' }} label="label">
+            <Input name="test" aria-label="input-accessible-name" />
+          </FormControl>
+        </Fieldset>
+      </form>,
+    )
+
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true')
+  })
+
   it('3階層のネストで中間のFormControlが付与したaria-invalidを最も外側のFieldsetが消さない', () => {
     render(
       <form>

@@ -1,9 +1,11 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 
 import { WarningIcon } from '../../Icon'
 import { Input } from '../../Input'
 
 import { FormControl } from './FormControl'
+
+import type { ComponentPropsWithoutRef } from 'react'
 
 describe('FormControl', () => {
   it('errorMessagesが指定されている場合、子のinput要素にaria-invalidが付与される', () => {
@@ -96,42 +98,135 @@ describe('FormControl', () => {
     expect(messages[2]).toHaveTextContent('no icon')
   })
 
-  it('errorMessagesがinvalid:falseのものだけの場合、表示とaria-describedbyへの関連付けはされるが、aria-invalidは付与されない', () => {
+  it('errorMessagesがtype:warningのものだけの場合、表示とaria-describedbyへの関連付けはされるが、aria-invalidは付与されない', () => {
     const { container } = render(
       <form>
-        <FormControl errorMessages={{ text: 'warning', invalid: false }} label="label">
+        <FormControl errorMessages={{ text: 'warning', type: 'warning' }} label="label">
           <Input name="test" />
         </FormControl>
       </form>,
     )
 
     const input = screen.getByRole('textbox')
+    const message = container.querySelector('.smarthr-ui-FormControl-warningMessage')!
 
-    expect(container.querySelector('.smarthr-ui-FormControl-errorMessage')).toHaveTextContent(
-      'warning',
-    )
+    expect(message).toHaveTextContent('warning')
+    expect(container.querySelector('.smarthr-ui-FormControl-errorMessage')).toBeNull()
     expect(input).not.toHaveAttribute('aria-invalid')
-    expect(input).toHaveAttribute(
-      'aria-describedby',
-      container.querySelector('.smarthr-ui-FormControl-errorMessage')!.parentElement!.id,
-    )
+    expect(input).toHaveAttribute('aria-describedby', message.parentElement!.id)
   })
 
-  it('errorMessagesにinvalid:falseとそれ以外が混在する場合、指定した順に表示され、aria-invalidが付与される', () => {
+  it('errorMessagesにtype:warningとそれ以外が混在する場合、指定した順に表示され、aria-invalidが付与される', () => {
     const { container } = render(
       <form>
-        <FormControl errorMessages={[{ text: 'warning', invalid: false }, 'error']} label="label">
+        <FormControl errorMessages={[{ text: 'warning', type: 'warning' }, 'error']} label="label">
           <Input name="test" />
         </FormControl>
       </form>,
     )
 
     expect(
-      Array.from(container.querySelectorAll('.smarthr-ui-FormControl-errorMessage')).map(
-        (e) => e.textContent,
-      ),
-    ).toEqual(['warning', 'error'])
+      Array.from(
+        container.querySelectorAll(
+          '.smarthr-ui-FormControl-warningMessage, .smarthr-ui-FormControl-errorMessage',
+        ),
+      ).map((e) => [e.className.includes('warningMessage') ? 'warning' : 'error', e.textContent]),
+    ).toEqual([
+      ['warning', 'warning'],
+      ['error', 'error'],
+    ])
     expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('errorMessagesのtypeに応じて、アイコンと読み上げ時のroleが切り替わる', () => {
+    const { container } = render(
+      <form>
+        <FormControl errorMessages={['error', { text: 'warning', type: 'warning' }]} label="label">
+          <Input name="test" />
+        </FormControl>
+      </form>,
+    )
+
+    const error = container.querySelector('.smarthr-ui-FormControl-errorMessage')!
+    const warning = container.querySelector('.smarthr-ui-FormControl-warningMessage')!
+
+    expect(error.querySelector('.smarthr-ui-FormControl-errorMessage-Icon')).not.toBeNull()
+    expect(error.querySelector('[role="alert"]')).not.toBeNull()
+    expect(warning.querySelector('.smarthr-ui-FormControl-warningMessage-Icon')).not.toBeNull()
+    expect(warning.querySelector('.smarthr-ui-FormControl-errorMessage-Icon')).toBeNull()
+    expect(warning.querySelector('[role="status"]')).not.toBeNull()
+    expect(warning.querySelector('[role="alert"]')).toBeNull()
+  })
+
+  it('errorMessagesのroleを指定した場合、typeに関わらず指定したroleになる', () => {
+    const { container } = render(
+      <form>
+        <FormControl
+          errorMessages={[
+            { text: 'error', role: 'status' },
+            { text: 'warning', type: 'warning', role: 'alert' },
+          ]}
+          label="label"
+        >
+          <Input name="test" />
+        </FormControl>
+      </form>,
+    )
+
+    expect(
+      container.querySelector('.smarthr-ui-FormControl-errorMessage [role="status"]'),
+    ).not.toBeNull()
+    expect(
+      container.querySelector('.smarthr-ui-FormControl-warningMessage [role="alert"]'),
+    ).not.toBeNull()
+  })
+
+  it('errorMessagesがエラーから警告のみに変わるとaria-invalidが外れ、エラーに戻ると再度付与される', async () => {
+    const renderTarget = (
+      errorMessages: ComponentPropsWithoutRef<typeof FormControl>['errorMessages'],
+    ) => (
+      <form>
+        <FormControl errorMessages={errorMessages} label="label">
+          <Input name="test" />
+        </FormControl>
+      </form>
+    )
+    const { rerender } = render(renderTarget(['error', { text: 'warning', type: 'warning' }]))
+    const input = screen.getByRole('textbox')
+
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+
+    rerender(renderTarget({ text: 'warning', type: 'warning' }))
+    await waitFor(() => expect(input).not.toHaveAttribute('aria-invalid'))
+
+    rerender(renderTarget('error'))
+    await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'))
+  })
+
+  it('errorMessagesが警告のみでも、子のinput要素が自身のerror propで付与したaria-invalidは消されない', () => {
+    render(
+      <form>
+        <FormControl errorMessages={{ text: 'warning', type: 'warning' }} label="label">
+          <Input name="test" error />
+        </FormControl>
+      </form>,
+    )
+
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('errorMessagesにSetなどtextを持たないobjectを指定した場合、従来どおりそのまま表示される', () => {
+    const { container } = render(
+      <form>
+        <FormControl errorMessages={[new Set(['error1', 'error2'])]} label="label">
+          <Input name="test" />
+        </FormControl>
+      </form>,
+    )
+
+    expect(container.querySelector('.smarthr-ui-FormControl-errorMessage')).toHaveTextContent(
+      'error1error2',
+    )
   })
 
   it('errorMessagesの要素が配列の場合、従来どおりそのまま表示される', () => {

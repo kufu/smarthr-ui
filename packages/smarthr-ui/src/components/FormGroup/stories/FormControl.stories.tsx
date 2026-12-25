@@ -1,6 +1,6 @@
 import { MultiCombobox, SingleCombobox } from '../../Combobox'
 import { DropZone } from '../../DropZone'
-import { FaAddressBookIcon, WarningIcon } from '../../Icon'
+import { FaAddressBookIcon } from '../../Icon'
 import { CurrencyInput, Input, WarekiPicker } from '../../Input'
 import { InputFile } from '../../InputFile'
 import { Cluster, Stack } from '../../Layout'
@@ -30,10 +30,7 @@ const _childrenOptions = {
 const _errorMessages = {
   単一: 'エラーメッセージ',
   複数: ['エラーメッセージ1', 'エラーメッセージ2'],
-  'アイコンを差し替え（警告）': [
-    'エラーメッセージ',
-    { text: '警告メッセージ', icon: <WarningIcon />, invalid: false },
-  ],
+  警告: ['エラーメッセージ', { text: '警告メッセージ', type: 'warning' }],
   アイコンなし: { text: 'エラーメッセージ', icon: null },
 }
 
