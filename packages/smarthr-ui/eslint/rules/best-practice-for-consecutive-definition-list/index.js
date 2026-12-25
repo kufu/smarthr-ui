@@ -29,7 +29,7 @@ module.exports = {
       context.report({
         node,
         message: `DefinitionList が連続しています
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-consecutive-definition-list
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-consecutive-definition-list
  - DefinitionListItem の maxColumns prop を使用して1つにまとめることを検討してください
  - 例外: 意味的に異なるグループの場合は複数のDefinitionListを使用しても問題ありません`,
       })

@@ -17,7 +17,7 @@ const messageProperName = ({ extended, matcher, sampleMatcher, suffix, base }) =
   const actualPrefix = sampleMatcher ? extended.replace(sampleMatcher, '') : (base[0] === base[0].toUpperCase() ? base.replace(matcher, '') : 'Hoge')
 
   return `${extended} は ${matcher} にmatchする名前のコンポーネントを拡張することを期待している名称になっています
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/component-name
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/component-name
  - ${extended} の名称の末尾が"${suffix}" という文字列ではない状態にしつつ、"${base}"を継承していることをわかる名称に変更してください
  - もしくは"${base}"を"${extended}"の継承元であることがわかるような${isComponent ? '名称に変更するか、適切な別コンポーネントに差し替えてください' : '適切なタグや別コンポーネントに差し替えてください'}
    - 修正例1: const ${actualPrefix}Xxxx = ${sampleSuffix}
@@ -25,11 +25,11 @@ const messageProperName = ({ extended, matcher, sampleMatcher, suffix, base }) =
    - 修正例3: const ${actualPrefix}${suffix} = styled(Xxxx${suffix})`
 }
 const messageInheritance = ({ extended, matcher }) => `${extended}を正規表現 "${matcher}" がmatchする名称に変更してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/component-name`
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/component-name`
 const messageImportAs = ({ extended, matcher, base }) => `${messageInheritance({ extended, matcher })}
  - ${base}が型の場合、'import type { ${base} as ${extended} }' もしくは 'import { type ${base} as ${extended} }' のように明示的に型であることを宣言してください。名称変更が不要になります`
 const messageExtendSectioningContent = ({ extended, expected }) => `${extended} は smarthr-ui/${expected} をextendすることを期待する名称になっています
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/component-name
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/component-name
  - childrenにHeadingを含まない場合、コンポーネントの名称から"${expected}"を取り除いてください
  - childrenにHeadingを含み、アウトラインの範囲を指定するためのコンポーネントならば、smarthr-ui/${expected}をexendしてください
    - "styled(Xxxx)" 形式の場合、拡張元であるXxxxコンポーネントの名称の末尾に"${expected}"を設定し、そのコンポーネント内でsmarthr-ui/${expected}を利用してください`
@@ -38,6 +38,10 @@ ruleTester.run('component-name', rule, {
   valid: [
     { code: `import styled from 'styled-components'` },
     { code: `import styled, { css } from 'styled-components'` },
+    // 分割代入や、引数のないstyled()の場合も、例外にならない
+    { code: 'const { attrs } = styled.button' },
+    { code: 'const [Hoge] = styled(Fuga)``' },
+    { code: 'const Hoge = styled()``' },
     { code: `import { css } from 'styled-components'` },
 
     { code: `const HogeOrderedFugaList = styled.ol` },
@@ -55,6 +59,8 @@ ruleTester.run('component-name', rule, {
     { code: 'const FugaSmartHRLogo = styled(SmartHRLogo)``' },
     { code: 'const FugaText = styled(HogeText)(() => ``)' },
     { code: 'const FugaMessage = styled(HogeMessage)(() => ``)' },
+    { code: 'const FugaLocalizer = styled(HogeLocalizer)(() => ``)' },
+    { code: `import { Localizer as FugaLocalizer } from './hoge'` },
 
     { code: `const HogeInput = styled.input` },
     { code: `const HogeTextarea = styled(Textarea)` },
@@ -64,19 +70,15 @@ ruleTester.run('component-name', rule, {
     { code: `const HogeCheckbox = styled(Checkbox)` },
     { code: `import { HogeCombobox as FugaCombobox } from 'hoge'` },
 
-    { code: `const FugaRightFixedNote = styled(HogeRightFixedNote)` },
     { code: `import { HogeFieldset as FugaFieldset } from 'hoge'` },
     { code: `const FugaFormControl = styled(HogeFormControl)` },
     { code: `import { HogeTabItem as TabItem } from 'hoge'` },
     { code: `const Form = styled(HogeForm)` },
-    { code: `import { ActionDialogWithTrigger as FugaActionDialogWithTrigger } from 'hoge'` },
     { code: `const FugaRemoteDialogTrigger = styled(RemoteDialogTrigger)` },
-    { code: `import { HogeRemoteTriggerActionDialog as FugaRemoteTriggerAnyDialog } from 'hoge'` },
 
     { code: `const HogeFieldset = styled.fieldset` },
     { code: `const HogeFieldsets = styled(FugaFieldsets)` },
     { code: `import { HogeFormControls as FugaFormControls } from 'hoge'` },
-    { code: `const RemoteTriggerFormDialog = styled(RemoteTriggerAnyFormDialog)` },
 
     { code: `import { PageHeading as HogePageHeading } from './hoge'` },
     { code: `import { HogeHeading as FugaHeading } from './hoge'` },
@@ -101,7 +103,6 @@ ruleTester.run('component-name', rule, {
     { code: "const FugaHeading = styled(Heading).attrs(() => ({ type: 'blockTitle' }))``" },
     { code: 'const FugaCenter = styled(HogeCenter)``' },
     { code: 'const FugaReel = styled(HogeReel)``' },
-    { code: 'const FugaSidebar = styled(HogeSidebar)``' },
     { code: 'const FugaStack = styled(HogeStack)``' },
 
     { code: `import { HogeImg as FugaImg } from './hoge'` },
@@ -140,13 +141,12 @@ ruleTester.run('component-name', rule, {
     { code: 'const HogeDialogTrigger = styled(DialogTrigger)``' },
     { code: 'const HogeDropdownTrigger = styled(DropdownTrigger)``' },
 
-    { code: 'const RemoteTriggerHogeDialog = styled(RemoteTriggerActionDialog)``' },
     { code: `const FugaDialog = styled(ActionDialog)\`\`` },
     { code: `const FugaDialog = styled(MessageDialog)\`\`` },
   ],
   invalid: [
     { code: `import hoge from 'styled-components'`, errors: [ { message: `styled-components をimportする際は、名称が"styled" となるようにしてください。例: "import styled from 'styled-components'"
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/component-name` } ] },
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/component-name` } ] },
 
     { code: `const HogeOrderedFugaList = styled.ul`, errors: [ { message: messageProperName({ extended: 'HogeOrderedFugaList', matcher: /(Ordered(.*)List|^ol)$/, suffix: 'OrderedFugaList', base: 'ul' }) } ] },
     { code: `const HogeOrderedFugaList = styled(Hoge)`, errors: [ { message: messageProperName({ extended: 'HogeOrderedFugaList', matcher: /(Ordered(.*)List|^ol)$/, suffix: 'OrderedFugaList', base: 'Hoge' }) } ] },
@@ -168,6 +168,8 @@ ruleTester.run('component-name', rule, {
     { code: 'const Hoge = styled.button``', errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /Button$/ }) } ]  },
     { code: 'const Fuga = styled(SmartHRLogo)``', errors: [ { message: messageInheritance({ extended: 'Fuga', matcher: /SmartHRLogo$/ }) } ]  },
     { code: 'const Hoge = styled(HogeMessage)``', errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /Message$/ }) } ]  },
+    { code: 'const Hoge = styled(HogeLocalizer)``', errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /Localizer$/ }) } ]  },
+    { code: `import { FugaLocalizer as FugaLocalizerFuga } from './hoge'`, errors: [ { message: messageImportAs({ extended: 'FugaLocalizerFuga', matcher: /Localizer$/, base: 'FugaLocalizer' }) } ] },
     { code: 'const HogeButton = styled.div``', errors: [ { message: messageProperName({ extended: 'HogeButton', matcher: /(B|^b)utton$/, suffix: 'Button', base: 'div' }) } ]  },
 
     { code: `import { DatePicker as DatePickerHoge } from './hoge'`, errors: [ { message: messageImportAs({ extended: 'DatePickerHoge', matcher: /(Date(timeLocal)?|Time|Month|Wareki)Picker$/, base: 'DatePicker' }) } ] },
@@ -192,10 +194,6 @@ ruleTester.run('component-name', rule, {
     { code: `const Hoge = styled(FilterDropdown)`, errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /FilterDropdown$/ }) } ] },
     { code: `const Hoge = styled(ActionDialog)\`\``, errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /Dialog$/ }) } ] },
     { code: `const Hoge = styled(MessageDialog)\`\``, errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /Dialog$/ }) } ] },
-    { code: `const HogeFuga = styled(RemoteTriggerActionDialog)\`\``, errors: [
-      { message: messageInheritance({ extended: 'HogeFuga', matcher: /Dialog$/ }) },
-      { message: messageInheritance({ extended: 'HogeFuga', matcher: /RemoteTrigger(.+)Dialog$/ }) }
-    ] },
 
     { code: `import { HogePageHeading as PageHeadingAbc } from './hoge'`, errors: [ { message: messageImportAs({ extended: 'PageHeadingAbc', matcher: /Heading$/, base: 'HogePageHeading' }) }, { message: messageImportAs({ extended: 'PageHeadingAbc', matcher: /PageHeading$/, base: 'HogePageHeading' }) } ] },
     { code: `import { Heading as HeadingHoge } from './hoge'`, errors: [ { message: messageImportAs({ extended: 'HeadingHoge', matcher: /Heading$/, base: 'Heading' }) } ] },
@@ -215,7 +213,6 @@ ruleTester.run('component-name', rule, {
     { code: 'const Fuga = styled(HogeSection)``', errors: [ { message: messageInheritance({ extended: 'Fuga', matcher: /Section$/ }) } ] },
     { code: 'const Fuga = styled(HogeCenter)``', errors: [ { message: messageInheritance({ extended: 'Fuga', matcher: /Center$/ }) } ] },
     { code: 'const Fuga = styled(HogeReel)``', errors: [ { message: messageInheritance({ extended: 'Fuga', matcher: /Reel$/ }) } ] },
-    { code: 'const Fuga = styled(HogeSidebar)``', errors: [ { message: messageInheritance({ extended: 'Fuga', matcher: /Sidebar$/ }) } ] },
     { code: 'const Fuga = styled(HogeStack)``', errors: [ { message: messageInheritance({ extended: 'Fuga', matcher: /Stack$/ }) } ] },
     { code: 'const StyledSection = styled.div``', errors: [ { message: messageExtendSectioningContent({ extended: 'StyledSection', expected: 'Section' }) } ] },
     { code: 'const StyledArticle = styled(Hoge)``', errors: [ { message:messageExtendSectioningContent({ extended: 'StyledArticle', expected: 'Article' }) } ] },
@@ -243,12 +240,8 @@ ruleTester.run('component-name', rule, {
     { code: 'const Hoge = styled(DialogTrigger)``', errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /DialogTrigger$/ }) } ] },
 
     { code: 'const Hoge = styled(RemoteDialogTrigger)``', errors: [ { message: messageInheritance({ extended: 'Hoge', matcher: /DialogTrigger$/ }) }, { message: messageInheritance({ extended: 'Hoge', matcher: /RemoteDialogTrigger$/ }) } ] },
-    { code: 'const Fuga = styled(RemoteTriggerActionDialog)``', errors: [
-      { message: messageInheritance({ extended: 'Fuga', matcher: /Dialog$/ }) },
-      { message: messageInheritance({ extended: 'Fuga', matcher: /RemoteTrigger(.+)Dialog$/ }) }
-    ] },
     { code: 'const HogeModalFuga = any', errors: [ { message: `コンポーネント名や変数名に"Modal"という名称は使わず、"Dialog"に統一してください
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/component-name
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/component-name
  - Modalとは形容詞であり、かつ"現在の操作から切り離して専用の操作を行わせる" という意味合いを持ちます
    - そのためDialogでなければ正しくない場合がありえます(smarthr-ui/ModelessDialogのように元々の操作も行えるDialogなどが該当)
    - DialogはModalなダイアログ、Modelessなダイアログすべてを含有した名称のため、統一することを推奨しています` } ] },

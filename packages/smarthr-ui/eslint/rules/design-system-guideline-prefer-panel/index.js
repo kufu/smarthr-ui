@@ -13,6 +13,11 @@ const REGEX_SHADOW_LAYER_CLASS = new RegExp(`${CLASS_PREFIX}shadow-layer-([0-4])
 // scroll-p-1 などのscroll-paddingは余白ではないため対象外
 const REGEX_PADDING_CLASS = new RegExp(`^(?!.*scroll-)${CLASS_PREFIX.slice(1)}p(x|y)?-(0|0\\.25|0\\.5|0\\.75|1|1\\.25|1\\.5|2|2\\.5|3|3\\.5|4|8)!?$`)
 const REGEX_V4_PREFIX = /^[a-z][a-z0-9]*:/
+// tailwindcssが標準で提供している修飾子のうち、"xxx:" 形式のprefixと同じ形式になるもの
+// HINT: すべてのclassが同じ修飾子から始まる場合(hover:bg-white hover:rounded-m)に、修飾子をprefixと誤認しないために利用する
+// group-hover:, focus-visible: などの "-" を含む修飾子、2xl: などの数字から始まる修飾子は、prefixの形式に一致しないため含めない
+const REGEX_V4_MODIFIER =
+  /^(hover|focus|active|visited|target|first|last|only|odd|even|empty|disabled|enabled|checked|indeterminate|default|required|optional|valid|invalid|autofill|open|inert|starting|dark|print|portrait|landscape|ltr|rtl|before|after|placeholder|file|marker|selection|backdrop|sm|md|lg|xl|noscript):$/
 const REGEX_SPACES = /\s+/
 const REGEX_START_SPACE = /^\s/
 const REGEX_END_SPACE = /\s$/
@@ -28,7 +33,7 @@ const TARGET_ELEMENT_NAMES = 'div|section|article|aside|nav|main|header|footer|u
 const SELECTOR_CLASS_NAME = `JSXOpeningElement[name.name=/^(${TARGET_ELEMENT_NAMES})$/] > JSXAttribute[name.name="className"]`
 
 const DETAIL_LINK = `
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-prefer-panel`
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-prefer-panel`
 
 const pushClasses = (classes, text) => {
   for (const className of text.split(REGEX_SPACES)) {
@@ -114,11 +119,11 @@ const collectClasses = (node, classes) => {
 
 // "xxx:" 形式(tailwindcss v4)のprefixの長さを返す
 // HINT: "shr:bg-white"(prefix)と "hover:bg-white"(修飾子)は形式上区別できないため、
-// すべてのclassが同じ "xxx:" から始まる場合のみprefixとして扱う
+// すべてのclassが同じ "xxx:" から始まり、かつ "xxx:" がtailwindcssの標準の修飾子ではない場合のみprefixとして扱う
 const getV4PrefixLength = (classes) => {
   const prefix = classes[0].match(REGEX_V4_PREFIX)?.[0]
 
-  if (!prefix) {
+  if (!prefix || REGEX_V4_MODIFIER.test(prefix)) {
     return 0
   }
 

@@ -1,15 +1,16 @@
 const INTERACTIVE_COMPONENT_NAMES = `(${[
-  '(ActionDialogWith|RemoteDialog)Trigger(s)?',
+  'RemoteDialogTrigger(s)?',
   '(B|b)utton(s)?',
   '(Check|Combo)(B|b)ox(es|s)?',
   '(Date(timeLocal)?|Time|Month|Wareki)Picker(s)?',
-  '(F|f)orm(Control|Group|Dialog)?(s)?',
+  '(F|f)orm(Control|Dialog)?(s)?',
   '(I|i)nput(File)?(s)?',
   '(L|l)egend(s)$',
   '(S|s)elect(s)?',
   '(T|t)extarea(s)?',
   'Accordion(Panel)?(s)?',
   'Anchor',
+  '(.+)Dialog(s)?',
   'DisclosureTrigger?',
   'DropZone(s)?',
   'Field(S|s)et(s)?',
@@ -17,8 +18,6 @@ const INTERACTIVE_COMPONENT_NAMES = `(${[
   'Link(s)?',
   'Pagination(s)?',
   'RadioButton(Panel)?(s)?',
-  'RemoteTrigger(.+)Dialog(s)?',
-  'RightFixedNote(s)?',
   'SegmentedControl(s)?',
   'SideNav(s)?',
   'Switch(s)?',
@@ -77,18 +76,19 @@ module.exports = {
         context.report({
           node: node.parent,
           message: `${node.parent.name.name}にrole属性は指定しないでください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-interactive-element`,
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-interactive-element`,
         });
       },
       [AS_FORM_PART_WITH_ROLE_SELECTOR]: (node) => {
         context.report({
           node: node.parent,
           message: `<${node.parent.name.name} ${context.sourceCode.getText(node)}>にrole属性は指定しないでください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-interactive-element`,
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-interactive-element`,
         });
       },
       [`JSXOpeningElement:not(${targetNameProp}):not(:has(${AS_FORM_PART_ATTRIBUTE})) > JSXAttribute[name.name=${INTERACTIVE_ON_REGEX}]:not([value.expression.name=${DELEGATE_REGEX}])`]: (node) => {
-        switch (node.value.expression.type) {
+        // HINT: 値のない属性（<Stack onClick />）は value が null、文字列（onClick="handler"）は expression を持たない
+        switch (node.value?.expression?.type) {
           case 'MemberExpression':
             if (DELEGATE_REGEX.test(context.sourceCode.getText(node.expression))) {
               return
@@ -105,7 +105,7 @@ module.exports = {
         context.report({
           node: node.parent,
           message: `${node.parent.name.name}にデフォルトで用意されているonXxx形式の属性は設定しないでください
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-interactive-element
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-interactive-element
  - 対応方法1: 対象の属性がコンポーネント内の特定のインタラクティブな要素に設定される場合、名称を具体的なものに変更してください
    - 属性名を"${INTERACTIVE_ON_REGEX}"に一致しないものに変更してください
    - 例: 対象コンポーネント内に '追加ボタン' が存在する場合、'onClick' という属性名を 'onClickAddButton' に変更する

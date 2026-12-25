@@ -32,6 +32,7 @@ import {
 import { InsertDialogs } from './insertDialogs'
 import { patchListItemShiftTab } from './listItemShiftTab'
 import { PasteIntoEmptyTextblock } from './pasteIntoEmptyTextblock'
+import { patchPlaceholderBreak } from './placeholderBreak'
 import { PlayerIsolation } from './playerIsolation'
 import { createOperationRestrictor } from './restrictOperations'
 import { NO_RUNTIME_OPTIONS } from './runtimeOptions'
@@ -89,6 +90,7 @@ export const configureExtensions = ({
         // addKeyboardShortcuts を空にするので、差し替えた Shift-Tab もそこで消える。
         return (this.parent?.() ?? []).map((extension) => {
           let converted = patchLinkTitle(extension)
+          converted = patchPlaceholderBreak(converted)
           converted = patchListItemShiftTab(converted)
           converted = patchTrailingNode(converted)
           converted = limitHeading(converted)

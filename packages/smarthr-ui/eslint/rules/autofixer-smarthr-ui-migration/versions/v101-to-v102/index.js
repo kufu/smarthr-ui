@@ -21,7 +21,7 @@ const TARGET_VERSION = 'v102'
 
 // README.mdへのGitHubリンク（エラーメッセージで使用）
 const README_URL =
-  'https://github.com/kufu/tamatebako/blob/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration/versions/v101-to-v102/README.md'
+  'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v101-to-v102/README.md'
 
 // コンポーネントごとの「オブジェクト形式の属性」内のキーリネーム定義
 // 属性自体が文字列やReactNodeで直接指定されている場合（ObjectExpressionでない場合）は対象外

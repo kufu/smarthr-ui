@@ -75,7 +75,7 @@ module.exports = {
         context.report({
           node,
           message: `"${prop}"に{ ${mainKeyOnlyProperty.key.name}: ... }のみを指定する場合はobject形式ではなく値を直接指定してください（例: ${prop}="値"）。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-object-props
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-object-props
  - 詳細な設定が必要な場合のみobject形式を使用してください`,
           fix(fixer) {
             const sourceCode = context.sourceCode || context.getSourceCode()

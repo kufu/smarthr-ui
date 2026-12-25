@@ -6,21 +6,22 @@ const INPUT_REGEX = /(i|I)nput$/
 const RADIO_BUTTONS_REGEX = /RadioButton(Panel)?(s)?$/
 const CHECKBOX_REGEX = /Check(B|b)ox(s|es)?$/
 const SELECT_REGEX = /(S|s)elect(s)?$/
-const FROM_CONTROLS_REGEX = /(Form(Control|Group)|(F|^f)ieldset)$/
-const FORM_CONTROL_REGEX = /(Form(Control|Group))$/
+const FROM_CONTROLS_REGEX = /(FormControl|(F|^f)ieldset)$/
+const FORM_CONTROL_REGEX = /(FormControl)$/
 const FIELDSET_REGEX = /Fieldset$/
 const DIALOG_REGEX = /(Dialog(WithTrigger)?|DraggableArea)$/
 const SECTIONING_REGEX = /(((A|^a)(rticle|side))|(N|^n)av|(S|^s)ection|^SectioningFragment)$/
 const BARE_SECTIONING_TAG_REGEX = /^(article|aside|nav|section)$/
-const LAYOUT_COMPONENT_REGEX = /((C(ent|lust)er)|Reel|Sidebar|Stack)$/
+const LAYOUT_COMPONENT_REGEX = /((C(ent|lust)er)|Reel|Stack)$/
 const AS_REGEX = /^(as|forwardedAs)$/
 const SUFFIX_S_REGEX = /s$/
 const az_REGEX = /[a-z]/
 
 const IGNORE_INPUT_CHECK_PARENT_TYPE = /^(Program|ExportNamedDeclaration)$/
 
-const findRoleGroup = (a) => a.name?.name === 'role' && a.value.value === 'group'
-const findAsSectioning = (a) => AS_REGEX.test(a.name?.name) && BARE_SECTIONING_TAG_REGEX.test(a.value.value)
+// HINT: 値のない属性（<FormControl role>）は value が null になる
+const findRoleGroup = (a) => a.name?.name === 'role' && a.value?.value === 'group'
+const findAsSectioning = (a) => AS_REGEX.test(a.name?.name) && BARE_SECTIONING_TAG_REGEX.test(a.value?.value)
 
 const SCHEMA = [
   {
@@ -50,8 +51,17 @@ module.exports = {
     const checkAdditionalMultiInputComponents = (name) => additionalMultiInputComponents && additionalMultiInputComponents.test(name)
 
     let formControls = []
-    let conditionalformControls = []
+    // HINT: FormControl系コンポーネントごとに、内包する入力要素が通過した条件式(三項演算子)の分岐を保持する
+    // 同じ条件式の異なる分岐にある入力要素同士は、同時に描画されないため複数の入力要素として扱わない
+    const conditionalBranchesInFormControls = new Map()
     let checkboxFormControls = []
+    // HINT: 複数の入力要素を含んでいるエラーは、入力要素の数に関わらずFormControl系コンポーネントごとに1回だけ報告する
+    const reportedMultiInputFormControls = new Set()
+
+    // 2つの入力要素が、同じ条件式の異なる分岐(consequentとalternate)にあるかを判定する
+    // HINT: 独立した条件式({a ? <Input /> : null}{b ? <Input /> : null})や、同じ分岐内の入力要素は同時に描画されうる
+    const isExclusiveBranches = (branchesA, branchesB) =>
+      branchesA.some((a) => a.branch !== 'test' && branchesB.some((b) => b.branch !== 'test' && a.node === b.node && a.branch !== b.branch))
 
     return {
       JSXOpeningElement: (node) => {
@@ -85,7 +95,7 @@ module.exports = {
                     isPseudoLabel = true
                     break
                   case 'type':
-                    switch (i.value.value) {
+                    switch (i.value?.value) {
                       case 'radio':
                         isTypeRadio = true
                         break
@@ -108,6 +118,8 @@ module.exports = {
           const isCheckbox = !isRadio && (isPureInput && isTypeCheck || CHECKBOX_REGEX.test(nodeName))
 
           const wrapComponentName = isRadio ? 'Fieldset' : 'FormControl'
+          // HINT: searchで直前に処理したnode。条件式のどの分岐から辿ってきたかの判定に利用する
+          let child = node.parent
           const search = (n) => {
             switch (n.type) {
               case 'JSXElement': {
@@ -128,12 +140,14 @@ module.exports = {
                       }
                     }
 
-                    if (conditionalExpressions.length > 0) {
-                      conditionalHit = conditionalformControls.includes(n)
+                    // HINT: 既に検知済みの入力要素すべてと排他的な分岐にある場合のみ、複数の入力要素として扱わない
+                    const conditionalBranches = conditionalBranchesInFormControls.get(n)
 
-                      if (!conditionalHit) {
-                        conditionalformControls.push(n)
-                      }
+                    if (conditionalBranches) {
+                      conditionalHit = conditionalBranches.every((branches) => isExclusiveBranches(branches, conditionalExpressions))
+                      conditionalBranches.push(conditionalExpressions)
+                    } else {
+                      conditionalBranchesInFormControls.set(n, [conditionalExpressions])
                     }
 
                     const isMultiInput = isPreMultiple || hit || isInMap
@@ -146,15 +160,16 @@ module.exports = {
                         context.report({
                           node: n,
                           message: `${name} が ${nodeName} を含んでいます。smarthr-ui/${matcherFormControl[1]} を smarthr-ui/Fieldset に変更し、正しくグルーピングされるように修正してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-in-form-control${isRadio ? `
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control${isRadio ? `
  - Fieldsetで同じname属性のラジオボタン全てを囲むことで正しくグループ化され、適切なタイトル・説明を追加出来ます` : ''}${isPureInput ? `
  - 可能なら${nodeName}は${convertComp}への変更を検討してください。難しい場合は ${nodeName} と結びつくlabel要素が必ず存在するよう、マークアップする必要があることに注意してください。` : ''}`,
                         });
-                      } else if (isMultiInput && !conditionalHit) {
+                      } else if (isMultiInput && !conditionalHit && !reportedMultiInputFormControls.has(n)) {
+                        reportedMultiInputFormControls.add(n)
                         context.report({
                           node: n,
                           message: `${name} が複数の入力要素を含んでいます。ラベルと入力要素の紐づけが正しく行われない可能性があるため、以下の方法のいずれかで修正してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-in-form-control
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - 方法1: 郵便番号や電話番号など、本来一つの概念の入力要素を分割して複数の入力要素にしている場合、一つの入力要素にまとめることを検討してください
    - コピーアンドペーストがしやすくなる、ブラウザの自動補完などがより適切に反映されるなど多大なメリットがあります
  - 方法2: ${name}をsmarthr-ui/Fieldset、もしくはそれを拡張したコンポーネントに変更した上で、入力要素を一つずつsmarthr-ui/FormControlで囲むようにマークアップを変更してください
@@ -170,12 +185,12 @@ module.exports = {
                       context.report({
                         node: n,
                         message: `${name} が ラベルを持たない入力要素(${nodeName})を含んでいます。入力要素が何であるかを正しく伝えるため、以下の方法のいずれかで修正してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-in-form-control
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - 方法1: ${name} を smarthr-ui/FormControl、もしくはそれを拡張したコンポーネントに変更してください
    - 画面上に表示するラベルが存在しない場合でも、必ずその入力要素は何であるか、どんな値を入力すればいいのか？を伝えるため、ラベルの設定は必須です。
      - この場合、FormControlのdangerouslyTitleHidden属性をtrueにして、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)
  - 方法2: ${nodeName} がlabel要素を含むコンポーネントである場合、名称を${FORM_CONTROL_REGEX}にマッチするものに変更してください
-   - smarthr-ui/FormControl、smarthr-ui/FormGroup はlabel要素を内包しています
+   - smarthr-ui/FormControl はlabel要素を内包しています
  - 方法3: ${nodeName} がRadioButton、もしくはCheckboxを表すコンポーネントの場合、名称を${LABELED_INPUTS_REGEX}にマッチするものに変更してください
    - smarthr-ui/RadioButton、smarthr-ui/RadioButtonPanel、smarthr-ui/Checkbox はlabel要素を内包しています
  - 方法4: ${name} が smarthr-ui/Fieldset、もしくはそれを拡張しているコンポーネントではない場合、名称を ${FIELDSET_REGEX} にマッチしないものに変更してください
@@ -198,7 +213,7 @@ module.exports = {
                         context.report({
                           node,
                           message: `${nodeName}は${actualName}より先に、smarthr-ui/${wrapComponentName}が入力要素を囲むようマークアップを以下のいずれかの方法で変更してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-in-form-control
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - 方法1: ${actualName} を${wrapComponentName}、もしくはそれを拡張したコンポーネントに変更してください
    - ${actualName} 内のHeading要素は${wrapComponentName}のtitle属性に変更してください
  - 方法2: ${actualName} と ${nodeName} の間に ${wrapComponentName} が存在するようにマークアップを変更してください
@@ -216,7 +231,11 @@ module.exports = {
                 break
               }
               case 'ConditionalExpression': {
-                conditionalExpressions.push(n)
+                // HINT: 入力要素が条件式のどの部分(test, consequent, alternate)にあるかを保持する
+                conditionalExpressions.push({
+                  node: n,
+                  branch: n.consequent === child ? 'consequent' : n.alternate === child ? 'alternate' : 'test',
+                })
                 break
               }
               case 'VariableDeclarator': {
@@ -250,7 +269,7 @@ module.exports = {
                   context.report({
                     node,
                     message: `${nodeName} を、smarthr-ui/${wrapComponentName} もしくはそれを拡張したコンポーネントが囲むようマークアップを変更してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-in-form-control
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - ${wrapComponentName}で入力要素を囲むことでラベルと入力要素が適切に紐づき、操作性が高まります${isRadio ? `
  - FieldsetでRadioButtonを囲むことでグループ化された入力要素に対して適切なタイトル・説明を追加出来ます` : `
    - 画面上に表示するラベルが存在しない場合でも、必ずその入力要素は何であるか、どんな値を入力すればいいのか？を伝えるため、ラベルの設定は必須です。
@@ -270,6 +289,8 @@ module.exports = {
                 break
             }
 
+            child = n
+
             return search(n.parent)
           }
 
@@ -288,7 +309,7 @@ module.exports = {
             context.report({
               node,
               message: `${nodeName}に 'role="group" が設定されています。${actualComponent} をつかってマークアップする場合、'role="group"' は不要です
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-in-form-control
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - ${nodeName} が ${actualComponent}、もしくはそれを拡張しているコンポーネントではない場合、名称を ${FROM_CONTROLS_REGEX} にマッチしないものに変更してください`,
             });
 
@@ -313,7 +334,7 @@ module.exports = {
                     context.report({
                       node: n,
                       message: `${name} が、${nodeName} を子要素として持っており、マークアップとして正しくない状態になっています。以下のいずれかの方法で修正を試みてください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-in-form-control
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - 方法1: 親要素である${name}をsmarthr-ui/${matcher[1]}、もしくはそれを拡張していないコンポーネントでマークアップしてください
    - ${matcher[1]}ではなく、smarthr-ui/Fieldset、もしくはsmarthr-ui/Section + smarthr-ui/Heading などでのマークアップを検討してください
  - 方法2: 親要素である${name}がsmarthr-ui/${matcher[1]}を拡張したコンポーネントではない場合、コンポーネント名を${FORM_CONTROL_REGEX}と一致しない名称に変更してください`,
@@ -337,6 +358,11 @@ module.exports = {
 
           if (!node.selfClosing && isRoleGroup && FORM_CONTROL_REGEX.test(nodeName)) {
             const searchChildren = (n, count = 0) => {
+              // HINT: 引数のないreturn（return;）などは、子要素が存在しない
+              if (!n) {
+                return count
+              }
+
               switch (n.type) {
                 case 'BinaryExpression':
                 case 'Identifier':
@@ -438,7 +464,7 @@ module.exports = {
               context.report({
                 node,
                 message: `${nodeName}内に入力要素が2個以上存在しないため、'role="group"'を削除してください。'role="group"'は複数の入力要素を一つのグループとして扱うための属性です。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/a11y-input-in-form-control
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - ${nodeName}内に2つ以上の入力要素が存在する場合、入力要素を含むコンポーネント名全てを${FORM_CONTROL_INPUTS_REGEX}、もしくは${FROM_CONTROLS_REGEX}にマッチする名称に変更してください`,
               });
             }

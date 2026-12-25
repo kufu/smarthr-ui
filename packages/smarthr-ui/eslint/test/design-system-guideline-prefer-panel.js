@@ -14,7 +14,7 @@ const ruleTester = new RuleTester({
 const SECTIONING_CONTENT_REGEX = /^(article|aside|nav|section)$/
 const errorMessage = ({ tag = 'div', bg = 'shr-bg-white', rounded = 'shr-rounded-m', shadow, padding = [], panel }) =>
   `${tag}要素にPanelと同等のスタイル(${bg}, ${rounded})が指定されています。smarthr-ui/Panelコンポーネントを利用してください
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-prefer-panel
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-prefer-panel
  - Panelは強制カラーモード・ハイコントラスト設定の場合に枠線を表示するなど、classの指定だけでは不足しやすい対応を含んでいます
  - 現在の記述の場合、${panel} に置き換えたうえで、${[bg, rounded, shadow, ...padding].filter(Boolean).join('・')}をclassNameから削除してください
    - 枠線を常に表示している場合、枠線のclassはPanelのclassNameにそのまま指定してください${
@@ -80,6 +80,11 @@ ruleTester.run('design-system-guideline-prefer-panel', rule, {
     // すべてのclassが同じ "xxx:" から始まっていない場合、"xxx:" は修飾子として扱う
     { code: `<div className="hover:bg-white hover:rounded-m shr-p-1">hoge</div>` },
     { code: `<div className="shr:bg-white tw:rounded-m">hoge</div>` },
+    // すべてのclassが同じ "xxx:" から始まっていても、tailwindcssの修飾子の場合はprefixとして扱わない
+    { code: `<div className="hover:shr-bg-white hover:shr-rounded-m">hoge</div>` },
+    { code: `<div className="hover:bg-white hover:rounded-m">hoge</div>` },
+    { code: `<div className="md:shr-bg-white md:shr-rounded-l md:shr-p-1">hoge</div>` },
+    { code: `<li className="first:shr-bg-white first:shr-rounded-l">hoge</li>` },
     // フォーム部品・ボタンは対象外
     { code: `<button className="shr-bg-white shr-rounded-m">hoge</button>` },
     { code: `<input className="shr-bg-white shr-rounded-m" />` },

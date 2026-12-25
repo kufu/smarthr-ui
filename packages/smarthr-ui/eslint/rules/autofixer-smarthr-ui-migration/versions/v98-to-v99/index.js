@@ -23,7 +23,7 @@ const TARGET_VERSION = 'v99'
 
 // README.mdへのGitHubリンク（エラーメッセージで使用）
 const README_URL =
-  'https://github.com/kufu/tamatebako/blob/master/packages/eslint-plugin-smarthr/rules/autofixer-smarthr-ui-migration/versions/v98-to-v99/README.md'
+  'https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/eslint/rules/autofixer-smarthr-ui-migration/versions/v98-to-v99/README.md'
 
 // useIntl() から useDateFormat() に移動した日付フォーマット関数
 const DATE_FORMAT_PROPS = ['formatDate', 'formatTime', 'formatTimestamp', 'getWeekStartDay']

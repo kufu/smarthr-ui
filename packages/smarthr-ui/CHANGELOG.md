@@ -2,6 +2,55 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [105.4.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v105.3.1...smarthr-ui-v105.4.0) (2026-12-24)
+
+
+### Features
+
+* **DraggableArea:** ModelessDialogをDraggableAreaとしてDialog外に独立させる ([#7713](https://github.com/kufu/smarthr-ui/issues/7713)) ([11ddf48](https://github.com/kufu/smarthr-ui/commit/11ddf48a4fa31383ba7537061068911f07697e79))
+
+
+### Bug Fixes
+
+* **Dropdown:** 祖先要素のスクロールにもドロップダウンの位置を追従させる ([#7810](https://github.com/kufu/smarthr-ui/issues/7810)) ([d9e277c](https://github.com/kufu/smarthr-ui/commit/d9e277c02c36aa71ee66101b2ef3b9912e7e710f))
+* **eslint:** a11y-form-control-in-formがas属性に値がない場合に例外になるのを修正する ([#7818](https://github.com/kufu/smarthr-ui/issues/7818)) ([08ef445](https://github.com/kufu/smarthr-ui/commit/08ef4456d4a2b7d925c39163d1765187340bc584))
+* **eslint:** a11y-form-control-in-formでFormGroupをFormControl相当として扱わない ([#7803](https://github.com/kufu/smarthr-ui/issues/7803)) ([b1a8634](https://github.com/kufu/smarthr-ui/commit/b1a8634733ef06917a795de70db2ab7d09658ef5))
+* **eslint:** a11y-heading-in-sectioning-contentが値のない属性などで例外になるのを修正する ([#7822](https://github.com/kufu/smarthr-ui/issues/7822)) ([d41bfc0](https://github.com/kufu/smarthr-ui/commit/d41bfc0674940d2a5bfca0765d9d932f1e347d3b))
+* **eslint:** a11y-heading-in-sectioning-contentでSidebarをレイアウトコンポーネントとして扱わない ([#7790](https://github.com/kufu/smarthr-ui/issues/7790)) ([0415f8d](https://github.com/kufu/smarthr-ui/commit/0415f8d14f65d0075c54325ec2581604d0fddf14))
+* **eslint:** a11y-help-link-with-support-hrefがhref属性に値がない場合に例外になるのを修正する ([#7819](https://github.com/kufu/smarthr-ui/issues/7819)) ([8a6ffcd](https://github.com/kufu/smarthr-ui/commit/8a6ffcd625f5c7b525a8da77f2e8d59d508ce117))
+* **eslint:** a11y-input-in-form-controlが値のない属性などで例外になるのを修正する ([#7823](https://github.com/kufu/smarthr-ui/issues/7823)) ([5a7e604](https://github.com/kufu/smarthr-ui/commit/5a7e604f82f3a699d5be88eda9aa032c6e4b7edb))
+* **eslint:** a11y-input-in-form-controlでFormGroupをFormControl相当として扱わない ([#7804](https://github.com/kufu/smarthr-ui/issues/7804)) ([071b3d7](https://github.com/kufu/smarthr-ui/commit/071b3d786bf9e6a9d2982bf1a145165e57aa9c57))
+* **eslint:** a11y-input-in-form-controlでSidebarをレイアウトコンポーネントとして扱わない ([#7791](https://github.com/kufu/smarthr-ui/issues/7791)) ([4a2e8cd](https://github.com/kufu/smarthr-ui/commit/4a2e8cd6108579f978c091725d0a2c9b9e1c4abd))
+* **eslint:** a11y-prohibit-input-placeholderのdefaultItemをemptySelectionFallbackItemに変更する ([#7800](https://github.com/kufu/smarthr-ui/issues/7800)) ([9cfd5da](https://github.com/kufu/smarthr-ui/commit/9cfd5da3d28e81be5243e756cfe7f8ec01f3fa38))
+* **eslint:** a11y-prohibit-useless-sectioning-fragmentでSidebarをレイアウトコンポーネントとして扱わない ([#7793](https://github.com/kufu/smarthr-ui/issues/7793)) ([2971f8f](https://github.com/kufu/smarthr-ui/commit/2971f8f4eb35c25804ca66bd65b714a2379a3dc5))
+* **eslint:** a11y-trigger-has-buttonでHelpDialogTriggerを対象外にしない ([#7794](https://github.com/kufu/smarthr-ui/issues/7794)) ([02f6cc0](https://github.com/kufu/smarthr-ui/commit/02f6cc008e2cf00433381d8f2a9413a2cf0067dd))
+* **eslint:** autofixer-smarthr-ui-migrationがESLint v10で例外になるのを修正する ([#7825](https://github.com/kufu/smarthr-ui/issues/7825)) ([f4188bc](https://github.com/kufu/smarthr-ui/commit/f4188bc526b2b32bae8fdef5e8e172d0c12a3132))
+* **eslint:** autofixer-smarthr-ui-migrationで範囲外のバージョンを指定した場合のメッセージを原因ごとに分ける ([#7811](https://github.com/kufu/smarthr-ui/issues/7811)) ([549fd82](https://github.com/kufu/smarthr-ui/commit/549fd822b7be037f449a35ce9429b962221ed346))
+* **eslint:** autofixer-smarthr-ui-migrationの移行ルールを直近10メジャーバージョン分に絞る ([#7812](https://github.com/kufu/smarthr-ui/issues/7812)) ([de34fbe](https://github.com/kufu/smarthr-ui/commit/de34fbe1fdbc7d40237d533038da54be40c7c29b))
+* **eslint:** best-practice-for-default-propsの定義を公開しているコンポーネントに合わせる ([#7795](https://github.com/kufu/smarthr-ui/issues/7795)) ([980d4a6](https://github.com/kufu/smarthr-ui/commit/980d4a6474a4592443736d4a7ba7d53300a7db30))
+* **eslint:** best-practice-for-interactive-elementがイベント属性の値が式でない場合に例外になるのを修正する ([#7820](https://github.com/kufu/smarthr-ui/issues/7820)) ([67b90a3](https://github.com/kufu/smarthr-ui/commit/67b90a3ff5f3de98605d0ef7e9f3c078ca14f906))
+* **eslint:** best-practice-for-interactive-elementからFormGroupを削除する ([#7805](https://github.com/kufu/smarthr-ui/issues/7805)) ([986e1eb](https://github.com/kufu/smarthr-ui/commit/986e1eb67976bbf10687d896436a84cac50342f0))
+* **eslint:** best-practice-for-interactive-elementの対象を現在のコンポーネントに合わせる ([#7796](https://github.com/kufu/smarthr-ui/issues/7796)) ([e0a1de4](https://github.com/kufu/smarthr-ui/commit/e0a1de4a822c414264a6b90bb8cdb1cf68d3dc70))
+* **eslint:** best-practice-for-layoutsでSidebarをレイアウトコンポーネントとして扱わない ([#7797](https://github.com/kufu/smarthr-ui/issues/7797)) ([f97c7ea](https://github.com/kufu/smarthr-ui/commit/f97c7ea73b07cca527ece9fa4b2e4651331af840))
+* **eslint:** best-practice-for-remote-trigger-dialogの検査対象を現在のDialogに合わせる ([#7788](https://github.com/kufu/smarthr-ui/issues/7788)) ([94a0b6c](https://github.com/kufu/smarthr-ui/commit/94a0b6c65b3515ec18c4edfcc66cb3c46393e0df))
+* **eslint:** best-practice-for-response-messageがESLint v10で例外になるのを修正する ([#7824](https://github.com/kufu/smarthr-ui/issues/7824)) ([83a367f](https://github.com/kufu/smarthr-ui/commit/83a367fd488b2fedf603621a1cd7050d033f8306))
+* **eslint:** best-practice-for-response-messageからtype・iconGap属性の処理を削除する ([#7807](https://github.com/kufu/smarthr-ui/issues/7807)) ([d5f13af](https://github.com/kufu/smarthr-ui/commit/d5f13afdbd75541df3be54f41e284f3a7dde9fdd))
+* **eslint:** best-practice-for-text-componentが自己終了タグのTextで例外になるのを修正する ([#7806](https://github.com/kufu/smarthr-ui/issues/7806)) ([74a1bbe](https://github.com/kufu/smarthr-ui/commit/74a1bbec90350980289b4ae1095b78037487a6b7))
+* **eslint:** component-nameからsmarthr-uiに存在しないコンポーネントの命名規約を削除する ([#7798](https://github.com/kufu/smarthr-ui/issues/7798)) ([436a8ba](https://github.com/kufu/smarthr-ui/commit/436a8ba66c13b7cfb6891bd8144853759f17d821))
+* **eslint:** component-nameが分割代入の宣言で例外になるのを修正する ([#7821](https://github.com/kufu/smarthr-ui/issues/7821)) ([4c34539](https://github.com/kufu/smarthr-ui/commit/4c34539049d0ca110cf1b2f04d42d70bfffc5fad))
+* **eslint:** design-system-guideline-prohibit-dialog-button-iconの対象属性を現在のDialogに合わせる ([#7801](https://github.com/kufu/smarthr-ui/issues/7801)) ([f029d64](https://github.com/kufu/smarthr-ui/commit/f029d64ba3e31a85fa35ab5ddab5cb56764bf166))
+* **eslint:** Textのアイコンの判定からprefixIcon・suffixIcon・iconGapを削除する ([#7802](https://github.com/kufu/smarthr-ui/issues/7802)) ([23e6419](https://github.com/kufu/smarthr-ui/commit/23e64196c123093c930964b0ec5de754365eacd5))
+* **eslint:** tsconfigのpaths設定を、必要とするルールの実行時に読み込む ([#7817](https://github.com/kufu/smarthr-ui/issues/7817)) ([2003a13](https://github.com/kufu/smarthr-ui/commit/2003a13d9545045e3c6df62e7bbc881d057c4fc6))
+* **eslint:** エラーメッセージ内のドキュメントのURLをsmarthr-uiのものに変更する ([#7809](https://github.com/kufu/smarthr-ui/issues/7809)) ([bef6de4](https://github.com/kufu/smarthr-ui/commit/bef6de4ea389787ba73a4706779de5dfab4d383b))
+* **eslint:** 入力要素のルールでMonthPicker・DatetimeLocalPickerを対象にする ([#7799](https://github.com/kufu/smarthr-ui/issues/7799)) ([07e86be](https://github.com/kufu/smarthr-ui/commit/07e86be3086eaeb524e0dbe696f2fa27d05a687d))
+
+## [105.3.1](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v105.3.0...smarthr-ui-v105.3.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **Text:** maxLines に tooltip を指定した2行以上の省略で、省略されていない文章にもツールチップが付く問題を修正する ([#7729](https://github.com/kufu/smarthr-ui/issues/7729)) ([4e87efa](https://github.com/kufu/smarthr-ui/commit/4e87efabf2f6d9d717bec1c7f0c621beb94508de))
+
 ## [105.3.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v105.2.0...smarthr-ui-v105.3.0) (2026-12-18)
 
 

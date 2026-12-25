@@ -14,7 +14,7 @@ const checkImportStyledComponents = (node, context) => {
     context.report({
       node: invalidNameNode,
       message: `${STYLED_COMPONENTS} をimportする際は、名称が"${STYLED_COMPONENTS_METHOD}" となるようにしてください。例: "import ${STYLED_COMPONENTS_METHOD} from '${STYLED_COMPONENTS}'"
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/component-name`,
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/component-name`,
     });
   }
 }
@@ -36,12 +36,12 @@ const getStyledComponentBaseName = (node) => {
     switch (STYLED_COMPONENTS_METHOD) {
       case callee.name: {
         const arg = tag.arguments[0]
-        base = arg.name || arg.value
+        base = arg?.name || arg?.value
         break
       }
       case callee.callee?.name: {
         const arg = callee.arguments[0]
-        base = arg.name || arg.value
+        base = arg?.name || arg?.value
         break
       }
       case callee.object?.name:
@@ -49,7 +49,7 @@ const getStyledComponentBaseName = (node) => {
         break
       case callee.object?.callee?.name:
         const arg = callee.object.arguments[0]
-        base = arg.name || arg.value
+        base = arg?.name || arg?.value
         break
     }
   }
@@ -75,7 +75,6 @@ const EXPECTED_NAMES = {
   '(T|^t)extarea$': 'Textarea$',
   'Accordion$': 'Accordion$',
   'AccordionPanel$': 'AccordionPanel$',  // 後方互換性のために残す
-  'ActionDialogWithTrigger$': 'ActionDialogWithTrigger$',
   'Anchor$': 'Anchor$',
   'AnchorButton$': 'AnchorButton$',
   'Base$': 'Base$',  // 後方互換性のために残す
@@ -98,7 +97,6 @@ const EXPECTED_NAMES = {
   'FormControl$': 'FormControl$',
   'FormControls$': 'FormControls$',
   'FormDialog$': 'FormDialog$',
-  'FormGroup$': 'FormGroup$',
   'HelpLink$': 'HelpLink$',
   'Icon$': 'Icon$',
   'Image$': 'Image$',
@@ -106,6 +104,7 @@ const EXPECTED_NAMES = {
   'IndexNav$': 'IndexNav$',
   'InputFile$': 'InputFile$',
   'Link$': 'Link$',
+  'Localizer$': 'Localizer$',
   'Message$': 'Message$',
   'ModelessDialog$': 'ModelessDialog$',
   'Pagination$': 'Pagination$',
@@ -115,14 +114,10 @@ const EXPECTED_NAMES = {
   'RadioButtons$': 'RadioButtons$',
   'Reel$': 'Reel$',
   'RemoteDialogTrigger$': 'RemoteDialogTrigger$',
-  'RemoteTrigger(.*)FormDialog$': 'RemoteTrigger(.*)FormDialog$',
-  'RemoteTrigger(.+)Dialog$': 'RemoteTrigger(.+)Dialog$',
-  'RightFixedNote$': 'RightFixedNote$',
   'Scroller$': 'Scroller$',
   'SearchInput$': 'SearchInput$',
   'SegmentedControl$': 'SegmentedControl$',
   'SideNav$': 'SideNav$',
-  'Sidebar$': 'Sidebar$',
   'SmartHRLogo$': 'SmartHRLogo$',
   'Stack$': 'Stack$',
   'Switch$': 'Switch$',
@@ -133,7 +128,7 @@ const EXPECTED_NAMES = {
 }
 
 const unexpectedMessageTemplate = `{{extended}} は smarthr-ui/{{expected}} をextendすることを期待する名称になっています
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/component-name
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/component-name
  - childrenにHeadingを含まない場合、コンポーネントの名称から"{{expected}}"を取り除いてください
  - childrenにHeadingを含み、アウトラインの範囲を指定するためのコンポーネントならば、smarthr-ui/{{expected}}をexendしてください
    - "styled(Xxxx)" 形式の場合、拡張元であるXxxxコンポーネントの名称の末尾に"{{expected}}"を設定し、そのコンポーネント内でsmarthr-ui/{{expected}}を利用してください`
@@ -173,7 +168,6 @@ const UNEXPECTED_NAMES = {
   'FormControl$': '(FormControl)$',
   'FormControls$': '(FormControls)$',
   'FormDialog$': '(FormDialog)$',
-  'FormGroup$': '(FormGroup)$',
   'IndexNav$': '(IndexNav)$',
   'InputFile$': '(InputFile)$',
   'RadioButton$': '(RadioButton)$',
@@ -181,11 +175,9 @@ const UNEXPECTED_NAMES = {
   'RadioButtonPanels$': '(RadioButtonPanels)$',
   'RadioButtons$': '(RadioButtons)$',
   'Reel$': '(Reel)$',
-  'RemoteTrigger(.*)FormDialog$': '(RemoteTrigger(.*)FormDialog)$',
   'Scroller$': '(Scroller)$',
   'SearchInput$': '(SearchInput)$',
   'SideNav$': '(SideNav)$',
-  'Sidebar$': '(Sidebar)$',
   'Stack$': '(Stack)$',
 }
 
@@ -213,7 +205,7 @@ module.exports = {
           context.report({
             node,
             message: `${extended}を正規表現 "${e.toString()}" がmatchする名称に変更してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/component-name${isImport ? `
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/component-name${isImport ? `
  - ${base}が型の場合、'import type { ${base} as ${extended} }' もしくは 'import { type ${base} as ${extended} }' のように明示的に型であることを宣言してください。名称変更が不要になります` : ''}`,
           });
         }
@@ -233,6 +225,11 @@ module.exports = {
         }
       },
       VariableDeclarator: (node) => {
+        // HINT: 分割代入（const { attrs } = styled.button）の場合、コンポーネントの宣言ではないため対象外
+        if (node.id.type !== 'Identifier') {
+          return
+        }
+
         const base = getStyledComponentBaseName(node)
 
         if (base) {
@@ -251,7 +248,7 @@ module.exports = {
               context.report({
                 node,
                 message: m ? m.replace(/\{\{extended\}\}/g, extended).replace(/\{\{expected\}\}/g, expected) : `${extended} は ${b.toString()} にmatchする名前のコンポーネントを拡張することを期待している名称になっています
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/component-name
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/component-name
  - ${extended} の名称の末尾が"${expected}" という文字列ではない状態にしつつ、"${base}"を継承していることをわかる名称に変更してください
  - もしくは"${base}"を"${extended}"の継承元であることがわかるような${isBareTag ? '適切なタグや別コンポーネントに差し替えてください' : '名称に変更するか、適切な別コンポーネントに差し替えてください'}
    - 修正例1: const ${extended.replace(expected, '')}Xxxx = ${sampleFixBase}
@@ -266,7 +263,7 @@ module.exports = {
         context.report({
           node,
           message: `コンポーネント名や変数名に"Modal"という名称は使わず、"Dialog"に統一してください
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/component-name
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/component-name
  - Modalとは形容詞であり、かつ"現在の操作から切り離して専用の操作を行わせる" という意味合いを持ちます
    - そのためDialogでなければ正しくない場合がありえます(smarthr-ui/ModelessDialogのように元々の操作も行えるDialogなどが該当)
    - DialogはModalなダイアログ、Modelessなダイアログすべてを含有した名称のため、統一することを推奨しています`

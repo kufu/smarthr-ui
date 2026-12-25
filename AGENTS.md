@@ -128,6 +128,11 @@ smarthr-uiのコンポーネント名・属性・デフォルト値などを前�
 
 `eslint/rules/autofixer-smarthr-ui-migration` に新しいバージョン移行ルール（`versions/vXX-to-vYY/`）を追加すること。このルールは利用プロダクト側がバージョンを跨いで移行する際に、破壊的変更を自動修正するためのもの。追加を怠ると、利用プロダクト側にこのPRの破壊的変更に対する自動修正手段が提供されないままになる。
 
+移行ルールについては、次の点に注意すること。
+
+- 移行ルールは、**直近10メジャーバージョン分だけ**を保持する。新しいバージョンの移行ルールを追加するときは、同じPRでもっとも古いバージョンの移行ルールを削除する（手順は `eslint/rules/autofixer-smarthr-ui-migration/DEVELOPER.md` の「保持するversionの範囲」を参照）
+- 移行ルールは、利用プロダクトにインストールされているsmarthr-uiに含まれるものが使われる。そのため利用プロダクトは「smarthr-uiを更新する → ルールを設定して自動修正を実行する」の順で使う。一度に移行できるのは10メジャーバージョンまでで、それより離れている場合は途中のバージョンを経由する
+
 **`kufu/tamatebako` 側の対応が引き続き必要な場合**
 
 `smarthr-ui/eslint` から届くのは、ルールの実装（`create`）と `meta`（オプションの `schema`、`fixable`、`messages` など）で、ルール名は `eslint-plugin-smarthr` 側のものが使われる。そのため、**ルールを新規に追加する場合**は `kufu/tamatebako` 側の変更・リリースも必要になる（`eslint-plugin-smarthr` 側にも同名のルールと、取り込み対象への登録が必要）。
@@ -139,6 +144,10 @@ smarthr-uiのコンポーネント名・属性・デフォルト値などを前�
   - 食い違ってもlintが失敗することはない。`eslint-plugin-smarthr`（kufu/tamatebako#1830 を含むバージョン以降）は、取り込み対象のルールを常に `fixable`・`hasSuggestions` と宣言し、エラーメッセージも実行する実装自身のものに置き換えて報告するため
 
 なお `eslint-plugin-smarthr` は同じルールを同梱しており、`smarthr-ui/eslint` を公開していないバージョンのsmarthr-uiを利用しているプロダクトでは、同梱されているルールが使われる。
+
+**ルールのドキュメント**
+
+各ルールのドキュメントは `packages/smarthr-ui/eslint/rules/<rule-name>/README.md` で管理している（npmパッケージには含めていない）。ルールの検知対象・オプション・自動修正の内容を変更する場合は、同じPRでREADMEも更新すること。`autofixer-smarthr-ui-migration` は、バージョンごとの移行ガイド（`versions/vXX-to-vYY/README.md`）と開発者向けの資料（`DEVELOPER.md` など）も同じディレクトリにある。
 
 **ルールのテスト**
 
@@ -485,7 +494,7 @@ grep -c 'styledComponentId' out.js   # 0 なら落ちている
 )}
 ```
 
-**`useState` 等で内容が動的に変わる場合、`SafeBrowserTranslation` に `key` が必要なことがある。** 中身が動的に変わるケース（`ModelessDialog` のドラッグ位置アナウンスなど）で `key` が無いと、React は同じ要素を再利用しテキストノードの値だけを更新しようとするが、ブラウザ翻訳で元のノードが書き換えられていると更新が検知されない（`LiveRegion` の `MutationObserver` 等）。内容を一意に表す値を `SafeBrowserTranslation` 自体の `key`（`Localizer` 側ではない）に設定し、要素ごと再生成させることで解決する。
+**`useState` 等で内容が動的に変わる場合、`SafeBrowserTranslation` に `key` が必要なことがある。** 中身が動的に変わるケース（`DraggableArea` のドラッグ位置アナウンスなど）で `key` が無いと、React は同じ要素を再利用しテキストノードの値だけを更新しようとするが、ブラウザ翻訳で元のノードが書き換えられていると更新が検知されない（`LiveRegion` の `MutationObserver` 等）。内容を一意に表す値を `SafeBrowserTranslation` 自体の `key`（`Localizer` 側ではない）に設定し、要素ごと再生成させることで解決する。
 
 ```tsx
 // ✅ 位置が変わるたびにkeyも変わり、SafeBrowserTranslationが再生成される

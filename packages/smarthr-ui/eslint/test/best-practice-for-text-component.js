@@ -12,39 +12,45 @@ const ruleTester = new RuleTester({
 })
 
 const ERROR_NO_ATTRS = `属性を持たないTextコンポーネントは、<span>に置き換えるか、要素を削除してテキストのみにすることを検討してください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-text-component
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - Textコンポーネントに属性がない場合、直接HTML要素を使用するか、不要な要素を削除することでシンプルになります
  - weight、size、color等の属性がある場合は、Textコンポーネントのまま利用してください`
 
 const errorAsOnly = (tag) => `as属性のみを持つTextコンポーネントは、ネイティブHTML要素（<${tag}>）に置き換えてください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-text-component
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - Textコンポーネントにas以外の属性がない場合、直接HTML要素を使用することでシンプルになります
  - weight、size、color等の属性がある場合は、Textコンポーネントのまま利用してください`
 
 const errorUnnecessaryClassName = (className) => `Textコンポーネントの機能を使用していないため、ネイティブHTML要素（<span>）に置き換えてください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-text-component
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - 推奨: <span${className ? ` className="${className}"` : ''}>
  - Textコンポーネントの機能（weight、size、color等）を使用しない場合は、直接HTML要素を使用することでシンプルになります`
 
 const errorUnnecessaryAsClassName = (tag) => `Textコンポーネントの機能を使用していないため、ネイティブHTML要素に置き換えてください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-text-component
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - <${tag}>要素にclassNameを移動してください
  - Textコンポーネントの機能（weight、size、color等）を使用しない場合は、直接HTML要素を使用することでシンプルになります`
 
 const errorConvertibleShr = (suggestion, convertible) => `classNameで指定されたshr-プレフィックスのクラスは、Textコンポーネントの属性に置き換えてください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-text-component
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - 推奨: <Text ${suggestion}>
  - 変換可能なクラス: ${convertible}
  - shr-プレフィックスのクラスをTextの属性に置き換えることで、型安全性が向上し、意図がより明確になります`
 
 const errorConvertibleShrWithSpread = (convertible) => `classNameで指定されたshr-プレフィックスのクラスは、Textコンポーネントの属性に置き換えてください。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-text-component
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - 変換可能なクラス: ${convertible}
  - spread attributes ({...props}) があるため自動修正できません。手動で修正してください
  - shr-プレフィックスのクラスをTextの属性に置き換えることで、型安全性が向上し、意図がより明確になります`
 
+const errorConvertibleShrDuplicated = (convertible, props) => `classNameで指定されたshr-プレフィックスのクラスは、Textコンポーネントの属性に置き換えてください。
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
+ - 変換可能なクラス: ${convertible}
+ - 同じ属性（${props}）に置き換えられるクラスが複数あるため自動修正できません。適用したいクラスだけを残して、手動で修正してください
+ - shr-プレフィックスのクラスをTextの属性に置き換えることで、型安全性が向上し、意図がより明確になります`
+
 const errorConflictingProps = (convertible) => `Textコンポーネントの属性とclassNameで矛盾する指定があります。
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/best-practice-for-text-component
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/best-practice-for-text-component
  - 変換可能なクラス: ${convertible}
  - Textコンポーネントの属性（size、weight、color等）とclassNameのshr-プレフィックスのクラスを同時に使用すると、意図しない挙動になる可能性があります
  - どちらか一方のみを使用してください`
@@ -55,6 +61,9 @@ ruleTester.run('best-practice-for-text-component', rule, {
     { code: `<p>content</p>` },
     { code: `<span>text</span>` },
     // Textのスタイリング属性がある場合は許容
+    { code: `<Text emphasis>content</Text>` },
+    { code: `<Text emphasis children={label} />` },
+    { code: `<Text emphasis className="custom">content</Text>` },
     { code: `<Text weight="bold">content</Text>` },
     { code: `<Text size="M">text</Text>` },
     { code: `<Text color="TEXT_GREY">text</Text>` },
@@ -96,6 +105,13 @@ ruleTester.run('best-practice-for-text-component', rule, {
     // パターン1-4: className + as（変換不可能なクラスのみ）
     { code: `<Text as="p" className="custom">content</Text>`, output: `<p className="custom">content</p>`, errors: [{ message: errorUnnecessaryAsClassName('p') }] },
 
+    // 自己終了タグ（閉じタグが無い場合も変換できる）
+    { code: `<Text />`, errors: [{ message: ERROR_NO_ATTRS }] },
+    { code: `<Text key="item-1" />`, output: `<span key="item-1" />`, errors: [{ message: errorUnnecessaryClassName('') }] },
+    { code: `<Text as="p" />`, output: `<p />`, errors: [{ message: errorAsOnly('p') }] },
+    { code: `<Text className="custom" />`, output: `<span className="custom" />`, errors: [{ message: errorUnnecessaryClassName('custom') }] },
+    { code: `<Text as="p" className="custom" />`, output: `<p className="custom" />`, errors: [{ message: errorUnnecessaryAsClassName('p') }] },
+
     // パターン2-1: classNameのみ（すべて変換可能）
     { code: `<Text className="shr-text-sm">text</Text>`, output: `<Text size="S">text</Text>`, errors: [{ message: errorConvertibleShr('size="S"', 'shr-text-sm') }] },
     { code: `<Text className="shr-text-sm shr-font-bold">text</Text>`, output: `<Text size="S" weight="bold">text</Text>`, errors: [{ message: errorConvertibleShr('size="S" weight="bold"', 'shr-text-sm, shr-font-bold') }] },
@@ -131,5 +147,43 @@ ruleTester.run('best-practice-for-text-component', rule, {
     // spread attributes + 変換可能なclassName（fixなし、警告のみ）
     { code: `<Text {...props} className="shr-text-sm">text</Text>`, errors: [{ message: errorConvertibleShrWithSpread('shr-text-sm') }] },
     { code: `<Text {...props} className="shr-text-sm shr-font-bold">text</Text>`, errors: [{ message: errorConvertibleShrWithSpread('shr-text-sm, shr-font-bold') }] },
+    // 同じ属性に置き換えられるクラスが複数ある場合は、属性が重複するため自動修正しない
+    {
+      code: `<Text className="shr-text-sm shr-text-lg">content</Text>`,
+      output: null,
+      errors: [{ message: errorConvertibleShrDuplicated('shr-text-sm, shr-text-lg', 'size') }],
+    },
+    {
+      code: `<Text className="shr-text-sm shr-font-bold custom shr-text-sm shr-font-normal">content</Text>`,
+      output: null,
+      errors: [{ message: errorConvertibleShrDuplicated('shr-text-sm, shr-font-bold, shr-text-sm, shr-font-normal', 'size, weight') }],
+    },
+    // 置き換える属性が異なる場合は自動修正する（shr-text-lgはsize、shr-text-blackはcolor）
+    {
+      code: `<Text className="shr-text-lg shr-text-black">content</Text>`,
+      output: `<Text size="L" color="TEXT_BLACK">content</Text>`,
+      errors: [{ message: errorConvertibleShr('size="L" color="TEXT_BLACK"', 'shr-text-lg, shr-text-black') }],
+    },
+    // 残すクラスは、元の記述（引用符・文字参照）のまま出力する
+    {
+      code: `<Text className='shr-text-lg before:content-["x"]'>content</Text>`,
+      output: `<Text size="L" className='before:content-["x"]'>content</Text>`,
+      errors: [{ message: /classNameで指定されたshr-プレフィックスのクラスは/ }],
+    },
+    {
+      code: `<Text className="shr-text-lg custom&quot;x">content</Text>`,
+      output: `<Text size="L" className="custom&quot;x">content</Text>`,
+      errors: [{ message: /classNameで指定されたshr-プレフィックスのクラスは/ }],
+    },
+    {
+      code: `<Text className="shr-text-lg [&amp;>li]:shr-ml-1 [&>p]:shr-mt-1">content</Text>`,
+      output: `<Text size="L" className="[&amp;>li]:shr-ml-1 [&>p]:shr-mt-1">content</Text>`,
+      errors: [{ message: /classNameで指定されたshr-プレフィックスのクラスは/ }],
+    },
+    {
+      code: `<Text className='custom shr-font-bold'>content</Text>`,
+      output: `<Text weight="bold" className='custom'>content</Text>`,
+      errors: [{ message: errorConvertibleShr('weight="bold" className="custom"', 'shr-font-bold') }],
+    },
   ]
 })

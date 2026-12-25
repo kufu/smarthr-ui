@@ -48,18 +48,6 @@ ruleTester.run('best-practice-for-default-props', rule, {
       code: '<Reel padding={1}>content</Reel>',
     },
     {
-      code: '<Sidebar align="start">content</Sidebar>',
-    },
-    {
-      code: '<Sidebar contentsMinWidth="30%">content</Sidebar>',
-    },
-    {
-      code: '<Sidebar gap={2}>content</Sidebar>',
-    },
-    {
-      code: '<Sidebar right>content</Sidebar>',
-    },
-    {
       code: '<Heading type="screenTitle">Title</Heading>',
     },
     {
@@ -92,9 +80,6 @@ ruleTester.run('best-practice-for-default-props', rule, {
     },
     {
       code: '<InformationPanel type="error">content</InformationPanel>',
-    },
-    {
-      code: '<LineClamp maxLines={2}>content</LineClamp>',
     },
     {
       code: '<Loader size="S" />',
@@ -167,7 +152,7 @@ ruleTester.run('best-practice-for-default-props', rule, {
       code: '<Reel>content</Reel>',
     },
     {
-      code: '<Sidebar>content</Sidebar>',
+      code: '<Balloon as="span">content</Balloon>',
     },
     {
       code: '<Heading>Title</Heading>',
@@ -258,46 +243,6 @@ ruleTester.run('best-practice-for-default-props', rule, {
       errors: [
         {
           message: /prop "padding" はデフォルト値と同じため不要です/,
-        },
-      ],
-    },
-    // Sidebar: align="stretch"
-    {
-      code: '<Sidebar align="stretch">content</Sidebar>',
-      output: '<Sidebar>content</Sidebar>',
-      errors: [
-        {
-          message: /prop "align" はデフォルト値と同じため不要です/,
-        },
-      ],
-    },
-    // Sidebar: contentsMinWidth="50%"
-    {
-      code: '<Sidebar contentsMinWidth="50%">content</Sidebar>',
-      output: '<Sidebar>content</Sidebar>',
-      errors: [
-        {
-          message: /prop "contentsMinWidth" はデフォルト値と同じため不要です/,
-        },
-      ],
-    },
-    // Sidebar: gap={1}
-    {
-      code: '<Sidebar gap={1}>content</Sidebar>',
-      output: '<Sidebar>content</Sidebar>',
-      errors: [
-        {
-          message: /prop "gap" はデフォルト値と同じため不要です/,
-        },
-      ],
-    },
-    // Sidebar: right={false}
-    {
-      code: '<Sidebar right={false}>content</Sidebar>',
-      output: '<Sidebar>content</Sidebar>',
-      errors: [
-        {
-          message: /prop "right" はデフォルト値と同じため不要です/,
         },
       ],
     },
@@ -424,12 +369,6 @@ ruleTester.run('best-practice-for-default-props', rule, {
       code: '<InformationPanel type="info">content</InformationPanel>',
       output: '<InformationPanel>content</InformationPanel>',
       errors: [{ message: /prop "type" はデフォルト値と同じため不要です/ }],
-    },
-    // LineClamp: maxLines={3}
-    {
-      code: '<LineClamp maxLines={3}>content</LineClamp>',
-      output: '<LineClamp>content</LineClamp>',
-      errors: [{ message: /prop "maxLines" はデフォルト値と同じため不要です/ }],
     },
     // Loader: size="M"
     {
@@ -571,7 +510,7 @@ ruleTester.run('best-practice-for-default-props', rule, {
     },
 
     // as: デフォルトの要素と同じ値
-    ...["Center","Cluster","ControlledTooltip","DropdownCloser","FormGroup","Panel","Portal","Reel","Scroller","Stack"].map((name) => ({
+    ...["Balloon","Center","Cluster","DropdownCloser","Panel","Reel","Scroller","Stack"].map((name) => ({
       code: `<${name} as="div">content</${name}>`,
       output: `<${name}>content</${name}>`,
       errors: [{ message: /prop "as" はデフォルト値と同じため不要です/ }],
@@ -608,11 +547,67 @@ ruleTester.run('best-practice-for-default-props', rule, {
       output: '<Scroller direction="horizontal" className="foo">content</Scroller>',
       errors: [{ message: /prop "as" はデフォルト値と同じため不要です/ }],
     },
-    // as: スプレッドと併用している場合も対象
+    // スプレッドより後ろにある場合は、スプレッドの値を上書きしている可能性があるため、自動修正しない
     {
       code: '<Scroller {...rest} as="div">content</Scroller>',
-      output: '<Scroller {...rest}>content</Scroller>',
-      errors: [{ message: /prop "as" はデフォルト値と同じため不要です/ }],
+      output: null,
+      errors: [{ message: /prop "as" はデフォルト値と同じです[\s\S]*これより前にあるスプレッド属性のいずれも "as" を含まない場合は省略できます/ }],
+    },
+    {
+      code: '<Button {...props} type="button">ボタン</Button>',
+      output: null,
+      errors: [{ message: /prop "type" はデフォルト値と同じです/ }],
+    },
+    {
+      code: '<Button size="M" {...props} className="foo" type="button">ボタン</Button>',
+      output: '<Button {...props} className="foo" type="button">ボタン</Button>',
+      errors: [
+        { message: /prop "size" はデフォルト値と同じため不要です/ },
+        { message: /prop "type" はデフォルト値と同じです/ },
+      ],
+    },
+    // スプレッドが複数ある場合、いずれのスプレッドの値も上書きしている可能性があるため、自動修正しない
+    {
+      code: '<Button {...baseProps} {...extraProps} type="button">ボタン</Button>',
+      output: null,
+      errors: [{ message: /prop "type" はデフォルト値と同じです[\s\S]*これより前にあるスプレッド属性のいずれも "type" を含まない場合は省略できます/ }],
+    },
+    // スプレッドに挟まれている場合も、前にあるスプレッドの値を上書きしている可能性があるため、自動修正しない
+    {
+      code: '<Button {...a} size="M" {...b}>ボタン</Button>',
+      output: null,
+      errors: [{ message: /prop "size" はデフォルト値と同じです/ }],
+    },
+    // スプレッドより後ろに複数ある場合、すべて自動修正しない
+    {
+      code: '<Button {...props} size="M" type="button">ボタン</Button>',
+      output: null,
+      errors: [{ message: /prop "size" はデフォルト値と同じです/ }, { message: /prop "type" はデフォルト値と同じです/ }],
+    },
+    // 値を省略した真偽値の属性
+    {
+      code: '<Table {...props} reel>content</Table>',
+      output: null,
+      errors: [{ message: /prop "reel" はデフォルト値と同じです/ }],
+    },
+    // optionsで追加したデフォルト値
+    {
+      code: '<Foo {...props} bar="x" />',
+      output: null,
+      options: [{ defaultProps: { Foo: { bar: 'x' } } }],
+      errors: [{ message: /prop "bar" はデフォルト値と同じです/ }],
+    },
+    // 入れ子の要素のスプレッドは、外側の要素の属性に影響しない
+    {
+      code: '<Stack as="div"><Button {...props} type="button">ボタン</Button></Stack>',
+      output: '<Stack><Button {...props} type="button">ボタン</Button></Stack>',
+      errors: [{ message: /prop "as" はデフォルト値と同じため不要です/ }, { message: /prop "type" はデフォルト値と同じです/ }],
+    },
+    // スプレッドより前にある場合は、削除しても結果が変わらないため、自動修正する
+    {
+      code: '<Button type="button" {...props}>ボタン</Button>',
+      output: '<Button {...props}>ボタン</Button>',
+      errors: [{ message: /prop "type" はデフォルト値と同じため不要です/ }],
     },
     // as: 改行ありのフォーマット
     {

@@ -21,7 +21,7 @@ const TEXT_FUNCTION_NAMES = '^(localize|format(Message|Date|Time|Timestamp|Relat
 const TEXT_VARIABLE_NAMES = '^(translated|localized)\\.|(^|\\.)(name|label|text|title|message|description)$|(Name|Label|Text|Title|Message|Description)$'
 
 const DETAIL_LINK = `
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/require-safe-browser-translation`
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/require-safe-browser-translation`
 
 const SAFE_BROWSER_TRANSLATION_NAME = 'SafeBrowserTranslation'
 const MAP_METHOD_NAMES = /^(map|flatMap)$/

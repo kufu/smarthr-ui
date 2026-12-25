@@ -12,7 +12,7 @@ const ruleTester = new RuleTester({
 })
 
 const DETAIL_LINK_MESSAGE = `
- - 詳細: https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr/rules/design-system-guideline-prohibit-disabled-while-pending`
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/design-system-guideline-prohibit-disabled-while-pending`
 
 const buttonMessage = (name) => `disabled属性に処理中を表すと思われる変数(${name})が指定されています。処理中であることが伝わるよう、loading属性を使用してください。${DETAIL_LINK_MESSAGE}
  - 参考: https://smarthr.design/products/components/button/

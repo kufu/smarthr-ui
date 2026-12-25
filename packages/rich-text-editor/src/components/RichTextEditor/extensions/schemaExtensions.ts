@@ -13,6 +13,7 @@ import { SafeTable } from './Table/SafeTable'
 import { SafeTableCell, SafeTableHeader } from './Table/SafeTableCell'
 import { Video } from './Video/Video'
 import { SUPPORTED_HEADING_LEVELS } from './configureHeading'
+import { patchPlaceholderBreak } from './placeholderBreak'
 import {
   YOUTUBE_DEFAULT_SIZE,
   YOUTUBE_EMBED_OPTIONS,
@@ -75,7 +76,9 @@ export const TABLE_OPTIONS = { renderWrapper: true } satisfies Partial<TableOpti
 export const createSchemaExtensions = (): AnyExtension[] => [
   StarterKit.configure(STARTER_KIT_OPTIONS).extend({
     addExtensions() {
-      return (this.parent?.() ?? []).map(patchLinkTitle)
+      return (this.parent?.() ?? []).map((extension) =>
+        patchPlaceholderBreak(patchLinkTitle(extension)),
+      )
     },
   }),
   TextAlign.configure({ types: BLOCK_STYLE_TYPES }),
