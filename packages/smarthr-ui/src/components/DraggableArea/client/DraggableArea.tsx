@@ -684,6 +684,6 @@ const CloseButton = memo<{
   </div>
 ))
 
-/** @deprecated ModelessDialog は非推奨です。DraggableArea を使ってください。 */
+// HINT: DraggableAreaの名称が確定するまでは、ModelessDialogを非推奨にしない
 /** @alias */
 export const ModelessDialog = DraggableArea

@@ -266,7 +266,7 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 - [Heading.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Heading/client/Heading.tsx)
 - [InformationPanel.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/InformationPanel/client/InformationPanel.tsx)
 - [Loader.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Loader/Loader.tsx)
-- [DraggableArea.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/DraggableArea/client/DraggableArea.tsx)（`ModelessDialog`は`DraggableArea`の非推奨alias）
+- [DraggableArea.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/DraggableArea/client/DraggableArea.tsx)（`ModelessDialog`は`DraggableArea`のalias）
 - [MultiCombobox.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Combobox/client/MultiCombobox/MultiCombobox.tsx)
 - [PageHeading.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Heading/client/PageHeading/PageHeading.tsx)
 - [Panel.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Panel/Panel.tsx)
