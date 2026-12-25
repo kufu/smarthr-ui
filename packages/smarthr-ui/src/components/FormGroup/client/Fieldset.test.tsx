@@ -347,6 +347,22 @@ describe('Fieldset', () => {
       expect(getReceiver('外側')).toBeEmptyDOMElement()
     })
 
+    it('名前に記号や空白が含まれていても、一致するFieldsetに表示される', () => {
+      const group = 'a"b] c\\d'
+
+      render(
+        <form>
+          <Fieldset errorMessagesGroup={group} legend="姓名">
+            <FormControl errorMessages={{ text: 'エラー', group }} label="姓">
+              <Input name="last" />
+            </FormControl>
+          </Fieldset>
+        </form>,
+      )
+
+      expect(getReceiver('姓名')).toContainElement(screen.getByText('エラー'))
+    })
+
     it('Fieldset自身のerrorMessagesでも、祖先のFieldsetに表示できる。自分自身は対象にならない', () => {
       render(
         <form>

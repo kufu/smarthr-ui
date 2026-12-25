@@ -59,20 +59,15 @@ const isObjectErrorMessage = (message: ErrorMessageType): message is ObjectError
 type ErrorMessagesReceivers = Record<string, HTMLElement | null>
 
 const EMPTY_ERROR_MESSAGES_RECEIVERS: ErrorMessagesReceivers = {}
-const ERROR_MESSAGES_GROUP_SELECTOR = `[${ERROR_MESSAGES_GROUP_ATTRIBUTE}]`
 const ERROR_MESSAGES_RECEIVER_SELECTOR = `:scope > [${ERROR_MESSAGES_RECEIVER_ATTRIBUTE}]`
 const ERROR_MESSAGES_RECEIVER_PROPS = { [ERROR_MESSAGES_RECEIVER_ATTRIBUTE]: '' }
 
-const findErrorMessagesReceiver = (root: HTMLElement | null, group: string) => {
-  // HINT: 自分自身は対象にせず、祖先のFieldsetのうち名前が一致する最も近いものを探す
-  let fieldset = root?.parentElement?.closest<HTMLElement>(ERROR_MESSAGES_GROUP_SELECTOR)
-
-  while (fieldset && fieldset.getAttribute(ERROR_MESSAGES_GROUP_ATTRIBUTE) !== group) {
-    fieldset = fieldset.parentElement?.closest<HTMLElement>(ERROR_MESSAGES_GROUP_SELECTOR)
-  }
-
-  return fieldset?.querySelector<HTMLElement>(ERROR_MESSAGES_RECEIVER_SELECTOR) ?? null
-}
+// HINT: 祖先のFieldsetのうち、名前が一致する最も近いものの受け皿を探す。
+// closestは自分自身も対象にするため、親から探すことで自分自身を対象から外す
+const findErrorMessagesReceiver = (root: HTMLElement | null, group: string) =>
+  root?.parentElement
+    ?.closest(`[${ERROR_MESSAGES_GROUP_ATTRIBUTE}="${CSS.escape(group)}"]`)
+    ?.querySelector<HTMLElement>(ERROR_MESSAGES_RECEIVER_SELECTOR) ?? null
 
 export const FormGroup: FC<Props> = ({
   label,
