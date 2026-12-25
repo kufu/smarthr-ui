@@ -104,7 +104,10 @@ function replaceReference(fixer, node, oldName, newName) {
 
   // `export { FaPenIcon }` は公開している名前を変えないよう、`export { FaPencilIcon as FaPenIcon }` にする
   if (parent.type === 'ExportSpecifier' && getName(parent.exported) === oldName) {
-    return fixer.replaceText(parent, `${newName} as ${oldName}`)
+    // HINT: `export { type FaPenIcon }` の場合、typeが消えると値のexportになってしまうため維持する
+    const typeModifier = parent.exportKind === 'type' ? 'type ' : ''
+
+    return fixer.replaceText(parent, `${typeModifier}${newName} as ${oldName}`)
   }
 
   return fixer.replaceText(node, newName)
@@ -126,6 +129,8 @@ module.exports = {
     const { validSources } = setupSmarthrUiAliasOptions(context, options)
     const importSpecifiers = []
     const jsxNames = []
+    // 今回の実行で、新しくimportに追加する代替のアイコン
+    const introducedNames = new Set()
 
     const report = (node, oldName, fix) => {
       const newName = ICON_REPLACEMENTS.get(oldName)
@@ -165,7 +170,8 @@ module.exports = {
       }
 
       // `import { FaPenIcon as EditIcon }` は、importする名前だけを置き換えればよい
-      if (specifier.local.name !== oldName) {
+      // HINT: `FaPenIcon as FaPenIcon` のように同じ名前の場合もあるため、名前ではなく位置で判定する
+      if (specifier.local.range[0] !== specifier.imported.range[0]) {
         return (fixer) => fixer.replaceText(specifier.imported, newName)
       }
 
@@ -191,6 +197,16 @@ module.exports = {
       // 代替のアイコンと同名の、別の変数がある場合は、名前が衝突するため自動修正しない
       if ([specifier, ...references].some((node) => findVariable(sourceCode, node, newName) !== existingVariable)) {
         return null
+      }
+
+      if (!existing) {
+        // HINT: 代替が同じアイコンを同時に修正すると、同じ名前のimportが重複して構文エラーになる。
+        // 2件目以降は、1件目の修正後の再実行時に「既にimportされている場合」として修正する
+        if (introducedNames.has(newName)) {
+          return null
+        }
+
+        introducedNames.add(newName)
       }
 
       return (fixer) => [

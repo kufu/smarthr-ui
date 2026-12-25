@@ -2,6 +2,8 @@
  * smarthr-ui v105 → v106 移行ルール テストケース
  */
 
+const { parser: tsParser } = require('typescript-eslint')
+
 const options = [{ from: '105', to: '106' }]
 const aliasOptions = [{ from: '105', to: '106', smarthrUiAlias: '@/components/parts/smarthr-ui' }]
 
@@ -104,6 +106,34 @@ const a = <FaPencilIcon />`,
     output: `import { FaPencilIcon } from 'smarthr-ui'; const a = [<FaPencilIcon />, <FaPencilIcon />]`,
     options,
     errors: [replaceError('FaPenToSquareIcon', 'FaPencilIcon')],
+  },
+  // 参照の有無に関わらず、同じ名前のimportを重複させない
+  {
+    code: `import { FaPenIcon, FaPenToSquareIcon } from 'smarthr-ui'`,
+    output: `import { FaPencilIcon, FaPenToSquareIcon } from 'smarthr-ui'`,
+    options,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon'), replaceError('FaPenToSquareIcon', 'FaPencilIcon')],
+  },
+  {
+    code: `import { FaPenIcon, FaPenToSquareIcon } from 'smarthr-ui'; const Icon = FaPenToSquareIcon`,
+    output: `import { FaPencilIcon, FaPenToSquareIcon } from 'smarthr-ui'; const Icon = FaPenToSquareIcon`,
+    options,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon'), replaceError('FaPenToSquareIcon', 'FaPencilIcon')],
+  },
+  // 元と同じ名前を明示的に指定してimportしている場合、参照は変えない
+  {
+    code: `import { FaPenIcon as FaPenIcon } from 'smarthr-ui'; const Icon = FaPenIcon`,
+    output: `import { FaPencilIcon as FaPenIcon } from 'smarthr-ui'; const Icon = FaPenIcon`,
+    options,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
+  },
+  // 型専用のexportのtype修飾子を維持する
+  {
+    code: `import type { FaPenIcon } from 'smarthr-ui'; export { type FaPenIcon }`,
+    output: `import type { FaPencilIcon } from 'smarthr-ui'; export { type FaPencilIcon as FaPenIcon }`,
+    options,
+    languageOptions: { parser: tsParser },
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
   },
   // 同名の別の変数によって隠されている箇所は置き換えない
   {
