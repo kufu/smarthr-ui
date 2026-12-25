@@ -18,20 +18,21 @@ const classNameGenerator = tv({
     label: [
       'smarthr-ui-RadioButton-label shr-ms-0.5 shr-text-base shr-leading-tight',
       'shr-cursor-pointer',
-      '[[data-disabled="true"]>&]:shr-cursor-[revert] [[data-disabled="true"]>&]:shr-text-disabled',
+      '[[data-disabled="true"]>&]:shr-cursor-[revert] [[data-disabled="true"]>&]:shr-text-DISABLED',
     ],
     innerWrapper:
       'shr-relative shr-inline-block shr-h-em shr-w-em shr-shrink-0 shr-translate-y-[0.125em] shr-leading-none',
     box: [
       'shr-pointer-events-none',
-      'shr-border-shorthand shr-box-border shr-block shr-h-full shr-w-full shr-rounded-full shr-bg-white',
+      'shr-border-shorthand shr-box-border shr-block shr-h-full shr-w-full shr-rounded-full shr-border-EDITABLE shr-bg-PLAIN',
       /* 強制カラーモードのときは、ブラウザ標準のUIを表示する */
       'forced-colors:shr-hidden',
       'contrast-more:shr-border-high-contrast',
-      'peer-checked:shr-border-main peer-checked:shr-bg-main contrast-more:peer-checked:shr-border-high-contrast',
-      'peer-checked:before:shr-pointer-events-none peer-checked:before:shr-absolute peer-checked:before:shr-left-1/2 peer-checked:before:shr-top-1/2 peer-checked:before:shr-h-[0.375em] peer-checked:before:shr-w-[0.375em] peer-checked:before:-shr-translate-x-1/2 peer-checked:before:-shr-translate-y-1/2 peer-checked:before:shr-rounded-full peer-checked:before:shr-bg-white peer-checked:before:shr-content-[""]',
-      'peer-disabled:shr-border-default/50 peer-disabled:shr-bg-white-darken',
-      'peer-disabled:peer-checked:shr-border-default peer-disabled:peer-checked:shr-bg-border peer-disabled:peer-checked:before:shr-bg-white-darken',
+      'peer-checked:shr-border-ACCENT peer-checked:shr-bg-ACCENT contrast-more:peer-checked:shr-border-high-contrast',
+      /* ダークモードでも白のままにするため、PLAIN ではなく TEXT_WHITE を使う */
+      'peer-checked:before:shr-pointer-events-none peer-checked:before:shr-absolute peer-checked:before:shr-left-1/2 peer-checked:before:shr-top-1/2 peer-checked:before:shr-h-[0.375em] peer-checked:before:shr-w-[0.375em] peer-checked:before:-shr-translate-x-1/2 peer-checked:before:-shr-translate-y-1/2 peer-checked:before:shr-rounded-full peer-checked:before:shr-bg-[theme(textColor.WHITE)] peer-checked:before:shr-content-[""]',
+      'peer-disabled:shr-border-DISABLED peer-disabled:shr-bg-white-darken',
+      'peer-disabled:peer-checked:shr-border-DISABLED peer-disabled:peer-checked:shr-bg-DISABLED peer-disabled:peer-checked:before:shr-bg-white-darken',
       'peer-focus-visible:shr-focus-indicator--outer',
       'peer-[:not(:disabled)]:peer-hover:shr-shadow-input-hover',
     ],

@@ -21,19 +21,19 @@ const classNameGenerator = tv({
   slots: {
     wrapper: 'smarthr-ui-Checkbox shr-inline-flex shr-items-baseline',
     box: [
-      'shr-border-shorthand shr-pointer-events-none shr-absolute shr-box-border shr-h-full shr-w-full shr-rounded-s shr-bg-white',
+      'shr-border-shorthand shr-pointer-events-none shr-absolute shr-box-border shr-h-full shr-w-full shr-rounded-s shr-bg-PLAIN',
       'contrast-more:shr-border-high-contrast',
       /* 強制カラーモードのときは、ブラウザ標準のUIを表示する */
       'forced-colors:shr-hidden',
-      'peer-checked:shr-border-main peer-checked:shr-bg-main contrast-more:peer-checked:shr-border-high-contrast',
-      'peer-indeterminate:shr-border-main peer-indeterminate:shr-bg-main contrast-more:peer-indeterminate:shr-border-high-contrast',
-      'peer-disabled:shr-border-disabled peer-disabled:shr-bg-white-darken',
-      'peer-disabled:peer-checked:shr-border-default peer-disabled:peer-checked:shr-bg-border',
-      'peer-disabled:peer-indeterminate:shr-border-default peer-disabled:peer-indeterminate:shr-bg-border',
+      'peer-checked:shr-border-ACCENT peer-checked:shr-bg-ACCENT contrast-more:peer-checked:shr-border-high-contrast',
+      'peer-indeterminate:shr-border-ACCENT peer-indeterminate:shr-bg-ACCENT contrast-more:peer-indeterminate:shr-border-high-contrast',
+      'peer-disabled:shr-border-DISABLED peer-disabled:shr-bg-white-darken',
+      'peer-disabled:peer-checked:shr-border-DISABLED peer-disabled:peer-checked:shr-bg-DISABLED',
+      'peer-disabled:peer-indeterminate:shr-border-DISABLED peer-disabled:peer-indeterminate:shr-bg-DISABLED',
       'peer-focus-visible:shr-focus-indicator--outer',
       'peer-hover:shr-shadow-input-hover',
-      'shr-border-default',
-      'peer-[[aria-invalid]]:shr-border-danger',
+      'shr-border-EDITABLE',
+      'peer-[[aria-invalid]]:shr-border-NEGATIVE',
     ],
     input: [
       'smarthr-ui-Checkbox-checkbox shr-peer shr-absolute shr-left-0 shr-top-0 shr-m-0 shr-h-full shr-w-full shr-cursor-pointer shr-opacity-0 disabled:shr-pointer-events-none',
@@ -43,7 +43,7 @@ const classNameGenerator = tv({
     icon: 'shr-fill-current',
     iconWrap: [
       'shr-pointer-events-none shr-absolute shr-left-1/2 shr-top-1/2 shr-inline-block shr-h-[theme(fontSize.2xs)] shr-w-[theme(fontSize.2xs)] -shr-translate-x-1/2 -shr-translate-y-1/2 shr-text-2xs',
-      'shr-text-transparent peer-checked:shr-text-white peer-indeterminate:shr-text-white',
+      'shr-text-transparent peer-checked:shr-text-WHITE peer-indeterminate:shr-text-WHITE',
       'peer-disabled:peer-checked:shr-text-white-darken peer-disabled:peer-indeterminate:shr-text-white-darken',
       'forced-colors:shr-hidden',
     ],
@@ -51,7 +51,7 @@ const classNameGenerator = tv({
       'shr-relative shr-box-border shr-inline-block shr-h-[theme(fontSize.base)] shr-w-[theme(fontSize.base)] shr-shrink-0 shr-translate-y-[0.125em] shr-leading-none',
     label: [
       'smarthr-ui-Checkbox-label shr-ms-0.5 shr-cursor-pointer shr-text-base shr-leading-tight',
-      '[[data-disabled=true]>&]:shr-pointer-events-none [[data-disabled=true]>&]:shr-cursor-not-allowed [[data-disabled=true]>&]:shr-text-disabled',
+      '[[data-disabled=true]>&]:shr-pointer-events-none [[data-disabled=true]>&]:shr-cursor-not-allowed [[data-disabled=true]>&]:shr-text-DISABLED',
     ],
   },
 })
