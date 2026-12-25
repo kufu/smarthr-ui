@@ -27,9 +27,9 @@ const classNameGenerator = tv({
     wrapper: 'smarthr-ui-Select shr-relative shr-inline-block',
     select: [
       'shr-peer shr-border-shorthand shr-w-full shr-cursor-pointer shr-appearance-none shr-rounded-m shr-bg-PLAIN shr-text-base shr-leading-tight shr-text-MAIN',
-      'hover:shr-bg-white-darken',
+      'hover:shr-bg-OVERLAY',
       'focus-visible:shr-focus-indicator',
-      'disabled:shr-pointer-events-none disabled:shr-bg-white-darken disabled:shr-text-DISABLED disabled:shr-opacity-100',
+      'disabled:shr-pointer-events-none disabled:shr-bg-white-darken disabled:shr-bg-none disabled:shr-text-DISABLED disabled:shr-opacity-100',
       'contrast-more:shr-border-high-contrast',
       /* padding に依る積み上げでは文字が見切れてしまうため */
       'shr-min-h-[calc(theme(fontSize.base)_+_theme(spacing[0.75])_*_2_+_theme(spacing.px)_*_2)]',

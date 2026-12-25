@@ -42,7 +42,7 @@ const classNameGenerator = tv({
     actionItem: [
       // HINT: DropdownMenuButton内で設定されるclassNameより優先度を上げる必要がある
       '[&&]:aria-current-page:shr-bg-grey-9 [&&]:aria-current-page:shr-font-bold',
-      '[&&]:hover:shr-bg-head-darken',
+      '[&&]:hover:shr-bg-OVERLAY',
     ],
   },
 })
