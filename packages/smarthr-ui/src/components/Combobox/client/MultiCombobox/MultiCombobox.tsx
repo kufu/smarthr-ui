@@ -24,6 +24,7 @@ import { findDelegateTarget } from '../../../../libs/delegate'
 import { FaCaretDownIcon } from '../../../Icon'
 import { Scroller } from '../../../Scroller'
 import { areItemsEqual, getSelectedLabelText } from '../helper'
+import { useHiddenInputEvents } from '../useHiddenInputEvents'
 import { ListBox, useListbox } from '../useListbox'
 import { useMultiOptions } from '../useOptions'
 
@@ -203,6 +204,11 @@ export const MultiCombobox = <T,>({
     isItemSelected,
     disableFiltering,
   })
+  const markAsChangedByUser = useHiddenInputEvents({
+    containerRef: triggerRef,
+    value: JSON.stringify(actualSelectedItems.map((item) => item.value)),
+    isFocused: isExpanded,
+  })
   const deleteFrame = useAnimationFrame()
   const selectFrame = useAnimationFrame()
 
@@ -215,6 +221,7 @@ export const MultiCombobox = <T,>({
     selectedItems: actualSelectedItems,
     isSelectedItemsControlled,
     setSelectedItemsIfUncontrolled,
+    markAsChangedByUser,
     deleteFrame,
     selectFrame,
   })
@@ -249,6 +256,7 @@ export const MultiCombobox = <T,>({
         // HINT: Dropdown系コンポーネント内でComboboxを使うと、選択肢がportalで表現されている関係上Dropdownが閉じてしまう
         // 処理を遅延させることで正常に閉じる/閉じないの判定を行えるようにする
         latestForListBox.deleteFrame.request(() => {
+          latestForListBox.markAsChangedByUser()
           handlers.forEach((h) => h(item))
         })
       }
@@ -269,6 +277,8 @@ export const MultiCombobox = <T,>({
           )
 
           if (matchedSelectedItem === undefined) {
+            latestForListBox.markAsChangedByUser()
+
             if (!latestForListBox.isSelectedItemsControlled) {
               latestForListBox.setSelectedItemsIfUncontrolled(
                 latestForListBox.selectedItems.concat(selected),
