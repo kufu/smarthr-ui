@@ -71,27 +71,30 @@ export const CurrencyInput: FC<Props> = ({
       // 初回のみ実行されるuseOnceでは包まずこのref callbackで都度登録する
       resetListenerCallbackRef: (node: HTMLInputElement | null) => {
         const associatedForm = node?.form
-        // HINT: 非制御時、form.reset()(React 19のaction成功時の自動resetを含む)で
-        // ネイティブのdefaultValueへの復帰により失われるフォーマット(カンマ区切り等)をかけ直す。
+        // HINT: form.reset()(React 19のaction成功時の自動resetを含む)で
+        // ネイティブの初期値への復帰により失われるフォーマット(カンマ区切り等)をかけ直す。
+        // - 非制御時はdefaultValue、制御時もvalue属性の文字列(フォーマット前の値)にそのまま戻される
+        // - 制御時はresetされてもvalueが変わらず再レンダリングが発生しないため、ここでフォーマットし直す必要がある
         // resetイベントは実際に値がリセットされる前に発火するため、次のフレームで値を読み直す。
         // フォーカス中は通常の入力時と同様にカンマなしの値にする(カンマがあると入力継続時に不正な値になる)。
-        // defaultValueにカンマが含まれている場合("1,000"など)、ネイティブのresetはその文字列をそのまま戻すため、
+        // 初期値にカンマが含まれている場合("1,000"など)、ネイティブのresetはその文字列をそのまま戻すため、
         // フォーカス時(handleFocus)と同様にカンマを取り除く。
         // フォーカスが外れた際はisFocusedを監視しているuseEffectが改めてフォーマットする
         const handleReset = () => {
-          if (latest.value === undefined) {
-            latest.resetFrame.request(() => {
-              if (!innerRef.current) {
-                return
-              }
+          latest.resetFrame.request(() => {
+            if (!innerRef.current) {
+              return
+            }
 
-              if (latest.isFocused) {
-                formatValue(removeComma(innerRef.current.value))
-              } else {
-                formatCurrencyValue(innerRef.current.value)
-              }
-            })
-          }
+            // HINT: 制御時はvalueを正とする(isFocusedを監視しているuseEffectと同じ)
+            const raw = latest.value ?? innerRef.current.value
+
+            if (latest.isFocused) {
+              formatValue(removeComma(raw))
+            } else {
+              formatCurrencyValue(raw)
+            }
+          })
         }
 
         associatedForm?.addEventListener('reset', handleReset)
