@@ -178,6 +178,30 @@ export const ErrorMessages: StoryObj<typeof Fieldset> = {
   },
 }
 
+export const ErrorMessagesGroup: StoryObj<typeof Fieldset> = {
+  name: 'errorMessagesGroup',
+  args: {
+    legend: '姓名',
+    errorMessagesGroup: 'name',
+    children: (
+      <Cluster gap={1}>
+        <FormControl
+          errorMessages={[
+            '姓は漢字かひらがなで入力してください',
+            { text: '姓名は合わせて10文字以内で入力してください', group: 'name' },
+          ]}
+          label={{ text: '姓', styleType: 'subBlockTitle' }}
+        >
+          <Input name="lastName" />
+        </FormControl>
+        <FormControl label={{ text: '名', styleType: 'subBlockTitle' }}>
+          <Input name="firstName" />
+        </FormControl>
+      </Cluster>
+    ),
+  },
+}
+
 export const AutoBindErrorInput: StoryObj<typeof Fieldset> = {
   name: 'autoBindErrorInput',
   args: {
