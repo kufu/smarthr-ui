@@ -1,4 +1,4 @@
-import { userEvent } from 'storybook/test'
+import { fireEvent, userEvent } from 'storybook/test'
 
 import { Cluster, Stack } from '../../Layout'
 import { Groupbox } from '../../Panel'
@@ -150,6 +150,42 @@ export const VRTPreviewableSearchable: StoryObj<typeof InputFile> = {
 export const VRTPreviewableSearchableForcedColors: StoryObj<typeof InputFile> = {
   render: VRTPreviewableSearchable.render,
   play: previewableSearchablePlay,
+  parameters: {
+    chromatic: { forcedColors: 'active' },
+  },
+}
+
+// HINT: userEvent.uploadはacceptに一致しないファイルを渡さず、input.filesへの再代入もできなくするため、
+// ドラッグ&ドロップ後と同じくinput.filesを設定してからchangeを発火させる
+const rejectedFilesPlay = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  const inputs = canvasElement.querySelectorAll<HTMLInputElement>('[data-smarthr-ui-input="true"]')
+
+  for (const [index, input] of Array.from(inputs).entries()) {
+    const buff = new DataTransfer()
+
+    buff.items.add(new File([''], '申請書.pdf', { type: 'application/pdf' }))
+    Array.from({ length: index === 0 ? 1 : 5 }).forEach((_, i) => {
+      buff.items.add(new File([''], `連絡${i + 1}.msg`))
+    })
+
+    input.files = buff.files
+    await fireEvent.change(input)
+  }
+}
+
+export const VRTRejectedFiles: StoryObj<typeof InputFile> = {
+  render: (args) => (
+    <Stack>
+      <InputFile {...args} name="rejected" accept=".pdf" multiple />
+      <InputFile {...args} name="rejected_many" accept=".pdf" multiple={{ appendable: true }} />
+    </Stack>
+  ),
+  play: rejectedFilesPlay,
+}
+
+export const VRTRejectedFilesForcedColors: StoryObj<typeof InputFile> = {
+  render: VRTRejectedFiles.render,
+  play: rejectedFilesPlay,
   parameters: {
     chromatic: { forcedColors: 'active' },
   },

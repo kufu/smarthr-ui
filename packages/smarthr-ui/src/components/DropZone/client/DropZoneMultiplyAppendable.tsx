@@ -1,6 +1,6 @@
 'use client'
 
-import { type ChangeEvent, type DragEvent, type FC, useMemo, useRef } from 'react'
+import { type ChangeEvent, type DragEvent, type FC, useMemo } from 'react'
 
 import { useLayoutEffectRef } from '../../../hooks/client/useLayoutEffectRef'
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
@@ -27,10 +27,11 @@ type Props = ExtendElementPropsWithRef<
   { omit: 'multiple' }
 >
 
-export const DropZoneMultiplyAppendable: FC<Props> = ({ files, onSelectFiles, ref, ...rest }) => {
-  // Safari 15.3 以下において、input.files への直接代入時に onChange が発火することを防ぐためのフラグ
-  const isUpdatingFilesRef = useRef(false)
+const stopPropagation = (e: Event) => {
+  e.stopPropagation()
+}
 
+export const DropZoneMultiplyAppendable: FC<Props> = ({ files, onSelectFiles, ref, ...rest }) => {
   const latest = useLatest({ files, onSelectFiles })
 
   const functions = useMemo(
@@ -39,9 +40,7 @@ export const DropZoneMultiplyAppendable: FC<Props> = ({ files, onSelectFiles, re
         e: DragEvent<HTMLElement> | ChangeEvent<HTMLInputElement>,
         newFiles: FileList | null,
       ) => {
-        if (!isUpdatingFilesRef.current) {
-          latest.onSelectFiles(e, [...latest.files, ...Array.from(newFiles ?? [])])
-        }
+        latest.onSelectFiles(e, [...latest.files, ...Array.from(newFiles ?? [])])
       },
     }),
     [latest],
@@ -58,9 +57,11 @@ export const DropZoneMultiplyAppendable: FC<Props> = ({ files, onSelectFiles, re
         buff.items.add(file)
       })
 
-      isUpdatingFilesRef.current = true
+      // HINT: Safari 15.3 以下では input.files への直接代入時に change が発火する。
+      // ユーザーの操作による変更として扱われる(onSelectFilesの発火・除外の通知の消去)のを防ぐ
+      input.addEventListener('change', stopPropagation)
       input.files = buff.files
-      isUpdatingFilesRef.current = false
+      input.removeEventListener('change', stopPropagation)
     },
     [files],
   )

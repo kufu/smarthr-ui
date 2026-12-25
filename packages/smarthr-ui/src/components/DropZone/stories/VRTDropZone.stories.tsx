@@ -28,3 +28,36 @@ export const VRTForcedColors: StoryObj = {
     chromatic: { forcedColors: 'active' },
   },
 }
+
+const rejectedFilesPlay = ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  const dropZones = canvasElement.querySelectorAll('.smarthr-ui-DropZone')
+
+  for (const dropZone of Array.from(dropZones)) {
+    const dataTransfer = new DataTransfer()
+
+    dataTransfer.items.add(new File([''], '連絡.msg'))
+    dataTransfer.items.add(new File([''], '一覧.csv'))
+    // HINT: fireEvent.dropは実ブラウザのDataTransferの中身を引き継げないため、DragEventを直接発火させる
+    dropZone.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }))
+  }
+}
+
+export const VRTRejectedFiles: StoryObj<typeof DropZone> = {
+  render: () => (
+    <Stack>
+      <DropZone name="rejected" accept=".pdf" onSelectFiles={() => undefined} />
+      <DropZone name="rejected_children" accept=".pdf" onSelectFiles={() => undefined}>
+        ここにPDFをドラッグ&ドロップ
+      </DropZone>
+    </Stack>
+  ),
+  play: rejectedFilesPlay,
+}
+
+export const VRTRejectedFilesForcedColors: StoryObj<typeof DropZone> = {
+  render: VRTRejectedFiles.render,
+  play: rejectedFilesPlay,
+  parameters: {
+    chromatic: { forcedColors: 'active' },
+  },
+}
