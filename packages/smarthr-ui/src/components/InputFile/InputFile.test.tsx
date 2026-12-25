@@ -767,20 +767,35 @@ describe('InputFile', () => {
         expect(queryNotice()).not.toBeInTheDocument()
       })
 
-      it.each(patterns)(
-        '%s: すべてのファイルが除外された場合、選択済みのファイルが維持されること',
+      it.each(patterns.slice(0, 2))(
+        '%s: すべてのファイルが除外された場合も、ネイティブのinputと同じく選択が置き換わり、空になること',
         (_, multiple) => {
           const { onChange, input } = renderInputFile({ accept: '.pdf', multiple })
 
           uploadFiles(input, [pdfFile])
           uploadFiles(input, [msgFile])
 
-          expect(onChange).toHaveBeenLastCalledWith([pdfFile])
-          expect(Array.from(input.files ?? [])).toEqual([pdfFile])
-          expect(screen.getByText('test.pdf')).toBeInTheDocument()
+          expect(onChange).toHaveBeenLastCalledWith([])
+          expect(input.files).toHaveLength(0)
+          expect(screen.queryByText('test.pdf')).not.toBeInTheDocument()
           expect(screen.getByText(MESSAGE)).toBeInTheDocument()
         },
       )
+
+      it('multiple.appendable: すべてのファイルが除外された場合、選択済みのファイルに何も追加されないこと', () => {
+        const { onChange, input } = renderInputFile({
+          accept: '.pdf',
+          multiple: { appendable: true },
+        })
+
+        uploadFiles(input, [pdfFile])
+        uploadFiles(input, [msgFile])
+
+        expect(onChange).toHaveBeenLastCalledWith([pdfFile])
+        expect(Array.from(input.files ?? [])).toEqual([pdfFile])
+        expect(screen.getByText('test.pdf')).toBeInTheDocument()
+        expect(screen.getByText(MESSAGE)).toBeInTheDocument()
+      })
 
       it.each(patterns)('%s: form.reset()で消えること', async (_, multiple) => {
         const { input } = renderInputFile({ accept: '.pdf', multiple })

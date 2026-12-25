@@ -145,17 +145,15 @@ export const InputFileNative: FC<Props> = ({
 
         const selectedFiles = Array.from(e.target.files ?? [])
         const { accepted, rejected } = splitFilesByAccept(selectedFiles, latest.accept)
-        // HINT: すべてのファイルを除外した場合は何も追加されていないため、選択済みのファイルを維持する
-        const newFiles = rejected.length > 0 && accepted.length === 0 ? latest.files : accepted
 
         // HINT: acceptに一致しないファイルを除外した場合、input自体が保持するファイルにも
         // 残らないようにする(残したままだとフォーム送信時に送られてしまう)
         if (rejected.length > 0) {
-          syncInputFiles(e.target, newFiles)
+          syncInputFiles(e.target, accepted)
         }
 
         latest.setRejectedCount(rejected.length)
-        updateFiles(newFiles)
+        updateFiles(accepted)
       },
       handleDelete: (file: File | ExistingFile, index: number) => {
         if (!(file instanceof File)) {
