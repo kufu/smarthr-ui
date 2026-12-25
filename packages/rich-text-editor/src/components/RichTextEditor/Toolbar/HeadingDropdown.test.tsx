@@ -94,4 +94,42 @@ describe('HeadingDropdown の適用', () => {
     expect(document.querySelector('.ProseMirror h1')).toBeNull()
     expect(document.querySelector('.ProseMirror p')).not.toBeNull()
   })
+
+  describe('溢れて tabIndex を持つ listbox 自身にフォーカスがあるとき', () => {
+    const openAndFocusListbox = async (user: ReturnType<typeof userEvent.setup>) => {
+      await renderAllLevels()
+      const trigger = screen.getByRole('button', { name: /^段落スタイル:/ })
+      await user.click(trigger)
+      const listbox = screen.getByRole('listbox')
+      // jsdom にはレイアウトが無く Scroller の溢れ検知が働かないため、溢れたときに設定される tabIndex を直接再現する
+      listbox.setAttribute('tabindex', '0')
+      listbox.focus()
+      expect(listbox).toHaveFocus()
+
+      return trigger
+    }
+
+    it.each([['Escape'], ['Tab']])('%s で閉じて、トリガーにフォーカスが戻る', async (key) => {
+      const user = userEvent.setup()
+      const trigger = await openAndFocusListbox(user)
+
+      await user.keyboard(`{${key}}`)
+
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+      expect(trigger).toHaveFocus()
+    })
+
+    it('option 上の Escape は二重に処理されず、閉じてトリガーにフォーカスが戻る', async () => {
+      const user = userEvent.setup()
+      await renderAllLevels()
+      const trigger = screen.getByRole('button', { name: /^段落スタイル:/ })
+      await user.click(trigger)
+      screen.getAllByRole('option')[0].focus()
+
+      await user.keyboard('{Escape}')
+
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+      expect(trigger).toHaveFocus()
+    })
+  })
 })

@@ -5,7 +5,7 @@ import { Panel } from '../../Panel'
 
 import type { ComponentPropsWithRef, FC } from 'react'
 
-type Props = ComponentPropsWithRef<typeof Panel>
+type Props = ComponentPropsWithRef<typeof Panel<'div'>>
 
 // HINT: overflowがvisible・clip以外の要素はスクロールコンテナになり、stickyの基準になる。
 // 祖先を辿って算出値を調べるのは重いため、smarthr-uiのクラスで指定されたものに限定して判定する

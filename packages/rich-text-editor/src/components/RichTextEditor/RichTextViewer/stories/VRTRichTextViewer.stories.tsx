@@ -257,6 +257,7 @@ export const SameAsEditor: Story = {
       type: 'doc',
       content: [
         paragraph('段落1'),
+        { type: 'paragraph' },
         paragraph('段落2'),
         { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: '見出し' }] },
         paragraph('段落3'),

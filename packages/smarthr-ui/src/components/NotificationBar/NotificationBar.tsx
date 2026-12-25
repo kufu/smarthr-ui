@@ -18,7 +18,7 @@ import { Text } from '../Text'
 
 import type { ExtendElementPropsWithoutRef } from '../../types'
 
-type PanelProps = ComponentPropsWithoutRef<typeof Panel>
+type PanelProps = ComponentPropsWithoutRef<typeof Panel<'div'>>
 type MessageType = ComponentPropsWithoutRef<typeof StatusIcon>['status']
 
 type Props = ExtendElementPropsWithoutRef<

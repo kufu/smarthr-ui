@@ -106,7 +106,7 @@ export const useListbox = <T,>({
     top: 0,
     left: 0,
   })
-  // HINT: calculateRectで同時に計算するとwidthの幅が変更されるタイミングの問題でlistBoxHeightが変化する場合がある
+  // HINT: 幅はcalculateRectの結果としてstate経由で反映されるため、幅が変わった後のレイアウトで高さや位置を測り直す必要がある(下のuseLayoutEffectの依存配列を参照)
   const [triggerWidth, setTriggerWidth] = useState(0)
 
   const [activeOption, setActiveOption] = useState<ComboboxOption<T> | null>(null)
@@ -186,10 +186,18 @@ export const useListbox = <T,>({
         const safeAreaInsets = latest.getSafeAreaInsets()
         const bottomSpace = window.innerHeight - safeAreaInsets.bottom - rect.bottom
         const topSpace = rect.top - safeAreaInsets.top
+        // HINT: 前回縮めて表示した高さがstyleに残っていると、scrollHeightがその高さ未満にならず本来の高さを測れない。
+        // 測るあいだだけ指定を外し、描画上の高さはReactが次のレンダリングで反映するまで元の値に戻しておく。
+        // 指定を外すとスクロールできる範囲が狭まりscrollTopが切り詰められるため、測った後に戻す
+        const prevHeight = listBox.style.height
+        const prevScrollTop = listBox.scrollTop
+        listBox.style.height = ''
         const listBoxHeight = Math.min(
           listBox.scrollHeight,
           parseInt(getComputedStyle(listBox).maxHeight, 10),
         )
+        listBox.style.height = prevHeight
+        listBox.scrollTop = prevScrollTop
         const offset = 2
 
         let top = 0
@@ -334,8 +342,10 @@ export const useListbox = <T,>({
       window.removeEventListener('resize', functions.calculateRect)
     }
     // HINT: optionsが変わる場合メニューのサイズが変わる可能性がある
+    // triggerWidthが変わるとリストボックスの幅が変わり、折り返しによって高さや幅が変わる。
+    // 特に初回に開いたときは幅0のwrapper内で測っているため、反映後の幅で測り直さないと位置がずれる
     // eslint-disable-next-line smarthr/best-practice-for-unstable-dependencies
-  }, [isExpanded, options, functions])
+  }, [isExpanded, options, triggerWidth, functions])
 
   return {
     listBoxProps: {

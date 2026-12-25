@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.6.1](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-charts-v0.6.0...smarthr-ui-charts-v0.6.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **charts:** CommonJSからrequireできない問題を修正 ([#7744](https://github.com/kufu/smarthr-ui/issues/7744)) ([dc3e937](https://github.com/kufu/smarthr-ui/commit/dc3e93724bb5c837a459bceaa5ffd4dafd6bed7e))
+* moduleResolutionがnodenext/node16の利用側で型定義が解決できない問題を修正 ([#7741](https://github.com/kufu/smarthr-ui/issues/7741)) ([15d190e](https://github.com/kufu/smarthr-ui/commit/15d190ebab38c0f407c0a515ad56eecccbc85b06))
+
+## [0.6.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-charts-v0.5.1...smarthr-ui-charts-v0.6.0) (2026-12-08)
+
+
+### ⚠ BREAKING CHANGES
+
+* **charts:** ラッパーの高さの固定を削除 ([#7694](https://github.com/kufu/smarthr-ui/issues/7694))
+
+### Bug Fixes
+
+* **charts:** ラッパーの高さの固定を削除 ([#7694](https://github.com/kufu/smarthr-ui/issues/7694)) ([c0eb9fa](https://github.com/kufu/smarthr-ui/commit/c0eb9fae6891585739afff9927d6e4ce823c44a2))
+* **charts:** 系列が0件のチャートでキーを押すと例外になる問題を修正する ([#7692](https://github.com/kufu/smarthr-ui/issues/7692)) ([27c5303](https://github.com/kufu/smarthr-ui/commit/27c5303648be14cc699ade8de813814362443c77))
+
 ## [0.5.1](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-charts-v0.5.0...smarthr-ui-charts-v0.5.1) (2026-12-03)
 
 

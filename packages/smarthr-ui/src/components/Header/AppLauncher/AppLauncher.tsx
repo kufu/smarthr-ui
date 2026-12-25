@@ -9,6 +9,8 @@ import { FaCaretDownIcon, FaToolboxIcon } from '../../Icon'
 import { Cluster, Stack } from '../../Layout'
 import { TextLink } from '../../TextLink'
 
+import { NavContainer } from './client'
+
 import type { ExtendElementPropsWithoutRef } from '../../../types'
 
 type AppItem = {
@@ -40,7 +42,7 @@ const classNameGenerator = tv({
       'focus-visible:shr-border-transparent focus-visible:shr-bg-transparent',
       'forced-colors:shr-border-shorthand',
     ],
-    contentWrapper: ['smarthr-ui-AppLauncher', 'shr-p-1.5 shr-leading-normal'],
+    navContainer: ['smarthr-ui-AppLauncher', 'shr-p-1.5 shr-leading-normal'],
     category: 'smarthr-ui-AppLauncher-category',
     appList: 'shr-list-none',
     link: 'smarthr-ui-AppLauncher-link',
@@ -88,13 +90,13 @@ export const AppLauncher: FC<Props> = ({
   }, [apps])
 
   const classNames = useMemo(() => {
-    const { appsButton, contentWrapper, category, appList, link, footer } = classNameGenerator()
+    const { appsButton, navContainer, category, appList, link, footer } = classNameGenerator()
 
     return {
       appsButton: appsButton({
         enableNew,
       }),
-      contentWrapper: contentWrapper(),
+      navContainer: navContainer(),
       category: category(),
       appList: appList(),
       link: link(),
@@ -110,14 +112,30 @@ export const AppLauncher: FC<Props> = ({
         className={classNames.appsButton}
       />
       <DropdownContent controllable>
-        {/* eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content -- TODO: navにa11y nameを設定 */}
-        <Stack as="nav" gap={1.5} className={classNames.contentWrapper}>
-          <Stack gap={1.5}>
-            {calculatedApps.base && (
-              <Stack as="section" gap={0.5} className={classNames.category}>
-                <Heading type="subSubBlockTitle">{calculatedApps.base.heading}</Heading>
-                <Cluster as="ul" gap={1} className={classNames.appList}>
-                  {calculatedApps.base.items.map((item, index) => (
+        <NavContainer className={classNames.navContainer}>
+          {calculatedApps.base && (
+            <Stack as="section" gap={0.5} className={classNames.category}>
+              <Heading type="subSubBlockTitle">{calculatedApps.base.heading}</Heading>
+              <Cluster as="ul" gap={1} className={classNames.appList}>
+                {calculatedApps.base.items.map((item, index) => (
+                  <LinkListItem
+                    key={index}
+                    href={item.url}
+                    target={item.target}
+                    className={classNames.link}
+                  >
+                    {item.label}
+                  </LinkListItem>
+                ))}
+              </Cluster>
+            </Stack>
+          )}
+          <Cluster gap={1.5}>
+            {calculatedApps.others.map(({ heading, items }, i) => (
+              <Stack key={i} as="section" gap={0.5} className={classNames.category}>
+                <Heading type="subSubBlockTitle">{heading}</Heading>
+                <Stack as="ul" gap={0.5} className={classNames.appList}>
+                  {items.map((item, index) => (
                     <LinkListItem
                       key={index}
                       href={item.url}
@@ -127,31 +145,12 @@ export const AppLauncher: FC<Props> = ({
                       {item.label}
                     </LinkListItem>
                   ))}
-                </Cluster>
-              </Stack>
-            )}
-            <Cluster gap={1.5}>
-              {calculatedApps.others.map(({ heading, items }, i) => (
-                <Stack key={i} as="section" gap={0.5} className={classNames.category}>
-                  <Heading type="subSubBlockTitle">{heading}</Heading>
-                  <Stack as="ul" gap={0.5} className={classNames.appList}>
-                    {items.map((item, index) => (
-                      <LinkListItem
-                        key={index}
-                        href={item.url}
-                        target={item.target}
-                        className={classNames.link}
-                      >
-                        {item.label}
-                      </LinkListItem>
-                    ))}
-                  </Stack>
                 </Stack>
-              ))}
-            </Cluster>
-          </Stack>
+              </Stack>
+            ))}
+          </Cluster>
           <TextLinkToShowAll href={urlToShowAll} className={classNames.footer} />
-        </Stack>
+        </NavContainer>
       </DropdownContent>
     </Dropdown>
   )

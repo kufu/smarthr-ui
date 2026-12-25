@@ -42,6 +42,23 @@ export const TimeFormat: StoryObj<typeof TimelineItem> = {
   ),
 }
 
+export const TimeZone: StoryObj<typeof TimelineItem> = {
+  name: 'timeZone',
+  args: {
+    // UTC 2024-06-15T23:30:00.000Z: タイムゾーンによって日付・時刻の表示が変わる例
+    datetime: '2024-06-15T23:30:00.000Z',
+  },
+  render: (args) => (
+    <Stack>
+      {[undefined, 'UTC', 'Asia/Tokyo', 'America/New_York'].map((timeZone) => (
+        <div key={timeZone ?? 'undefined'}>
+          <TimelineItem {...args} timeZone={timeZone} />
+        </div>
+      ))}
+    </Stack>
+  ),
+}
+
 export const DateSuffixArea: StoryObj<typeof TimelineItem> = {
   name: 'dateSuffixArea',
   args: {

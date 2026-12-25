@@ -178,10 +178,15 @@ export const staticContentClasses = [
   // paragraph
   // エディタ側と行送りを揃える
   '[&_p]:shr-rte-my-0 [&_p]:shr-rte-leading-loose',
-  // VoiceOver対策: エディタ側と同じ。空のブロックは高さ0から1行分に伸びるため除外する
+  // VoiceOver対策: エディタ側と同じ
   String.raw`[&_p:not(:empty)::after]:shr-rte-content-['\200B']`,
   String.raw`[&_h1:not(:empty)::after]:shr-rte-content-['\200B']`,
   String.raw`[&_h2:not(:empty)::after]:shr-rte-content-['\200B']`,
   String.raw`[&_h3:not(:empty)::after]:shr-rte-content-['\200B']`,
   String.raw`[&_h4:not(:empty)::after]:shr-rte-content-['\200B']`,
+  // 空のブロックは、エディタが trailingBreak で 1 行分の高さにする空行なので、同じ文字で高さを持たせる。
+  // 本文の最後の空のブロックに持たせないのは、エディタが表や画像の後ろに自動で足す段落と保存データで見分けられず、
+  // 空の文書もこの形になるため
+  String.raw`[&>:is(p,h1,h2,h3,h4):empty:not(:last-child)::after]:shr-rte-content-['\200B']`,
+  String.raw`[&_*_:is(p,h1,h2,h3,h4):empty::after]:shr-rte-content-['\200B']`,
 ] as const

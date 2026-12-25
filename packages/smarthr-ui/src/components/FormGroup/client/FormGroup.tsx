@@ -27,7 +27,7 @@ type Props = ExtendProps<
       childrenWrapper: string
     }
   },
-  { as: true; omit: 'className' }
+  { as: 'div' | 'fieldset'; omit: 'className' }
 >
 
 // HINT: errorMessagesの利用方法とReactNodeのためuseMemoでは適切にmemo化しにくい
