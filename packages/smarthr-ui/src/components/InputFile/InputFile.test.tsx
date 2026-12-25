@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { EnvironmentProvider } from '../../hooks/client/useEnvironment'
@@ -729,6 +729,148 @@ describe('InputFile', () => {
       expect(onChange).toHaveBeenLastCalledWith([pdfFile])
       expect(Array.from(input.files ?? [])).toEqual([pdfFile])
       expect(screen.queryByText('test.msg')).not.toBeInTheDocument()
+    })
+
+    describe('除外したファイルの通知', () => {
+      const MESSAGE = '対応していない形式のファイル1件を選択から外しました。'
+      const patterns = [
+        ['multiple未指定', undefined],
+        ['multiple', true],
+        ['multiple.appendable', { appendable: true }],
+      ] as const
+      const queryNotice = () => document.querySelector<HTMLElement>('.smarthr-ui-NotificationBar')
+
+      it.each(patterns)(
+        '%s: 除外した件数が通知され、閉じるボタンで消えて入力要素にフォーカスが戻ること',
+        async (_, multiple) => {
+          const { input } = renderInputFile({ accept: '.pdf', multiple })
+
+          uploadFiles(input, [msgFile])
+
+          expect(screen.getByText(MESSAGE)).toBeInTheDocument()
+          expect(input).not.toHaveAttribute('aria-invalid')
+
+          await userEvent.click(screen.getByRole('button', { name: '閉じる' }))
+
+          expect(queryNotice()).not.toBeInTheDocument()
+          expect(input).toHaveFocus()
+        },
+      )
+
+      it.each(patterns)('%s: 次に選択したファイルに除外がなければ消えること', (_, multiple) => {
+        const { input } = renderInputFile({ accept: '.pdf', multiple })
+
+        uploadFiles(input, [msgFile])
+        expect(queryNotice()).toBeInTheDocument()
+
+        uploadFiles(input, [pdfFile])
+        expect(queryNotice()).not.toBeInTheDocument()
+      })
+
+      it.each(patterns.slice(0, 2))(
+        '%s: すべてのファイルが除外された場合も、ネイティブのinputと同じく選択が置き換わり、空になること',
+        (_, multiple) => {
+          const { onChange, input } = renderInputFile({ accept: '.pdf', multiple })
+
+          uploadFiles(input, [pdfFile])
+          uploadFiles(input, [msgFile])
+
+          expect(onChange).toHaveBeenLastCalledWith([])
+          expect(input.files).toHaveLength(0)
+          expect(screen.queryByText('test.pdf')).not.toBeInTheDocument()
+          expect(screen.getByText(MESSAGE)).toBeInTheDocument()
+        },
+      )
+
+      it('multiple.appendable: すべてのファイルが除外された場合、選択済みのファイルに何も追加されないこと', () => {
+        const { onChange, input } = renderInputFile({
+          accept: '.pdf',
+          multiple: { appendable: true },
+        })
+
+        uploadFiles(input, [pdfFile])
+        uploadFiles(input, [msgFile])
+
+        expect(onChange).toHaveBeenLastCalledWith([pdfFile])
+        expect(Array.from(input.files ?? [])).toEqual([pdfFile])
+        expect(screen.getByText('test.pdf')).toBeInTheDocument()
+        expect(screen.getByText(MESSAGE)).toBeInTheDocument()
+      })
+
+      it.each(patterns)('%s: form.reset()で消えること', async (_, multiple) => {
+        const { input } = renderInputFile({ accept: '.pdf', multiple })
+
+        uploadFiles(input, [msgFile])
+        input.form?.reset()
+
+        await waitFor(() => expect(queryNotice()).not.toBeInTheDocument())
+      })
+
+      it('複数のファイルを除外した場合、件数がまとめて通知されること', () => {
+        const { input } = renderInputFile({ accept: '.pdf', multiple: true })
+
+        uploadFiles(input, [pdfFile, msgFile, pngFile])
+
+        expect(
+          screen.getByText('対応していない形式のファイル2件を選択から外しました。'),
+        ).toBeInTheDocument()
+      })
+
+      it.each([
+        [1, '1 unsupported file was removed from your selection.'],
+        [2, '2 unsupported files were removed from your selection.'],
+      ])('en-us: %i件の場合、件数に応じた英語の文言で表示されること', (count, message) => {
+        render(
+          <IntlProvider locale="en-us">
+            <form>
+              <FormControl label="input file">
+                <InputFile name="test" accept=".pdf" multiple label="input file" />
+              </FormControl>
+            </form>
+          </IntlProvider>,
+        )
+
+        uploadFiles(screen.getByLabelText('input file'), Array(count).fill(msgFile))
+
+        expect(screen.getByText(message)).toBeInTheDocument()
+      })
+
+      it('同じファイルが続けて除外された場合も、再度読み上げられるよう通知が作り直されること', () => {
+        const { input } = renderInputFile({ accept: '.pdf' })
+
+        uploadFiles(input, [msgFile])
+        const before = queryNotice()
+
+        uploadFiles(input, [msgFile])
+
+        expect(queryNotice()).toBeInTheDocument()
+        expect(queryNotice()).not.toBe(before)
+      })
+
+      it('aria-describedbyは、利用側の指定・FormControlのメッセージ・通知のすべてに関連付けられ、閉じると通知の分だけ外れること', async () => {
+        render(
+          <IntlProvider locale="ja">
+            <form>
+              <FormControl label="input file" helpMessage="PDFのみ">
+                <InputFile name="test" accept=".pdf" aria-describedby="external" label="選択" />
+              </FormControl>
+            </form>
+          </IntlProvider>,
+        )
+        const input = document.querySelector<HTMLInputElement>('input[type="file"]')!
+        const helpId = screen.getByText('PDFのみ').id
+        const getTokens = () => input.getAttribute('aria-describedby')?.split(' ').sort()
+
+        uploadFiles(input, [msgFile])
+
+        const messageId = screen.getByText(MESSAGE).id
+
+        await waitFor(() => expect(getTokens()).toEqual(['external', helpId, messageId].sort()))
+
+        await userEvent.click(screen.getByRole('button', { name: '閉じる' }))
+
+        await waitFor(() => expect(getTokens()).toEqual(['external', helpId].sort()))
+      })
     })
   })
 })

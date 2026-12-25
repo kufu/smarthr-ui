@@ -1,6 +1,5 @@
 'use client'
 
-import attrAccept from 'attr-accept'
 import {
   type ChangeEvent,
   type DragEvent,
@@ -17,8 +16,10 @@ import { tv } from 'tailwind-variants'
 
 import { useLatest } from '../../../hooks/useLatest'
 import { Localizer } from '../../../intl'
+import { splitFilesByAccept } from '../../../libs/splitFilesByAccept'
 import { Button } from '../../Button'
 import { FaFolderOpenIcon } from '../../Icon'
+import { NotificationBar } from '../../NotificationBar'
 import { VisuallyHiddenText } from '../../VisuallyHiddenText'
 
 import type { ExtendElementPropsWithoutRef } from '../../../types'
@@ -33,6 +34,8 @@ const classNameGenerator = tv({
       '[&:not([data-files-dragged-over])]:shr-border-dashed',
       'data-[files-dragged-over]:shr-border-main',
     ],
+    // HINT: wrapperのpadding(shr-p-2.5)を打ち消して枠の上端に沿わせ、下には同じ幅の余白を取る
+    rejectedNotice: '-shr-mx-2.5 -shr-mt-2.5 shr-mb-2.5 shr-self-stretch',
     button: ['smarthr-ui-DropZone-Button', 'data-[error]:shr-border-danger'],
   },
 })
@@ -72,20 +75,17 @@ const overrideEventDefault = (e: DragEvent<HTMLElement>) => {
   e.stopPropagation()
 }
 
-// HINT: input[accept]はファイル選択ダイアログのフィルタとしてのみ機能し、ドラッグ&ドロップには
-// ブラウザが適用しないため、同じ構文(カンマ区切りの拡張子/MIMEタイプ/MIMEタイプの大分類)を
-// attr-acceptで解釈してドロップされたファイルにも同等のフィルタをかける
-const filterFilesByAccept = (files: FileList, accept: string | undefined): FileList => {
+const filterFilesByAccept = (files: FileList, accept: string | undefined) => {
+  const { accepted, rejected } = splitFilesByAccept(Array.from(files), accept)
+
   if (!accept) {
-    return files
+    return { acceptedFiles: files, rejectedCount: rejected.length }
   }
 
   const buff = new DataTransfer()
-  Array.from(files)
-    .filter((file) => attrAccept(file, accept))
-    .forEach((file) => buff.items.add(file))
+  accepted.forEach((file) => buff.items.add(file))
 
-  return buff.files
+  return { acceptedFiles: buff.files, rejectedCount: rejected.length }
 }
 
 export const ActualDropZone: FC<Props> = ({
@@ -97,25 +97,42 @@ export const ActualDropZone: FC<Props> = ({
   selectButtonLabel,
   className,
   accept,
+  'aria-describedby': orgDescribedby,
   ...rest
 }) => {
   const [filesDraggedOver, setFilesDraggedOver] = useState(false)
   // Safari 15.3 以下において、input.files への直接代入時に onChange が発火することを防ぐためのフラグ
   const isUpdatingFilesRef = useRef(false)
   const selectButtonId = useId()
+  // HINT: acceptに一致せず除外したファイルの件数。0の場合は通知を表示しない。
+  // noticeKeyは、同じ件数が続けて除外された場合も、通知を作り直して再度読み上げるために使う
+  const [rejected, setRejected] = useState({ count: 0, noticeKey: 0 })
+  const rejectedMessageId = useId()
 
   const classNames = useMemo(() => {
-    const { wrapper, button } = classNameGenerator()
+    const { wrapper, rejectedNotice, button } = classNameGenerator()
     return {
       wrapper: wrapper({ className }),
+      rejectedNotice: rejectedNotice(),
       button: button(),
     }
   }, [className])
 
-  const latest = useLatest({ onSelectFiles, accept })
+  const latest = useLatest({ onSelectFiles, accept, selectButtonId })
 
   const functions = useMemo(() => {
     const inputFileSelector = 'input[type="file"][data-smarthr-ui-input="true"]'
+
+    // HINT: 0を渡すと、表示中の通知を消す
+    const updateRejectedCount = (count: number) => {
+      setRejected((current) => {
+        if (count > 0) {
+          return { count, noticeKey: current.noticeKey + 1 }
+        }
+
+        return current.count > 0 ? { ...current, count: 0 } : current
+      })
+    }
 
     return {
       handleDrop: (e: DragEvent<HTMLElement>) => {
@@ -123,7 +140,10 @@ export const ActualDropZone: FC<Props> = ({
         setFilesDraggedOver(false)
 
         if (e.dataTransfer.types.includes('Files')) {
-          const acceptedFiles = filterFilesByAccept(e.dataTransfer.files, latest.accept)
+          const { acceptedFiles, rejectedCount } = filterFilesByAccept(
+            e.dataTransfer.files,
+            latest.accept,
+          )
           const input = e.currentTarget.querySelector<HTMLInputElement>(inputFileSelector)
 
           if (input) {
@@ -131,6 +151,8 @@ export const ActualDropZone: FC<Props> = ({
             input.files = acceptedFiles
             isUpdatingFilesRef.current = false
           }
+
+          updateRejectedCount(rejectedCount)
           latest.onSelectFiles(e, acceptedFiles)
         }
       },
@@ -143,6 +165,7 @@ export const ActualDropZone: FC<Props> = ({
       },
       handleChange: (e: ChangeEvent<HTMLInputElement>) => {
         if (!isUpdatingFilesRef.current) {
+          updateRejectedCount(0)
           latest.onSelectFiles(e, e.target.files)
         }
       },
@@ -152,10 +175,20 @@ export const ActualDropZone: FC<Props> = ({
           ?.querySelector<HTMLInputElement>(inputFileSelector)
           ?.click()
       },
+      handleCloseRejectedNotice: () => {
+        updateRejectedCount(0)
+        // HINT: 閉じるボタンが消えてフォーカスが失われるため、ファイル選択ボタンに戻す
+        document.getElementById(latest.selectButtonId)?.focus()
+      },
     }
   }, [latest])
 
   const errorAttr = error || undefined
+  const hasRejectedFiles = rejected.count > 0
+  // HINT: 利用者が指定したaria-describedbyを残したまま、通知を入力要素に関連付ける
+  const describedby = hasRejectedFiles
+    ? [orgDescribedby, rejectedMessageId].filter(Boolean).join(' ')
+    : orgDescribedby
 
   return (
     <div
@@ -166,6 +199,26 @@ export const ActualDropZone: FC<Props> = ({
       onDragOver={functions.handleDragOver}
       onDragLeave={functions.handleDragLeave}
     >
+      {hasRejectedFiles && (
+        <div key={rejected.noticeKey} className={classNames.rejectedNotice}>
+          {/* HINT: 除外後の値自体は正常なため、割り込まずに読み上げる */}
+          <NotificationBar
+            role="status"
+            type="warning"
+            bold
+            onClose={functions.handleCloseRejectedNotice}
+          >
+            {/* HINT: 閉じるボタンの名前が入力要素の説明に含まれないよう、メッセージ部分だけを関連付ける */}
+            <span id={rejectedMessageId}>
+              <Localizer
+                id="smarthr-ui/DropZone/rejectedFilesMessage"
+                defaultText="対応していない形式のファイル{count}件を選択から外しました。"
+                values={{ count: rejected.count }}
+              />
+            </span>
+          </NotificationBar>
+        </div>
+      )}
       {children}
       <SelectButton
         id={selectButtonId}
@@ -185,6 +238,7 @@ export const ActualDropZone: FC<Props> = ({
           tabIndex={-1}
           aria-invalid={errorAttr}
           aria-labelledby={selectButtonId}
+          aria-describedby={describedby}
           data-smarthr-ui-input-error={errorAttr}
           data-smarthr-ui-input="true"
           onChange={functions.handleChange}

@@ -5,14 +5,16 @@ import { type ChangeEvent, type FC, useId, useMemo, useState } from 'react'
 import { useAnimationFrame } from '../../../hooks/client/useAnimationFrame'
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
 import { useLatest } from '../../../hooks/useLatest'
+import { splitFilesByAccept } from '../../../libs/splitFilesByAccept'
 import { Stack } from '../../Layout'
 import { Groupbox } from '../../Panel'
 
 import { canUseDownloadAttribute } from './DownloadAnchorButton'
 import { FilePreviewDialog } from './FilePreviewDialog'
-import { filterFilesByAccept } from './filterFilesByAccept'
+import { RejectedFilesNotice } from './RejectedFilesNotice'
 import { FileListItem, LabelRender, StyledFaFolderOpenIcon } from './parts'
 import { classNameGenerator } from './style'
+import { useRejectedFiles } from './useRejectedFiles'
 
 import type { ExistingFile, LowerProps } from '../types'
 
@@ -36,6 +38,7 @@ export const InputFileNative: FC<Props> = ({
   onDeleteExistingFile,
   multiple,
   accept,
+  'aria-describedby': orgDescribedby,
   ref,
   ...rest
 }) => {
@@ -47,6 +50,8 @@ export const InputFileNative: FC<Props> = ({
     return multiple ? initial : initial.slice(0, 1)
   })
   const [previewFile, setPreviewFile] = useState<File | ExistingFile | null>(null)
+  const { rejectedCount, rejectedNoticeKey, rejectedMessageId, describedby, setRejectedCount } =
+    useRejectedFiles(orgDescribedby)
   const labelId = useId()
   const resetFrame = useAnimationFrame()
 
@@ -72,6 +77,7 @@ export const InputFileNative: FC<Props> = ({
     multiple,
     accept,
     resetFrame,
+    setRejectedCount,
   })
 
   const functions = useMemo(() => {
@@ -112,7 +118,13 @@ export const InputFileNative: FC<Props> = ({
         // resetイベントは実際にfilesがリセットされる前に発火するため、次のフレームで読み直す
         const handleReset = (e: Event) => {
           latest.resetFrame.request(() => {
-            if (!e.defaultPrevented && latest.files.length > 0) {
+            if (e.defaultPrevented) {
+              return
+            }
+
+            latest.setRejectedCount(0)
+
+            if (latest.files.length > 0) {
               updateFiles([])
             }
           })
@@ -132,15 +144,16 @@ export const InputFileNative: FC<Props> = ({
         }
 
         const selectedFiles = Array.from(e.target.files ?? [])
-        const acceptedFiles = filterFilesByAccept(selectedFiles, latest.accept)
+        const { accepted, rejected } = splitFilesByAccept(selectedFiles, latest.accept)
 
         // HINT: acceptに一致しないファイルを除外した場合、input自体が保持するファイルにも
         // 残らないようにする(残したままだとフォーム送信時に送られてしまう)
-        if (acceptedFiles.length !== selectedFiles.length) {
-          syncInputFiles(e.target, acceptedFiles)
+        if (rejected.length > 0) {
+          syncInputFiles(e.target, accepted)
         }
 
-        updateFiles(acceptedFiles)
+        latest.setRejectedCount(rejected.length)
+        updateFiles(accepted)
       },
       handleDelete: (file: File | ExistingFile, index: number) => {
         if (!(file instanceof File)) {
@@ -160,6 +173,11 @@ export const InputFileNative: FC<Props> = ({
 
         updateFiles(newFiles)
         syncInputFiles(input, newFiles)
+      },
+      handleCloseRejectedNotice: () => {
+        latest.setRejectedCount(0)
+        // HINT: 閉じるボタンが消えてフォーカスが失われるため、入力要素に戻す
+        input?.focus()
       },
       handleClosePreview: () => {
         setPreviewFile(null)
@@ -222,6 +240,14 @@ export const InputFileNative: FC<Props> = ({
           ))}
         </Groupbox>
       )}
+      {!disabled && rejectedCount > 0 && (
+        <RejectedFilesNotice
+          key={rejectedNoticeKey}
+          messageId={rejectedMessageId}
+          count={rejectedCount}
+          handleClose={functions.handleCloseRejectedNotice}
+        />
+      )}
       <span className={classNames.inputWrapper}>
         <input
           {...rest}
@@ -233,6 +259,7 @@ export const InputFileNative: FC<Props> = ({
           className={classNames.input}
           aria-invalid={errorAttr}
           aria-labelledby={labelId}
+          aria-describedby={disabled ? orgDescribedby : describedby}
           data-smarthr-ui-input-error={errorAttr}
           data-smarthr-ui-input="true"
           onChange={functions.handleChange}
