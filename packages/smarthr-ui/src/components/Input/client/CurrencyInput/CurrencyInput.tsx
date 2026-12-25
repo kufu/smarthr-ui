@@ -51,8 +51,12 @@ export const CurrencyInput: FC<Props> = ({
         latest.onFormatValue?.(formatted)
       }
     }
+    const removeComma = (raw: string) => raw.replace(/,/g, '')
     const formatCurrencyValue = (raw = '') => {
-      formatValue(formatNumericString(raw))
+      // HINT: フォーカス中は通常の入力時と同様にカンマなしの値にする(カンマがあると入力継続時に不正な値になる)。
+      // autoFocusを指定した場合、マウント時点でフォーカスされているが、isFocusedにはまだ反映されていない。
+      // そのためisFocusedではなく、実際にフォーカスされているかどうかで判定する
+      formatValue(innerRef.current?.matches(':focus') ? removeComma(raw) : formatNumericString(raw))
     }
 
     return {
@@ -64,7 +68,7 @@ export const CurrencyInput: FC<Props> = ({
       formatCurrencyValue,
       handleFocus: (e: FocusEvent<HTMLInputElement>) => {
         setIsFocused(true)
-        formatValue(e.currentTarget.value.replace(/,/g, ''))
+        formatValue(removeComma(e.currentTarget.value))
 
         latest.onFocus?.(e)
       },
