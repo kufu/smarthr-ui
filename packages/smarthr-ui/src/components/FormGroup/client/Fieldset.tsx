@@ -90,6 +90,11 @@ type Props = CommonProps & {
   legend: ReactNode | Omit<ObjectLabelType, 'htmlFor'>
   /** `true` のとき、文字色を `TEXT_DISABLED` にする */
   disabled?: boolean
+  /**
+   * 子孫の `FormControl` / `Fieldset` のエラーメッセージを、このFieldsetのタイトルの下に表示するための名前。
+   * 子孫の `errorMessages` に `{ text, group }` 形式で同じ値を指定したメッセージを受け取る
+   */
+  errorMessagesGroup?: string
 }
 
 export const Fieldset: FC<Props> = ({ legend: orgLegend, innerMargin, className, ...rest }) => {

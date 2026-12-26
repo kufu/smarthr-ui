@@ -119,4 +119,38 @@ describe('FormControl', () => {
       expect(label!.parentElement).not.toBe(wrapper)
     })
   })
+
+  describe('errorMessagesのObject形式', () => {
+    it('groupを指定していない場合、textがそのまま表示され、子のinput要素にaria-invalidが付与される', () => {
+      render(
+        <form>
+          <FormControl errorMessages={['error1', { text: 'error2' }]} label="label">
+            <Input name="test" />
+          </FormControl>
+        </form>,
+      )
+
+      const messages = document.querySelectorAll('.smarthr-ui-FormControl-errorMessage')
+
+      expect(messages).toHaveLength(2)
+      expect(messages[0]).toHaveTextContent('error1')
+      expect(messages[1]).toHaveTextContent('error2')
+      expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true')
+    })
+
+    it.each([
+      ['Set', new Set(['a', 'b'])],
+      ['入れ子の配列', [['a', 'b']]],
+    ])('%sは、ReactNodeとしてそのまま表示される', (_, errorMessages) => {
+      render(
+        <form>
+          <FormControl errorMessages={errorMessages} label="label">
+            <Input name="test" />
+          </FormControl>
+        </form>,
+      )
+
+      expect(document.querySelector('.smarthr-ui-FormControl-errorMessage')).toHaveTextContent('ab')
+    })
+  })
 })
