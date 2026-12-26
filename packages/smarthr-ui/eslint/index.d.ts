@@ -19,11 +19,6 @@ type Plugin = {
       plugins: { 'smarthr-ui': Plugin }
       rules: Record<string, Severity>
     }
-    /** oxlint 用の推奨設定(oxlint の設定の extends に指定する) */
-    oxlint: {
-      jsPlugins: Array<{ name: string; specifier: string }>
-      rules: Record<string, Severity>
-    }
   }
 }
 

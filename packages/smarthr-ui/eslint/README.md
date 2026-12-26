@@ -25,15 +25,15 @@ export default [...smarthr, smarthrUi.configs.recommended]
 // oxlint.config.mjs
 import { defineConfig } from 'oxlint'
 import smarthr from 'oxlint-config-smarthr'
-import smarthrUi from 'smarthr-ui/eslint'
+import smarthrUi from 'smarthr-ui/oxlint'
 
 export default defineConfig({
-  extends: [smarthr, smarthrUi.configs.oxlint],
+  extends: [smarthr, smarthrUi],
 })
 ```
 
 - oxlint は 1.59.0 以上が必要です
-- `configs.oxlint` は、`oxlint-config-smarthr` と併せて利用してください（後述の `smarthr/xxx` を無効にする指定が、`oxlint-config-smarthr` が読み込むプラグインを前提にしているため）
+- `smarthr-ui/oxlint` は、`oxlint-config-smarthr` と併せて利用してください（後述の `smarthr/xxx` を無効にする指定が、`oxlint-config-smarthr` が読み込むプラグインを前提にしているため）
 
 ### 重大度・オプションを変更する
 
@@ -53,7 +53,7 @@ export default [
 
 ## 注意点
 
-- 設定ファイルは、smarthr-ui を依存に持つパッケージに置いてください。`smarthr-ui/eslint` は設定ファイルの位置から解決されるため、smarthr-ui を依存に持たない場所（モノレポのルートなど）に置くと読み込めません
+- 設定ファイルは、smarthr-ui を依存に持つパッケージに置いてください。`smarthr-ui/eslint`・`smarthr-ui/oxlint` は設定ファイルの位置から解決されるため、smarthr-ui を依存に持たない場所（モノレポのルートなど）に置くと読み込めません
 - 1つの設定で利用できる smarthr-ui は1つです。ワークスペースごとに異なるバージョンの smarthr-ui を利用している場合は、ワークスペースごとに設定を置いてください
 - 新しいルールは `warn` で追加され、一定期間のあと `error` に変更されます
 

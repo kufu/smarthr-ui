@@ -118,7 +118,7 @@ export const Wrapper: FC<{ onClick?: () => void }> = ({ onClick }) => {
 
 #### smarthr-uiの変更がESLintルールに波及する場合
 
-smarthr-uiのコンポーネント名・属性・デフォルト値などを前提にしたESLintルールは、`packages/smarthr-ui/eslint/` で管理し、推奨設定と併せて `smarthr-ui/eslint` として公開している。利用プロダクトは、この推奨設定を自身のESLint・oxlintの設定に取り込み、`smarthr-ui/xxx` という名前のルールとして使う（使い方は `packages/smarthr-ui/eslint/README.md` を参照）。そのため、smarthr-uiの変更に伴うルールの変更は、**同じPRで `packages/smarthr-ui/eslint/` を更新すれば、smarthr-uiのリリースと同時に利用プロダクトへ届く**。
+smarthr-uiのコンポーネント名・属性・デフォルト値などを前提にしたESLintルールは、`packages/smarthr-ui/eslint/` で管理し、推奨設定と併せて `smarthr-ui/eslint`（oxlint用の推奨設定は `smarthr-ui/oxlint`）として公開している。利用プロダクトは、この推奨設定を自身のESLint・oxlintの設定に取り込み、`smarthr-ui/xxx` という名前のルールとして使う（使い方は `packages/smarthr-ui/eslint/README.md` を参照）。そのため、smarthr-uiの変更に伴うルールの変更は、**同じPRで `packages/smarthr-ui/eslint/` を更新すれば、smarthr-uiのリリースと同時に利用プロダクトへ届く**。
 
 **公開コンポーネントのデフォルト値（デフォルトprops）を変更する場合**
 
@@ -135,7 +135,7 @@ smarthr-uiのコンポーネント名・属性・デフォルト値などを前�
 
 **ルールを新規に追加する・重大度を変更する場合**
 
-`eslint/index.js` の `rules` と `SEVERITIES`（ルールごとの重大度）に追加する。`configs.recommended`（ESLint用）と `configs.oxlint`（oxlint用）は、この2つから生成している。`LEGACY_SMARTHR_RULE_NAMES`（`eslint-plugin-smarthr` から移行したルールの一覧）には追加しないこと。
+`eslint/index.js` の `rules` と `SEVERITIES`（ルールごとの重大度）に追加する。ESLint用の推奨設定（`smarthr-ui/eslint` の `configs.recommended`）と、oxlint用の推奨設定（`smarthr-ui/oxlint`）は、この2つから生成している。`LEGACY_SMARTHR_RULE_NAMES`（`eslint-plugin-smarthr` から移行したルールの一覧）には追加しないこと。
 
 - **新しいルールは `warn` で導入し、問題がなければ `error` に変更する。** `error` で追加すると、利用プロダクトがsmarthr-uiを更新しただけでlintが失敗するようになるため。`warn` で導入する際は、`error` に変更する時期の目安をコメントで残す（例: `// TODO: 2026/12にwarn導入。問題なければerrorに変更予定`）
 

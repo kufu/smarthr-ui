@@ -4,7 +4,7 @@ const { version } = require('../package.json')
 
 // smarthr-ui に依存する ESLint ルールと、その推奨設定
 // HINT: smarthr-ui の変更とルールの変更を、smarthr-ui のリリースだけで同時に届けるため、smarthr-ui 自身が公開する
-// - 利用側は、configs.recommended(ESLint)・configs.oxlint(oxlint)を自身の設定に取り込んで使う
+// - 利用側は、ESLint では configs.recommended、oxlint では smarthr-ui/oxlint(oxlint.js)を自身の設定に取り込んで使う
 // - 使い方は eslint/README.md を参照
 const PLUGIN_NAME = 'smarthr-ui'
 
@@ -144,13 +144,6 @@ plugin.configs = {
   recommended: {
     name: `${PLUGIN_NAME}/recommended`,
     plugins: { [PLUGIN_NAME]: plugin },
-    rules: recommendedRules,
-  },
-  // oxlint 用(oxlint の設定の extends に指定する)
-  // HINT: oxlint は、読み込まれていないプラグインのルールを設定すると、無効(off)の指定でも設定の読み込みに失敗する
-  // - smarthr/xxx を無効にしているため、oxlint-config-smarthr と併せて利用する必要がある
-  oxlint: {
-    jsPlugins: [{ name: PLUGIN_NAME, specifier: 'smarthr-ui/eslint' }],
     rules: recommendedRules,
   },
 }
