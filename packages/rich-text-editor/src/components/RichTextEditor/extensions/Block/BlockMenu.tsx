@@ -279,7 +279,7 @@ export const BlockMenu: FC<Props> = memo(({ editor }) => {
             </div>
             {conversions.map(({ id, label, icon: Icon, checked, run }) => (
               // menuitemradio が許可一覧に無い。menuitem では aria-checked を付けられず今の種類を伝えられない
-              // eslint-disable-next-line smarthr/best-practice-for-interactive-element
+              // eslint-disable-next-line smarthr-ui/best-practice-for-interactive-element
               <TableMenuItemButton
                 key={id}
                 role="menuitemradio"

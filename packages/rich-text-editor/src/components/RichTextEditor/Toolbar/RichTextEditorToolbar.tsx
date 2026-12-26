@@ -117,7 +117,7 @@ const toToolbarItem = (
 // min-w-0 が無いと段が内容の幅より縮まず、横スクロールが発生しない。
 // overflow-y は auto に計算されるのに任せず hidden を明示する（Scroller と同じ）。
 // スクロール可能なときのみ row 自身へ tabIndex を設定するため(functions.measureOverflow参照)、
-// tv の外に文字列として定義し、smarthr/a11y-scroller-has-tabindexのtv内検知対象から外している
+// tv の外に文字列として定義し、smarthr-ui/a11y-scroller-has-tabindexのtv内検知対象から外している
 const ROW_OVERFLOW_CLASS_NAME =
   'shr-rte-flex-nowrap shr-rte-overflow-x-auto shr-rte-overflow-y-hidden data-[wrapped]:shr-rte-flex-wrap data-[wrapped]:shr-rte-overflow-visible'
 
@@ -585,6 +585,7 @@ export const RichTextEditorToolbar: FC = memo(() => {
       // 折り返して複数行になっても操作は左右キー1本の直線移動なので horizontal が実態に合う
       aria-orientation="horizontal"
     >
+      {/* eslint-disable-next-line smarthr-ui/a11y-scroller-has-tabindex -- FIXME(eslint): smarthr-uiのScrollerへの置き換えを検討する。現在は、はみ出しの検知とtabIndexの設定を自前で行っている */}
       <div
         ref={rowRef}
         tabIndex={isOverflowing && !isWrapped ? 0 : undefined}

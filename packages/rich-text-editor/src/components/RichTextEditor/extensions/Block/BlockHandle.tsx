@@ -545,7 +545,7 @@ export const BlockHandle: FC<Props> = memo(({ editor, containerRef }) => {
         <div className={CLASS_NAMES.wrapper} style={{ top: target.top }}>
           {/* button にしないのは、Firefox が button からのドラッグを始めないため https://bugzilla.mozilla.org/show_bug.cgi?id=568313 */}
           {/* Tab の順に入れないのは、本文の次へ Tab で抜けるときに 1 回余計に止まるため。本文からは ← で移れる */}
-          {/* eslint-disable-next-line smarthr/best-practice-for-interactive-element, smarthr/a11y-scroller-has-tabindex */}
+          {/* eslint-disable-next-line smarthr-ui/best-practice-for-interactive-element, smarthr-ui/a11y-scroller-has-tabindex */}
           <div
             ref={gripRef}
             role="button"

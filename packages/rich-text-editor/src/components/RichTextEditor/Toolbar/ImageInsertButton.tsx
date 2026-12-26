@@ -242,7 +242,7 @@ export const ImageInsertButton: FC<Props> = memo(
             </div>
           ),
         )}
-        {/* eslint-disable-next-line smarthr/a11y-input-in-form-control */}
+        {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control */}
         <input
           ref={fileInputRef}
           type="file"

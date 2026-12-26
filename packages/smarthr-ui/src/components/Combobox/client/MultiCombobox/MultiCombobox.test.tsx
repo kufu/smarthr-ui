@@ -846,7 +846,7 @@ describe('SingleCombobox', () => {
         <IntlProvider locale="ja">
           <form>
             <FormControl label="コンボボックス">
-              {/* eslint-disable-next-line smarthr/a11y-input-has-name-attribute */}
+              {/* eslint-disable-next-line smarthr-ui/a11y-input-has-name-attribute */}
               <MultiCombobox
                 selectedItems={[{ label: 'option 1', value: 'value-1' }]}
                 items={items}

@@ -194,6 +194,7 @@ export const AppLauncher: FC<Props> = ({ features: baseFeatures, loading, error 
 }
 
 const ClearSearchButton = memo<{ onClick: () => void }>(({ onClick }) => (
+  // eslint-disable-next-line smarthr-ui/a11y-clickable-element-has-text -- FIXME(eslint): アイコンのみで、テキストが設定されていない。代替テキストを設定する
   <UnstyledButton onClick={onClick}>
     <FaCircleXmarkIcon />
   </UnstyledButton>

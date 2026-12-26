@@ -26,7 +26,7 @@ describe('Tooltip', () => {
 
     it('tabIndex を明示的に指定した場合、その値が使われる', () => {
       render(
-        // eslint-disable-next-line smarthr/a11y-scroller-has-tabindex
+        // eslint-disable-next-line smarthr-ui/a11y-scroller-has-tabindex
         <Tooltip tabIndex={-1} message="説明">
           <Button>ボタン</Button>
         </Tooltip>,
@@ -194,6 +194,7 @@ describe('Tooltip', () => {
     it('message が children のアクセシブルネームになる', () => {
       render(
         <Tooltip type="label" message="保存">
+          {/* eslint-disable-next-line smarthr-ui/a11y-clickable-element-has-text -- FIXME(eslint-rule): type="label" のTooltipが、アイコンのみのButtonにアクセシブルネームを設定する。ルールがこの場合を考慮していない */}
           <Button>
             <FaPencilIcon />
           </Button>

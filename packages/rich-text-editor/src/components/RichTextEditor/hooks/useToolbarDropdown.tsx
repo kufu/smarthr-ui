@@ -182,7 +182,7 @@ export function useToolbarDropdown({
         const { isVisible: visible, position: placement } = latest
 
         return latest.createPortal(
-          // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+          // eslint-disable-next-line jsx-a11y/no-static-element-interactions, smarthr-ui/design-system-guideline-prefer-panel -- FIXME(eslint): Panelへの置き換えを検討する
           <div
             ref={contentRef}
             className={`shr-rte-border-shorthand shr-rte-absolute shr-rte-z-overlap-base shr-rte-box-border shr-rte-overflow-clip shr-rte-rounded-m shr-rte-bg-white shr-rte-shadow-layer-3 ${visible ? 'shr-rte-visible' : 'shr-rte-invisible'}`}

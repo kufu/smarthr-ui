@@ -1,4 +1,4 @@
-/* eslint-disable smarthr/best-practice-for-text-component */
+/* eslint-disable smarthr-ui/best-practice-for-text-component */
 import { act, render } from '@testing-library/react'
 import { createRef } from 'react'
 
