@@ -54,6 +54,7 @@
   "smarthr-ui/FileViewer/scaleUpAlt": "확대",
   "smarthr-ui/FileViewer/searchInputTooltipMessage": "PDF 내의 텍스트 검색",
   "smarthr-ui/FileViewer/unsupportedFileText": "지원되지 않는 형식의 파일입니다.",
+  "smarthr-ui/FileViewer/videoLoadErrorText": "",
   "smarthr-ui/FilterDropdown/applyText": "적용",
   "smarthr-ui/FilterDropdown/cancelText": "취소",
   "smarthr-ui/FilterDropdown/resetText": "필터 조건을 해제",

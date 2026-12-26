@@ -29,6 +29,7 @@ import { VisuallyHiddenText } from '../../VisuallyHiddenText'
 import { ImageViewer } from './ImageViewer'
 import { PDFViewer } from './PDFViewer'
 import { SearchController } from './SearchController'
+import { VideoViewer } from './VideoViewer'
 import { usePDFSearch } from './usePDFSearch'
 
 import type { FileForViewer } from './types'
@@ -54,7 +55,7 @@ type Props = {
   searchable?: boolean
 }
 
-// 共通のprops（ImageとPDFで共有）
+// 共通のprops（Image・Video・PDFで共有）
 type CommonViewerProps = {
   file: FileForViewer
   scale: number
@@ -138,16 +139,22 @@ export const FileViewer: FC<Props> = ({
     handleLoadError: functions.handleLoadError,
   }
 
-  return file.contentType === 'application/pdf' ? (
-    <PDFFileViewer
-      {...commonAttrs}
-      searchable={searchable}
-      setRotation={setRotation}
-      handlePassword={functions.handlePassword}
-    />
-  ) : (
-    <ImageFileViewer {...commonAttrs} />
-  )
+  if (file.contentType === 'application/pdf') {
+    return (
+      <PDFFileViewer
+        {...commonAttrs}
+        searchable={searchable}
+        setRotation={setRotation}
+        handlePassword={functions.handlePassword}
+      />
+    )
+  }
+
+  if (file.contentType.startsWith('video/')) {
+    return <VideoFileViewer {...commonAttrs} />
+  }
+
+  return <ImageFileViewer {...commonAttrs} />
 }
 
 const PDFFileViewer: FC<
@@ -231,16 +238,60 @@ const ImageFileViewer: FC<CommonViewerProps> = ({
   </ActualFileViewer>
 )
 
+const VideoFileViewer: FC<CommonViewerProps> = ({
+  file,
+  scale,
+  loaded,
+  width,
+  hasWidth,
+  setWidth,
+  scaleSteps,
+  functions,
+  handleLoadError,
+}) => (
+  <ActualFileViewer
+    scale={scale}
+    loaded={loaded}
+    scaleSteps={scaleSteps}
+    // 回転すると再生コントロールも一緒に回転してしまうため、動画では回転させない
+    rotatable={false}
+    hasWidth={hasWidth}
+    functions={functions}
+    setWidth={setWidth}
+  >
+    <VideoViewer
+      // 失敗後に別の動画へ切り替えたとき、エラーメッセージを残さないようにする
+      key={file.url}
+      scale={scale}
+      file={file}
+      width={width}
+      handleLoad={functions.handleLoaded}
+      handleLoadError={handleLoadError}
+    />
+  </ActualFileViewer>
+)
+
 const ActualFileViewer: FC<
   PropsWithChildren<
     Pick<
       CommonViewerProps,
       'scale' | 'loaded' | 'hasWidth' | 'setWidth' | 'scaleSteps' | 'functions'
     > & {
+      rotatable?: boolean
       searchController?: ReactNode
     }
   >
-> = ({ scale, loaded, hasWidth, setWidth, scaleSteps, functions, searchController, children }) => {
+> = ({
+  scale,
+  loaded,
+  hasWidth,
+  setWidth,
+  scaleSteps,
+  functions,
+  rotatable = true,
+  searchController,
+  children,
+}) => {
   const loading = children && !loaded
 
   const layoutEffectRef = useLayoutEffectRef(
@@ -277,6 +328,7 @@ const ActualFileViewer: FC<
         <Controller
           scale={scale}
           scaleSteps={scaleSteps || defaultScaleSteps}
+          rotatable={rotatable}
           searchController={searchController}
           functions={functions}
         />
@@ -302,11 +354,12 @@ const ActualFileViewer: FC<
 
 type ControllerProps = Pick<CommonViewerProps, 'scale' | 'functions'> & {
   scaleSteps: NonNullable<CommonViewerProps['scaleSteps']>
+  rotatable: boolean
   searchController?: ReactNode
 }
 
 const Controller: FC<ControllerProps> = memo(
-  ({ scale, scaleSteps, functions, searchController }) => (
+  ({ scale, scaleSteps, functions, rotatable, searchController }) => (
     <Cluster
       gap={0}
       align="end"
@@ -355,11 +408,13 @@ const Controller: FC<ControllerProps> = memo(
             />
           </Button>
         </Cluster>
-        <Button className="shr-p-0.75" onClick={functions.rotate}>
-          <FaArrowRotateLeftIcon
-            alt={<Localizer id="smarthr-ui/FileViewer/rotateAlt" defaultText="左回転" />}
-          />
-        </Button>
+        {rotatable && (
+          <Button className="shr-p-0.75" onClick={functions.rotate}>
+            <FaArrowRotateLeftIcon
+              alt={<Localizer id="smarthr-ui/FileViewer/rotateAlt" defaultText="左回転" />}
+            />
+          </Button>
+        )}
       </Cluster>
       {searchController ? (
         <div className="shr-min-w-0 shr-grow shr-basis-[calc((45em_-_100%)*999)] shr-justify-self-stretch shr-px-0.5 shr-pb-0.5">

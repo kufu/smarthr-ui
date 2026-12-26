@@ -54,6 +54,7 @@
   "smarthr-ui/FileViewer/scaleUpAlt": "Perbesar",
   "smarthr-ui/FileViewer/searchInputTooltipMessage": "Cari teks dalam PDF",
   "smarthr-ui/FileViewer/unsupportedFileText": "Format file tidak didukung.",
+  "smarthr-ui/FileViewer/videoLoadErrorText": "",
   "smarthr-ui/FilterDropdown/applyText": "Terapkan",
   "smarthr-ui/FilterDropdown/cancelText": "Batal",
   "smarthr-ui/FilterDropdown/resetText": "Hapus kriteria filter",

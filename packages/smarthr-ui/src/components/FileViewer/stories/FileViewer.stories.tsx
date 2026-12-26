@@ -20,6 +20,7 @@ export default {
         'JPEG 2000 in PDF',
         'JPEG',
         'PNG',
+        'MP4',
       ],
       mapping: {
         'Japanese PDF': {
@@ -45,6 +46,11 @@ export default {
           contentType: 'image/png',
           alt: 'SmartHR (スマートエイチアール) ロゴ',
         },
+        MP4: {
+          url: '/fixtures/sample-mp4.mp4',
+          contentType: 'video/mp4',
+          alt: 'サンプル動画',
+        },
       },
     },
   },
@@ -63,6 +69,17 @@ type Story = StoryObj<typeof FileViewer>
 
 export const Playground: Story = {
   args: {},
+}
+
+export const Video: Story = {
+  name: 'file (video)',
+  args: {
+    file: {
+      url: '/fixtures/sample-mp4.mp4',
+      contentType: 'video/mp4',
+      alt: 'サンプル動画',
+    },
+  },
 }
 
 export const Width: Story = {

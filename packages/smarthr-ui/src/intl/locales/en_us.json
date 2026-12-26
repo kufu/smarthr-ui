@@ -54,6 +54,7 @@
   "smarthr-ui/FileViewer/scaleUpAlt": "Zoom In",
   "smarthr-ui/FileViewer/searchInputTooltipMessage": "Search text within PDF",
   "smarthr-ui/FileViewer/unsupportedFileText": "Unsupported file format.",
+  "smarthr-ui/FileViewer/videoLoadErrorText": "",
   "smarthr-ui/FilterDropdown/applyText": "Apply",
   "smarthr-ui/FilterDropdown/cancelText": "Cancel",
   "smarthr-ui/FilterDropdown/resetText": "Clear filters",
