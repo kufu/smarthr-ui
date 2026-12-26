@@ -14,6 +14,7 @@ type Props = ExtendElementPropsWithRef<
 >
 
 /** @deprecated DatetimeLocalPicker は非推奨です。Input[type="datetime-local"] を使ってください。 */
+/** @public */
 export const DatetimeLocalPicker: FC<Props> = ({ error, className, ...rest }) => {
   const classNames = useMemo(() => {
     const { wrapper, inner } = classNameGenerator()

@@ -85,7 +85,7 @@ const ActualTextLink = <T extends ElementType = 'a'>({
       {...rest}
       // HINT: a要素でhrefが存在しない === button[disabled]のように無効化されていることを表す
       // そのためhrefが存在せず、かつonClickが設定されている場合、hrefを擬似的に設定することで
-      // disabledではない状態にする (TODO: a11y的にはhrefをoptionalではなく必須属性としたい)
+      // disabledではない状態にする
       href={href ? href : onClick ? '' : undefined}
       target={target}
       rel={rel === undefined && target === '_blank' ? 'noopener noreferrer' : rel}

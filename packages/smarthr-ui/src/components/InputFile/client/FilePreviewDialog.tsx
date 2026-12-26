@@ -5,7 +5,8 @@ import { type ComponentPropsWithRef, type FC, memo, useLayoutEffect, useState } 
 import { useEnvironment } from '../../../hooks/client/useEnvironment'
 import { Localizer } from '../../../intl'
 import { AnchorButton, Button } from '../../Button'
-import { Dialog, ModelessDialog } from '../../Dialog'
+import { Dialog } from '../../Dialog'
+import { DraggableArea } from '../../DraggableArea'
 import { FileViewer } from '../../FileViewer'
 import { Heading } from '../../Heading'
 import { FaXmarkIcon } from '../../Icon'
@@ -111,7 +112,7 @@ export const FilePreviewDialog: FC<Props> = memo(
     }
 
     return (
-      <ModelessDialog
+      <DraggableArea
         isOpen={isOpen}
         resizable
         contentPadding={0}
@@ -126,7 +127,7 @@ export const FilePreviewDialog: FC<Props> = memo(
         }
       >
         {fileViewer}
-      </ModelessDialog>
+      </DraggableArea>
     )
   },
 )

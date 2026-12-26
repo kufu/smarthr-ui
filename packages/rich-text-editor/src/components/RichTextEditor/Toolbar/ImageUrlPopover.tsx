@@ -91,7 +91,6 @@ export const ImageUrlPopover: FC<Props> = memo(({ handleInsert, handleCancel }) 
 
   return (
     <div role="dialog" className={DIALOG_CLASS_NAME} aria-label={titleText}>
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <form noValidate onSubmit={functions.handleSubmit} onKeyDown={functions.handleKeyDown}>
         <Stack gap={0.75}>
           <FormControl

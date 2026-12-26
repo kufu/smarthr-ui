@@ -47,12 +47,12 @@ describe('AppLauncher', () => {
     const user = userEvent.setup()
     renderAppLauncher()
 
-    expect(screen.queryByRole('button', { name: '' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'クリア' })).not.toBeInTheDocument()
 
     await user.type(searchInput(), 'アプリA')
 
     expect(searchInput()).toHaveValue('アプリA')
-    expect(screen.getByRole('button', { name: '' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'クリア' })).toBeInTheDocument()
   })
 
   it('クリアボタンを押下すると検索欄にフォーカスが戻り、入力値がクリアされること', async () => {
@@ -60,7 +60,7 @@ describe('AppLauncher', () => {
     renderAppLauncher()
 
     await user.type(searchInput(), 'アプリA')
-    await user.click(screen.getByRole('button', { name: '' }))
+    await user.click(screen.getByRole('button', { name: 'クリア' }))
 
     expect(searchInput()).toHaveFocus()
 
@@ -69,6 +69,40 @@ describe('AppLauncher', () => {
     })
 
     expect(searchInput()).toHaveValue('')
-    expect(screen.queryByRole('button', { name: '' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'クリア' })).not.toBeInTheDocument()
+  })
+
+  it('ブラウザ翻訳で「検索結果」見出しが置換されても、検索解除後クラッシュしないこと', async () => {
+    const user = userEvent.setup()
+    renderAppLauncher()
+
+    await user.type(searchInput(), 'アプリA')
+
+    const heading = screen.getByText('検索結果')
+    const translated = document.createElement('font')
+    translated.textContent = 'Search Results'
+    heading.replaceChild(translated, heading.childNodes[0])
+
+    await user.clear(searchInput())
+
+    expect(searchInput()).toHaveValue('')
+  })
+
+  it('ブラウザ翻訳で通常時の見出しが置換されても、検索開始・解除でクラッシュしないこと', async () => {
+    const user = userEvent.setup()
+    renderAppLauncher()
+
+    const heading = screen.getByRole('heading', { name: 'よく使うアプリ' })
+    const translated = document.createElement('font')
+    translated.textContent = 'Favorite Apps'
+    heading.replaceChild(translated, heading.childNodes[0])
+
+    await user.type(searchInput(), 'アプリA')
+
+    expect(screen.getByRole('heading', { name: '検索結果' })).toBeInTheDocument()
+
+    await user.clear(searchInput())
+
+    expect(screen.getByRole('heading', { name: 'よく使うアプリ' })).toBeInTheDocument()
   })
 })

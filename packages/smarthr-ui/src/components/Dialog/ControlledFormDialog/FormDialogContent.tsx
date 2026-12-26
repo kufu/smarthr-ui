@@ -105,7 +105,7 @@ export const FormDialogContent: FC<Props> = ({
   closeButton,
   subActionArea,
 }) => (
-  // eslint-disable-next-line smarthr/a11y-prohibit-sectioning-content-in-form
+  // eslint-disable-next-line smarthr-ui/a11y-prohibit-sectioning-content-in-form
   <Section className={CLASS_NAMES.wrapper}>
     <DialogHeading {...heading} />
     <form {...formProps} action={action} className={CLASS_NAMES.form} onSubmit={handleSubmit}>

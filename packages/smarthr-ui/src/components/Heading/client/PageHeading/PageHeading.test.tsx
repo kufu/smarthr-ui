@@ -1,4 +1,4 @@
-/* eslint-disable smarthr/a11y-heading-in-sectioning-content */
+/* eslint-disable smarthr-ui/a11y-heading-in-sectioning-content */
 import { render, waitFor } from '@testing-library/react'
 import { createRef } from 'react'
 

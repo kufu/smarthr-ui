@@ -14,6 +14,7 @@ export type CreatedRadiusTheme = {
   full: string
 }
 
+/** @public */
 export const defaultRadius: CreatedRadiusTheme = {
   s: '4px',
   m: '6px',

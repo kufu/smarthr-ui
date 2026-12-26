@@ -195,7 +195,6 @@ export const MediaPopoverForm: FC<Props> = ({
       </button>
       {renderDropdown(
         <div ref={dialogRef} role="dialog" className="shr-rte-p-1" aria-label={label}>
-          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
           <form
             noValidate
             onSubmit={functions.handleSubmit}

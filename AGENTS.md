@@ -116,17 +116,56 @@ export const Wrapper: FC<{ onClick?: () => void }> = ({ onClick }) => {
 - クライアントコンポーネントには `'use client'` ディレクティブを付与
 - コンポーネントサイズ: 大文字のサイズ値を使用（例: `'S'`、`'M'`、`'L'`）
 
-#### smarthr-uiの変更が`eslint-plugin-smarthr`に波及する場合
+#### smarthr-uiの変更がESLintルールに波及する場合
 
-`eslint-plugin-smarthr`（別リポジトリ `kufu/tamatebako` で管理）は、smarthr-uiのデフォルト値やバージョン間の破壊的変更を独自に保持しており、smarthr-ui側を変更しても自動では追従されない。以下に該当する変更を行った場合は、`kufu/tamatebako` 側の対応も忘れずに行うこと。
+smarthr-uiのコンポーネント名・属性・デフォルト値などを前提にしたESLintルールは、`packages/smarthr-ui/eslint/` で管理し、推奨設定と併せて `smarthr-ui/eslint`（oxlint用の推奨設定は `smarthr-ui/oxlint`）として公開している。利用プロダクトは、この推奨設定を自身のESLint・oxlintの設定に取り込み、`smarthr-ui/xxx` という名前のルールとして使う（使い方は `packages/smarthr-ui/eslint/README.md` を参照）。そのため、smarthr-uiの変更に伴うルールの変更は、**同じPRで `packages/smarthr-ui/eslint/` を更新すれば、smarthr-uiのリリースと同時に利用プロダクトへ届く**。
 
 **公開コンポーネントのデフォルト値（デフォルトprops）を変更する場合**
 
-`smarthr/best-practice-for-default-props` ルールが持つ `DEFAULT_PROPS` 定義を更新すること。対象は特定のコンポーネントに限らず、デフォルト値を持つpropsがあるコンポーネント全般が対象になりうる。このルールはデフォルト値と同じpropsの明示的指定を検出・自動削除するもので、smarthr-ui側のデフォルト値をハードコードして保持しているため、乖離すると誤ったfix提案（変更後のデフォルト値を知らずに古い値として削除を促す等）をしてしまう。
+`eslint/rules/best-practice-for-default-props` が持つ `DEFAULT_PROPS` 定義を更新すること。対象は特定のコンポーネントに限らず、デフォルト値を持つpropsがあるコンポーネント全般が対象になりうる。このルールはデフォルト値と同じpropsの明示的指定を検出・自動削除するもので、デフォルト値をハードコードして保持しているため、乖離すると誤ったfix提案（変更後のデフォルト値を知らずに古い値として削除を促す等）をしてしまう。
 
 **破壊的変更（コンポーネント名・propsのリネーム等）を行う場合**
 
-`smarthr/autofixer-smarthr-ui-migration` ルールに新しいバージョン移行ルール（`rules/autofixer-smarthr-ui-migration/versions/vXX-to-vYY/`）を追加すること。このルールは利用プロダクト側がバージョンを跨いで移行する際に、破壊的変更を自動修正するためのもの。追加を怠ると、利用プロダクト側にこのPRの破壊的変更に対する自動修正手段が提供されないままになる。
+`eslint/rules/autofixer-smarthr-ui-migration` に新しいバージョン移行ルール（`versions/vXX-to-vYY/`）を追加すること。このルールは利用プロダクト側がバージョンを跨いで移行する際に、破壊的変更を自動修正するためのもの。追加を怠ると、利用プロダクト側にこのPRの破壊的変更に対する自動修正手段が提供されないままになる。
+
+移行ルールについては、次の点に注意すること。
+
+- 移行ルールは、**直近10メジャーバージョン分だけ**を保持する。新しいバージョンの移行ルールを追加するときは、同じPRでもっとも古いバージョンの移行ルールを削除する（手順は `eslint/rules/autofixer-smarthr-ui-migration/DEVELOPER.md` の「保持するversionの範囲」を参照）
+- 移行ルールは、利用プロダクトにインストールされているsmarthr-uiに含まれるものが使われる。そのため利用プロダクトは「smarthr-uiを更新する → ルールを設定して自動修正を実行する」の順で使う。一度に移行できるのは10メジャーバージョンまでで、それより離れている場合は途中のバージョンを経由する
+
+**ルールを新規に追加する・重大度を変更する場合**
+
+`eslint/index.js` の `rules` と `SEVERITIES`（ルールごとの重大度）に追加する。ESLint用の推奨設定（`smarthr-ui/eslint` の `configs.recommended`）と、oxlint用の推奨設定（`smarthr-ui/oxlint`）は、この2つから生成している。`LEGACY_SMARTHR_RULE_NAMES`（`eslint-plugin-smarthr` から移行したルールの一覧）には追加しないこと。
+
+- **新しいルールは `warn` で導入し、問題がなければ `error` に変更する。** `error` で追加すると、利用プロダクトがsmarthr-uiを更新しただけでlintが失敗するようになるため。`warn` で導入する際は、`error` に変更する時期の目安をコメントで残す（例: `// TODO: 2026/12にwarn導入。問題なければerrorに変更予定`）
+
+**`eslint-plugin-smarthr`（`kufu/tamatebako`）を経由する従来の経路について**
+
+以前は、`eslint-plugin-smarthr` が同じルールを `smarthr/xxx` という名前で提供していた。`smarthr-ui/eslint` の推奨設定への移行期間中は、次の2つの経路が並存する。
+
+- 推奨設定を取り込んでいるプロダクト: `smarthr-ui/xxx` のルールが使われる。推奨設定は、同名の `smarthr/xxx` を無効にする
+- 取り込んでいないプロダクト: `eslint-plugin-smarthr` が、lint対象のファイルが利用しているsmarthr-uiからルールを読み込み、`smarthr/xxx` の実体として使う
+
+従来の経路には、次の制約がある。
+
+- ルールの新規追加と重大度の変更は届かない（ルール名と重大度を `eslint-plugin-smarthr`・`eslint-config-smarthr` 側が持っているため）
+- `meta`（オプションの `schema`、`fixable` など）の変更が届くのは、`eslint-plugin-smarthr` が kufu/tamatebako#1830 を含むバージョン以降の場合のみ。それより前のバージョン（6.38.x）との組み合わせでは、自動修正（fix）や提案（suggest）を新たに追加すると、ESLintが例外を投げてlintが失敗する
+
+`eslint-plugin-smarthr` は、今後これらのルールの提供をやめ、`smarthr/xxx` を「実行されると必ずエラーになる案内用のルール」に置き換える予定。推奨設定が `smarthr/xxx` を無効にしている（`eslint/index.js` の `LEGACY_SMARTHR_RULE_NAMES`）のは、その案内用のルールを止めるため。
+
+案内用のルールを削除する際は、**先にsmarthr-ui側の無効にする指定を削除し、そのsmarthr-uiが利用プロダクトに行き渡ってから、`eslint-plugin-smarthr` 側のルールを削除する**。oxlintは、プラグインに存在しないルールを設定すると、無効（`off`）の指定でも設定の読み込みに失敗するため、順序が逆になると利用プロダクトのlintが実行できなくなる。同じ理由で、新しく追加したルールを `smarthr/xxx` の名前で無効にしてはいけない。
+
+**ルールのドキュメント**
+
+各ルールのドキュメントは `packages/smarthr-ui/eslint/rules/<rule-name>/README.md` で管理している（npmパッケージには含めていない）。ルールの検知対象・オプション・自動修正の内容を変更する場合は、同じPRでREADMEも更新すること。`autofixer-smarthr-ui-migration` は、バージョンごとの移行ガイド（`versions/vXX-to-vYY/README.md`）と開発者向けの資料（`DEVELOPER.md` など）も同じディレクトリにある。
+
+**ルールのテスト**
+
+```sh
+pnpm ui test:eslint-rules
+```
+
+`eslint/` 配下はCommonJSで、テストは `node:test` で実行する（`eslint/test/<rule-name>.js`）。
 
 #### `'use client'` を付けるべきかの判定
 
@@ -444,6 +483,45 @@ grep -c 'styledComponentId' out.js   # 0 なら落ちている
 **検証**
 
 `'use client'` の削除は DOM に影響しないため、`innerHTML` を比較して同一であることを確認します。
+
+#### ブラウザの自動翻訳機能によるクラッシュ対策
+
+条件によって出現/消失するテキストが「要素でラップされていない生のテキスト（`Localizer`/`FormattedMessage` 等、実体としてテキストノードしか生成しないコンポーネント）」である場合、ブラウザの自動翻訳機能（Google翻訳等）がテキストノードを別要素（`<font>` 等）に書き換えた後、React が `removeChild`/`insertBefore` で例外を起こしクラッシュする既知の問題がある（詳細: https://github.com/facebook/react/issues/11538 ）。
+
+**親要素の唯一の子であっても安全にはならない。** React が例外を起こさないのは、文字列・数値リテラルを親要素の直下に単独で置く場合のみ（この場合 `textContent` で直接書き換え、`removeChild` 自体を行わないため）。`Localizer` のようなコンポーネントは唯一の子であっても `removeChild` が呼ばれて例外を起こす（実機検証で確認済み）。
+
+該当箇所は、まずマークアップを見直す。意味づけ・スタイルのために要素で囲むべきテキストであれば適切な要素で囲む（`span` に限らず、テキストと一緒に出入りする要素であれば問題ない）。現状のマークアップが正しい場合は `src/components/SafeBrowserTranslation` で包み、意味づけ・スタイルのための要素ではないことを明確にする。いずれの場合も、要素は条件分岐の内側に置く。`<span>{loading && <Localizer ... />}</span>` のように条件分岐の外側を囲んでも、テキストノード自体が出入りすることは変わらないため解決しない。機械的に検知できる範囲は `smarthr-ui/require-safe-browser-translation`（`packages/smarthr-ui/eslint/` で管理し、推奨設定で有効にしている）が強制するため、判定基準・検知パターンの詳細は `packages/smarthr-ui/eslint/rules/require-safe-browser-translation/README.md` を参照。
+
+```tsx
+// ❌ Localizerは親の唯一の子であってもクラッシュしうる
+{loading && <Localizer id="..." defaultText="処理中" />}
+
+// ✅ SafeBrowserTranslationで包み、Reactが増減させる対象を常に存在し続ける要素ノードにする
+{loading && (
+  <SafeBrowserTranslation>
+    <Localizer id="..." defaultText="処理中" />
+  </SafeBrowserTranslation>
+)}
+```
+
+**`useState` 等で内容が動的に変わる場合、`SafeBrowserTranslation` に `key` が必要なことがある。** 中身が動的に変わるケース（`DraggableArea` のドラッグ位置アナウンスなど）で `key` が無いと、React は同じ要素を再利用しテキストノードの値だけを更新しようとするが、ブラウザ翻訳で元のノードが書き換えられていると更新が検知されない（`LiveRegion` の `MutationObserver` 等）。内容を一意に表す値を `SafeBrowserTranslation` 自体の `key`（`Localizer` 側ではない）に設定し、要素ごと再生成させることで解決する。
+
+```tsx
+// ✅ 位置が変わるたびにkeyも変わり、SafeBrowserTranslationが再生成される
+<SafeBrowserTranslation key={`${top}:${left}`}>
+  <Localizer id="..." defaultText="上から{top}px、左から{left}px" values={{ top, left }} />
+</SafeBrowserTranslation>
+```
+
+この判断（内容が動的に変わるかどうか、`key` が必要かどうか）は実行時の振る舞いに依存するため ESLint ルールでは機械的に検知できず、レビューで確認する必要がある。
+
+**`SafeBrowserTranslation` は、出入りするテキストを直接囲む位置で使う。** 条件分岐（`&&`・三項演算子・`if` による `return` 等）や `map` メソッドの内側以外にある場合、ESLint ルールが検知する。テキストが出入りしない、もしくは親の要素と一緒に出入りする場合（`<p><SafeBrowserTranslation>text</SafeBrowserTranslation></p>` 等）は不要なため削除し、別の場所の条件分岐によって出入りする場合はその内側に移動する。`useState` 等に `SafeBrowserTranslation` を含む `ReactNode` そのものを保持する必要がある場合（計算が複雑で呼び出し側に委ねられない等）は、`key` に使う値だけをstateに保持しレンダー側で組み立てる形に書き換えられないかをまず検討する。それでもなお意図的にその位置で使う場合は、理由を書いた上で `eslint-disable-next-line` する。
+
+**`SafeBrowserTranslation` に `key` 以外の属性を指定しない。** 「意味づけ・スタイルのための要素ではない」ことを明確にするためのコンポーネントのため、`className` や `aria-*` 等が必要な場合は `span` などの適切な要素を使う。
+
+**`Icon` 等、確実に要素であるコンポーネントのみを `SafeBrowserTranslation` で包まない。** `Icon` が `alt` でテキストを持つ場合も、そのテキストは常に要素（`VisuallyHiddenText` 等）でラップされて提供されるため、裸のテキストノードとして出入りすることはない。`Icon` 自体が条件分岐で出入りする場合も、要素ごとマウント/アンマウントされるだけで安全なため、`SafeBrowserTranslation` は不要。ESLint ルールが検知する。
+
+**出入りする要素の直後にある、常に表示されるテキストもクラッシュの原因になる。** `<button>{icon && <Icon />}保存</button>` のような場合、React は `<Icon />` を「保存」のテキストノードの手前に挿入しようとするが、そのテキストノードがブラウザ翻訳で置き換えられていると `insertBefore` で例外を起こす。この場合は常に表示されるテキスト側を `SafeBrowserTranslation` で囲む。このパターンは ESLint ルールでは検知できないため、レビューで確認する必要がある。
 
 ### コンポーネントのブラックボックス原則
 

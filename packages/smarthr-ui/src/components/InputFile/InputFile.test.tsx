@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { EnvironmentProvider } from '../../hooks/client/useEnvironment'
@@ -6,6 +6,16 @@ import { IntlProvider } from '../../intl'
 import { FormControl } from '../FormGroup'
 
 import { InputFile } from './InputFile'
+
+import type { ComponentPropsWithRef } from 'react'
+
+// HINT: userEvent.upload()はinput.filesをgetterのみ(setter無し)のプロパティで
+// 上書きするため、削除時にDataTransfer経由でinput.filesへ再代入する実装がエラーになる。
+// fireEvent.changeのtarget.filesはwritableなデータプロパティとして定義されるため、
+// input.filesへの再代入を伴う挙動を検証するテストではこちらを使う
+const uploadFiles = (input: HTMLInputElement, files: File[]) => {
+  fireEvent.change(input, { target: { files } })
+}
 
 const mockFileViewer = vi.fn(() => null)
 
@@ -73,28 +83,27 @@ describe('InputFile', () => {
     expect(onChange).toHaveBeenCalledWith([file1, file2])
   })
 
-  // FIXME: DataTransferで落ちるので修正が必要
-  // it('multiple.appendableでファイル選択時にonChangeが発火すること', async () => {
-  //   const onChange = vi.fn()
-  //   await render(
-  //     <IntlProvider locale="ja">
-  //       <form>
-  //         <FormControl label="input file">
-  //           <InputFile
-  //             name="test"
-  //             label="input file"
-  //             multiple={{ appendable: true }}
-  //             onChange={onChange}
-  //           />
-  //         </FormControl>
-  //       </form>
-  //     </IntlProvider>,
-  //   )
-  //   const input = screen.getByLabelText('input file')
-  //   await userEvent.upload(input, file1)
-  //   expect(onChange).toHaveBeenCalledOnce()
-  //   expect(onChange).toHaveBeenCalledWith([file1])
-  // })
+  it('multiple.appendableでファイル選択時にonChangeが発火すること', async () => {
+    const onChange = vi.fn()
+    await render(
+      <IntlProvider locale="ja">
+        <form>
+          <FormControl label="input file">
+            <InputFile
+              name="test"
+              multiple={{ appendable: true }}
+              onChange={onChange}
+              label="input file"
+            />
+          </FormControl>
+        </form>
+      </IntlProvider>,
+    )
+    const input = screen.getByLabelText('input file')
+    uploadFiles(input, [file1])
+    expect(onChange).toHaveBeenCalledOnce()
+    expect(onChange).toHaveBeenCalledWith([file1])
+  })
 
   it('ファイル選択後、ファイルリストが表示されること', async () => {
     await render(
@@ -113,8 +122,118 @@ describe('InputFile', () => {
     expect(screen.getByText(file1.name)).toBeInTheDocument()
   })
 
-  // FIXME: DataTransferで落ちるので修正が必要
-  it.skip('ファイル選択後、削除するとinputのvalueには存在しないこと', async () => {
+  it('ファイル選択後、form.reset()を呼ぶとファイルリストが消え、onChangeが空配列で呼ばれること', async () => {
+    vi.spyOn(window, 'requestAnimationFrame').mockRestore()
+
+    const onChange = vi.fn()
+    const { container } = await render(
+      <IntlProvider locale="ja">
+        <EnvironmentProvider>
+          <form>
+            <FormControl label="input file">
+              <InputFile name="test" onChange={onChange} label="input file" />
+            </FormControl>
+          </form>
+        </EnvironmentProvider>
+      </IntlProvider>,
+    )
+    const input = screen.getByLabelText('input file')
+    await userEvent.upload(input, file1)
+    expect(screen.getByText(file1.name)).toBeInTheDocument()
+
+    onChange.mockClear()
+
+    act(() => {
+      container.querySelector('form')!.reset()
+    })
+
+    // HINT: resetFrame(requestAnimationFrame)での判定が、ネイティブイベントのtarget phaseと
+    // Reactの合成イベント(onReset, bubble phase)の実行順序に依存するテストのため、
+    // 同期実行する通常モックではなく実際の非同期なrequestAnimationFrameで検証する。
+    // ただしjsdom環境ではonResetのディスパッチがtarget phaseと同期的に完結するため、
+    // resetFrameをqueueMicrotaskにしてもこのテストは通ってしまう(デグレを検知できない)。
+    // 実ブラウザでのみ、ネイティブのbutton[type=reset]操作時にonResetのディスパッチが
+    // 1フレーム以上遅延する現象を実機で確認し、requestAnimationFrameでの対応が必要と判断した
+    await act(async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    })
+
+    expect(screen.queryByText(file1.name)).not.toBeInTheDocument()
+    expect(onChange).toHaveBeenCalledExactlyOnceWith([])
+  })
+
+  it('multiple.appendableでファイル選択後、form.reset()を呼ぶとファイルリストが消え、onChangeが空配列で呼ばれること', async () => {
+    vi.spyOn(window, 'requestAnimationFrame').mockRestore()
+
+    const onChange = vi.fn()
+    const { container } = await render(
+      <IntlProvider locale="ja">
+        <EnvironmentProvider>
+          <form>
+            <FormControl label="input file">
+              <InputFile
+                name="test"
+                multiple={{ appendable: true }}
+                onChange={onChange}
+                label="input file"
+              />
+            </FormControl>
+          </form>
+        </EnvironmentProvider>
+      </IntlProvider>,
+    )
+    const input = screen.getByLabelText('input file')
+    uploadFiles(input, [file1])
+    expect(screen.getByText(file1.name)).toBeInTheDocument()
+
+    onChange.mockClear()
+
+    act(() => {
+      container.querySelector('form')!.reset()
+    })
+
+    await act(async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    })
+
+    expect(screen.queryByText(file1.name)).not.toBeInTheDocument()
+    expect(onChange).toHaveBeenCalledExactlyOnceWith([])
+  })
+
+  it('onResetでpreventDefault()が呼ばれた場合、form.reset()を呼んでもファイルリストが変わらないこと', async () => {
+    vi.spyOn(window, 'requestAnimationFrame').mockRestore()
+
+    const onChange = vi.fn()
+    const { container } = await render(
+      <IntlProvider locale="ja">
+        <EnvironmentProvider>
+          <form onReset={(e) => e.preventDefault()}>
+            <FormControl label="input file">
+              <InputFile name="test" onChange={onChange} label="input file" />
+            </FormControl>
+          </form>
+        </EnvironmentProvider>
+      </IntlProvider>,
+    )
+    const input = screen.getByLabelText('input file')
+    await userEvent.upload(input, file1)
+    expect(screen.getByText(file1.name)).toBeInTheDocument()
+
+    onChange.mockClear()
+
+    act(() => {
+      container.querySelector('form')!.reset()
+    })
+
+    await act(async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    })
+
+    expect(screen.getByText(file1.name)).toBeInTheDocument()
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('ファイル選択後、削除するとinputのvalueには存在しないこと', async () => {
     await render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
@@ -127,15 +246,14 @@ describe('InputFile', () => {
       </IntlProvider>,
     )
     const input: HTMLInputElement = screen.getByLabelText('input file')
-    await userEvent.upload(input, file1)
+    uploadFiles(input, [file1])
     expect(input.files).toHaveLength(1)
     const deleteButton = screen.getByRole('button', { name: '削除' })
     await userEvent.click(deleteButton)
     expect(input.files).toHaveLength(0)
   })
 
-  // FIXME: DataTransferで落ちるので修正が必要
-  it.skip('multipleで複数ファイル選択後、1つ削除すると削除したもののみinputのvalueには存在しないこと', async () => {
+  it('multipleで複数ファイル選択後、1つ削除すると削除したもののみinputのvalueには存在しないこと', async () => {
     await render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
@@ -148,15 +266,14 @@ describe('InputFile', () => {
       </IntlProvider>,
     )
     const input: HTMLInputElement = screen.getByLabelText('input file')
-    await userEvent.upload(input, [file1, file2])
+    uploadFiles(input, [file1, file2])
     expect(input.files).toHaveLength(2)
     const deleteButton = screen.getAllByRole('button', { name: '削除' })[0]
     await userEvent.click(deleteButton)
     expect(input.files).toHaveLength(1)
   })
 
-  // FIXME: DataTransferで落ちるので修正が必要
-  it.skip('ファイル削除後、ファイルリストに存在しないこと', async () => {
+  it('ファイル削除後、ファイルリストに存在しないこと', async () => {
     await render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
@@ -168,8 +285,8 @@ describe('InputFile', () => {
         </EnvironmentProvider>
       </IntlProvider>,
     )
-    const input = screen.getByLabelText('input file')
-    await userEvent.upload(input, file1)
+    const input: HTMLInputElement = screen.getByLabelText('input file')
+    uploadFiles(input, [file1])
     expect(screen.getByText(file1.name)).toBeInTheDocument()
     const deleteButton = screen.getByRole('button', { name: '削除' })
     await userEvent.click(deleteButton)
@@ -522,6 +639,96 @@ describe('InputFile', () => {
       )
 
       expect(mockFileViewer).toHaveBeenCalledWith(expect.objectContaining({ onPassword }))
+    })
+  })
+
+  // HINT: input[accept]はドラッグ&ドロップには適用されないため、コンポーネント側で絞り込む。
+  // jsdomではネイティブのドロップを再現できないため、ドロップ後に発火するchangeイベントで検証する
+  describe('accept によるファイル種別の制限', () => {
+    const pdfFile = new File(['pdf'], 'test.pdf', { type: 'application/pdf' })
+    const pngFile = new File(['png'], 'TEST.PNG', { type: 'image/png' })
+    const msgFile = new File(['msg'], 'test.msg', { type: 'application/vnd.ms-outlook' })
+
+    const renderInputFile = (props: Partial<ComponentPropsWithRef<typeof InputFile>>) => {
+      const onChange = vi.fn()
+
+      render(
+        <IntlProvider locale="ja">
+          <EnvironmentProvider>
+            <form>
+              <FormControl label="input file">
+                <InputFile {...props} name="test" onChange={onChange} label="input file" />
+              </FormControl>
+            </form>
+          </EnvironmentProvider>
+        </IntlProvider>,
+      )
+
+      return { onChange, input: screen.getByLabelText<HTMLInputElement>('input file') }
+    }
+
+    it('accept属性がinput要素に出力されること', () => {
+      const { input } = renderInputFile({ accept: '.pdf' })
+
+      expect(input).toHaveAttribute('accept', '.pdf')
+    })
+
+    it.each([
+      ['multiple未指定', undefined],
+      ['multiple', true],
+    ] as const)(
+      '%s: acceptに一致しないファイルはonChange・ファイルリスト・input.filesから除外されること',
+      (_, multiple) => {
+        const { onChange, input } = renderInputFile({ accept: '.pdf', multiple })
+
+        uploadFiles(input, multiple ? [pdfFile, msgFile] : [msgFile])
+
+        const expected = multiple ? [pdfFile] : []
+
+        expect(onChange).toHaveBeenCalledOnce()
+        expect(onChange).toHaveBeenCalledWith(expected)
+        expect(Array.from(input.files ?? [])).toEqual(expected)
+        expect(screen.queryByText('test.msg')).not.toBeInTheDocument()
+      },
+    )
+
+    it('acceptに一致するファイルのみの場合、そのままonChangeに渡されること', () => {
+      const { onChange, input } = renderInputFile({ accept: '.pdf', multiple: true })
+
+      uploadFiles(input, [pdfFile])
+
+      expect(onChange).toHaveBeenCalledWith([pdfFile])
+      expect(screen.getByText('test.pdf')).toBeInTheDocument()
+    })
+
+    it('MIMEタイプの大分類・カンマ区切り・大文字小文字の違いを解釈すること', () => {
+      const { onChange, input } = renderInputFile({ accept: 'IMAGE/*, .pdf', multiple: true })
+
+      uploadFiles(input, [pdfFile, pngFile, msgFile])
+
+      expect(onChange).toHaveBeenCalledWith([pdfFile, pngFile])
+    })
+
+    it('accept未指定の場合、すべてのファイルがonChangeに渡されること', () => {
+      const { onChange, input } = renderInputFile({ multiple: true })
+
+      uploadFiles(input, [pdfFile, msgFile])
+
+      expect(onChange).toHaveBeenCalledWith([pdfFile, msgFile])
+    })
+
+    it('multiple.appendable: acceptに一致するファイルだけが選択済みのファイルに結合されること', () => {
+      const { onChange, input } = renderInputFile({
+        accept: '.pdf',
+        multiple: { appendable: true },
+      })
+
+      uploadFiles(input, [pdfFile])
+      uploadFiles(input, [msgFile])
+
+      expect(onChange).toHaveBeenLastCalledWith([pdfFile])
+      expect(Array.from(input.files ?? [])).toEqual([pdfFile])
+      expect(screen.queryByText('test.msg')).not.toBeInTheDocument()
     })
   })
 })

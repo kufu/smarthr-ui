@@ -1,5 +1,6 @@
 import { action } from 'storybook/actions'
 
+import { Fieldset, FormControl } from '../../FormGroup'
 import { Stack } from '../../Layout'
 import { Groupbox } from '../../Panel'
 import { InputFile } from '../InputFile'
@@ -64,6 +65,39 @@ export const Multiple: StoryObj<typeof InputFile> = {
 export const MultipleAppendable: StoryObj<typeof InputFile> = {
   name: 'multiple.appendable',
   args: { multiple: { appendable: true } },
+}
+
+// HINT: ドラッグ&ドロップでも accept に一致するファイルだけが選択されることを確かめるためのストーリー。
+// 許可していない形式のファイルをドロップすると、ファイルリストに追加されず、onChange にも渡らない
+export const Accept: StoryObj<typeof InputFile> = {
+  name: 'accept',
+  args: { onChange: action('onChange') },
+  render: (args) => (
+    <form>
+      <Stack gap={2}>
+        {(
+          [
+            ['画像（JPEG・PNG）と PDF', '.jpg,.jpeg,.png,.pdf'],
+            ['CSV', '.csv'],
+          ] as const
+        ).map(([title, accept]) => (
+          <Fieldset key={accept} legend={`${title}のみ許可（accept="${accept}"）`}>
+            <Stack align="flex-start">
+              <FormControl label="multiple 未指定">
+                <InputFile {...args} accept={accept} />
+              </FormControl>
+              <FormControl label="multiple">
+                <InputFile {...args} accept={accept} multiple />
+              </FormControl>
+              <FormControl label="multiple.appendable">
+                <InputFile {...args} accept={accept} multiple={{ appendable: true }} />
+              </FormControl>
+            </Stack>
+          </Fieldset>
+        ))}
+      </Stack>
+    </form>
+  ),
 }
 
 export const Disabled: StoryObj<typeof InputFile> = {

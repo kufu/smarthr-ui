@@ -34,6 +34,7 @@ import { TableInsertDropdown } from './TableInsertDropdown'
 import { TextAlignDropdown } from './TextAlignDropdown'
 import { ToolbarButton } from './ToolbarButton'
 import { ToolbarWrapToggle } from './ToolbarWrapToggle'
+import { VideoInsertButton } from './VideoInsertButton'
 import { YoutubeInsertButton } from './YoutubeInsertButton'
 
 import type { RichTextFeature } from '../types'
@@ -63,6 +64,7 @@ type CustomItem = {
     | 'backgroundColor'
     | 'image'
     | 'youtube'
+    | 'video'
     | 'link'
     | 'textAlign'
     | 'table'
@@ -112,6 +114,13 @@ const toToolbarItem = (
   return { ...rest, disabled }
 }
 
+// min-w-0 が無いと段が内容の幅より縮まず、横スクロールが発生しない。
+// overflow-y は auto に計算されるのに任せず hidden を明示する（Scroller と同じ）。
+// スクロール可能なときのみ row 自身へ tabIndex を設定するため(functions.measureOverflow参照)、
+// tv の外に文字列として定義し、smarthr-ui/a11y-scroller-has-tabindexのtv内検知対象から外している
+const ROW_OVERFLOW_CLASS_NAME =
+  'shr-rte-flex-nowrap shr-rte-overflow-x-auto shr-rte-overflow-y-hidden data-[wrapped]:shr-rte-flex-wrap data-[wrapped]:shr-rte-overflow-visible'
+
 const classNameGenerator = tv({
   slots: {
     // items-start は、折り返して段が複数行になってもトグルを右上に留めるため
@@ -119,13 +128,9 @@ const classNameGenerator = tv({
       'smarthr-ui-RichTextEditor-Toolbar',
       'shr-rte-border-b-shorthand shr-rte-flex shr-rte-items-start shr-rte-gap-0.25 shr-rte-p-0.5',
     ],
-    // min-w-0 が無いと段が内容の幅より縮まず、横スクロールが発生しない。
-    // overflow-y は auto に計算されるのに任せず hidden を明示する（Scroller と同じ）
     row: [
       'smarthr-ui-RichTextEditor-ToolbarRow',
       'shr-rte-flex shr-rte-min-w-0 shr-rte-flex-1 shr-rte-items-center shr-rte-gap-0.25',
-      'shr-rte-flex-nowrap shr-rte-overflow-x-auto shr-rte-overflow-y-hidden',
-      'data-[wrapped]:shr-rte-flex-wrap data-[wrapped]:shr-rte-overflow-visible',
     ],
     // separator を流用すると「もう1つのコントロールのグループ」に見えるため、
     // 全高の罫線で別の領域として切る
@@ -152,7 +157,7 @@ const CLASS_NAMES = (() => {
 })()
 
 export const RichTextEditorToolbar: FC = memo(() => {
-  const { editor, features, disabled } = useRichTextEditorContext()
+  const { editor, features, disabled, hasVideoSource } = useRichTextEditorContext()
   const [isWrapped, setIsWrapped] = useState(false)
   const [isOverflowing, setIsOverflowing] = useState(false)
   const toolbarRef = useRef<HTMLDivElement>(null)
@@ -380,6 +385,9 @@ export const RichTextEditorToolbar: FC = memo(() => {
         getDisabled: (s) => s.isNodeSelected,
       })
     }
+    if (has('video') && hasVideoSource) {
+      insertion.push({ type: 'video', key: 'video-insert', getDisabled: (s) => s.isNodeSelected })
+    }
 
     // features で全項目が外れたグループは区切り線も含めて描画しない
     // satisfies で ToolbarGroup[] の形を検証しつつ、id のリテラル型を維持する
@@ -394,7 +402,7 @@ export const RichTextEditorToolbar: FC = memo(() => {
     ).filter((group) => group.items.length > 0)
 
     return filled
-  }, [features, editor, localize])
+  }, [features, hasVideoSource, editor, localize])
 
   const groups = useMemo<ToolbarGroup[]>(
     () =>
@@ -538,6 +546,9 @@ export const RichTextEditorToolbar: FC = memo(() => {
     if (item.type === 'youtube') {
       return <YoutubeInsertButton {...rovingProps} key={item.key} disabled={item.disabled} />
     }
+    if (item.type === 'video') {
+      return <VideoInsertButton {...rovingProps} key={item.key} disabled={item.disabled} />
+    }
     if (item.type === 'link') {
       return <LinkButton {...rovingProps} key={item.key} disabled={item.disabled} />
     }
@@ -574,7 +585,13 @@ export const RichTextEditorToolbar: FC = memo(() => {
       // 折り返して複数行になっても操作は左右キー1本の直線移動なので horizontal が実態に合う
       aria-orientation="horizontal"
     >
-      <div ref={rowRef} className={CLASS_NAMES.row} data-wrapped={isWrapped || undefined}>
+      {/* eslint-disable-next-line smarthr-ui/a11y-scroller-has-tabindex -- 横スクロールする要素で、はみ出している場合のみtabIndexを設定している。はみ出しの検知を折り返しの切り替えにも使うため、smarthr-uiのScrollerを使わず自前で行っている */}
+      <div
+        ref={rowRef}
+        tabIndex={isOverflowing && !isWrapped ? 0 : undefined}
+        className={`${CLASS_NAMES.row} ${ROW_OVERFLOW_CLASS_NAME}`}
+        data-wrapped={isWrapped || undefined}
+      >
         {indexedGroups.map((group, groupIndex) => (
           <Fragment key={group.id}>
             {groupIndex > 0 && <div className={CLASS_NAMES.separator} aria-hidden="true" />}

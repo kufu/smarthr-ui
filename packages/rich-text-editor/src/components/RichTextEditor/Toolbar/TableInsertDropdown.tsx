@@ -192,7 +192,6 @@ export const TableInsertDropdown: FC<Props> = memo(
         />
         {renderDropdown(
           <div ref={popupRef} role="dialog" className={CLASS_NAMES.popup} aria-label={tableLabel}>
-            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
             <form
               noValidate
               onSubmit={functions.handleSubmit}

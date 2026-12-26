@@ -1,3 +1,4 @@
+/** @public */
 export {
   TimeFormatter,
   Localizer,
@@ -10,4 +11,5 @@ export {
   useLocalize,
 } from './client'
 export { locales } from './locales'
+/** @public */
 export { convertLang, localeMap, type Locale } from './localeMap'

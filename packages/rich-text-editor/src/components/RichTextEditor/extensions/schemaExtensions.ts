@@ -5,12 +5,15 @@ import { BackgroundColor, FontSize, TextStyle } from '@tiptap/extension-text-sty
 import { StarterKit } from '@tiptap/starter-kit'
 
 import { AlignedYoutube } from './AlignedYoutube'
+import { BlockBackgroundAttribute } from './BlockBackground/blockBackgroundAttribute'
 import { SafeImage } from './Image/SafeImage'
 import { LineHeight } from './LineHeight'
 import { CellAppearance } from './Table/CellAppearance'
 import { SafeTable } from './Table/SafeTable'
 import { SafeTableCell, SafeTableHeader } from './Table/SafeTableCell'
+import { Video } from './Video/Video'
 import { SUPPORTED_HEADING_LEVELS } from './configureHeading'
+import { patchPlaceholderBreak } from './placeholderBreak'
 import {
   YOUTUBE_DEFAULT_SIZE,
   YOUTUBE_EMBED_OPTIONS,
@@ -73,12 +76,15 @@ export const TABLE_OPTIONS = { renderWrapper: true } satisfies Partial<TableOpti
 export const createSchemaExtensions = (): AnyExtension[] => [
   StarterKit.configure(STARTER_KIT_OPTIONS).extend({
     addExtensions() {
-      return (this.parent?.() ?? []).map(patchLinkTitle)
+      return (this.parent?.() ?? []).map((extension) =>
+        patchPlaceholderBreak(patchLinkTitle(extension)),
+      )
     },
   }),
   TextAlign.configure({ types: BLOCK_STYLE_TYPES }),
   SafeImage.configure(IMAGE_OPTIONS),
   AlignedYoutube.configure(YOUTUBE_OPTIONS),
+  Video,
   SafeTable.configure(TABLE_OPTIONS),
   TableRow,
   CellAppearance,
@@ -91,4 +97,5 @@ export const createSchemaExtensions = (): AnyExtension[] => [
   BackgroundColor,
   FontSize,
   LineHeight.configure({ types: BLOCK_STYLE_TYPES }),
+  BlockBackgroundAttribute,
 ]

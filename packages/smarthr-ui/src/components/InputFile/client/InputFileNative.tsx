@@ -2,6 +2,7 @@
 
 import { type ChangeEvent, type FC, useId, useMemo, useState } from 'react'
 
+import { useAnimationFrame } from '../../../hooks/client/useAnimationFrame'
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
 import { useLatest } from '../../../hooks/useLatest'
 import { Stack } from '../../Layout'
@@ -9,6 +10,7 @@ import { Groupbox } from '../../Panel'
 
 import { canUseDownloadAttribute } from './DownloadAnchorButton'
 import { FilePreviewDialog } from './FilePreviewDialog'
+import { filterFilesByAccept } from './filterFilesByAccept'
 import { FileListItem, LabelRender, StyledFaFolderOpenIcon } from './parts'
 import { classNameGenerator } from './style'
 
@@ -33,6 +35,7 @@ export const InputFileNative: FC<Props> = ({
   defaultExistingFiles,
   onDeleteExistingFile,
   multiple,
+  accept,
   ref,
   ...rest
 }) => {
@@ -45,6 +48,7 @@ export const InputFileNative: FC<Props> = ({
   })
   const [previewFile, setPreviewFile] = useState<File | ExistingFile | null>(null)
   const labelId = useId()
+  const resetFrame = useAnimationFrame()
 
   const classNames = useMemo(() => {
     const { wrapper, fileList, fileItem, inputWrapper, input, prefix } = classNameGenerator()
@@ -66,6 +70,8 @@ export const InputFileNative: FC<Props> = ({
     onDeleteExistingFile,
     previewFile,
     multiple,
+    accept,
+    resetFrame,
   })
 
   const functions = useMemo(() => {
@@ -83,19 +89,58 @@ export const InputFileNative: FC<Props> = ({
       }
     }
 
+    const syncInputFiles = (inputElement: HTMLInputElement, newFiles: File[]) => {
+      const buff = new DataTransfer()
+
+      newFiles.forEach((f) => {
+        buff.items.add(f)
+      })
+
+      isUpdatingFiles = true
+      inputElement.files = buff.files
+      isUpdatingFiles = false
+    }
+
     return {
       callbackRef: (node: HTMLInputElement | null) => {
         input = node
         isUpdatingFiles = false
 
+        const associatedForm = node?.form
+        // HINT: form.reset()はネイティブのinput[type=file]のfilesを空にするが、
+        // 他のinput/textareaと異なりchangeイベントは発火しないため、filesステートの表示が追従しない。
+        // resetイベントは実際にfilesがリセットされる前に発火するため、次のフレームで読み直す
+        const handleReset = (e: Event) => {
+          latest.resetFrame.request(() => {
+            if (!e.defaultPrevented && latest.files.length > 0) {
+              updateFiles([])
+            }
+          })
+        }
+
+        associatedForm?.addEventListener('reset', handleReset)
+
         return () => {
           isUpdatingFiles = false
+          associatedForm?.removeEventListener('reset', handleReset)
+          latest.resetFrame.cancel()
         }
       },
       handleChange: (e: ChangeEvent<HTMLInputElement>) => {
-        if (!isUpdatingFiles) {
-          updateFiles(Array.from(e.target.files ?? []))
+        if (isUpdatingFiles) {
+          return
         }
+
+        const selectedFiles = Array.from(e.target.files ?? [])
+        const acceptedFiles = filterFilesByAccept(selectedFiles, latest.accept)
+
+        // HINT: acceptに一致しないファイルを除外した場合、input自体が保持するファイルにも
+        // 残らないようにする(残したままだとフォーム送信時に送られてしまう)
+        if (acceptedFiles.length !== selectedFiles.length) {
+          syncInputFiles(e.target, acceptedFiles)
+        }
+
+        updateFiles(acceptedFiles)
       },
       handleDelete: (file: File | ExistingFile, index: number) => {
         if (!(file instanceof File)) {
@@ -114,16 +159,7 @@ export const InputFileNative: FC<Props> = ({
         const newFiles = latest.files.filter((_, i) => index !== i)
 
         updateFiles(newFiles)
-
-        const buff = new DataTransfer()
-
-        newFiles.forEach((f) => {
-          buff.items.add(f)
-        })
-
-        isUpdatingFiles = true
-        input.files = buff.files
-        isUpdatingFiles = false
+        syncInputFiles(input, newFiles)
       },
       handleClosePreview: () => {
         setPreviewFile(null)
@@ -193,6 +229,7 @@ export const InputFileNative: FC<Props> = ({
           type="file"
           disabled={disabled}
           multiple={multiple}
+          accept={accept}
           className={classNames.input}
           aria-invalid={errorAttr}
           aria-labelledby={labelId}

@@ -185,7 +185,7 @@ export const IconGap: StoryObj<typeof Text> = {
   name: 'icon.gap',
   render: (args) => (
     <Stack>
-      {/* eslint-disable-next-line smarthr/best-practice-for-object-props -- icon.gapのバリエーション比較の一貫性のため */}
+      {/* eslint-disable-next-line smarthr-ui/best-practice-for-object-props -- icon.gapのバリエーション比較の一貫性のため */}
       <Text {...args} icon={{ prefix: <FaAddressBookIcon /> }}>
         default 0.25
       </Text>
@@ -250,6 +250,46 @@ export const MaxLinesTooltip: StoryObj<typeof Text> = {
         </div>
       ))}
     </Stack>
+  ),
+}
+
+// HINT: 親が flex / grid でない場所で、省略されていない短い文章にツールチップが付かないことを確かめる
+export const MaxLinesTooltipWithShortText: StoryObj<typeof Text> = {
+  name: 'maxLines(tooltip) with short text',
+  parameters: {
+    chromatic: { disableSnapshot: false },
+  },
+  render: ({ children }) => (
+    <div className="shr-max-w-[40em]">
+      <Table layout="fixed">
+        <thead>
+          <tr>
+            <Th scope="col" contentWidth="4em">
+              max
+            </Th>
+            <Th scope="col">短い文章</Th>
+            <Th scope="col">長い文章</Th>
+          </tr>
+        </thead>
+        <tbody>
+          {([1, 2, 3] as const).map((max) => (
+            <tr key={max}>
+              <Th scope="row">{max}</Th>
+              <Td>
+                <Text maxLines={{ max, tooltip: true }}>短い文章</Text>
+              </Td>
+              <Td>
+                <Text maxLines={{ max, tooltip: true }}>
+                  {children}
+                  {children}
+                  {children}
+                </Text>
+              </Td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </div>
   ),
 }
 

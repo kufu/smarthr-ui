@@ -1,4 +1,4 @@
-import { type FC, useMemo } from 'react'
+import { type ElementType, type FC, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { backgroundColor } from '../../../tailwind'
@@ -7,7 +7,7 @@ import { Panel } from '../Panel'
 import type { ExtendElementPropsWithRef } from '../../../types'
 
 type Props = ExtendElementPropsWithRef<
-  typeof Panel,
+  typeof Panel<'div'>,
   {
     /** 背景色 */
     bgColor?: keyof typeof backgroundColor
@@ -16,7 +16,7 @@ type Props = ExtendElementPropsWithRef<
     /** childrenの内容に併せてサイズを縮小させます */
     fit?: boolean
   },
-  { omit: 'radius' | 'layer' }
+  { as: ElementType; omit: 'radius' | 'layer' }
 >
 
 const classNameGenerator = tv({

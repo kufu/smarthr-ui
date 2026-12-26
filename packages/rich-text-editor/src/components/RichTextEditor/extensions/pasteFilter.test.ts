@@ -160,6 +160,78 @@ describe('createPasteFilter', () => {
     })
   })
 
+  describe('幅全体の背景色', () => {
+    const GREEN = '#67b27f'
+    const band = { blockBackgroundColor: GREEN }
+    const cell = (attrs: Record<string, unknown>) => ({
+      type: 'table',
+      content: [
+        {
+          type: 'tableRow',
+          content: [{ type: 'tableCell', attrs, content: [paragraph([text('セル')])] }],
+        },
+      ],
+    })
+    const bands = (features: readonly RichTextFeature[], content: unknown[]) =>
+      (
+        filterSlice(features, { content }).content as Array<{ attrs?: Record<string, unknown> }>
+      ).map(({ attrs }) => attrs?.blockBackgroundColor)
+
+    it('features に無いと、貼り付けた段落・見出し・リストの帯を落とす', () => {
+      expect(
+        bands(
+          ['heading', 'bulletList', 'orderedList'],
+          [
+            { type: 'paragraph', attrs: band, content: [text('段落')] },
+            { type: 'heading', attrs: { ...band, level: 2 }, content: [text('見出し')] },
+            {
+              type: 'bulletList',
+              attrs: band,
+              content: [{ type: 'listItem', content: [paragraph([text('項目')])] }],
+            },
+            {
+              type: 'orderedList',
+              attrs: band,
+              content: [{ type: 'listItem', content: [paragraph([text('番号')])] }],
+            },
+          ],
+        ),
+      ).toEqual([null, null, null, null])
+    })
+
+    it('blockBackgroundColor だけを許可すると、帯は残し、セルの背景色と文字の背景色は落とす', () => {
+      const result = filterSlice(['blockBackgroundColor', 'table'], {
+        content: [
+          {
+            type: 'paragraph',
+            attrs: band,
+            content: [text('段落', [{ type: 'textStyle', attrs: { backgroundColor: '#fde2ea' } }])],
+          },
+          cell({ backgroundColor: '#fde2ea' }),
+        ],
+      })
+      const json = JSON.stringify(result.content)
+
+      expect((result.content as Array<{ attrs: Record<string, unknown> }>)[0].attrs).toMatchObject(
+        band,
+      )
+      expect(json).not.toContain('#fde2ea')
+    })
+
+    it('backgroundColor だけを許可すると、セルの背景色は残し、帯は落とす', () => {
+      const result = filterSlice(['backgroundColor', 'table'], {
+        content: [
+          { type: 'paragraph', attrs: band, content: [text('段落')] },
+          cell({ backgroundColor: '#fde2ea' }),
+        ],
+      })
+      const json = JSON.stringify(result.content)
+
+      expect(json).not.toContain(GREEN)
+      expect(json).toContain('#fde2ea')
+    })
+  })
+
   describe('node', () => {
     it('features 外の見出しは段落へ降格してテキストを残す', () => {
       const result = filterSlice(['bold'], {
@@ -289,6 +361,7 @@ describe('createPasteFilter', () => {
       expect(result.content).toEqual([
         {
           type: 'bulletList',
+          attrs: expect.anything(),
           content: [
             {
               type: 'listItem',
@@ -309,6 +382,47 @@ describe('createPasteFilter', () => {
 
       expect(JSON.stringify(result.content)).not.toContain('youtube')
       expect(JSON.stringify(result.content)).toContain('本文')
+    })
+
+    it('features 外の動画は削除する', () => {
+      const result = filterSlice(['bold'], {
+        content: [
+          { type: 'video', attrs: { src: 'https://example.com/a.mp4' } },
+          paragraph([text('本文')]),
+        ],
+      })
+
+      expect(JSON.stringify(result.content)).not.toContain('video')
+      expect(JSON.stringify(result.content)).toContain('本文')
+    })
+
+    it('features 内の動画は、検証した属性で残す', () => {
+      const result = filterSlice(['video'], {
+        content: [
+          {
+            type: 'video',
+            attrs: {
+              src: 'https://example.com/a.mp4',
+              poster: '//evil.example/a.jpg',
+              align: 'center',
+            },
+          },
+        ],
+      })
+
+      expect(result.content).toEqual([
+        {
+          type: 'video',
+          attrs: {
+            src: 'https://example.com/a.mp4',
+            poster: null,
+            title: null,
+            width: null,
+            height: null,
+            align: 'center',
+          },
+        },
+      ])
     })
 
     it('改行は features に関係なく残す', () => {
@@ -560,6 +674,39 @@ describe('createPasteFilter', () => {
       expect(json).not.toContain('opener"')
       expect(json).not.toContain('evil')
     })
+
+    it.each([
+      ['無い', ['bold'] as RichTextFeature[], false],
+      ['ある', ['video'] as RichTextFeature[], true],
+    ])(
+      'features に video が%sとき、貼り付けた動画は features に従い、読み込んだ動画は残る',
+      async (_, features, pasted) => {
+        const { result } = renderHook(() =>
+          useRichTextEditor({
+            features,
+            defaultValue: {
+              type: 'doc',
+              content: [{ type: 'video', attrs: { src: '/loaded.mp4' } }, { type: 'paragraph' }],
+            },
+          }),
+        )
+        await waitFor(() => {
+          expect(result.current.editor).not.toBeNull()
+        })
+        const editor = result.current.editor!
+
+        editor.commands.setTextSelection(editor.state.doc.content.size - 1)
+        // jsdom には ClipboardEvent が無い
+        editor.view.pasteHTML(
+          '<video src="/pasted.mp4"></video>',
+          new Event('paste') as ClipboardEvent,
+        )
+
+        const json = JSON.stringify(editor.getJSON())
+        expect(json).toContain('/loaded.mp4')
+        expect(json.includes('/pasted.mp4')).toBe(pasted)
+      },
+    )
 
     it('HTML を貼り付けると、許可していない文字色は文書に入らない', async () => {
       const { result } = renderHook(() =>
