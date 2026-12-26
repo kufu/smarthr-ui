@@ -74,7 +74,6 @@ const EXPECTED_NAMES = {
   '(S|^s)elect$': 'Select$',
   '(T|^t)extarea$': 'Textarea$',
   'Accordion$': 'Accordion$',
-  'AccordionPanel$': 'AccordionPanel$',  // 後方互換性のために残す
   'Anchor$': 'Anchor$',
   'AnchorButton$': 'AnchorButton$',
   'Base$': 'Base$',  // 後方互換性のために残す
