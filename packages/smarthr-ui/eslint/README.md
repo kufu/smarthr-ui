@@ -56,6 +56,7 @@ export default [
 
 ## 注意点
 
+- 推奨設定は、`eslint-config-smarthr` / `oxlint-config-smarthr` より**後**に指定してください。前に指定すると、後述の `smarthr/xxx` を無効にする指定が上書きされ、同じ内容が二重に報告されたり、移行を案内するエラーが表示され続けたりします
 - 設定ファイルは、smarthr-ui を依存に持つパッケージに置いてください。`smarthr-ui/eslint`・`smarthr-ui/oxlint` は設定ファイルの位置から解決されるため、smarthr-ui を依存に持たない場所（モノレポのルートなど）に置くと読み込めません
 - lint を実行するディレクトリに、`tsconfig.json` が必要です。一部のルールが、実行するディレクトリの `tsconfig.json`(`compilerOptions.paths`)を参照するためです。見つからない場合は、エラーになります
   - モノレポのルートなど、`tsconfig.json` が無いディレクトリから実行する場合は注意してください
