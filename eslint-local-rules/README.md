@@ -43,4 +43,4 @@ AGENTS.md 側で各ルールがカバーしない設計判断（ルールでは�
 
 このルールが検知するのは「ファイル単体を見て機械的に判定できる」範囲のみです。`client/` 配下のディレクトリ構成の設計判断（`components/`/`hooks/` に分けるべきか、`client/index.ts` を作ってよいか）、外部パッケージが client 専用 API を安全に使っているかの調査、RSC グラフとビルド出力の実測手順などは、ルールでは検知できないため AGENTS.md 本体に記載があります。
 
-ブラウザの自動翻訳機能によるクラッシュ対策（AGENTS.md の「ブラウザの自動翻訳機能によるクラッシュ対策」参照）を機械的に検知するルールは、`eslint-plugin-smarthr` の `smarthr/require-safe-browser-translation`（`eslint-config-smarthr` 経由で有効）に移管しました。このディレクトリにローカルルールとしては存在しません。
+ブラウザの自動翻訳機能によるクラッシュ対策（AGENTS.md の「ブラウザの自動翻訳機能によるクラッシュ対策」参照）を機械的に検知するルールは、`smarthr-ui/require-safe-browser-translation`（`packages/smarthr-ui/eslint/` で管理し、推奨設定で有効にしている）に移管しました。このディレクトリにローカルルールとしては存在しません。

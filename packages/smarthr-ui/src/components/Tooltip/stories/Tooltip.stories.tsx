@@ -127,7 +127,7 @@ export const Type: StoryObj<typeof Tooltip> = {
       <div>
         label:
         <Tooltip type="label" triggerType="icon" message="label">
-          {/* eslint-disable-next-line smarthr-ui/a11y-clickable-element-has-text -- type="label" のTooltipが、アイコンのみのButtonにアクセシブルネームを設定する */}
+          {/* eslint-disable-next-line smarthr-ui/a11y-clickable-element-has-text -- FIXME(eslint-rule): type="label" のTooltipが、アイコンのみのButtonにアクセシブルネームを設定する。ルールがこの場合を考慮していない */}
           <Button>
             <FaPencilIcon />
           </Button>
