@@ -8,7 +8,7 @@ const INTERACTIVE_COMPONENT_NAMES = `(${[
   '(L|l)egend(s)$',
   '(S|s)elect(s)?',
   '(T|t)extarea(s)?',
-  'Accordion(Panel)?(s)?',
+  'Accordion(s)?',
   'Anchor',
   '(.+)Dialog(s)?',
   'DisclosureTrigger?',

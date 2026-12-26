@@ -6,7 +6,7 @@
  * 使用例:
  * {
  *   "rules": {
- *     "smarthr-ui/autofixer-smarthr-ui-migration": ["error", { "from": "104", "to": "105" }]
+ *     "smarthr-ui/autofixer-smarthr-ui-migration": ["error", { "from": "105", "to": "106" }]
  *   }
  * }
  *
@@ -15,7 +15,6 @@
  * 実装されていないバージョンについては警告を表示します。
  */
 
-const v95ToV96 = require('./versions/v95-to-v96/index')
 const v96ToV97 = require('./versions/v96-to-v97/index')
 const v97ToV98 = require('./versions/v97-to-v98/index')
 const v98ToV99 = require('./versions/v98-to-v99/index')
@@ -25,10 +24,10 @@ const v101ToV102 = require('./versions/v101-to-v102/index')
 const v102ToV103 = require('./versions/v102-to-v103/index')
 const v103ToV104 = require('./versions/v103-to-v104/index')
 const v104ToV105 = require('./versions/v104-to-v105/index')
+const v105ToV106 = require('./versions/v105-to-v106/index')
 
 // サポートしているバージョン間の移行モジュール
 const VERSION_MODULES = {
-  'v95-v96': v95ToV96,
   'v96-v97': v96ToV97,
   'v97-v98': v97ToV98,
   'v98-v99': v98ToV99,
@@ -38,6 +37,7 @@ const VERSION_MODULES = {
   'v102-v103': v102ToV103,
   'v103-v104': v103ToV104,
   'v104-v105': v104ToV105,
+  'v105-v106': v105ToV106,
 }
 
 // 移行ルールを持っているバージョンの範囲（キーは 'vXX-vYY' 形式）
@@ -79,13 +79,12 @@ module.exports = {
       },
     ],
     messages: {
-      missingOptions: 'オプションで from と to を指定してください。例: { "from": "104", "to": "105" }',
+      missingOptions: 'オプションで from と to を指定してください。例: { "from": "105", "to": "106" }',
       unsupportedVersion: 'サポートされていないバージョンです: {{from}} to {{to}}',
       notInstalledVersion: `インストールされているsmarthr-uiは v{{installed}} で、v{{to}} への移行ルールを持っていません。先にsmarthr-uiを v{{to}} に更新してから実行してください。詳細: ${README_URL}`,
       removedVersion: `このバージョンのsmarthr-uiは、v{{from}} からの移行ルールを持っていません（持っているのは v{{oldest}} 以降からの移行ルールです）。途中のバージョンのsmarthr-uiを経由して、段階的に移行してください。詳細: ${README_URL}`,
       conflictingMigration: 'v{{from}}→v{{to}}は一度に実行すると正しく動作しません。段階的に実行してください: 1. { "from": "{{from}}", "to": "{{middle}}" } を実行 2. { "from": "{{middle}}", "to": "{{to}}" } を実行',
       skippedVersion: 'v{{version}} の自動修正ルールが実装されていません。変更内容は https://github.com/kufu/smarthr-ui/releases から対応するversionの情報を確認してください',
-      ...v95ToV96.messages,
       ...v96ToV97.messages,
       ...v97ToV98.messages,
       ...v98ToV99.messages,
@@ -95,6 +94,7 @@ module.exports = {
       ...v102ToV103.messages,
       ...v103ToV104.messages,
       ...v104ToV105.messages,
+      ...v105ToV106.messages,
     },
   },
   create(context) {
@@ -142,7 +142,8 @@ module.exports = {
       }
     }
 
-    // コンポーネント名衝突の検出
+    // 一度に実行できない組み合わせの検出
+    // HINT: 現在該当する組み合わせは無いが、必要になった場合はgetMigrationPathでconflictを返す（DEVELOPER.md を参照）
     if (migrationResult.conflict) {
       return {
         Program(node) {
@@ -220,11 +221,6 @@ function getOutOfRangeReport(from, to) {
  * getMigrationPath('100', '103')
  * // 102のモジュールがない場合
  * // => { path: ['v100-v101'], skipped: [102, 103] }
- *
- * @example
- * getMigrationPath('95', '97')
- * // v95-v96とv96-v97の組み合わせは一気実行できない
- * // => { path: ['v95-v96', 'v96-v97'], skipped: [], conflict: true, conflictData: {...} }
  */
 function getMigrationPath(from, to) {
   const fromNum = parseInt(from)
@@ -253,21 +249,6 @@ function getMigrationPath(from, to) {
   // 適用可能なステップが1つもない場合は、完全にサポート外
   if (path.length === 0) {
     return null
-  }
-
-  // v96→v97は検出のみのルール（手動対応必須）のため、他のバージョンとの一気実行を禁止
-  // v95→v96（自動修正）とv96→v97（検出のみ）を混在させると、エラーが消えず混乱する
-  if (path.includes('v95-v96') && path.includes('v96-v97')) {
-    return {
-      path,
-      skipped,
-      conflict: true,
-      conflictData: {
-        from,
-        to,
-        middle: '96',
-      },
-    }
   }
 
   return { path, skipped }
