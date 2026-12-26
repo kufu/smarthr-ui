@@ -14,7 +14,7 @@ smarthr-ui のバージョン間の移行を支援する自動修正ルールで
 
 ### 一度に移行できるのは10メジャーバージョンまで
 
-smarthr-uiが持っている移行の定義は、**直近10メジャーバージョン分**です（例: v105 のsmarthr-uiは、v95→v96 から v104→v105 までを持っています）。それより古いバージョンからの移行を指定すると、段階的に移行するよう促すエラーが報告されます。
+smarthr-uiが持っている移行の定義は、**直近10メジャーバージョン分**です（例: v106 のsmarthr-uiは、v96→v97 から v105→v106 までを持っています）。それより古いバージョンからの移行を指定すると、段階的に移行するよう促すエラーが報告されます。
 
 10メジャーバージョンより離れている場合は、途中のバージョンを経由して、次の手順を繰り返してください。
 
@@ -26,10 +26,7 @@ smarthr-uiが持っている移行の定義は、**直近10メジャーバージ
 
 移行ルールの組み合わせによっては、10メジャーバージョン以内でも一度に実行できないことがあります。その場合、自動修正は実行されず、分割して実行する手順がエラーメッセージに表示されます。表示された手順に従って、段階的に実行してください。
 
-現在は、v95→v96 と v96→v97 を同時に実行できません（v96→v97 が検出のみのルールのため）。たとえば v95 から v105 へ移行する場合は、次のように分けて実行します。
-
-1. `{ "from": "95", "to": "96" }` を設定し、自動修正を実行する
-2. `{ "from": "96", "to": "105" }` を設定し、自動修正を実行する
+現在、該当する組み合わせはありません。
 
 検出のみのルール（サポートされているバージョンの表を参照）が報告した箇所は、各バージョンの移行ガイドに従って手動で修正してください。
 
@@ -40,7 +37,7 @@ smarthr-uiが持っている移行の定義は、**直近10メジャーバージ
 ```javascript
 {
   "rules": {
-    "smarthr-ui/autofixer-smarthr-ui-migration": ["error", { "from": "104", "to": "105" }]
+    "smarthr-ui/autofixer-smarthr-ui-migration": ["error", { "from": "105", "to": "106" }]
   }
 }
 ```
@@ -62,7 +59,10 @@ smarthr-uiが持っている移行の定義は、**直近10メジャーバージ
 
 プロジェクトで smarthr-ui を独自のパスから re-export している場合（例: `@/components/parts/smarthr-ui`）、`smarthrUiAlias` オプションを指定すると、一部の移行ルールで alias パスからの import を検出できます。
 
-現在、このオプションで動作が変わるのは **v98→v99** の移行ルールだけです。alias パスから `useIntl` を import しているファイルが、移行の対象として検出されるようになります。
+現在、このオプションで動作が変わるのは、次の移行ルールです。
+
+- **v98→v99**: alias パスから `useIntl` を import しているファイルが、移行の対象として検出されるようになります
+- **v105→v106**: alias パスから import・re-export している、削除されたアイコンが検出されるようになります
 
 ```typescript
 // smarthrUiAlias を指定しなくても検出される
@@ -76,11 +76,11 @@ import { useIntl } from '@/components/parts/smarthr-ui'
 
 - コンポーネントの属性などを対象にする移行ルールは、JSXのコンポーネント名で判定するため、import元に関わらず検出されます
 - v97→v98 の `useDevice`・`useDecorator` は、`smarthr-ui` から直接importしている場合だけ検出されます（alias パスからの import は検出されません）
-- alias ファイル内のコード（re-exportしているコンポーネントの定義など）を書き換える移行ルールはありません
+- alias ファイル内のコードを書き換えるのは、v105→v106 の移行ルールだけです（alias ファイルが公開している名前を置き換えます）
 
 #### 前提条件
 
-このオプションを使用するには、`tsconfig.json` で paths 設定が必要です。設定が無い場合、このオプションを読み込む移行ルール（v95→v96 〜 v98→v99）が移行の範囲に含まれていると、エラーになります。
+このオプションを使用するには、`tsconfig.json` で paths 設定が必要です。設定が無い場合、このオプションを読み込む移行ルール（v96→v97 〜 v98→v99、v105→v106）が移行の範囲に含まれていると、エラーになります。
 
 ```json
 {
@@ -94,6 +94,40 @@ import { useIntl } from '@/components/parts/smarthr-ui'
 
 #### 使用方法
 
+```javascript
+{
+  "rules": {
+    "smarthr-ui/autofixer-smarthr-ui-migration": [
+      "error",
+      {
+        "from": "98",
+        "to": "99",
+        "smarthrUiAlias": "@/components/parts/smarthr-ui"
+      }
+    ]
+  }
+}
+```
+
+## サポートされているバージョン
+
+各バージョンの破壊的変更の詳細と対応内容については、リンク先の移行ガイドを参照してください。直近10メジャーバージョン分より古い移行ルールは、削除しています。
+
+| バージョン | 詳細 |
+|-----------|------|
+| `96` → `97` | [移行ガイド](./versions/v96-to-v97/README.md)（検出のみ） |
+| `97` → `98` | [移行ガイド](./versions/v97-to-v98/README.md)（検出のみ） |
+| `98` → `99` | [移行ガイド](./versions/v98-to-v99/README.md) |
+| `99` → `100` | [移行ガイド](./versions/v99-to-v100/README.md) |
+| `100` → `101` | [移行ガイド](./versions/v100-to-v101/README.md) |
+| `101` → `102` | [移行ガイド](./versions/v101-to-v102/README.md) |
+| `102` → `103` | [移行ガイド](./versions/v102-to-v103/README.md) |
+| `103` → `104` | [移行ガイド](./versions/v103-to-v104/README.md)（コードの書き換え不要） |
+| `104` → `105` | [移行ガイド](./versions/v104-to-v105/README.md)（コードの書き換え不要） |
+| `105` → `106` | [移行ガイド](./versions/v105-to-v106/README.md) |
+
+## 使用方法
+
 smarthr-ui が公開する推奨設定(`smarthr-ui/eslint`)を取り込んだうえで、このルールを有効にしてください。推奨設定の取り込み方は、[smarthr-ui/eslint の README](../../README.md) を参照してください。
 
 ```javascript
@@ -106,7 +140,7 @@ export default [
   smarthrUi.configs.recommended,
   {
     rules: {
-      'smarthr-ui/autofixer-smarthr-ui-migration': ['error', { from: '104', to: '105' }],
+      'smarthr-ui/autofixer-smarthr-ui-migration': ['error', { from: '105', to: '106' }],
     },
   },
 ]
@@ -122,7 +156,7 @@ export default [
   {
     plugins: { 'smarthr-ui': smarthrUi },
     rules: {
-      'smarthr-ui/autofixer-smarthr-ui-migration': ['error', { from: '104', to: '105' }],
+      'smarthr-ui/autofixer-smarthr-ui-migration': ['error', { from: '105', to: '106' }],
     },
   },
 ]
@@ -153,11 +187,11 @@ export default [
   smarthrUi.configs.recommended,
   {
     rules: {
-      // v105 への移行完了後はコメントアウトまたは削除
-      // 'smarthr-ui/autofixer-smarthr-ui-migration': ['error', { from: '104', to: '105' }],
-
-      // v106 への移行時は、smarthr-uiを更新してから新しいオプションを設定
+      // v106 への移行完了後はコメントアウトまたは削除
       // 'smarthr-ui/autofixer-smarthr-ui-migration': ['error', { from: '105', to: '106' }],
+
+      // v107 への移行時は、smarthr-uiを更新してから新しいオプションを設定
+      // 'smarthr-ui/autofixer-smarthr-ui-migration': ['error', { from: '106', to: '107' }],
     },
   },
 ]

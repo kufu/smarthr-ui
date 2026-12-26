@@ -1,12 +1,12 @@
 'use client'
 import { CellSelection } from '@tiptap/pm/tables'
 import {
+  FaAngleRightIcon,
   FaArrowDownIcon,
   FaArrowLeftIcon,
   FaArrowRightIcon,
   FaArrowUpIcon,
   FaCheckIcon,
-  FaChevronRightIcon,
   FaCompressIcon,
   FaExpandIcon,
   FaPaintbrushIcon,
@@ -252,7 +252,7 @@ export const TableMenuActions = ({
               }}
               handleClick={() => handleChangeColors(true)}
               prefix={<FaPaintbrushIcon />}
-              suffix={<FaChevronRightIcon />}
+              suffix={<FaAngleRightIcon />}
             >
               {localize({
                 id: 'smarthr-ui/RichTextEditor/cellColorMenu',
