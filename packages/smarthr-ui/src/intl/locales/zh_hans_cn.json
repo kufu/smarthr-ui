@@ -18,7 +18,7 @@
   "smarthr-ui/AppHeader/MobileHeader/openMenuAccordion": "展开",
   "smarthr-ui/AppHeader/MobileHeader/closeMenuAccordion": "收起",
   "smarthr-ui/AppHeader/Launcher/searchInputTitle": "请输入应用名称。",
-  "smarthr-ui/AppHeader/Launcher/clearSearchButtonIconAlt": "清除",
+  "smarthr-ui/AppHeader/Launcher/clearSearchButtonIconAlt": "",
   "smarthr-ui/AppHeader/Launcher/favoriteModeText": "常用应用",
   "smarthr-ui/AppHeader/Launcher/allModeText": "所有应用",
   "smarthr-ui/AppHeader/Launcher/listText": "应用列表",

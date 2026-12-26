@@ -18,7 +18,7 @@
   "smarthr-ui/AppHeader/MobileHeader/openMenuAccordion": "Buka",
   "smarthr-ui/AppHeader/MobileHeader/closeMenuAccordion": "Tutup",
   "smarthr-ui/AppHeader/Launcher/searchInputTitle": "Masukkan nama aplikasi.",
-  "smarthr-ui/AppHeader/Launcher/clearSearchButtonIconAlt": "Bersihkan",
+  "smarthr-ui/AppHeader/Launcher/clearSearchButtonIconAlt": "",
   "smarthr-ui/AppHeader/Launcher/favoriteModeText": "Aplikasi yang sering digunakan",
   "smarthr-ui/AppHeader/Launcher/allModeText": "Semua aplikasi",
   "smarthr-ui/AppHeader/Launcher/listText": "Daftar aplikasi",
