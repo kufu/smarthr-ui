@@ -360,6 +360,54 @@ const a = <FaPencilIcon />`,
     filename: aliasFilename,
     errors: [renameError('Base', 'Panel')],
   },
+  // 代替のアイコンと同じ名前で、smarthr-ui以外のものを公開している場合は、検出のみ
+  // HINT: exportを取り除くと、利用側が別のものを参照するようになる
+  {
+    code: `export { FaPenIcon } from 'smarthr-ui'; export { FaPencilIcon } from './custom'`,
+    output: null,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
+  },
+  {
+    code: `import { FaPenIcon } from 'smarthr-ui'; export { FaPenIcon }; export { FaPencilIcon } from './custom'`,
+    output: null,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
+  },
+  {
+    code: `export { FaPenIcon } from 'smarthr-ui'; export { FaUserIcon as FaPencilIcon } from 'smarthr-ui'`,
+    output: null,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
+  },
+  // 代替のアイコンを型としてだけ公開している場合は、検出のみ
+  {
+    code: `export { FaPenIcon } from 'smarthr-ui'; export type { FaPencilIcon } from 'smarthr-ui'`,
+    output: null,
+    options: aliasOptions,
+    filename: aliasFilename,
+    languageOptions: { parser: tsParser },
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
+  },
+  // aliasファイルが、リネーム後と同じ名前の独自のコンポーネントを公開している場合は、検出のみ
+  {
+    code: `export { AccordionPanel } from 'smarthr-ui'; export { Accordion } from './custom'`,
+    output: null,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [renameError('AccordionPanel', 'Accordion')],
+  },
+  // aliasファイルが、Panelという名前の独自のコンポーネントを公開している場合は、検出のみ
+  {
+    code: `export { Base } from 'smarthr-ui'; export { Panel } from './custom'`,
+    output: null,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [renameError('Base', 'Panel')],
+  },
   // aliasファイル以外では、smarthrUiAliasを指定していても、公開している名前を変えない
   {
     code: `import { FaPenIcon } from '@/components/parts/smarthr-ui'; export { FaPenIcon }`,
