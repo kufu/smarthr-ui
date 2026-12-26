@@ -73,3 +73,19 @@ export default [
 
 1. 上記のとおり、推奨設定を取り込みます。推奨設定は、同名の `smarthr/xxx` を無効にするため、同じ内容が二重に報告されることはありません
 2. 設定や `eslint-disable` コメントで指定しているルール名を、`smarthr/xxx` から `smarthr-ui/xxx` に変更します。対象は [rules](./rules) にあるルールのみです（それ以外の `smarthr/xxx` は、引き続き eslint-plugin-smarthr が提供します）
+
+### ルール名の置換
+
+ルール名は、smarthr-ui に含まれるスクリプトで置換できます。置換するファイル・ディレクトリを指定して実行してください。
+
+```sh
+# 置換される箇所を確認する(ファイルは変更しません)
+node node_modules/smarthr-ui/eslint/migrate-rule-names.js --dry-run src eslint.config.mjs
+
+# 置換する
+node node_modules/smarthr-ui/eslint/migrate-rule-names.js src eslint.config.mjs
+```
+
+- 対象は、拡張子が `js` / `jsx` / `ts` / `tsx` / `mjs` / `cjs` / `mts` / `cts` / `json` / `jsonc` のファイルです。`node_modules` などのディレクトリは対象外です
+- smarthr-ui に移行したルールの名前だけを置換します。oxlint の設定で使われる `eslint-plugin-smarthr/xxx` の形式も、`smarthr-ui/xxx` に置換します
+- 置換後に、lint を実行して結果を確認してください

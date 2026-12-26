@@ -80,6 +80,7 @@
     "eslint/index.d.ts",
     "eslint/oxlint.js",
     "eslint/oxlint.d.ts",
+    "eslint/migrate-rule-names.js",
     "eslint/package.json",
     "eslint/libs",
     "eslint/rules",
