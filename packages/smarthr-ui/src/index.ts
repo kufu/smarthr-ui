@@ -63,8 +63,6 @@ export { AnchorButton, Button, UnstyledButton } from './components/Button'
 export { StatusLabel, RequiredLabel } from './components/StatusLabel'
 /** @public */
 export { Panel, Groupbox } from './components/Panel'
-/** @public */
-export { Base, BaseColumn } from './components/Panel'
 /* eslint-disable no-restricted-syntax -- Iconから200以上のアイコンをexport */
 /** @public */
 export * from './components/Icon'
@@ -105,11 +103,11 @@ export { DropZone } from './components/DropZone'
 export { DefinitionList, DefinitionListItem } from './components/DefinitionList'
 /** @public */
 export {
-  AccordionPanel,
-  AccordionPanelItem,
-  AccordionPanelContent,
-  AccordionPanelTrigger,
-} from './components/AccordionPanel'
+  Accordion,
+  AccordionItem,
+  AccordionContent,
+  AccordionTrigger,
+} from './components/Accordion'
 /** @public */
 export { InformationPanel } from './components/InformationPanel'
 /**

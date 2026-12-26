@@ -27,8 +27,7 @@ type Props<T extends ElementType> = ExtendElementPropsWithRef<
 >
 
 export const panelClassNameGenerator = tv({
-  // TODO: smarthr-ui-Base はBaseコンポーネントのaliasが削除されてから消す
-  base: 'smarthr-ui-Panel smarthr-ui-Base forced-colors:shr-border-shorthand contrast-more:shr-border-high-contrast',
+  base: 'smarthr-ui-Panel forced-colors:shr-border-shorthand contrast-more:shr-border-high-contrast',
   variants: {
     paddingBlock,
     paddingInline,
@@ -107,7 +106,3 @@ export const Panel = <T extends ElementType = 'div'>({
 
   return body
 }
-
-/** @deprecated Base は非推奨です。Panel を使ってください。 */
-/** @alias */
-export const Base = Panel

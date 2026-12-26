@@ -74,11 +74,8 @@ const EXPECTED_NAMES = {
   '(S|^s)elect$': 'Select$',
   '(T|^t)extarea$': 'Textarea$',
   'Accordion$': 'Accordion$',
-  'AccordionPanel$': 'AccordionPanel$',  // 後方互換性のために残す
   'Anchor$': 'Anchor$',
   'AnchorButton$': 'AnchorButton$',
-  'Base$': 'Base$',  // 後方互換性のために残す
-  'BaseColumn$': 'BaseColumn$',
   'Groupbox$': 'Groupbox$',
   'Panel$': 'Panel$',
   'Center$': 'Center$',
@@ -153,8 +150,6 @@ const UNEXPECTED_NAMES = {
   '(S|^s)ection$': ['(Section)$', unexpectedMessageTemplate ],
   '(S|^s)elect$': '(Select)$',
   '(T|^t)extarea$': '(Textarea)$',
-  'Base$': '(Base)$',  // 後方互換性のために残す
-  'BaseColumn$': '(BaseColumn)$',
   'Groupbox$': '(Groupbox)$',
   'Panel$': '(Panel)$',
   'Center$': '(Center)$',

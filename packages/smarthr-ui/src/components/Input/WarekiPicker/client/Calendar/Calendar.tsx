@@ -15,7 +15,7 @@ import { tv } from 'tailwind-variants'
 import { useLatest } from '../../../../../hooks/useLatest'
 import { Localizer, useDateFormat } from '../../../../../intl'
 import { Button } from '../../../../Button'
-import { FaCaretDownIcon, FaChevronLeftIcon, FaChevronRightIcon } from '../../../../Icon'
+import { FaAngleLeftIcon, FaAngleRightIcon, FaCaretDownIcon } from '../../../../Icon'
 import { Cluster } from '../../../../Layout'
 
 import { CalendarTable } from './CalendarTable'
@@ -274,7 +274,7 @@ const MonthDirectionCluster = memo<{
         className="smarthr-ui-Calendar-monthButtonPrev"
         onClick={functions.handleClickMonthPrev}
       >
-        <FaChevronLeftIcon
+        <FaAngleLeftIcon
           alt={<Localizer id="smarthr-ui/Calendar/previousMonth" defaultText="前の月へ" />}
         />
       </Button>
@@ -284,7 +284,7 @@ const MonthDirectionCluster = memo<{
         className="smarthr-ui-Calendar-monthButtonNext"
         onClick={functions.handleClickMonthNext}
       >
-        <FaChevronRightIcon
+        <FaAngleRightIcon
           alt={<Localizer id="smarthr-ui/Calendar/nextMonth" defaultText="次の月へ" />}
         />
       </Button>
