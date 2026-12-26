@@ -2,6 +2,7 @@
 
 import { type ChangeEvent, type FC, useId, useMemo, useRef, useState } from 'react'
 
+import { useAnimationFrame } from '../../../hooks/client/useAnimationFrame'
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
 import { useLatest } from '../../../hooks/useLatest'
 import { Stack } from '../../Layout'
@@ -9,6 +10,7 @@ import { Groupbox } from '../../Panel'
 
 import { canUseDownloadAttribute } from './DownloadAnchorButton'
 import { FilePreviewDialog } from './FilePreviewDialog'
+import { filterFilesByAccept } from './filterFilesByAccept'
 import { FileListItem, LabelRender, StyledFaFolderOpenIcon } from './parts'
 import { classNameGenerator } from './style'
 
@@ -20,6 +22,7 @@ type Props = Omit<LowerProps, 'multiple'>
 
 export const InputFileMultiplyAppendable: FC<Props> = ({
   className,
+  variant,
   size,
   label,
   hasFileList = true,
@@ -29,6 +32,7 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
   error,
   defaultExistingFiles,
   onDeleteExistingFile,
+  accept,
   ref,
   ...rest
 }) => {
@@ -44,18 +48,27 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
 
     return {
       wrapper: wrapper({ className }),
-      inputWrapper: inputWrapper({ size }),
+      inputWrapper: inputWrapper({ variant, size }),
       fileList: fileList(),
       fileItem: fileItem(),
       input: input(),
       prefix: prefix(),
     }
-  }, [size, className])
+  }, [variant, size, className])
 
   // Safari において、input.files への直接代入時に onChange が発火することを防ぐためのフラグ
   const isUpdatingFilesRef = useRef(false)
+  const resetFrame = useAnimationFrame()
 
-  const latest = useLatest({ onChange, files, existingFiles, onDeleteExistingFile, previewFile })
+  const latest = useLatest({
+    onChange,
+    files,
+    existingFiles,
+    onDeleteExistingFile,
+    previewFile,
+    accept,
+    resetFrame,
+  })
 
   const functions = useMemo(() => {
     let input: HTMLInputElement | null = null
@@ -78,6 +91,25 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
     return {
       callbackRef: (node: HTMLInputElement | null) => {
         input = node
+
+        const associatedForm = node?.form
+        // HINT: form.reset()はネイティブのinput[type=file]のfilesを空にするが、
+        // 他のinput/textareaと異なりchangeイベントは発火しないため、filesステートの表示が追従しない。
+        // resetイベントは実際にfilesがリセットされる前に発火するため、次のフレームで読み直す
+        const handleReset = (e: Event) => {
+          latest.resetFrame.request(() => {
+            if (!e.defaultPrevented && input && latest.files.length > 0) {
+              updateFiles(input, [])
+            }
+          })
+        }
+
+        associatedForm?.addEventListener('reset', handleReset)
+
+        return () => {
+          associatedForm?.removeEventListener('reset', handleReset)
+          latest.resetFrame.cancel()
+        }
       },
       handleChange: (e: ChangeEvent<HTMLInputElement>) => {
         // Safari において、input.files への直接代入時はonChangeを発火させない
@@ -85,7 +117,7 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
           return
         }
 
-        const newFiles = Array.from(e.target.files ?? [])
+        const newFiles = filterFilesByAccept(Array.from(e.target.files ?? []), latest.accept)
 
         updateFiles(e.target, [...latest.files, ...newFiles])
       },
@@ -152,7 +184,7 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
               key={`existing-${index}`}
               file={file}
               index={index}
-              previewable={!!previewable}
+              previewable={Boolean(previewable)}
               className={classNames.fileItem}
               handleDeleteClick={functions.handleDelete}
               handlePreviewClick={setPreviewFile}
@@ -163,7 +195,7 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
               key={`new-${index}`}
               file={file}
               index={index}
-              previewable={!!previewable}
+              previewable={Boolean(previewable)}
               className={classNames.fileItem}
               handleDeleteClick={functions.handleDelete}
               handlePreviewClick={setPreviewFile}
@@ -178,6 +210,7 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
           type="file"
           disabled={disabled}
           multiple
+          accept={accept}
           className={classNames.input}
           aria-invalid={errorAttr}
           aria-labelledby={labelId}
@@ -192,6 +225,7 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
         <FilePreviewDialog
           file={previewFile}
           searchable={previewable?.searchable}
+          onPassword={previewable?.onPassword}
           handleClose={functions.handleClosePreview}
           handleDownload={functions.handleDownload}
         />

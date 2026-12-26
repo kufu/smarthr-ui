@@ -56,7 +56,7 @@ export const TdCheckbox: FC<Props> = ({
       className={classNames.wrapper}
     >
       <label className={classNames.inner}>
-        {/* eslint-disable-next-line smarthr/a11y-prohibit-checkbox-or-radio-in-table-cell */}
+        {/* eslint-disable-next-line smarthr-ui/a11y-prohibit-checkbox-or-radio-in-table-cell */}
         <Checkbox {...rest} className={classNames.checkbox} />
         {children && <VisuallyHiddenText>{children}</VisuallyHiddenText>}
       </label>

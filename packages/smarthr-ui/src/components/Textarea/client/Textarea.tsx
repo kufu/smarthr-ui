@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { tv } from 'tailwind-variants'
 
+import { useAnimationFrame } from '../../../hooks/client/useAnimationFrame'
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
 import { useOnce } from '../../../hooks/client/useOnce'
 import { useTheme } from '../../../hooks/client/useTheme'
@@ -100,7 +101,7 @@ const MaxLettersTextarea: FC<
   Omit<Props, 'maxLetters'> & {
     maxLetters: number
   }
-> = ({ maxLetters, error, value, defaultValue, onChange, ...rest }) => {
+> = ({ maxLetters, error, value, defaultValue, onChange, ref, ...rest }) => {
   const maxLettersId = useId()
   const maxLettersNoticeId = `${maxLettersId}-notice`
 
@@ -110,9 +111,13 @@ const MaxLettersTextarea: FC<
   })
 
   const countError = count > maxLetters
+  const resetFrame = useAnimationFrame()
 
   const latest = useLatest({
     onChange,
+    isControlled: value !== undefined,
+    defaultValue,
+    resetFrame,
   })
 
   const functions = useMemo(() => {
@@ -139,6 +144,26 @@ const MaxLettersTextarea: FC<
         updateCount(e.target.value)
         latest.onChange?.(e)
       },
+      // HINT: 非制御時、form.reset()(React 19のaction成功時の自動resetを含む)で
+      // textarea自体の値はネイティブのdefaultValueへの復帰に任せ、countをdefaultValue由来の値へ戻す。
+      // resetイベントは、Reactの合成イベント(onReset)によるpreventDefault()の呼び出しより
+      // 先に発火するため、次のフレームまで判定を遅延させてe.defaultPreventedを確認する
+      resetCallbackRef: (node: HTMLTextAreaElement | null) => {
+        const associatedForm = node?.form
+        const handleReset = (e: Event) => {
+          latest.resetFrame.request(() => {
+            if (!e.defaultPrevented && !latest.isControlled) {
+              setCount(latest.defaultValue ? getStringLength(latest.defaultValue) : 0)
+            }
+          })
+        }
+
+        associatedForm?.addEventListener('reset', handleReset)
+
+        return () => {
+          associatedForm?.removeEventListener('reset', handleReset)
+        }
+      },
     }
   }, [latest])
 
@@ -146,10 +171,18 @@ const MaxLettersTextarea: FC<
     functions.updateCount(value ?? '')
   }, [value, functions])
 
+  // HINT: resetCallbackRefのcleanupはuseMergeRefsによるref再接続(外部refのidentity変化)でも
+  // 発火するため、そこでresetFrame.cancel()を呼ぶと予約済みのカウンタ更新を誤って取り消してしまう。
+  // 真のアンマウント時のみキャンセルされるよう、別のeffectとして切り出す
+  useEffect(() => resetFrame.cancel, [resetFrame.cancel])
+
+  const mergedRef = useMergeRefs(functions.resetCallbackRef, ref)
+
   return (
     <span className="shr-relative">
       <ActualTextarea
         {...rest}
+        ref={mergedRef}
         value={value}
         defaultValue={defaultValue}
         error={error || countError}

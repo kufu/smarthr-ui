@@ -68,7 +68,6 @@ export const AccordionPanelTrigger: FC<Props> = ({
   children,
   className,
   headingType = 'blockTitle',
-  unrecommendedHeadingTag,
   ...rest
 }) => {
   const classNames = useMemo(() => {
@@ -98,7 +97,6 @@ export const AccordionPanelTrigger: FC<Props> = ({
       isExpanded={isExpanded}
       iconPosition={iconPosition}
       headingType={headingType}
-      unrecommendedHeadingTag={unrecommendedHeadingTag}
       classNames={classNames}
       handleClickTrigger={handleClickTrigger}
       handleKeyDown={handleKeyDown}
@@ -142,7 +140,7 @@ const MemoizedHeadingButton = memo<
     unrecommendedHeadingTag,
     ...rest
   }) => (
-    // eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content
+    // eslint-disable-next-line smarthr-ui/a11y-heading-in-sectioning-content
     <Heading type={headingType} unrecommendedTag={unrecommendedHeadingTag}>
       <button
         {...rest}
@@ -156,7 +154,7 @@ const MemoizedHeadingButton = memo<
         onClick={handleClickTrigger}
         onKeyDown={handleKeyDown}
       >
-        {/* eslint-disable-next-line smarthr/best-practice-for-layouts */}
+        {/* eslint-disable-next-line smarthr-ui/best-practice-for-layouts */}
         <Cluster as="span" align="center" className={classNames.titleWrapper}>
           {iconPosition === 'left' && <FaCaretRightIcon className={classNames.leftIcon} />}
           <span className={classNames.title}>{children}</span>

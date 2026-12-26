@@ -26,9 +26,9 @@ export const InputWithTooltip: FC<Props> = ({ tooltipMessage, width, className, 
   const actualClassName = useMemo(() => classNameGenerator({ className }), [className])
 
   return (
-    // eslint-disable-next-line smarthr/a11y-scroller-has-tabindex
+    // eslint-disable-next-line smarthr-ui/a11y-scroller-has-tabindex
     <Tooltip tabIndex={-1} className={actualClassName} style={style} message={tooltipMessage}>
-      {/* eslint-disable-next-line smarthr/a11y-input-in-form-control */}
+      {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control */}
       <Input {...rest} width={style.width} />
     </Tooltip>
   )

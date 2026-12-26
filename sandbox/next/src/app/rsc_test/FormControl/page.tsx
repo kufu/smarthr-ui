@@ -6,7 +6,7 @@ export default function FormControlPage() {
   return (
     <>
       <RSCChecker actualComponent={FormControl} />
-      <FormControl title="title" />
+      <FormControl label="title" />
     </>
   )
 }

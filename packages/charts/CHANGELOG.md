@@ -2,6 +2,57 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.6.1](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-charts-v0.6.0...smarthr-ui-charts-v0.6.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **charts:** CommonJSからrequireできない問題を修正 ([#7744](https://github.com/kufu/smarthr-ui/issues/7744)) ([dc3e937](https://github.com/kufu/smarthr-ui/commit/dc3e93724bb5c837a459bceaa5ffd4dafd6bed7e))
+* moduleResolutionがnodenext/node16の利用側で型定義が解決できない問題を修正 ([#7741](https://github.com/kufu/smarthr-ui/issues/7741)) ([15d190e](https://github.com/kufu/smarthr-ui/commit/15d190ebab38c0f407c0a515ad56eecccbc85b06))
+
+## [0.6.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-charts-v0.5.1...smarthr-ui-charts-v0.6.0) (2026-12-08)
+
+
+### ⚠ BREAKING CHANGES
+
+* **charts:** ラッパーの高さの固定を削除 ([#7694](https://github.com/kufu/smarthr-ui/issues/7694))
+
+### Bug Fixes
+
+* **charts:** ラッパーの高さの固定を削除 ([#7694](https://github.com/kufu/smarthr-ui/issues/7694)) ([c0eb9fa](https://github.com/kufu/smarthr-ui/commit/c0eb9fae6891585739afff9927d6e4ce823c44a2))
+* **charts:** 系列が0件のチャートでキーを押すと例外になる問題を修正する ([#7692](https://github.com/kufu/smarthr-ui/issues/7692)) ([27c5303](https://github.com/kufu/smarthr-ui/commit/27c5303648be14cc699ade8de813814362443c77))
+
+## [0.5.1](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-charts-v0.5.0...smarthr-ui-charts-v0.5.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **charts:** ESM で use client ディレクティブが消えていた ([#7643](https://github.com/kufu/smarthr-ui/issues/7643)) ([42c0fdc](https://github.com/kufu/smarthr-ui/commit/42c0fdc4a1940ce18a5ce973be96c2215b9369b4))
+* ChartコンポーネントからBarChartのすべてのオプションを指定できるように修正 ([#7675](https://github.com/kufu/smarthr-ui/issues/7675)) ([0557ddc](https://github.com/kufu/smarthr-ui/commit/0557ddca83ab8cd583cdd7525d14731a4d4784a8))
+
+## [0.5.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-charts-v0.4.0...smarthr-ui-charts-v0.5.0) (2026-11-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* Reactの最低要求バージョンを19.2.0に引き上げる ([#7590](https://github.com/kufu/smarthr-ui/issues/7590))
+
+### Miscellaneous Chores
+
+* Reactの最低要求バージョンを19.2.0に引き上げる ([#7590](https://github.com/kufu/smarthr-ui/issues/7590)) ([0be6e21](https://github.com/kufu/smarthr-ui/commit/0be6e217ab2b6530abbfed786fa81db476037121))
+
+## [0.4.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-charts-v0.3.1...smarthr-ui-charts-v0.4.0) (2026-11-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **Charts:** チャートデータをテーブル表示切り替え機能を追加しました ([#7203](https://github.com/kufu/smarthr-ui/issues/7203))
+
+### Features
+
+* **Charts:** チャートデータをテーブル表示切り替え機能を追加しました ([#7203](https://github.com/kufu/smarthr-ui/issues/7203)) ([6fff279](https://github.com/kufu/smarthr-ui/commit/6fff279b2e43b1fd676f8a6e66346c4224cfcd1c))
+* **Charts:** 項目ごとに内訳が異なる積み上げ棒グラフのテーブル表示に対応する ([#7546](https://github.com/kufu/smarthr-ui/issues/7546)) ([5ef9bd5](https://github.com/kufu/smarthr-ui/commit/5ef9bd5362d2788e814eff96cace0d3b74dfcf3c))
+
 ## [0.3.1](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-charts-v0.3.0...smarthr-ui-charts-v0.3.1) (2026-10-29)
 
 

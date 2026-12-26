@@ -40,7 +40,7 @@ export const AccordionPanelItem: FC<Props> = ({ name, className, children, ...re
         contentId: `${name}-content`,
       }}
     >
-      {/* eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content -- 組み合わせて利用するAccordionPanelTriggerが内部でHeadingを持つ */}
+      {/* eslint-disable-next-line smarthr-ui/a11y-heading-in-sectioning-content -- 組み合わせて利用するAccordionPanelTriggerが内部でHeadingを持つ */}
       <Section {...rest} className={actualClassName}>
         {children}
       </Section>

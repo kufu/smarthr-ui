@@ -9,14 +9,14 @@ export default function SideMenuPage() {
       <RSCChecker actualComponent={SideMenu} />
 
       <SideMenu>
-        <SideMenuGroup title="個人設定">
+        <SideMenuGroup heading="個人設定">
           <SideMenuItem href="#">アカウント</SideMenuItem>
           <SideMenuItem href="#" current>
             認証設定
           </SideMenuItem>
         </SideMenuGroup>
 
-        <SideMenuGroup title="共通設定">
+        <SideMenuGroup heading="共通設定">
           <SideMenuItem href="#">評価項目の表示設定</SideMenuItem>
           <SideMenuItem href="#">評価対象者の入力必須項目設定</SideMenuItem>
         </SideMenuGroup>

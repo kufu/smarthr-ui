@@ -6,7 +6,7 @@ export default function InformationPanelPage() {
   return (
     <>
       <RSCChecker actualComponent={InformationPanel} />
-      <InformationPanel title="title" />
+      <InformationPanel heading="title" />
     </>
   )
 }

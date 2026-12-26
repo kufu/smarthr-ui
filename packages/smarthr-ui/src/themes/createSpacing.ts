@@ -77,4 +77,5 @@ export const createSpacingByChar = (userBaseSize: number = defaultBaseSize) => {
   return (size: CharRelativeSize) => spacings[size]
 }
 
+/** @public */
 export const defaultSpacing = createSpacing()

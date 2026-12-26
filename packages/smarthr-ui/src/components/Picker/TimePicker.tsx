@@ -14,6 +14,7 @@ type Props = ExtendElementPropsWithRef<
 >
 
 /** @deprecated TimePicker は非推奨です。Input[type="time"] を使ってください。 */
+/** @public */
 export const TimePicker: FC<Props> = ({ error, className, ...rest }) => {
   const classNames = useMemo(() => {
     const { wrapper, inner } = classNameGenerator()

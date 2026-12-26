@@ -1,4 +1,4 @@
-/* eslint-disable smarthr/a11y-heading-in-sectioning-content */
+/* eslint-disable smarthr-ui/a11y-heading-in-sectioning-content */
 import { render } from '@testing-library/react'
 import { createRef } from 'react'
 
@@ -9,7 +9,7 @@ describe('Heading', () => {
     const ref = createRef<HTMLHeadingElement>()
     render(<Heading ref={ref}>見出し</Heading>)
 
-    expect(ref.current?.tagName).toBe('H1')
+    expect(ref.current?.tagName).toBe('H2')
     expect(ref.current?.textContent).toBe('見出し')
   })
 
@@ -21,7 +21,14 @@ describe('Heading', () => {
       </Heading>,
     )
 
-    expect(ref.current?.tagName).toBe('H1')
+    expect(ref.current?.tagName).toBe('H2')
     expect(ref.current?.textContent).toBe('見出し')
+  })
+
+  test('SectioningContentに囲まれていない場合でもh1にはならず、h2になること', () => {
+    const { container } = render(<Heading>見出し</Heading>)
+
+    expect(container.querySelector('h1')).not.toBeInTheDocument()
+    expect(container.querySelector('h2')).toBeInTheDocument()
   })
 })

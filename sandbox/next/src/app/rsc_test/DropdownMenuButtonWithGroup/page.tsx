@@ -7,7 +7,7 @@ export default function DropdownMenuButtonWithGroupPage() {
   return (
     <>
       <RSCChecker actualComponent={DropdownMenuButton} />
-      <DropdownMenuButton label="label">
+      <DropdownMenuButton trigger="label">
         <DropdownMenuGroup name="group">
           <div>children</div>
         </DropdownMenuGroup>

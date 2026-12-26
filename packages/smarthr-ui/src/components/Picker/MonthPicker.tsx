@@ -14,6 +14,7 @@ type Props = ExtendElementPropsWithRef<
 >
 
 /** @deprecated MonthPicker は非推奨です。Input[type="month"] を使ってください。 */
+/** @public */
 export const MonthPicker: FC<Props> = ({ error, className, ...rest }) => {
   const classNames = useMemo(() => {
     const { wrapper, inner } = classNameGenerator()
@@ -28,7 +29,6 @@ export const MonthPicker: FC<Props> = ({ error, className, ...rest }) => {
 
   return (
     <span className={classNames.wrapper}>
-      {/* eslint-disable-next-line smarthr/a11y-input-in-form-control */}
       <input
         {...rest}
         type="month"

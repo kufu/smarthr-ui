@@ -1,11 +1,12 @@
 'use client'
 
-import { type FC, memo, useLayoutEffect, useState } from 'react'
+import { type ComponentPropsWithRef, type FC, memo, useLayoutEffect, useState } from 'react'
 
 import { useEnvironment } from '../../../hooks/client/useEnvironment'
 import { Localizer } from '../../../intl'
 import { AnchorButton, Button } from '../../Button'
-import { Dialog, ModelessDialog } from '../../Dialog'
+import { Dialog } from '../../Dialog'
+import { DraggableArea } from '../../DraggableArea'
 import { FileViewer } from '../../FileViewer'
 import { Heading } from '../../Heading'
 import { FaXmarkIcon } from '../../Icon'
@@ -20,12 +21,13 @@ type Props = {
   handleClose: () => void
   handleDownload: () => void
   searchable?: boolean
+  onPassword?: ComponentPropsWithRef<typeof FileViewer>['onPassword']
 }
 
 export const FilePreviewDialog: FC<Props> = memo(
-  ({ file, handleClose, handleDownload, searchable }) => {
+  ({ file, handleClose, handleDownload, searchable, onPassword }) => {
     const [blobUrl, setBlobUrl] = useState<string>()
-    const isOpen = !!file
+    const isOpen = Boolean(file)
     const { mobile } = useEnvironment()
 
     useLayoutEffect(() => {
@@ -48,7 +50,7 @@ export const FilePreviewDialog: FC<Props> = memo(
     }, [file])
 
     const fileViewer =
-      isOpen && blobUrl ? (
+      file && blobUrl ? (
         <FileViewer
           file={{
             url: blobUrl,
@@ -56,6 +58,7 @@ export const FilePreviewDialog: FC<Props> = memo(
             alt: file.name,
           }}
           searchable={searchable}
+          onPassword={onPassword}
         />
       ) : (
         <Center className="shr-h-full">
@@ -84,12 +87,12 @@ export const FilePreviewDialog: FC<Props> = memo(
         >
           <Section className="shr-flex shr-h-[calc(100svh-1rem)] shr-flex-col">
             <Cluster
+              inline
               align="center"
+              grow="start"
               className="shr-border-b-shorthand shr-shrink-0 shr-px-1 shr-py-0.5"
             >
-              <Heading className="shr-min-w-0 shr-grow shr-truncate shr-text-base">
-                {file?.name}
-              </Heading>
+              <Heading className="shr-truncate shr-text-base">{file?.name}</Heading>
               <Button size="S" onClick={handleClose}>
                 <FaXmarkIcon
                   alt={<Localizer id="smarthr-ui/InputFile/closePreview" defaultText="閉じる" />}
@@ -109,7 +112,7 @@ export const FilePreviewDialog: FC<Props> = memo(
     }
 
     return (
-      <ModelessDialog
+      <DraggableArea
         isOpen={isOpen}
         resizable
         contentPadding={0}
@@ -124,7 +127,7 @@ export const FilePreviewDialog: FC<Props> = memo(
         }
       >
         {fileViewer}
-      </ModelessDialog>
+      </DraggableArea>
     )
   },
 )

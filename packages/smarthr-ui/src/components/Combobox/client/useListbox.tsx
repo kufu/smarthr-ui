@@ -17,6 +17,7 @@ import { tv } from 'tailwind-variants'
 import { useAnimationFrame } from '../../../hooks/client/useAnimationFrame'
 import { useLayoutEffectRef } from '../../../hooks/client/useLayoutEffectRef'
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
+import { useSafeAreaInsets } from '../../../hooks/client/useSafeAreaInsets'
 import { useTheme } from '../../../hooks/client/useTheme'
 import { useLatest } from '../../../hooks/useLatest'
 import { Localizer } from '../../../intl'
@@ -40,7 +41,7 @@ type Props<T> = {
   onSelect: (item: ComboboxItem<T>) => void
   isExpanded: boolean
   isLoading?: boolean
-  triggerRef: RefObject<HTMLElement>
+  triggerRef: RefObject<HTMLElement | null>
   /** 検索結果が0件の時に表示するコンテンツ */
   noResultText?: ReactNode
 }
@@ -105,7 +106,7 @@ export const useListbox = <T,>({
     top: 0,
     left: 0,
   })
-  // HINT: calculateRectで同時に計算するとwidthの幅が変更されるタイミングの問題でlistBoxHeightが変化する場合がある
+  // HINT: 幅はcalculateRectの結果としてstate経由で反映されるため、幅が変わった後のレイアウトで高さや位置を測り直す必要がある(下のuseLayoutEffectの依存配列を参照)
   const [triggerWidth, setTriggerWidth] = useState(0)
 
   const [activeOption, setActiveOption] = useState<ComboboxOption<T> | null>(null)
@@ -127,8 +128,18 @@ export const useListbox = <T,>({
 
   const addFrame = useAnimationFrame()
 
-  const latest = useLatest({ onAdd, onSelect, activeOption, options, triggerRef, theme, addFrame })
-  const hasOnAdd = !!onAdd
+  const getSafeAreaInsets = useSafeAreaInsets()
+  const latest = useLatest({
+    onAdd,
+    onSelect,
+    activeOption,
+    options,
+    triggerRef,
+    theme,
+    getSafeAreaInsets,
+    addFrame,
+  })
+  const hasOnAdd = Boolean(onAdd)
 
   const functions = useMemo(() => {
     let listBox: HTMLElement | null = null
@@ -171,12 +182,22 @@ export const useListbox = <T,>({
         }
 
         const rect = latest.triggerRef.current.getBoundingClientRect()
-        const bottomSpace = window.innerHeight - rect.bottom
-        const topSpace = rect.top
+        // HINT: safe areaに重ならない領域を、リストボックスを表示できる範囲とする
+        const safeAreaInsets = latest.getSafeAreaInsets()
+        const bottomSpace = window.innerHeight - safeAreaInsets.bottom - rect.bottom
+        const topSpace = rect.top - safeAreaInsets.top
+        // HINT: 前回縮めて表示した高さがstyleに残っていると、scrollHeightがその高さ未満にならず本来の高さを測れない。
+        // 測るあいだだけ指定を外し、描画上の高さはReactが次のレンダリングで反映するまで元の値に戻しておく。
+        // 指定を外すとスクロールできる範囲が狭まりscrollTopが切り詰められるため、測った後に戻す
+        const prevHeight = listBox.style.height
+        const prevScrollTop = listBox.scrollTop
+        listBox.style.height = ''
         const listBoxHeight = Math.min(
           listBox.scrollHeight,
           parseInt(getComputedStyle(listBox).maxHeight, 10),
         )
+        listBox.style.height = prevHeight
+        listBox.scrollTop = prevScrollTop
         const offset = 2
 
         let top = 0
@@ -203,9 +224,9 @@ export const useListbox = <T,>({
         // ドロップダウンの幅は maxWidth でビューポート右端から余白分を残すよう制限しているため、位置の判定にも同じ余白を使う
         const viewportMargin = parseInt(latest.theme.spacingByChar(0.5), 10)
         // 入力欄の左端を起点に右方向へ表示する場合に使える幅
-        const rightSpace = window.innerWidth - rect.left - viewportMargin
+        const rightSpace = window.innerWidth - safeAreaInsets.right - rect.left - viewportMargin
         // 入力欄の右端を起点に左方向へ表示する場合に使える幅
-        const leftSpace = rect.right
+        const leftSpace = rect.right - safeAreaInsets.left
 
         // ビューポートの左端を基準に計算
         let left = window.pageXOffset
@@ -216,6 +237,9 @@ export const useListbox = <T,>({
         } else if (listBoxWidth <= leftSpace) {
           // 左側に収まる場合は入力欄の右端に揃えて表示
           left += rect.right - listBoxWidth
+        } else {
+          // どちらにも収まらない場合はsafe areaの左端に揃えて表示
+          left += safeAreaInsets.left
         }
 
         setListBoxRect({
@@ -229,9 +253,14 @@ export const useListbox = <T,>({
         setNavigationType('key')
 
         if (KEY_DOWN_REGEX.test(e.key)) {
+          // HINT: MultiComboboxの削除ボタンにフォーカスがある状態など、input以外からこのハンドラへ
+          // 到達する経路ではpreventDefaultされないため、ブラウザ側のデフォルトキー操作(iOS Safariでの
+          // ページスクロール等)が発生してしまう。ここで明示的に止める
+          e.preventDefault()
           e.stopPropagation()
           moveActiveOptionIndex(latest.activeOption, 1)
         } else if (KEY_UP_REGEX.test(e.key)) {
+          e.preventDefault()
           e.stopPropagation()
           moveActiveOptionIndex(latest.activeOption, -1)
         } else if (e.key === 'Enter') {
@@ -313,8 +342,10 @@ export const useListbox = <T,>({
       window.removeEventListener('resize', functions.calculateRect)
     }
     // HINT: optionsが変わる場合メニューのサイズが変わる可能性がある
+    // triggerWidthが変わるとリストボックスの幅が変わり、折り返しによって高さや幅が変わる。
+    // 特に初回に開いたときは幅0のwrapper内で測っているため、反映後の幅で測り直さないと位置がずれる
     // eslint-disable-next-line smarthr/best-practice-for-unstable-dependencies
-  }, [isExpanded, options, functions])
+  }, [isExpanded, options, triggerWidth, functions])
 
   return {
     listBoxProps: {
@@ -412,7 +443,7 @@ export const ListBox = memo(
             typeof dropdownListWidth === 'string' ? dropdownListWidth : `${dropdownListWidth}px`,
           /* HINT: left に依存させると、算出した幅がさらに maxWidth を縮めて再計算の度に幅が縮んでいくため、
           ビューポート幅のみから算出する */
-          maxWidth: `calc(100vw - ${theme.spacingByChar(0.5)})`,
+          maxWidth: `calc(100vw - ${theme.spacingByChar(0.5)} - env(safe-area-inset-left) - env(safe-area-inset-right))`,
           height: height ? `${height}px` : undefined,
         },
       }

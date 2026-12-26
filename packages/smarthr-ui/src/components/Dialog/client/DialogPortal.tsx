@@ -21,7 +21,7 @@ export const DialogPortal: FC<Props> = ({ parent, children, ...rest }) => {
   // アクセスするとReferenceErrorになる。
   //
   // parentが指定されている場合、その要素がまだDOMに未接続だと子孫のref attach時点で
-  // getBoundingClientRectやfocusが効かない(ModelessDialogの中央寄せずれの原因)。
+  // getBoundingClientRectやfocusが効かない。
   // parentは開いている最中に変わりうるため、共有Portalのマウント判定(mounted後は
   // 不要になるため専用コンポーネントに切り出す)とは異なり、常時有効なeffectとして
   // 変化のたびに接続状態を再評価する必要があり、切り出す理由がない

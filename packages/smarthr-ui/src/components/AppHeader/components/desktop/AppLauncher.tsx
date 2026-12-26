@@ -1,4 +1,4 @@
-'use client' // eslint-disable-line local-rules/require-client-directory
+'use client' // eslint-disable-line local-rules/require-client
 
 import { type FC, type PropsWithChildren, memo, useCallback, useId, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
@@ -115,6 +115,7 @@ export const AppLauncher: FC<Props> = ({ features: baseFeatures, loading, error 
     onChangeSearchQuery,
     onClickClearSearchQuery,
     callbackRef,
+    searchInputRef,
   } = useAppLauncher(baseFeatures)
 
   const translated = useLocalize({
@@ -130,20 +131,23 @@ export const AppLauncher: FC<Props> = ({ features: baseFeatures, loading, error 
       id: 'smarthr-ui/AppHeader/Launcher/allModeText',
       defaultText: 'すべてのアプリ',
     },
+    searchResultText: {
+      id: 'smarthr-ui/AppHeader/Launcher/searchResultText',
+      defaultText: '検索結果',
+    },
   })
 
   return (
     <div ref={callbackRef} className={CLASS_NAMES.wrapper}>
       <div className={CLASS_NAMES.searchArea}>
         <SearchInput
+          ref={searchInputRef}
           name="search"
           value={searchQuery}
           title={translated.searchInputTitle}
           width="100%"
           onChange={onChangeSearchQuery}
           tooltipMessage={translated.searchInputTitle}
-          // TODO: subActionArea内のクリックではInputが検索欄にフォーカスを戻さないため、
-          // クリア後に検索欄へフォーカスを戻す対応が必要（mobile/AppLauncher.tsxも同様）
           subActionArea={
             mode === 'search' && <ClearSearchButton onClick={onClickClearSearchQuery} />
           }
@@ -162,16 +166,11 @@ export const AppLauncher: FC<Props> = ({ features: baseFeatures, loading, error 
           <Section className={CLASS_NAMES.mainInner}>
             <Cluster align="center" justify="space-between" className={CLASS_NAMES.contentHead}>
               <MemoizedSubSubBlockHeading>
-                {mode === 'search' ? (
-                  <Localizer
-                    id="smarthr-ui/AppHeader/Launcher/searchResultText"
-                    defaultText="検索結果"
-                  />
-                ) : page === 'favorite' ? (
-                  translated.favoriteModeText
-                ) : (
-                  translated.allModeText
-                )}
+                {mode === 'search'
+                  ? translated.searchResultText
+                  : page === 'favorite'
+                    ? translated.favoriteModeText
+                    : translated.allModeText}
               </MemoizedSubSubBlockHeading>
 
               {(mode === 'search' || page === 'all') && (
@@ -196,7 +195,14 @@ export const AppLauncher: FC<Props> = ({ features: baseFeatures, loading, error 
 
 const ClearSearchButton = memo<{ onClick: () => void }>(({ onClick }) => (
   <UnstyledButton onClick={onClick}>
-    <FaCircleXmarkIcon />
+    <FaCircleXmarkIcon
+      alt={
+        <Localizer
+          id="smarthr-ui/AppHeader/Launcher/clearSearchButtonIconAlt"
+          defaultText="クリア"
+        />
+      }
+    />
   </UnstyledButton>
 ))
 

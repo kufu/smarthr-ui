@@ -56,7 +56,7 @@ type Props = (({ elementAs: 'a' } & AnchorProps) | ({ elementAs: 'button' } & Bu
 
 export const CommonButton = memo<Props>(
   ({ elementAs, prefix, current, boldWhenCurrent, className, children, handleClick, ...rest }) => {
-    const hasPrefix = !!prefix
+    const hasPrefix = Boolean(prefix)
 
     const actualClassName = useMemo(
       () =>
@@ -84,7 +84,7 @@ export const CommonButton = memo<Props>(
         )
       case 'button':
         return (
-          // eslint-disable-next-line smarthr/best-practice-for-button-element
+          // eslint-disable-next-line smarthr-ui/best-practice-for-button-element
           <button
             {...(rest as ButtonProps)}
             className={actualClassName}

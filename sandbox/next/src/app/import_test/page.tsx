@@ -4,10 +4,10 @@
 import 'smarthr-ui/smarthr-ui.css'
 
 // libs以下のimportができるかどうかのテスト
-import { useHandleEscape } from 'smarthr-ui/lib/hooks/useHandleEscape'
+import { useLatest } from 'smarthr-ui/lib/hooks/useLatest'
 
 export default function About() {
-  useHandleEscape()
+  useLatest({})
   return (
     <main>
       OK

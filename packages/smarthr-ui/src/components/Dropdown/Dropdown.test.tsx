@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { act, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -44,6 +44,27 @@ describe('Dropdown', () => {
     act(() => screen.getByRole('button', { name: 'Trigger', expanded: false }).click())
     expect(screen.getByRole('button', { name: 'Trigger', expanded: true })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Button1' })).toBeVisible()
+  })
+
+  it('祖先要素がスクロールすると開いているドロップダウンの位置が追従すること', () => {
+    render(<div data-testid="scroller">{template}</div>)
+
+    const scroller = screen.getByTestId('scroller')
+    const trigger = screen.getByRole('button', { name: 'Trigger', expanded: false })
+    vi.spyOn(trigger, 'getBoundingClientRect').mockImplementation(
+      () => new DOMRect(0, 100 - scroller.scrollTop, 120, 40),
+    )
+
+    act(() => trigger.click())
+
+    const content = screen
+      .getByRole('button', { name: 'Button1' })
+      .closest<HTMLElement>('.smarthr-ui-Dropdown-content')
+    expect(content?.style.insetBlockStart).toBe('135px')
+
+    fireEvent.scroll(scroller, { target: { scrollTop: 40 } })
+
+    expect(content?.style.insetBlockStart).toBe('95px')
   })
 
   it('トリガーボタンとドロップダウンの間でフォーカスの行き来ができること', async () => {
@@ -314,7 +335,7 @@ describe('Dropdown', () => {
             <DropdownContent controllable>
               <form>
                 <FormControl label="日付">
-                  <WarekiPicker name="test" value={undefined} onChangeDate={() => {}} />
+                  <WarekiPicker name="test" value={undefined} onChange={() => {}} />
                 </FormControl>
               </form>
             </DropdownContent>

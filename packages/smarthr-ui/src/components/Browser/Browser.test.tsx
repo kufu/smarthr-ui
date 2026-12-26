@@ -27,6 +27,45 @@ describe('Browser', () => {
     expect(screen.getByRole('link', { name: '次の要素' })).toHaveFocus()
   })
 
+  test('値を指定しない場合、最初の要素が選択された状態になり、矢印キーで操作できる', async () => {
+    const onSelectItem = vi.fn()
+    render(
+      <IntlProvider locale="ja">
+        <Browser
+          onSelectItem={onSelectItem}
+          items={[
+            { value: '1', label: 'アイテム1' },
+            { value: '2', label: 'アイテム2' },
+          ]}
+        />
+      </IntlProvider>,
+    )
+    expect(screen.getByRole('radio', { name: 'アイテム1' })).toBeChecked()
+    await userEvent.keyboard('[Tab]')
+    expect(screen.getByRole('radio', { name: 'アイテム1' })).toHaveFocus()
+    await userEvent.keyboard('[ArrowDown]')
+    expect(onSelectItem).toHaveBeenCalledWith('2')
+  })
+
+  test('存在しない値を指定した場合も、最初の要素が選択された状態になる', async () => {
+    const onSelectItem = vi.fn()
+    render(
+      <IntlProvider locale="ja">
+        <Browser
+          value="unknown"
+          onSelectItem={onSelectItem}
+          items={[
+            { value: '1', label: 'アイテム1' },
+            { value: '2', label: 'アイテム2' },
+          ]}
+        />
+      </IntlProvider>,
+    )
+    expect(screen.getByRole('radio', { name: 'アイテム1' })).toBeChecked()
+    await userEvent.keyboard('[Tab][ArrowDown]')
+    expect(onSelectItem).toHaveBeenCalledWith('2')
+  })
+
   test('値を指定すると、ラジオボタンがチェックされ、タブストップになる', async () => {
     render(
       <IntlProvider locale="ja">
