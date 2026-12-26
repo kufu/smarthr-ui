@@ -93,6 +93,36 @@ childrenにわたすコンポーネントの名称を変更することが難し
 </XxxButton>
 ```
 
+### Tooltip がアクセシブルネームを設定する場合
+
+`type="label"` を指定した Tooltip は、子の要素に `aria-labelledby` を設定し、`message` をその要素のアクセシブルネームにします。そのため、`type="label"` を指定した Tooltip の直接の子は、テキストを設定したものとして扱われます。
+
+```jsx
+// type="label" の Tooltip の message がアクセシブルネームになるためOK
+<Tooltip type="label" message="編集">
+  <Button>
+    <FaPencilIcon />
+  </Button>
+</Tooltip>
+```
+
+次の場合は、テキストを設定したものとして扱いません。
+
+- `type` が `label` ではない場合（未指定の場合を含む）
+- `type` に変数を設定している場合（`type={type}`）
+- Tooltip の直接の子ではない場合
+
+```jsx
+// Tooltip の直接の子ではないためエラー
+<Tooltip type="label" message="編集">
+  <span>
+    <Button>
+      <FaPencilIcon />
+    </Button>
+  </span>
+</Tooltip>
+```
+
 ## rules
 
 ```js

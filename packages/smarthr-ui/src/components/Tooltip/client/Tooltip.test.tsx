@@ -194,7 +194,6 @@ describe('Tooltip', () => {
     it('message が children のアクセシブルネームになる', () => {
       render(
         <Tooltip type="label" message="保存">
-          {/* eslint-disable-next-line smarthr-ui/a11y-clickable-element-has-text -- FIXME(eslint-rule): type="label" のTooltipが、アイコンのみのButtonにアクセシブルネームを設定する。ルールがこの場合を考慮していない */}
           <Button>
             <FaPencilIcon />
           </Button>
