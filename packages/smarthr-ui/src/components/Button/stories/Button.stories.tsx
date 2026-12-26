@@ -122,9 +122,8 @@ export const Loading: StoryObj<typeof Button> = {
 export const OnlyIconLoading: StoryObj<typeof Button> = {
   name: 'loading(only Icon)',
   render: () => (
-    // eslint-disable-next-line smarthr-ui/a11y-clickable-element-has-text -- FIXME(eslint): アイコンのみで、テキストが設定されていない。アイコンに代替テキストを設定する(アイコンのみのButtonでloadingを指定した場合の表示を確認するためのstory)
     <Button loading={true}>
-      <FaCirclePlusIcon />
+      <FaCirclePlusIcon alt="追加" />
     </Button>
   ),
 }
