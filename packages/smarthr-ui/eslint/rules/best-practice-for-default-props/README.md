@@ -1,4 +1,4 @@
-# smarthr/best-practice-for-default-props
+# smarthr-ui/best-practice-for-default-props
 
 smarthr-uiコンポーネントで、デフォルト値と同じ値が指定されているpropsを削除するよう促します。
 
@@ -150,7 +150,7 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 
 ```js
 {
-  "smarthr/best-practice-for-default-props": ["error", {
+  "smarthr-ui/best-practice-for-default-props": ["error", {
     "defaultProps": {
       "Button": {
         "size": "default",
@@ -171,7 +171,7 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 ```js
 {
   rules: {
-    'smarthr/best-practice-for-default-props': 'error', // 'warn', 'off'
+    'smarthr-ui/best-practice-for-default-props': 'error', // 'warn', 'off'
   },
 }
 ```

@@ -1,4 +1,4 @@
-# smarthr/a11y-prohibit-useless-sectioning-fragment
+# smarthr-ui/a11y-prohibit-useless-sectioning-fragment
 
 Headingレベルの自動計算用のコンポーネントであるSectioningFragmentが不必要に利用されている場合を検知し、修正を促します
 
@@ -28,7 +28,7 @@ Headingレベルの自動計算用のコンポーネントであるSectioningFra
 ```js
 {
   rules: {
-    'smarthr/a11y-prohibit-useless-sectioning-fragment': 'error', // 'warn', 'off',
+    'smarthr-ui/a11y-prohibit-useless-sectioning-fragment': 'error', // 'warn', 'off',
   },
 }
 ```

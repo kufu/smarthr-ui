@@ -1,4 +1,4 @@
-# smarthr/best-practice-for-layouts
+# smarthr-ui/best-practice-for-layouts
 
 smarthr-ui/Layoutsに属するコンポーネント(Center,Cluster,Container,Reel,Stack)、およびTuckの利用方法をチェックするルールです。
 
@@ -129,7 +129,7 @@ Checkbox, RadioButtonの子要素にLayoutsに属するコンポーネントを�
 ```js
 {
   rules: {
-    'smarthr/best-practice-for-layouts': 'error', // 'warn', 'off',
+    'smarthr-ui/best-practice-for-layouts': 'error', // 'warn', 'off',
   },
 }
 ```

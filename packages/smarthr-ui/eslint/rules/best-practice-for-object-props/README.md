@@ -1,4 +1,4 @@
-# smarthr/best-practice-for-object-props
+# smarthr-ui/best-practice-for-object-props
 
 smarthr-uiの`ReactNode | ObjectXxxType`形式のpropsに対して、詳細な設定が不要な場合にobject形式を使うことを禁止するルールです（自動修正対応）。
 
@@ -39,7 +39,7 @@ smarthr-uiの`ReactNode | ObjectXxxType`形式のpropsに対して、詳細な�
 ```js
 {
   rules: {
-    'smarthr/best-practice-for-object-props': 'error', // 'warn', 'off'
+    'smarthr-ui/best-practice-for-object-props': 'error', // 'warn', 'off'
   },
 }
 ```

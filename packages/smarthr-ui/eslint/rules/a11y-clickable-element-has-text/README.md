@@ -1,4 +1,4 @@
-# smarthr/a11y-clickable-element-has-text
+# smarthr-ui/a11y-clickable-element-has-text
 
 ButtonやAnchor,Link コンポーネントなどクリック可能（クリッカブル）な要素にテキストを設定することを促すルールです。
 
@@ -98,7 +98,7 @@ childrenにわたすコンポーネントの名称を変更することが難し
 ```js
 {
   rules: {
-    'smarthr/a11y-clickable-element-has-text': [
+    'smarthr-ui/a11y-clickable-element-has-text': [
       'error', // 'warn', 'off'
       // {
       //   componentsWithText: ['AnyComponentName'],

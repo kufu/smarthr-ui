@@ -1,4 +1,4 @@
-# smarthr/a11y-prohibit-sectioning-content-in-form
+# smarthr-ui/a11y-prohibit-sectioning-content-in-form
 
 form, fieldset, smarthr-ui/Fieldset 以下でSectioningContent(section, aside, article, nav)が利用されている場合、smarthr-ui/Fieldset, fieldset要素に置き換えることを促すルールです。
 
@@ -45,7 +45,7 @@ formとしてマークアップされている要素の子要素として存在�
 ```js
 {
   rules: {
-    'smarthr/a11y-prohibit-sectioning-content-in-form': 'error', // 'warn', 'off'
+    'smarthr-ui/a11y-prohibit-sectioning-content-in-form': 'error', // 'warn', 'off'
   },
 }
 ```

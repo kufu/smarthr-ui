@@ -1,4 +1,4 @@
-# smarthr/design-system-guideline-prohibit-double-icons
+# smarthr-ui/design-system-guideline-prohibit-double-icons
 
 要素の前後両方にアイコンの使用を禁止するルールです。`Button` や `TextLink` において、`prefix` と `suffix` が同時に設定されている場合、エラーとなります。
 
@@ -27,7 +27,7 @@
 ```js
 {
   rules: {
-    'smarthr/design-system-guideline-prohibit-double-icons': [
+    'smarthr-ui/design-system-guideline-prohibit-double-icons': [
       'error', // 'warn', 'off'
       // { checkType: 'always' } /* 'always' || 'allow-spread-attributes' */
     ]

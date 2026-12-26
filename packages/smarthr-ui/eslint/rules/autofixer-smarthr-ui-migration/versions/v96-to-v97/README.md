@@ -85,7 +85,7 @@ eslint .
 {
   rules: {
     // 対応完了後は削除またはコメントアウト
-    // 'smarthr/autofixer-smarthr-ui-migration': ['error', { from: '96', to: '97' }],
+    // 'smarthr-ui/autofixer-smarthr-ui-migration': ['error', { from: '96', to: '97' }],
   }
 }
 ```

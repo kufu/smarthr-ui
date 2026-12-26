@@ -1,4 +1,4 @@
-# smarthr/best-practice-for-response-message
+# smarthr-ui/best-practice-for-response-message
 
 ResponseMessageコンポーネントの適切な使用を促すルールです。現時点では、見出しやラベルで使用することを禁止します。
 
@@ -59,7 +59,7 @@ ResponseMessageには成功・エラー・警告などの意味が含まれて�
 ```js
 {
   rules: {
-    'smarthr/best-practice-for-response-message': 'error', // 'warn', 'off'
+    'smarthr-ui/best-practice-for-response-message': 'error', // 'warn', 'off'
   },
 }
 ```
