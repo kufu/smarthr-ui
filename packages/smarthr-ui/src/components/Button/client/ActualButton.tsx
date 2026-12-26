@@ -56,7 +56,7 @@ export const ActualButton: FC<Props> = ({
   }
 
   return (
-    // eslint-disable-next-line smarthr/best-practice-for-button-element
+    // eslint-disable-next-line smarthr-ui/best-practice-for-button-element
     <button
       {...rest}
       className={classNames.wrapper}

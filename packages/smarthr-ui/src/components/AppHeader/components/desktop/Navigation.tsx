@@ -26,11 +26,8 @@ import type {
 } from '../../types'
 
 const classNameGenerator = tv({
-  base: [
-    'shr-min-w-[auto] shr-overflow-x-auto',
-    'max-[751px]:!shr-hidden',
-    'data-[with-releasenote="true"]:shr-pe-0',
-  ],
+  // HINT: AppNavi(Scroller)はmin-w-maxを持つため、横スクロール時にNav自身が画面幅に収まるよう打ち消す
+  base: ['shr-min-w-[auto]', 'max-[751px]:!shr-hidden', 'data-[with-releasenote="true"]:shr-pe-0'],
 })
 
 type Props = {
@@ -61,7 +58,7 @@ export const Navigation: FC<Props> = ({
         </Cluster>
       }
       className={className}
-      data-with-releasenote={!!releaseNote}
+      data-with-releasenote={Boolean(releaseNote)}
       label={enableNew ? undefined : appName}
     >
       {actualNavigations}

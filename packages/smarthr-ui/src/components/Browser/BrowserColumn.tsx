@@ -67,6 +67,7 @@ const ListItem = memo<ListItemProps>(
 
     return (
       <li key={rowIndex} aria-owns={ariaOwns}>
+        {/* eslint-disable-next-line smarthr-ui/a11y-scroller-has-tabindex -- 矢印キーで項目を移動するため、選択中の項目だけにフォーカスが当たるようtabIndexを切り替えている */}
         <BrowserItem
           selected={selected}
           itemValue={itemValue}

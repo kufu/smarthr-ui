@@ -35,7 +35,7 @@ export const DropdownTrigger: FC<Props> = ({ children, className, tooltip, ...re
       onClickCapture={handleDelegateClickTrigger}
     >
       {tooltip && tooltip.show && tooltip.message ? (
-        // eslint-disable-next-line smarthr/a11y-scroller-has-tabindex
+        // eslint-disable-next-line smarthr-ui/a11y-scroller-has-tabindex
         <Tooltip tabIndex={-1} triggerType="icon" message={tooltip.message}>
           {children}
         </Tooltip>

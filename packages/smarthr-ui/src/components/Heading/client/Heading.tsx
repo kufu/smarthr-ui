@@ -76,12 +76,14 @@ export const Heading = memo(
     ref,
     ...rest
   }: Props) => {
-    const level = useContext(LevelContext)
+    const contextLevel = useContext(LevelContext)
+    // HINT: h1はPageHeadingで設定する前提のため、SectioningContentに囲まれていない
+    // (LevelContextがデフォルト値の1のままの)場合でも、自動計算では必ずh2以下になるようにする
+    const level = Math.max(contextLevel, 2)
 
     let role = undefined
     let ariaLevel = undefined
 
-    // TODO: h1はPageHeadingで設定するため、自動計算では必ずh2以下になるようにする
     if (!unrecommendedTag && level > 6) {
       role = 'heading'
       ariaLevel = level

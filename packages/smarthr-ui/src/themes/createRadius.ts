@@ -1,4 +1,4 @@
-import { merge } from '../libs/lodash'
+import { merge } from '../libs/merge'
 
 export type RadiusProperty = {
   s?: string
@@ -14,6 +14,7 @@ export type CreatedRadiusTheme = {
   full: string
 }
 
+/** @public */
 export const defaultRadius: CreatedRadiusTheme = {
   s: '4px',
   m: '6px',
@@ -26,5 +27,5 @@ export const createRadius = (userRadius?: RadiusProperty): CreatedRadiusTheme =>
     return defaultRadius
   }
 
-  return merge({ ...defaultRadius }, userRadius)
+  return merge(defaultRadius, userRadius)
 }

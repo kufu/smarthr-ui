@@ -17,6 +17,32 @@ const waitForAnimationFrame = () =>
   })
 
 describe('DropdownMenuButton', () => {
+  describe('trigger', () => {
+    it('文字列を直接指定した場合、トリガーボタンにラベルが表示される', () => {
+      render(
+        <IntlProvider locale="ja">
+          <DropdownMenuButton trigger="その他の操作">
+            <Button>操作1</Button>
+          </DropdownMenuButton>
+        </IntlProvider>,
+      )
+
+      expect(screen.getByRole('button', { name: /その他の操作/ })).toBeInTheDocument()
+    })
+
+    it('オブジェクト形式(text)で指定した場合、トリガーボタンにラベルが表示される', () => {
+      render(
+        <IntlProvider locale="ja">
+          <DropdownMenuButton trigger={{ text: 'その他の操作', size: 'S' }}>
+            <Button>操作1</Button>
+          </DropdownMenuButton>
+        </IntlProvider>,
+      )
+
+      expect(screen.getByRole('button', { name: /その他の操作/ })).toBeInTheDocument()
+    })
+  })
+
   describe('メニュー項目にRemoteDialogTriggerがある場合', () => {
     const template = (
       <IntlProvider locale="ja">
@@ -51,6 +77,31 @@ describe('DropdownMenuButton', () => {
         'aria-expanded',
         'false',
       )
+    })
+  })
+
+  describe('trigger.onlyIcon を指定した場合', () => {
+    it('クリックでメニューを開くと、トリガのツールチップが閉じる', async () => {
+      const user = userEvent.setup()
+      render(
+        <IntlProvider locale="ja">
+          <DropdownMenuButton trigger={{ text: 'その他の操作', onlyIcon: true }}>
+            <Button>操作1</Button>
+          </DropdownMenuButton>
+        </IntlProvider>,
+      )
+      const trigger = screen.getByRole('button', { name: 'その他の操作' })
+      const getTooltip = () => document.querySelector<HTMLElement>('.smarthr-ui-Tooltip-popup')!
+
+      await user.hover(trigger)
+      expect(getTooltip()).toHaveAttribute('aria-hidden', 'false')
+
+      // ポインタはトリガの上に置いたまま
+      await user.click(trigger)
+      await waitForAnimationFrame()
+
+      expect(trigger).toHaveAttribute('aria-expanded', 'true')
+      expect(getTooltip()).toHaveAttribute('aria-hidden', 'true')
     })
   })
 })

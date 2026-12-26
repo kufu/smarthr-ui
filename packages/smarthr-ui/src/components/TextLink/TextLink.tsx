@@ -27,7 +27,14 @@ const classNameGenerator = tv({
     anchor: [
       'shr-text-link shr-no-underline shr-shadow-underline',
       'forced-colors:shr-underline',
-      '[&:not([href])]:shr-shadow-none [&:not([href])]:forced-colors:shr-no-underline',
+      '[&:not([href])]:shr-text-disabled',
+      '[&:not([href])]:shr-shadow-none',
+      '[&:not([href])]:shr-cursor-not-allowed',
+      '[&:not([href])]:forced-colors:shr-no-underline',
+      // 固定colorを持つprefix/suffixアイコンでも無効化色へ揃える
+      // (react-iconsのcolor propはインラインstyleになるため!importantが必要)
+      '[&:not([href])_.smarthr-ui-Icon]:!shr-text-color-inherit',
+      '[&:not([href])_.smarthr-ui-Icon]:shr-fill-current',
       '[.smarthr-ui-Th_&]:shr-text-link-darken',
     ],
     prefixWrapper: 'shr-me-0.25 shr-align-middle',
@@ -78,7 +85,7 @@ const ActualTextLink = <T extends ElementType = 'a'>({
       {...rest}
       // HINT: a要素でhrefが存在しない === button[disabled]のように無効化されていることを表す
       // そのためhrefが存在せず、かつonClickが設定されている場合、hrefを擬似的に設定することで
-      // disabledではない状態にする (TODO: a11y的にはhrefをoptionalではなく必須属性としたい)
+      // disabledではない状態にする
       href={href ? href : onClick ? '' : undefined}
       target={target}
       rel={rel === undefined && target === '_blank' ? 'noopener noreferrer' : rel}

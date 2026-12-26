@@ -1,9 +1,15 @@
-import { type FC, type PropsWithChildren, type ReactNode, memo, useMemo } from 'react'
+import { type FC, type PropsWithChildren, type ReactNode, memo, useId, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { Localizer } from '../../../../intl'
 import { AnchorButton, Button } from '../../../Button'
-import { Dropdown, DropdownContent, DropdownMenuButton, DropdownTrigger } from '../../../Dropdown'
+import {
+  Dropdown,
+  DropdownContent,
+  DropdownMenuButton,
+  DropdownMenuGroup,
+  DropdownTrigger,
+} from '../../../Dropdown'
 import { FaCaretDownIcon, FaGearIcon, FaUserIcon } from '../../../Icon'
 import { Cluster, Stack } from '../../../Layout'
 import { Text } from '../../../Text'
@@ -15,11 +21,8 @@ import type { HeaderProps, UserInfoProps } from '../../types'
 // HeaderDropdownMenuButton と同じスタイルを適用
 const classNameGenerator = tv({
   slots: {
-    userSummary: [
-      'shr-relative -shr-mx-0.25 -shr-mt-0.5 shr-p-1',
-      // FIXME: smarthr-ui で DropdownMenuButton のグルーピングができるようになったら修正しましょう
-      'after:shr-absolute after:shr-inset-x-0.5 after:shr-bottom-0 after:shr-block after:shr-h-px after:shr-bg-border after:shr-content-[""]',
-    ],
+    // HINT: 下のpaddingは、直後のDropdownMenuGroupが持つ区切り線の上の余白と合わせて1になるようにしている
+    userSummary: '-shr-mx-0.25 -shr-mt-0.5 shr-px-1 shr-pb-0.5 shr-pt-1',
     dropdownMenuButton: [
       '[&_.smarthr-ui-DropdownMenuButton-trigger]:shr-border-transparent [&_.smarthr-ui-DropdownMenuButton-trigger]:shr-px-0.5 [&_.smarthr-ui-DropdownMenuButton-trigger]:shr-font-normal',
     ],
@@ -123,15 +126,13 @@ const ActualUserInfo: FC<Props & { displayName: string }> = ({
       dropdownContent,
       accountImage,
       placeholderImage,
-    } = classNameGenerator({
-      enableNew,
-    })
+    } = classNameGenerator()
 
     return {
       userSummary: userSummary(),
       dropdownMenuButton: dropdownMenuButton(),
       dropdownContentButton: dropdownContentButton(),
-      button: button(),
+      button: button({ enableNew }),
       dropdownContent: dropdownContent(),
       accountImage: accountImage(),
       placeholderImage: placeholderImage(),
@@ -167,10 +168,18 @@ const ActualUserInfo: FC<Props & { displayName: string }> = ({
           email={email}
           className={classNames.userSummary}
         />
-        <DropdownContentButton href={accountUrl} className={classNames.dropdownContentButton}>
-          <Localizer id="smarthr-ui/AppHeader/userSettings" defaultText="個人設定" />
-        </DropdownContentButton>
-        {desktopAdditionalContent}
+        {accountUrl && (
+          // HINT: ユーザー情報の下に区切り線を出すため、個人設定と追加内容をそれぞれDropdownMenuGroupで包む。
+          // 表示するものが無い場合は空のグループを出さないよう、条件付きで描画する
+          <DropdownMenuGroup>
+            <DropdownContentButton href={accountUrl} className={classNames.dropdownContentButton}>
+              <Localizer id="smarthr-ui/AppHeader/userSettings" defaultText="個人設定" />
+            </DropdownContentButton>
+          </DropdownMenuGroup>
+        )}
+        {desktopAdditionalContent && (
+          <DropdownMenuGroup>{desktopAdditionalContent}</DropdownMenuGroup>
+        )}
       </DropdownMenuButton>
     )
   }
@@ -207,6 +216,7 @@ const DropdownMenuLabel = memo<
     accountImageClassName,
     placeHolderImageClassName,
   }) => {
+    const textId = useId()
     const body: ReactNode[] = []
 
     if (currentTenantName) {
@@ -226,15 +236,15 @@ const DropdownMenuLabel = memo<
     return (
       <Cluster as="span" align="flex-start">
         {accountImageUrl ? (
-          // eslint-disable-next-line smarthr/a11y-image-has-alt-attribute, jsx-a11y/alt-text
-          <img src={accountImageUrl} className={accountImageClassName} aria-hidden />
+          // HINT: アクセシブルネームはaria-labelledbyで隣接するTextに紐づけている
+          <img src={accountImageUrl} className={accountImageClassName} aria-labelledby={textId} />
         ) : (
           <span className={placeHolderImageClassName}>
-            <FaUserIcon color="TEXT_GREY" />
+            <FaUserIcon color="TEXT_GREY" aria-labelledby={textId} />
           </span>
         )}
 
-        <Text size="XS" leading="NORMAL" className="-shr-my-1 shr-text-left">
+        <Text id={textId} size="XS" leading="NORMAL" className="-shr-my-1 shr-text-left">
           {body}
         </Text>
       </Cluster>
@@ -268,19 +278,18 @@ const UserSummaryStack = memo<
   </Stack>
 ))
 
-const DropdownContentButton = memo<PropsWithChildren<{ href?: string | null; className: string }>>(
-  ({ href, children, className }) =>
-    href && (
-      <AnchorButton
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={className}
-        prefix={<FaGearIcon />}
-      >
-        {children}
-      </AnchorButton>
-    ),
+const DropdownContentButton = memo<PropsWithChildren<{ href: string; className: string }>>(
+  ({ href, children, className }) => (
+    <AnchorButton
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+      prefix={<FaGearIcon />}
+    >
+      {children}
+    </AnchorButton>
+  ),
 )
 
 const DisplayNameDropdownTrigger = memo<PropsWithChildren<{ className: string }>>(

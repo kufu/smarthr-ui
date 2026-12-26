@@ -27,7 +27,7 @@ type Props = ExtendProps<
       childrenWrapper: string
     }
   },
-  { as: true; omit: 'className' }
+  { as: 'div' | 'fieldset'; omit: 'className' }
 >
 
 // HINT: errorMessagesの利用方法とReactNodeのためuseMemoでは適切にmemo化しにくい
@@ -35,7 +35,6 @@ type Props = ExtendProps<
 const EMPTY_ERROR_MESSAGES: ReactNode[] = []
 
 export const FormGroup: FC<Props> = ({
-  ref,
   label,
   subActionArea,
   innerMargin,
@@ -166,7 +165,6 @@ export const FormGroup: FC<Props> = ({
     <Stack
       {...rest}
       as={as}
-      ref={ref}
       gap={innerMargin ?? 0.5}
       className={classNames.wrapper}
       aria-describedby={as === 'fieldset' ? describedbyIds || undefined : undefined}

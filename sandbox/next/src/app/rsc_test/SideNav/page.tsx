@@ -6,7 +6,7 @@ export default function SideNavPage() {
   return (
     <>
       <RSCChecker actualComponent={SideNav} />
-      <SideNav items={[]} />
+      <SideNav />
     </>
   )
 }

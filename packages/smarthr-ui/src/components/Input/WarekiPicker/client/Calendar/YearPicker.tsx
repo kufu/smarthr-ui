@@ -44,7 +44,6 @@ const classNameGenerator = tv({
 })
 
 const CLASS_NAMES = (() => {
-  // eslint-disable-next-line smarthr/best-practice-for-tailwind-variants -- module scopeで定義されており十分にmemo化されている。誤検知
   const { overlay, container, yearButton, yearWrapper } = classNameGenerator()
 
   return {
@@ -72,7 +71,6 @@ const ActualYearPicker: FC<ActualProps> = ({
   fromYear,
   toYear,
   handleSelectYear,
-  id,
   ...rest
 }) => {
   const [thisYear] = useState(() => new Date().getFullYear())
@@ -88,7 +86,7 @@ const ActualYearPicker: FC<ActualProps> = ({
   }, [toYear, fromYear])
 
   return (
-    <div {...rest} id={id} className={CLASS_NAMES.overlay}>
+    <div {...rest} className={CLASS_NAMES.overlay}>
       <Scroller className={CLASS_NAMES.container}>
         {yearArray.map((year) => (
           <YearButton

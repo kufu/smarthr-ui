@@ -21,7 +21,7 @@ import { useMemo } from 'react'
 export function useLatest<T extends object>(values: T): Readonly<T> {
   const stableValues = useMemo(() => ({}), [])
 
-  // TODO: 必要に応じて下記ロジックを導入する。
+  // HINT: 必要に応じて下記ロジックを導入する。
   // 通常の利用方法では削除する必要性はないためコメントアウトしている
   // // 古いプロパティをすべて削除してから assign する（キーの増減に対応）
   // for (const key in stableValues) {
