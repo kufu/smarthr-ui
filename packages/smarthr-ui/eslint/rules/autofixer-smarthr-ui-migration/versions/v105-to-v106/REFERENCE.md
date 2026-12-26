@@ -32,7 +32,7 @@ JSXの要素名が `references` に含まれるかはESLintのバージョンや
 
 ### escape hatch用classNameの置き換え
 
-`Literal` と `TemplateElement` の文字列に含まれる className を置き換えます。`smarthr-ui-AccordionPanel-item` のような派生は対象にし、`smarthr-ui-AccordionPanelFoo` のような別の名前は対象にしないよう、直後が英数字でないことを条件にしています。
+`Literal` と `TemplateElement` の文字列に含まれる className を置き換えます。`smarthr-ui-AccordionPanel-item` のような派生は対象にし、`smarthr-ui-AccordionPanelFoo` のような別の名前は対象にしないよう、直後が英数字でないことを条件にしています。`custom-smarthr-ui-AccordionPanel` のような独自のclassNameも対象にしないよう、直前が英数字・`-`・`_` でないことも条件にしています。
 
 ### 1回の実行で修正される件数
 

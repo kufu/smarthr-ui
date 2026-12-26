@@ -50,8 +50,9 @@ const COMPONENT_RENAMES = new Map([
 const getReplacement = (name) => ICON_REPLACEMENTS.get(name) ?? COMPONENT_RENAMES.get(name)
 
 // リネームされたescape hatch用className
-// HINT: `smarthr-ui-AccordionPanel-item` などの派生も対象にし、`smarthr-ui-AccordionPanelFoo` のような別の名前は対象にしない
-const OLD_CLASS_NAME_REGEX = /smarthr-ui-AccordionPanel(?![A-Za-z0-9])/g
+// HINT: `smarthr-ui-AccordionPanel-item` などの派生も対象にし、`smarthr-ui-AccordionPanelFoo` や
+// `custom-smarthr-ui-AccordionPanel` のような別の名前は対象にしない
+const OLD_CLASS_NAME_REGEX = /(?<![A-Za-z0-9_-])smarthr-ui-AccordionPanel(?![A-Za-z0-9])/g
 const NEW_CLASS_NAME = 'smarthr-ui-Accordion'
 
 // ============================================================

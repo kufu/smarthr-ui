@@ -63,6 +63,7 @@ const valid = [
   { code: `import { AccordionPanel } from './components'; const a = <AccordionPanel />`, options },
   // 別のclassNameは対象外
   { code: `const a = '.smarthr-ui-AccordionPanelFoo'`, options },
+  { code: `const a = <div className="custom-smarthr-ui-AccordionPanel my_smarthr-ui-AccordionPanel-item" />`, options },
   // smarthrUiAliasを指定していない場合、aliasからのimportは対象外
   { code: `import { FaPenIcon } from '@/components/parts/smarthr-ui'`, options },
 ]
