@@ -85,7 +85,7 @@ const getName = (node) => node.name ?? node.value
 const isTypeImport = (specifier) => specifier.importKind === 'type' || specifier.parent.importKind === 'type'
 
 /**
- * import文から、指定されたImportSpecifierを取り除くfixを生成する
+ * import文・export文から、指定されたspecifierを取り除くfixを生成する
  */
 function removeSpecifier(fixer, sourceCode, specifier) {
   const declaration = specifier.parent
@@ -111,8 +111,10 @@ function removeSpecifier(fixer, sourceCode, specifier) {
 
 /**
  * アイコンを参照している箇所を置き換えるfixを生成する
+ *
+ * @param {'rename' | 'remove' | undefined} exportAction - 公開している名前も変える場合の処理（aliasファイルのみ）
  */
-function replaceReference(fixer, node, oldName, newName) {
+function replaceReference(fixer, sourceCode, node, oldName, newName, exportAction) {
   const { parent } = node
 
   // `{ FaPenIcon }` はプロパティ名を変えないよう、`{ FaPenIcon: FaPencilIcon }` にする
@@ -120,8 +122,17 @@ function replaceReference(fixer, node, oldName, newName) {
     return fixer.replaceText(parent, `${oldName}: ${newName}`)
   }
 
-  // `export { FaPenIcon }` は公開している名前を変えないよう、`export { FaPencilIcon as FaPenIcon }` にする
   if (parent.type === 'ExportSpecifier' && getName(parent.exported) === oldName) {
+    // aliasファイルでは、利用側のimportも置き換えられるため、公開している名前も変える
+    if (exportAction === 'remove') {
+      return removeSpecifier(fixer, sourceCode, parent)
+    }
+
+    if (exportAction === 'rename') {
+      return fixer.replaceText(parent, `${parent.exportKind === 'type' ? 'type ' : ''}${newName}`)
+    }
+
+    // `export { FaPenIcon }` は公開している名前を変えないよう、`export { FaPencilIcon as FaPenIcon }` にする
     // HINT: `export { type FaPenIcon }` の場合、typeが消えると値のexportになってしまうため維持する
     const typeModifier = parent.exportKind === 'type' ? 'type ' : ''
 
@@ -148,11 +159,39 @@ module.exports = {
   },
 
   createCheckers(context, sourceCode, options) {
-    const { validSources } = setupSmarthrUiAliasOptions(context, options)
+    // HINT: smarthrUiAliasを指定すると、aliasからのimportも置き換える。
+    // aliasファイル自身が古い名前のまま公開していると、利用側のimportが解決できなくなるため、
+    // aliasファイルでは公開している名前も置き換える
+    const { validSources, isAliasFile } = setupSmarthrUiAliasOptions(context, options)
     const importSpecifiers = []
+    const reExportSpecifiers = []
     const jsxNames = []
+    // このファイルが公開している名前
+    const exportedNames = new Set()
     // 今回の実行で、新しくimportに追加する代替のアイコン
     const introducedNames = new Set()
+    // 今回の実行で、新しく公開する代替のアイコン
+    const introducedExports = new Set()
+
+    /**
+     * aliasファイルで、公開している名前を代替のアイコンに変える方法を返す。
+     * 既に公開されている場合は取り除き（'remove'）、されていない場合は名前を変える（'rename'）。
+     * HINT: 代替が同じアイコンを同時に修正すると、同じ名前のexportが重複して構文エラーになる。
+     * 2件目以降はnullを返し、1件目の修正後の再実行時に「既に公開されている場合」として修正する
+     */
+    const getExportAction = (newName) => {
+      if (exportedNames.has(newName)) {
+        return 'remove'
+      }
+
+      if (introducedExports.has(newName)) {
+        return null
+      }
+
+      introducedExports.add(newName)
+
+      return 'rename'
+    }
 
     const report = (node, oldName, fix) => {
       const newName = getReplacement(oldName)
@@ -240,20 +279,62 @@ module.exports = {
         return null
       }
 
-      if (!existing) {
+      if (!existing && introducedNames.has(newName)) {
         // HINT: 代替が同じアイコンを同時に修正すると、同じ名前のimportが重複して構文エラーになる。
         // 2件目以降は、1件目の修正後の再実行時に「既にimportされている場合」として修正する
-        if (introducedNames.has(newName)) {
+        return null
+      }
+
+      let exportAction
+
+      if (
+        isAliasFile &&
+        references.some(({ parent }) => parent.type === 'ExportSpecifier' && getName(parent.exported) === oldName)
+      ) {
+        exportAction = getExportAction(newName)
+
+        if (!exportAction) {
           return null
         }
+      }
 
+      if (!existing) {
         introducedNames.add(newName)
       }
 
       return (fixer) => [
         existing ? removeSpecifier(fixer, sourceCode, specifier) : fixer.replaceText(specifier.imported, newName),
-        ...references.map((node) => replaceReference(fixer, node, oldName, newName)),
+        ...references.map((node) => replaceReference(fixer, sourceCode, node, oldName, newName, exportAction)),
       ]
+    }
+
+    /**
+     * `export { FaPenIcon } from 'smarthr-ui'` を置き換えるfixを返す。
+     * aliasファイル以外では、公開している名前を変えるべきか判断できないためnullを返す（検出のみになる）
+     */
+    const createReExportFix = (specifier) => {
+      const oldName = getName(specifier.local)
+      const newName = getReplacement(oldName)
+
+      if (!isAliasFile || !newName) {
+        return null
+      }
+
+      // `export { FaPenIcon as EditIcon } from 'smarthr-ui'` は、公開している名前が変わらない
+      if (getName(specifier.exported) !== oldName) {
+        return (fixer) => fixer.replaceText(specifier.local, newName)
+      }
+
+      const exportAction = getExportAction(newName)
+
+      if (!exportAction) {
+        return null
+      }
+
+      return (fixer) =>
+        exportAction === 'remove'
+          ? removeSpecifier(fixer, sourceCode, specifier)
+          : fixer.replaceText(specifier, `${specifier.exportKind === 'type' ? 'type ' : ''}${newName}`)
     }
 
     return {
@@ -274,15 +355,21 @@ module.exports = {
       JSXOpeningElement: collectJSXName,
       JSXClosingElement: collectJSXName,
 
-      // `export { FaPenIcon } from 'smarthr-ui'`
-      // HINT: 公開している名前を変えるべきか判断できないため、検出のみ
       ExportNamedDeclaration(node) {
+        node.specifiers.forEach((specifier) => exportedNames.add(getName(specifier.exported)))
+        sourceCode.getDeclaredVariables(node.declaration ?? node).forEach(({ name }) => exportedNames.add(name))
+
+        // `export { FaPenIcon } from 'smarthr-ui'`
         if (node.source && validSources.includes(node.source.value)) {
-          node.specifiers.forEach((specifier) => report(specifier, getName(specifier.local)))
+          reExportSpecifiers.push(...node.specifiers)
         }
       },
 
       'Program:exit'() {
+        reExportSpecifiers.forEach((specifier) => {
+          report(specifier, getName(specifier.local), createReExportFix(specifier))
+        })
+
         importSpecifiers.forEach((specifier) => {
           const oldName = getName(specifier.imported)
 

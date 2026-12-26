@@ -47,10 +47,26 @@ const EditButton = () => <Button prefix={<FaPencilIcon />}>編集</Button>
 
 ただし、以下の場合は検出のみです。手動で修正してください。
 
-- `export { FaPenIcon } from 'smarthr-ui'` のように、importせずにre-exportしている場合
+- `export { FaPenIcon } from 'smarthr-ui'` のように、importせずにre-exportしている場合（`smarthrUiAlias` に一致するファイルを除く）
 - 代替のアイコンと同じ名前の、別の変数やimportがファイル内にある場合
 
 アイコンの形が変わるため、置き換え後に表示を確認してください。
+
+#### `smarthrUiAlias` を指定している場合
+
+`smarthrUiAlias` を指定すると、aliasのパスからimportしている箇所も置き換えます。これに合わせて、`smarthrUiAlias` に一致するファイル（smarthr-uiをre-exportしているファイル）では、公開している名前も代替のアイコンの名前に置き換えます。
+
+```tsx
+// Before（aliasのファイル）
+import { FaPenIcon } from 'smarthr-ui'
+export { FaPenIcon }
+
+// After
+import { FaPencilIcon } from 'smarthr-ui'
+export { FaPencilIcon }
+```
+
+aliasのファイルと、aliasからimportしているファイルの両方に、自動修正を実行してください。片方だけに実行すると、importが解決できなくなります。aliasのファイルが、オブジェクトのプロパティなど `export { ... }` 以外の形で公開している名前は置き換えません。手動で確認してください。
 
 ### 2. `FaFloppyDiskIcon` を削除（代替なし）
 
@@ -101,7 +117,7 @@ const Example = () => (
 
 **自動修正:** ✅ 可能（importと、同じファイル内で参照している箇所をまとめて置き換えます）
 
-検出のみになる条件は、アイコンの場合と同じです。プロダクト内に `Accordion` などの同じ名前のコンポーネントが既にある場合は、名前が衝突するため検出のみになります。手動で修正してください。
+検出のみになる条件と、`smarthrUiAlias` を指定している場合の動作は、アイコンの場合と同じです。プロダクト内に `Accordion` などの同じ名前のコンポーネントが既にある場合は、名前が衝突するため検出のみになります。手動で修正してください。
 
 ### 4. escape hatch 用の className を変更
 
