@@ -585,7 +585,7 @@ export const RichTextEditorToolbar: FC = memo(() => {
       // 折り返して複数行になっても操作は左右キー1本の直線移動なので horizontal が実態に合う
       aria-orientation="horizontal"
     >
-      {/* eslint-disable-next-line smarthr-ui/a11y-scroller-has-tabindex -- FIXME(eslint): smarthr-uiのScrollerへの置き換えを検討する。現在は、はみ出しの検知とtabIndexの設定を自前で行っている */}
+      {/* eslint-disable-next-line smarthr-ui/a11y-scroller-has-tabindex -- 横スクロールする要素で、はみ出している場合のみtabIndexを設定している。はみ出しの検知を折り返しの切り替えにも使うため、smarthr-uiのScrollerを使わず自前で行っている */}
       <div
         ref={rowRef}
         tabIndex={isOverflowing && !isWrapped ? 0 : undefined}
