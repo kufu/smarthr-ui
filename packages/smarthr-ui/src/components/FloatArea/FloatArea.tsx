@@ -1,6 +1,6 @@
 import { type FC, type ReactNode, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../libs/tv'
 import { Cluster, Stack } from '../Layout'
 import { ResponseMessage } from '../ResponseMessage'
 

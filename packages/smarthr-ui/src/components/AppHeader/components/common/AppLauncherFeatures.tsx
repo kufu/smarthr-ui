@@ -1,7 +1,7 @@
 import { type ComponentPropsWithRef, type FC, memo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { Localizer } from '../../../../intl'
+import { tv } from '../../../../libs/tv'
 import { AnchorButton } from '../../../Button'
 import { FaArrowRightIcon, FaStarIcon } from '../../../Icon'
 import { Center } from '../../../Layout'

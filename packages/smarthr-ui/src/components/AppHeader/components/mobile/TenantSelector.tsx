@@ -7,9 +7,9 @@ import {
   memo,
   useMemo,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useLatest } from '../../../../hooks/useLatest'
+import { tv } from '../../../../libs/tv'
 import { Dropdown, DropdownContent, DropdownTrigger } from '../../../Dropdown'
 import { FaCaretDownIcon } from '../../../Icon'
 import { CommonButton } from '../common/CommonButton'

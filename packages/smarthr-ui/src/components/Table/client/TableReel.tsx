@@ -1,9 +1,9 @@
 'use client'
 
 import { type FC, useCallback, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useAnimationFrame } from '../../../hooks/client/useAnimationFrame'
+import { tv } from '../../../libs/tv'
 import { ScrollerSwitcher } from '../ScrollerSwitcher'
 import { reelShadowClassNameGenerator } from '../reelShadowStyle'
 

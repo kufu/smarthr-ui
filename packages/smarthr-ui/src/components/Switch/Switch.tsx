@@ -1,6 +1,6 @@
 import { type FC, type ReactNode, memo, useId, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../libs/tv'
 import { FaCheckIcon } from '../Icon'
 import { Cluster } from '../Layout'
 import { Text } from '../Text'

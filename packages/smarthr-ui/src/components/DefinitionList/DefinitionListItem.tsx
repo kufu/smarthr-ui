@@ -1,7 +1,7 @@
 import { type FC, type ReactNode, memo, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useObjectAttributes } from '../../hooks/useObjectAttributes'
+import { tv } from '../../libs/tv'
 import { Text } from '../Text'
 
 import { ItemWrapper } from './client'

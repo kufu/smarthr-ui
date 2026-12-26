@@ -1,5 +1,6 @@
 import { type ComponentPropsWithRef, type FC, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
+
+import { tv } from '../../libs/tv'
 
 import { AutoColSpanTd } from './client'
 

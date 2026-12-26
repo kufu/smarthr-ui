@@ -1,8 +1,8 @@
 'use client'
 
 import { type ElementType, type FC, useCallback, useMemo, useState } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../../libs/tv'
 import { Tooltip } from '../../Tooltip'
 
 import type { ExtendElementPropsWithRef } from '../../../types'

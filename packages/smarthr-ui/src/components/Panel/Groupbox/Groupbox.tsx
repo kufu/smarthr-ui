@@ -1,6 +1,6 @@
 import { type ElementType, type FC, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../../libs/tv'
 import { backgroundColor } from '../../../tailwind'
 import { Panel } from '../Panel'
 

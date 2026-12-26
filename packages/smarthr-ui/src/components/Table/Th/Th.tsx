@@ -1,7 +1,7 @@
 import { type ComponentPropsWithoutRef, type FC, memo, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useLatest } from '../../../hooks/useLatest'
+import { tv } from '../../../libs/tv'
 import { reelShadowClassNameGenerator } from '../reelShadowStyle'
 
 import { ThSortButton } from './ThSortButton'

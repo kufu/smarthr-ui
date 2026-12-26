@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { Localizer } from '../../../intl'
+import { tv } from '../../../libs/tv'
 import { UnstyledButton } from '../../Button'
 import { FaSortDownIcon, FaSortUpIcon } from '../../Icon'
 import { VisuallyHiddenText } from '../../VisuallyHiddenText'

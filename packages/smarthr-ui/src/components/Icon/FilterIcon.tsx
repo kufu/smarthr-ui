@@ -1,5 +1,6 @@
 import { type FC, type ReactNode, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
+
+import { tv } from '../../libs/tv'
 
 import { FaFilterIcon } from './FaIcon'
 import { FilterCheckIcon } from './client'

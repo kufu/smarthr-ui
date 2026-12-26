@@ -1,6 +1,6 @@
 import { type FC, type ReactNode, useId, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../../libs/tv'
 import { Text } from '../../Text'
 import { ButtonList } from '../client'
 

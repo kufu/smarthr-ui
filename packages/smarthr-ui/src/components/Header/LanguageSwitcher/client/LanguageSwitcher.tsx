@@ -1,11 +1,11 @@
 'use client'
 
 import { type FC, type KeyboardEvent, type MouseEvent, type ReactNode, memo, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useLatest } from '../../../../hooks/useLatest'
 import { Localizer, useAvailableLocales } from '../../../../intl'
 import { tabbable } from '../../../../libs/tabbable'
+import { tv } from '../../../../libs/tv'
 import { Button } from '../../../Button'
 import { Dropdown, DropdownContent, DropdownTrigger } from '../../../Dropdown'
 import { FaCaretDownIcon, FaCheckIcon, FaGlobeIcon, LanguageIcon } from '../../../Icon'

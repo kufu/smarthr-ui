@@ -7,7 +7,8 @@ import {
   type SyntheticEvent,
   useMemo,
 } from 'react'
-import { tv } from 'tailwind-variants'
+
+import { tv } from '../../../libs/tv'
 
 const EVENT_CANCELLER = (e: SyntheticEvent) => {
   e.preventDefault()

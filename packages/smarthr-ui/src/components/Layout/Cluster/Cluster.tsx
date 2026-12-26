@@ -1,6 +1,6 @@
 import { type ElementType, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../../libs/tv'
 import { useSectionWrapper } from '../../SectioningContent'
 
 import type { ExtendElementPropsWithRef, PositiveGap, SeparatePositiveGap } from '../../../types'

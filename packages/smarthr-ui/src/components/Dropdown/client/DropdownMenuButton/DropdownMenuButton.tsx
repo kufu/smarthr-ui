@@ -10,10 +10,10 @@ import {
   useContext,
   useMemo,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useObjectAttributes } from '../../../../hooks/useObjectAttributes'
 import { Localizer } from '../../../../intl'
+import { tv } from '../../../../libs/tv'
 import { Button } from '../../../Button'
 import { FaCaretDownIcon, FaCaretUpIcon, FaEllipsisIcon } from '../../../Icon'
 import { Dropdown, DropdownContext } from '../Dropdown'

@@ -6,7 +6,8 @@ import {
   type ReactElement,
   useMemo,
 } from 'react'
-import { tv } from 'tailwind-variants'
+
+import { tv } from '../../libs/tv'
 
 import { itemClassNameGenerator } from './itemClassNameGenerator'
 

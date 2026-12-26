@@ -1,10 +1,10 @@
 'use client' // eslint-disable-line local-rules/require-client
 
 import { type MouseEvent, memo, useCallback } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useTheme } from '../../../../hooks/client/useTheme'
 import { Localizer } from '../../../../intl'
+import { tv } from '../../../../libs/tv'
 import { Button } from '../../../Button'
 import { Dropdown, DropdownContent, DropdownTrigger } from '../../../Dropdown'
 import { FaCaretDownIcon, FaCheckIcon } from '../../../Icon'

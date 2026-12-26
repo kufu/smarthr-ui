@@ -1,6 +1,6 @@
 import { type ElementType, type FC, type ReactNode, memo, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../libs/tv'
 import { UnstyledButton } from '../Button'
 import { Cluster } from '../Layout'
 

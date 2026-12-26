@@ -1,8 +1,8 @@
 'use client'
 
 import { type FC, createContext, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../../libs/tv'
 import { Section } from '../../SectioningContent'
 
 import type { ExtendElementPropsWithoutRef } from '../../../types'

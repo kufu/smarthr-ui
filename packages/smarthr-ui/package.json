@@ -174,10 +174,7 @@
     "scaffold:storybook": "plop"
   },
   "sideEffects": [
-    "*.css",
-    "**/configureTwMerge.*",
-    "./lib/index.js",
-    "./lib/index.cjs"
+    "*.css"
   ],
   "typings": "lib/index.d.ts"
 }

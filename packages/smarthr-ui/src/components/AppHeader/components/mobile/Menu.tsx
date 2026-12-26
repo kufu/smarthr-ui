@@ -11,10 +11,10 @@ import {
   useMemo,
   useState,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useEscapeCallbackRef } from '../../../../hooks/client/useEscapeCallbackRef'
 import { Localizer } from '../../../../intl'
+import { tv } from '../../../../libs/tv'
 import { Button } from '../../../Button'
 import { FaAngleRightIcon, FaBarsIcon, FaToolboxIcon } from '../../../Icon'
 import { Portal } from '../../../Portal'

@@ -1,7 +1,7 @@
 import { type ChangeEvent, type FC, type KeyboardEventHandler, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useLatest } from '../../hooks/useLatest'
+import { tv } from '../../libs/tv'
 
 import { BrowserColumn } from './BrowserColumn'
 import { ItemNode, type ItemNodeLike, RootNode } from './models'

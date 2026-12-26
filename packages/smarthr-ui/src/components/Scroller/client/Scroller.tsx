@@ -1,9 +1,9 @@
 'use client'
 
 import { type ElementType, type ReactElement, useCallback, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
+import { tv } from '../../../libs/tv'
 import { useSectionWrapper } from '../../SectioningContent'
 
 import type { ExtendElementPropsWithRef } from '../../../types'

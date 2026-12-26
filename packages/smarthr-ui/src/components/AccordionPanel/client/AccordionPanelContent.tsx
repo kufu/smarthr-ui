@@ -2,9 +2,9 @@
 
 import { type ComponentPropsWithoutRef, type FC, useContext, useMemo, useRef } from 'react'
 import { Transition } from 'react-transition-group'
-import { tv } from 'tailwind-variants'
 
 import { getIsInclude } from '../../../libs/map'
+import { tv } from '../../../libs/tv'
 
 import { AccordionPanelContext } from './AccordionPanel'
 import { AccordionPanelItemContext } from './AccordionPanelItem'

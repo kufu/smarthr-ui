@@ -1,7 +1,7 @@
 import { type ComponentPropsWithRef, type FC, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { Localizer } from '../../../intl'
+import { tv } from '../../../libs/tv'
 import { FaMagnifyingGlassIcon } from '../../Icon'
 import { InputWithTooltip } from '../InputWithTooltip'
 
