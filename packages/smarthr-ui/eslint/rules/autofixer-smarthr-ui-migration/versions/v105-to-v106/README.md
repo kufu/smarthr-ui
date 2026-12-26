@@ -103,12 +103,50 @@ const Example = () => (
 
 検出のみになる条件は、アイコンの場合と同じです。プロダクト内に `Accordion` などの同じ名前のコンポーネントが既にある場合は、名前が衝突するため検出のみになります。手動で修正してください。
 
-### 4. escape hatch 用の className を変更
+### 4. 非推奨の `Base`・`BaseColumn` を削除
 
-コンポーネントのリネームに伴い、`smarthr-ui-AccordionPanel` で始まる className が変更されました。
+`Base`・`BaseColumn` は、`Panel`・`Groupbox` の別名として残されていた非推奨のコンポーネントです。props・挙動・見た目に変更はなく、名前の置き換えだけで移行できます。
+
+| 削除されたコンポーネント | 置き換え先 |
+|---|---|
+| `Base` | `Panel` |
+| `BaseColumn` | `Groupbox` |
+
+**Before:**
+
+```tsx
+import { Base, BaseColumn } from 'smarthr-ui'
+
+const Example = () => (
+  <Base padding={1.5}>
+    <BaseColumn>コンテンツ</BaseColumn>
+  </Base>
+)
+```
+
+**After:**
+
+```tsx
+import { Panel, Groupbox } from 'smarthr-ui'
+
+const Example = () => (
+  <Panel padding={1.5}>
+    <Groupbox>コンテンツ</Groupbox>
+  </Panel>
+)
+```
+
+**自動修正:** ✅ 可能（importと、同じファイル内で参照している箇所をまとめて置き換えます）
+
+検出のみになる条件は、アイコンの場合と同じです。
+
+### 5. escape hatch 用の className を変更
+
+コンポーネントのリネーム・削除に伴い、以下の className が変更されました。`smarthr-ui-Base` は `Panel` が出力していた className で、同じ要素に `smarthr-ui-Panel` も出力されています。
 
 | 変更前 | 変更後 |
 |---|---|
+| `smarthr-ui-Base` | `smarthr-ui-Panel` |
 | `smarthr-ui-AccordionPanel` | `smarthr-ui-Accordion` |
 | `smarthr-ui-AccordionPanel-item` | `smarthr-ui-Accordion-item` |
 | `smarthr-ui-AccordionPanel-trigger` | `smarthr-ui-Accordion-trigger` |
@@ -116,7 +154,7 @@ const Example = () => (
 
 **自動修正:** ✅ 可能（JavaScript・TypeScriptのファイル内の、文字列とテンプレートリテラルに含まれる className を置き換えます）
 
-CSS・SCSSなど、ESLintの対象にならないファイルは検出されません。`smarthr-ui-AccordionPanel` を検索して、手動で修正してください。
+CSS・SCSSなど、ESLintの対象にならないファイルは検出されません。`smarthr-ui-AccordionPanel`・`smarthr-ui-Base` を検索して、手動で修正してください。
 
 ## 自動修正が一度で完了しない場合
 

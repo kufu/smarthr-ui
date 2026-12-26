@@ -7,7 +7,8 @@
  * 1. 代替のあるアイコンの削除: 代替のアイコンに置き換えます（ICON_REPLACEMENTS を参照）
  * 2. FaFloppyDiskIcon の削除: 代替が無いため検出のみ
  * 3. AccordionPanel系コンポーネントのリネーム: 新しい名前に置き換えます（COMPONENT_RENAMES を参照）
- * 4. 上記に伴うescape hatch用classNameの変更: 文字列内のclassNameを置き換えます
+ * 4. Base・BaseColumn の削除: Panel・Groupbox に置き換えます（COMPONENT_RENAMES を参照）
+ * 5. 上記に伴うescape hatch用classNameの変更: 文字列内のclassNameを置き換えます（CLASS_NAME_RENAMES を参照）
  *
  * 参考: https://github.com/kufu/smarthr-ui/releases/tag/smarthr-ui-v106.0.0
  */
@@ -39,7 +40,10 @@ const ICON_REPLACEMENTS = new Map([
 const REMOVED_ICONS = new Set(['FaFloppyDiskIcon'])
 
 // リネームされたコンポーネント
+// HINT: Base・BaseColumn は Panel・Groupbox の別名だったため、リネームと同じ扱いで置き換える
 const COMPONENT_RENAMES = new Map([
+  ['Base', 'Panel'],
+  ['BaseColumn', 'Groupbox'],
   ['AccordionPanel', 'Accordion'],
   ['AccordionPanelItem', 'AccordionItem'],
   ['AccordionPanelTrigger', 'AccordionTrigger'],
@@ -51,8 +55,10 @@ const getReplacement = (name) => ICON_REPLACEMENTS.get(name) ?? COMPONENT_RENAME
 
 // リネームされたescape hatch用className
 // HINT: `smarthr-ui-AccordionPanel-item` などの派生も対象にし、`smarthr-ui-AccordionPanelFoo` のような別の名前は対象にしない
-const OLD_CLASS_NAME_REGEX = /smarthr-ui-AccordionPanel(?![A-Za-z0-9])/g
-const NEW_CLASS_NAME = 'smarthr-ui-Accordion'
+const CLASS_NAME_RENAMES = [
+  ['smarthr-ui-AccordionPanel', 'smarthr-ui-Accordion'],
+  ['smarthr-ui-Base', 'smarthr-ui-Panel'],
+].map(([oldName, newName]) => ({ oldName, newName, regex: new RegExp(`${oldName}(?![A-Za-z0-9])`, 'g') }))
 
 // ============================================================
 // ヘルパー関数
@@ -142,7 +148,7 @@ module.exports = {
     renamedComponent:
       'smarthr-ui {{to}} では {{oldName}} が {{newName}} にリネームされました。{{newName}} を使用してください。詳細: {{readmeUrl}}',
     renamedClassName:
-      'smarthr-ui {{to}} では className "smarthr-ui-AccordionPanel" が "smarthr-ui-Accordion" に変更されました。詳細: {{readmeUrl}}',
+      'smarthr-ui {{to}} では className "{{oldName}}" が "{{newName}}" に変更されました。詳細: {{readmeUrl}}',
     removedIcon:
       'smarthr-ui {{to}} では {{oldName}} が削除されました。代替のアイコンは無いため、別のアイコンを使用するか、アイコンを使わない表現に変更してください。詳細: {{readmeUrl}}',
   },
@@ -175,21 +181,28 @@ module.exports = {
 
     // 文字列内の、リネームされたclassNameを置き換える
     const checkClassName = (node, text) => {
-      if (typeof text !== 'string' || !text.includes('smarthr-ui-AccordionPanel')) {
+      if (typeof text !== 'string' || !text.includes('smarthr-ui-')) {
         return
       }
 
       const source = sourceCode.getText(node)
-      const replaced = source.replace(OLD_CLASS_NAME_REGEX, NEW_CLASS_NAME)
+      const renames = CLASS_NAME_RENAMES.filter(({ regex }) => source.search(regex) !== -1)
 
-      if (replaced !== source) {
+      if (renames.length === 0) {
+        return
+      }
+
+      // HINT: 同じ文字列に複数の対象が含まれる場合、fixの範囲が重ならないよう、1つのfixでまとめて置き換える
+      const replaced = renames.reduce((result, { regex, newName }) => result.replace(regex, newName), source)
+
+      renames.forEach(({ oldName, newName }) => {
         context.report({
           node,
           messageId: 'renamedClassName',
-          data: { to: TARGET_VERSION, readmeUrl: README_URL },
+          data: { oldName, newName, to: TARGET_VERSION, readmeUrl: README_URL },
           fix: (fixer) => fixer.replaceText(node, replaced),
         })
-      }
+      })
     }
 
     const collectJSXName = (node) => {

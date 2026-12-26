@@ -26,11 +26,11 @@ JSXの要素名が `references` に含まれるかはESLintのバージョンや
 
 ### コンポーネントのリネームも同じ仕組みで扱う
 
-`AccordionPanel` 系のリネームは、置き換える名前の対応表（`COMPONENT_RENAMES`）を追加し、アイコンと同じ処理で置き換えています。メッセージだけを分けています。
+`AccordionPanel` 系のリネームと、別名だった `Base`・`BaseColumn` の削除は、置き換える名前の対応表（`COMPONENT_RENAMES`）を追加し、アイコンと同じ処理で置き換えています。メッセージだけを分けています。
 
 ### escape hatch用classNameの置き換え
 
-`Literal` と `TemplateElement` の文字列に含まれる className を置き換えます。`smarthr-ui-AccordionPanel-item` のような派生は対象にし、`smarthr-ui-AccordionPanelFoo` のような別の名前は対象にしないよう、直後が英数字でないことを条件にしています。
+`Literal` と `TemplateElement` の文字列に含まれる className を、対応表（`CLASS_NAME_RENAMES`）に従って置き換えます。同じ文字列に複数の対象が含まれる場合は、fixの範囲が重ならないよう、1つのfixでまとめて置き換えます。`smarthr-ui-AccordionPanel-item` のような派生は対象にし、`smarthr-ui-AccordionPanelFoo` のような別の名前は対象にしないよう、直後が英数字でないことを条件にしています。
 
 ### 1回の実行で修正される件数
 
