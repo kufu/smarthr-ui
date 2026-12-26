@@ -76,7 +76,7 @@ import { useIntl } from '@/components/parts/smarthr-ui'
 
 - コンポーネントの属性などを対象にする移行ルールは、JSXのコンポーネント名で判定するため、import元に関わらず検出されます
 - v97→v98 の `useDevice`・`useDecorator` は、`smarthr-ui` から直接importしている場合だけ検出されます（alias パスからの import は検出されません）
-- alias ファイル内のコード（re-exportしているコンポーネントの定義など）を書き換える移行ルールはありません
+- alias ファイル内のコードを書き換えるのは、v105→v106 の移行ルールだけです（alias ファイルが公開している名前を置き換えます）
 
 #### 前提条件
 

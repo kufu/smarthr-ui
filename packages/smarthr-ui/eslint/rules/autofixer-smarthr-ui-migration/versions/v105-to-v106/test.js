@@ -15,6 +15,9 @@ const replaceError = (oldName, newName) => ({
   data: { oldName, newName, to: 'v106', readmeUrl: README_URL },
 })
 
+// smarthrUiAliasに一致するファイル（aliasファイル）
+const aliasFilename = '/project/src/components/parts/smarthr-ui/index.ts'
+
 const REPLACEMENTS = [
   ['FaChevronDownIcon', 'FaAngleDownIcon'],
   ['FaChevronLeftIcon', 'FaAngleLeftIcon'],
@@ -162,6 +165,82 @@ const a = <FaPencilIcon />`,
     output: null,
     options,
     errors: [{ messageId: 'removedIcon', data: { oldName: 'FaFloppyDiskIcon', to: 'v106', readmeUrl: README_URL } }],
+  },
+  // smarthrUiAlias: aliasファイルでは、利用側のimportも置き換えられるため、公開している名前も置き換える
+  {
+    code: `import { FaPenIcon } from 'smarthr-ui'; export { FaPenIcon }`,
+    output: `import { FaPencilIcon } from 'smarthr-ui'; export { FaPencilIcon }`,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
+  },
+  // 別名で公開している場合は、公開している名前を変えない
+  {
+    code: `import { FaPenIcon } from 'smarthr-ui'; export { FaPenIcon as EditIcon }`,
+    output: `import { FaPencilIcon } from 'smarthr-ui'; export { FaPencilIcon as EditIcon }`,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
+  },
+  // 代替のアイコンを既に公開している場合は、exportを取り除く
+  {
+    code: `import { FaPenIcon, FaPencilIcon } from 'smarthr-ui'; export { FaPenIcon, FaPencilIcon }`,
+    output: `import { FaPencilIcon } from 'smarthr-ui'; export { FaPencilIcon }`,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
+  },
+  // 代替が同じアイコンを両方公開している（2回に分けて修正される）
+  {
+    code: `import { FaPenIcon, FaPenToSquareIcon } from 'smarthr-ui'; export { FaPenIcon, FaPenToSquareIcon }`,
+    output: `import { FaPencilIcon, FaPenToSquareIcon } from 'smarthr-ui'; export { FaPencilIcon, FaPenToSquareIcon }`,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon'), replaceError('FaPenToSquareIcon', 'FaPencilIcon')],
+  },
+  {
+    code: `import { FaPencilIcon, FaPenToSquareIcon } from 'smarthr-ui'; export { FaPencilIcon, FaPenToSquareIcon }`,
+    output: `import { FaPencilIcon } from 'smarthr-ui'; export { FaPencilIcon }`,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [replaceError('FaPenToSquareIcon', 'FaPencilIcon')],
+  },
+  // aliasファイルのre-export
+  {
+    code: `export { Button, FaPenIcon, FaUserLargeIcon as UserIcon } from 'smarthr-ui'`,
+    output: `export { Button, FaPencilIcon, FaUserIcon as UserIcon } from 'smarthr-ui'`,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon'), replaceError('FaUserLargeIcon', 'FaUserIcon')],
+  },
+  {
+    code: `export { FaPenIcon, FaPenToSquareIcon } from 'smarthr-ui'`,
+    output: `export { FaPencilIcon, FaPenToSquareIcon } from 'smarthr-ui'`,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon'), replaceError('FaPenToSquareIcon', 'FaPencilIcon')],
+  },
+  {
+    code: `export { FaPencilIcon, FaPenToSquareIcon } from 'smarthr-ui'`,
+    output: `export { FaPencilIcon } from 'smarthr-ui'`,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [replaceError('FaPenToSquareIcon', 'FaPencilIcon')],
+  },
+  // aliasファイル以外では、smarthrUiAliasを指定していても、公開している名前を変えない
+  {
+    code: `import { FaPenIcon } from '@/components/parts/smarthr-ui'; export { FaPenIcon }`,
+    output: `import { FaPencilIcon } from '@/components/parts/smarthr-ui'; export { FaPencilIcon as FaPenIcon }`,
+    options: aliasOptions,
+    filename: '/project/src/features/foo/icons.ts',
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
+  },
+  {
+    code: `export { FaPenIcon } from '@/components/parts/smarthr-ui'`,
+    output: null,
+    options: aliasOptions,
+    filename: '/project/src/features/foo/icons.ts',
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
   },
   // smarthrUiAlias
   {
