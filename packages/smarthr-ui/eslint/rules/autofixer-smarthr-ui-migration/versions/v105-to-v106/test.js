@@ -68,6 +68,8 @@ const valid = [
   { code: `import { AccordionPanel } from './components'; const a = <AccordionPanel />`, options },
   // 別のclassNameは対象外
   { code: `const a = '.smarthr-ui-AccordionPanelFoo'`, options },
+  { code: `const a = <div className="custom-smarthr-ui-AccordionPanel my_smarthr-ui-AccordionPanel-item" />`, options },
+  { code: `const a = <div className="custom-smarthr-ui-Base my_smarthr-ui-Base" />`, options },
   { code: `const a = '.smarthr-ui-BaseColumn, .smarthr-ui-Panel, .smarthr-ui-Groupbox'`, options },
   // smarthr-ui以外からimportしているBaseは対象外
   { code: `import { Base } from './components'; const a = <Base />`, options },

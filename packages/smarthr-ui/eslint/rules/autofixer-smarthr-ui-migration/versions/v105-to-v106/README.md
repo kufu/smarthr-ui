@@ -119,6 +119,24 @@ const Example = () => (
 
 検出のみになる条件と、`smarthrUiAlias` を指定している場合の動作は、アイコンの場合と同じです。プロダクト内に `Accordion` などの同じ名前のコンポーネントが既にある場合は、名前が衝突するため検出のみになります。手動で修正してください。
 
+#### プロダクト内に `Accordion` という名前の独自のコンポーネントがある場合
+
+`smarthr-ui/best-practice-for-default-props` は、コンポーネントの名前だけで対象を判定します。v106 からは `Accordion` という名前のコンポーネントに、smarthr-uiの `Accordion` のデフォルト値（`iconPosition="left"`・`expandableMultiply={true}`）が適用されます。
+
+独自の `Accordion` のデフォルト値がこれと異なる場合、デフォルト値と同じと判定された属性が、自動修正で削除されます。`defaultProps` オプションで、独自のコンポーネントのデフォルト値を指定してください。
+
+```js
+{
+  "smarthr-ui/best-practice-for-default-props": ["error", {
+    "defaultProps": {
+      "Accordion": {
+        "expandableMultiply": false  // 独自のコンポーネントのデフォルト値
+      }
+    }
+  }]
+}
+```
+
 ### 4. 非推奨の `Base`・`BaseColumn` を削除
 
 `Base`・`BaseColumn` は、`Panel`・`Groupbox` の別名として残されていた非推奨のコンポーネントです。props・挙動・見た目に変更はなく、名前の置き換えだけで移行できます。
