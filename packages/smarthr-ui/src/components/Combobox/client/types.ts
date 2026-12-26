@@ -59,6 +59,8 @@ export type BaseProps<T> = {
    * 選択済みアイテムの `value` を保持する hidden input の `name` 属性の値。
    * 検索用テキストボックスには `name` を設定しないため、検索文字列はフォームの送信対象にならない。
    *
+   * ユーザー操作で選択状態が変わると `input`・`change`、コンポーネントからフォーカスが外れると `focusout` が hidden input から発火する。
+   *
    * `MultiCombobox` では選択済みアイテムごとに hidden input を描画する。
    * 複数の hidden input は同じ `name` を持つため、Railsなど配列として受け取りたい場合は
    * `name="ids[]"` のように `[]` を含めて指定すること（自動では付与されない）

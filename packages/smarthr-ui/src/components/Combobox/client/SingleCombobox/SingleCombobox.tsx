@@ -24,6 +24,7 @@ import { UnstyledButton } from '../../../Button'
 import { FaCaretDownIcon, FaCircleXmarkIcon } from '../../../Icon'
 import { Input } from '../../../Input'
 import { areItemsEqual, getSelectedLabelText } from '../helper'
+import { useHiddenInputEvents } from '../useHiddenInputEvents'
 import { ListBox, useListbox } from '../useListbox'
 import { useSingleOptions } from '../useOptions'
 
@@ -226,6 +227,12 @@ export const SingleCombobox = <T,>({
     disableFiltering: disableFiltering || !isEditing,
   })
 
+  const markAsChangedByUser = useHiddenInputEvents({
+    containerRef: triggerRef,
+    value: actualSelectedItem?.value ?? '',
+    isFocused,
+  })
+
   const selectFrame = useAnimationFrame()
   const resetFrame = useAnimationFrame()
 
@@ -237,6 +244,8 @@ export const SingleCombobox = <T,>({
       onAdd,
       // HINT: memo化していないが、内部でuseLatestでstableにしているため最適化としてそのまま渡している
       onSelect: (selected: ComboboxItem<T>) => {
+        markAsChangedByUser()
+
         if (!isSelectedItemControlled) {
           setUncontrolledSelectedItem(selected)
         }
@@ -286,6 +295,7 @@ export const SingleCombobox = <T,>({
     isEditing,
     disabled,
     readOnly,
+    markAsChangedByUser,
     cleanupAddFrame,
     selectFrame,
     resetFrame,
@@ -301,6 +311,7 @@ export const SingleCombobox = <T,>({
 
     const selectFallbackItem = () => {
       if (latest.emptySelectionFallbackItem) {
+        latest.markAsChangedByUser()
         updateUncontrolledSelectedItem(latest.emptySelectionFallbackItem)
         latest.onSelect?.(latest.emptySelectionFallbackItem)
         latest.onChangeSelected?.(latest.emptySelectionFallbackItem)
@@ -405,6 +416,7 @@ export const SingleCombobox = <T,>({
         })
 
         if (!isExecutedPreventDefault) {
+          latest.markAsChangedByUser()
           updateUncontrolledSelectedItem(null)
           latest.onClear?.()
           latest.onChangeSelected?.(null)
@@ -438,6 +450,7 @@ export const SingleCombobox = <T,>({
         setInputValue(value)
 
         if (value === '') {
+          latest.markAsChangedByUser()
           updateUncontrolledSelectedItem(null)
           latest.onClear?.()
           latest.onChangeSelected?.(null)

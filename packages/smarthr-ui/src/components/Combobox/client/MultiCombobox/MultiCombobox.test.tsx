@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 
@@ -780,6 +780,123 @@ describe('SingleCombobox', () => {
 
       expect(combobox()).toHaveValue('')
       expect(onChangeInput).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe('hidden inputのイベント', () => {
+    const items = [
+      { label: 'option 1', value: 'value-1' },
+      { label: 'option 2', value: 'value-2' },
+    ]
+
+    // HINT: イベント発火時点のFormDataを記録し、最新の値が反映された後に発火していることも検証する
+    const setup = (props: Partial<ComponentPropsWithRef<typeof MultiCombobox>> = {}) => {
+      const events: Array<[string, FormDataEntryValue[]]> = []
+      const record = (e: Event) => {
+        const target = e.target as HTMLInputElement
+
+        if (target.name === 'department') {
+          events.push([e.type, new FormData(target.form!).getAll('department')])
+        }
+      }
+      const element = (override: typeof props = {}) => (
+        <IntlProvider locale="ja">
+          <form>
+            <FormControl label="コンボボックス">
+              <MultiCombobox {...props} {...override} name="department" items={items} />
+            </FormControl>
+          </form>
+        </IntlProvider>
+      )
+      const { container, rerender } = render(element())
+      const form = container.querySelector('form')!
+
+      ;['input', 'change', 'focusout'].forEach((type) => form.addEventListener(type, record))
+
+      return { events, form, rerender: (override: typeof props) => rerender(element(override)) }
+    }
+
+    it('選択・削除時に、値が反映された状態でinput・changeが発火すること', async () => {
+      const { events } = setup()
+
+      await userEvent.click(combobox())
+      await userEvent.click(screen.getByRole('option', { name: 'option 1' }))
+      await userEvent.click(screen.getByRole('option', { name: 'option 2' }))
+      expect(events).toEqual([
+        ['input', ['value-1']],
+        ['change', ['value-1']],
+        ['input', ['value-1', 'value-2']],
+        ['change', ['value-1', 'value-2']],
+      ])
+
+      events.length = 0
+      await userEvent.click(deleteButtons()[0])
+      expect(events).toEqual([
+        ['input', ['value-2']],
+        ['change', ['value-2']],
+      ])
+    })
+
+    it('フォーカスが外れた時にfocusoutが1度だけ発火すること', async () => {
+      const { events } = setup()
+
+      await userEvent.click(combobox())
+      await userEvent.click(document.body)
+      expect(events).toEqual([['focusout', ['']]])
+    })
+
+    it('Escapeで候補を閉じただけでは発火せず、その後フォーカスが外れた時にfocusoutが発火すること', async () => {
+      const { events } = setup({ defaultSelectedItems: items })
+
+      await userEvent.click(combobox())
+      await userEvent.keyboard('{Escape}')
+      expect(events).toEqual([])
+
+      await userEvent.keyboard('{Backspace}')
+      await waitFor(() =>
+        expect(events).toEqual([
+          ['input', ['value-1']],
+          ['change', ['value-1']],
+        ]),
+      )
+
+      events.length = 0
+      await userEvent.tab()
+      expect(events).toEqual([['focusout', ['value-1']]])
+    })
+
+    it('コンポーネント内の削除ボタンへフォーカスが移っただけではfocusoutが発火しないこと', async () => {
+      const { events } = setup({ defaultSelectedItems: items })
+
+      await userEvent.click(combobox())
+      await userEvent.keyboard('{Escape}{ArrowLeft}')
+      expect(deleteButtons()).toContain(document.activeElement)
+      expect(events).toEqual([])
+
+      await userEvent.click(document.body)
+      expect(events).toEqual([['focusout', ['value-1', 'value-2']]])
+    })
+
+    it('候補を閉じた状態で削除ボタンを押した場合も、値が反映された後にfocusoutが1度だけ発火すること', async () => {
+      const { events } = setup({ defaultSelectedItems: items })
+
+      await userEvent.click(deleteButtons()[0])
+      await userEvent.click(document.body)
+      await waitFor(() =>
+        expect(events).toEqual([
+          ['input', ['value-2']],
+          ['change', ['value-2']],
+          ['focusout', ['value-2']],
+        ]),
+      )
+    })
+
+    it('親からの値の変更では発火しないこと', () => {
+      const { events, form, rerender } = setup({ selectedItems: [items[0]] })
+
+      rerender({ selectedItems: items })
+      expect(new FormData(form).getAll('department')).toEqual(['value-1', 'value-2'])
+      expect(events).toEqual([])
     })
   })
 

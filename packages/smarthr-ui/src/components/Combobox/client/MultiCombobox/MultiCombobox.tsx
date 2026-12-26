@@ -2,11 +2,13 @@
 
 import {
   type ChangeEvent,
+  type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
   memo,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -24,6 +26,7 @@ import { findDelegateTarget } from '../../../../libs/delegate'
 import { FaCaretDownIcon } from '../../../Icon'
 import { Scroller } from '../../../Scroller'
 import { areItemsEqual, getSelectedLabelText } from '../helper'
+import { useHiddenInputEvents } from '../useHiddenInputEvents'
 import { ListBox, useListbox } from '../useListbox'
 import { useMultiOptions } from '../useOptions'
 
@@ -175,6 +178,7 @@ export const MultiCombobox = <T,>({
 }: Props<T>) => {
   const triggerRef = useRef<HTMLDivElement>(null)
   const [isExpanded, setIsExpanded] = useState(false)
+  const [isFocusWithin, setIsFocusWithin] = useState(false)
   const [highlighted, setHighlighted] = useState(false)
   const [uncontrolledInputValue, setUncontrolledInputValue] = useState('')
   const [isComposing, setIsComposing] = useState(false)
@@ -203,6 +207,21 @@ export const MultiCombobox = <T,>({
     isItemSelected,
     disableFiltering,
   })
+  const markAsChangedByUser = useHiddenInputEvents({
+    containerRef: triggerRef,
+    value: JSON.stringify(actualSelectedItems.map((item) => item.value)),
+    // HINT: Escapeで候補を閉じてもフォーカスは残るため、isExpandedだけでは判定できない。
+    // 逆に候補はportalで描画されており、クリックするとフォーカスが一時的に外れるため、isFocusWithinだけでも判定できない
+    isFocused: isExpanded || isFocusWithin,
+  })
+
+  // HINT: フォーカス中の削除ボタンがアイテムの削除に伴ってDOMから取り除かれると、blurが発火しないままフォーカスが失われる
+  useLayoutEffect(() => {
+    setIsFocusWithin(
+      (prev) => prev && Boolean(triggerRef.current?.contains(document.activeElement)),
+    )
+  }, [actualSelectedItems])
+
   const deleteFrame = useAnimationFrame()
   const selectFrame = useAnimationFrame()
 
@@ -215,6 +234,7 @@ export const MultiCombobox = <T,>({
     selectedItems: actualSelectedItems,
     isSelectedItemsControlled,
     setSelectedItemsIfUncontrolled,
+    markAsChangedByUser,
     deleteFrame,
     selectFrame,
   })
@@ -249,6 +269,7 @@ export const MultiCombobox = <T,>({
         // HINT: Dropdown系コンポーネント内でComboboxを使うと、選択肢がportalで表現されている関係上Dropdownが閉じてしまう
         // 処理を遅延させることで正常に閉じる/閉じないの判定を行えるようにする
         latestForListBox.deleteFrame.request(() => {
+          latestForListBox.markAsChangedByUser()
           handlers.forEach((h) => h(item))
         })
       }
@@ -269,6 +290,8 @@ export const MultiCombobox = <T,>({
           )
 
           if (matchedSelectedItem === undefined) {
+            latestForListBox.markAsChangedByUser()
+
             if (!latestForListBox.isSelectedItemsControlled) {
               latestForListBox.setSelectedItemsIfUncontrolled(
                 latestForListBox.selectedItems.concat(selected),
@@ -456,6 +479,12 @@ export const MultiCombobox = <T,>({
           associatedForm = null
         }
       },
+      handleDelegateFocus: () => setIsFocusWithin(true),
+      handleDelegateBlur: (e: FocusEvent<HTMLElement>) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          setIsFocusWithin(false)
+        }
+      },
       handleDelegateKeyDown: (e: KeyboardEvent<HTMLElement>) => {
         if (latest.isComposing) return
 
@@ -633,6 +662,8 @@ export const MultiCombobox = <T,>({
         width: typeof width === 'number' ? `${width}px` : width,
       }}
       onClick={functions.handleDelegateClick}
+      onFocus={functions.handleDelegateFocus}
+      onBlur={functions.handleDelegateBlur}
       onKeyDown={functions.handleDelegateKeyDown}
       onKeyPress={functions.handleDelegateKeyPress}
     >
