@@ -18,7 +18,6 @@
   "smarthr-ui/AppHeader/MobileHeader/openMenuAccordion": "展開",
   "smarthr-ui/AppHeader/MobileHeader/closeMenuAccordion": "收合",
   "smarthr-ui/AppHeader/Launcher/searchInputTitle": "請輸入功能名稱。",
-  "smarthr-ui/AppHeader/Launcher/clearSearchButtonIconAlt": "",
   "smarthr-ui/AppHeader/Launcher/favoriteModeText": "常用功能",
   "smarthr-ui/AppHeader/Launcher/allModeText": "所有功能",
   "smarthr-ui/AppHeader/Launcher/listText": "App清單",
