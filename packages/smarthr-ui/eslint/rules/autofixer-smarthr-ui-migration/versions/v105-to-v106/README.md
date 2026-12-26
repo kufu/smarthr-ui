@@ -1,0 +1,135 @@
+# smarthr-ui v105 → v106 移行ガイド
+
+smarthr-ui v106 での破壊的変更に対応する移行ルールです。
+
+## 設定
+
+```json
+{
+  "rules": {
+    "smarthr-ui/autofixer-smarthr-ui-migration": ["error", { "from": "105", "to": "106" }]
+  }
+}
+```
+
+## 対応する変更
+
+### 1. 一部のアイコンを削除（代替あり）
+
+以下のアイコンが削除されました。代替のアイコンに置き換えてください。
+
+| 削除されたアイコン | 代替のアイコン |
+|---|---|
+| `FaChevronDownIcon` | `FaAngleDownIcon` |
+| `FaChevronLeftIcon` | `FaAngleLeftIcon` |
+| `FaChevronRightIcon` | `FaAngleRightIcon` |
+| `FaPenIcon` | `FaPencilIcon` |
+| `FaPenToSquareIcon` | `FaPencilIcon` |
+| `FaUserLargeIcon` | `FaUserIcon` |
+
+**Before:**
+
+```tsx
+import { Button, FaPenIcon } from 'smarthr-ui'
+
+const EditButton = () => <Button prefix={<FaPenIcon />}>編集</Button>
+```
+
+**After:**
+
+```tsx
+import { Button, FaPencilIcon } from 'smarthr-ui'
+
+const EditButton = () => <Button prefix={<FaPencilIcon />}>編集</Button>
+```
+
+**自動修正:** ✅ 可能（importと、同じファイル内で参照している箇所をまとめて置き換えます）
+
+ただし、以下の場合は検出のみです。手動で修正してください。
+
+- `export { FaPenIcon } from 'smarthr-ui'` のように、importせずにre-exportしている場合
+- 代替のアイコンと同じ名前の、別の変数やimportがファイル内にある場合
+
+アイコンの形が変わるため、置き換え後に表示を確認してください。
+
+### 2. `FaFloppyDiskIcon` を削除（代替なし）
+
+代替のアイコンはありません。別のアイコンを使用するか、アイコンを使わない表現に変更してください。
+
+**自動修正:** ❌ 検出のみ
+
+### 3. `AccordionPanel` 系のコンポーネントをリネーム
+
+`AccordionPanel` は内部で `Panel` を利用していないため、実態に合わせて名前が変更されました。props・挙動・見た目に変更はありません。
+
+| 変更前 | 変更後 |
+|---|---|
+| `AccordionPanel` | `Accordion` |
+| `AccordionPanelItem` | `AccordionItem` |
+| `AccordionPanelTrigger` | `AccordionTrigger` |
+| `AccordionPanelContent` | `AccordionContent` |
+
+**Before:**
+
+```tsx
+import { AccordionPanel, AccordionPanelContent, AccordionPanelItem, AccordionPanelTrigger } from 'smarthr-ui'
+
+const Example = () => (
+  <AccordionPanel>
+    <AccordionPanelItem name="item1">
+      <AccordionPanelTrigger>タイトル</AccordionPanelTrigger>
+      <AccordionPanelContent>コンテンツ</AccordionPanelContent>
+    </AccordionPanelItem>
+  </AccordionPanel>
+)
+```
+
+**After:**
+
+```tsx
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from 'smarthr-ui'
+
+const Example = () => (
+  <Accordion>
+    <AccordionItem name="item1">
+      <AccordionTrigger>タイトル</AccordionTrigger>
+      <AccordionContent>コンテンツ</AccordionContent>
+    </AccordionItem>
+  </Accordion>
+)
+```
+
+**自動修正:** ✅ 可能（importと、同じファイル内で参照している箇所をまとめて置き換えます）
+
+検出のみになる条件は、アイコンの場合と同じです。プロダクト内に `Accordion` などの同じ名前のコンポーネントが既にある場合は、名前が衝突するため検出のみになります。手動で修正してください。
+
+### 4. escape hatch 用の className を変更
+
+コンポーネントのリネームに伴い、`smarthr-ui-AccordionPanel` で始まる className が変更されました。
+
+| 変更前 | 変更後 |
+|---|---|
+| `smarthr-ui-AccordionPanel` | `smarthr-ui-Accordion` |
+| `smarthr-ui-AccordionPanel-item` | `smarthr-ui-Accordion-item` |
+| `smarthr-ui-AccordionPanel-trigger` | `smarthr-ui-Accordion-trigger` |
+| `smarthr-ui-AccordionPanel-content` | `smarthr-ui-Accordion-content` |
+
+**自動修正:** ✅ 可能（JavaScript・TypeScriptのファイル内の、文字列とテンプレートリテラルに含まれる className を置き換えます）
+
+CSS・SCSSなど、ESLintの対象にならないファイルは検出されません。`smarthr-ui-AccordionPanel` を検索して、手動で修正してください。
+
+## 自動修正が一度で完了しない場合
+
+このバージョンの自動修正は、importと参照箇所をまとめて置き換えるため、同じファイルに対象が多い場合は、1回の `eslint --fix` ですべてを修正しきれないことがあります。エラーが残った場合は、`eslint --fix` をもう一度実行してください。
+
+## 検出できないケース
+
+以下は検出されません。該当する場合は、手動で修正してください。
+
+- `import * as UI from 'smarthr-ui'` のように名前空間としてimportし、`<UI.FaPenIcon />` のように使用している場合
+- CSS・SCSSなどのファイル内の className
+- smarthr-uiを独自のパスからre-exportしていて、`smarthrUiAlias` オプションを指定していない場合（[smarthr-ui の alias を使用している場合](../../README.md#smarthr-ui-の-alias-を使用している場合)を参照）
+
+## 参考
+
+- [smarthr-ui v106.0.0 リリースノート](https://github.com/kufu/smarthr-ui/releases/tag/smarthr-ui-v106.0.0)
