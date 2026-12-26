@@ -177,11 +177,12 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
 
   return (
     <Stack align="flex-start" className={classNames.wrapper}>
-      {hasFileList && !disabled && (existingFiles.length > 0 || files.length > 0) && (
+      {hasFileList && (existingFiles.length > 0 || files.length > 0) && (
         <Groupbox as="ul" padding={BASE_COLUMN_PADDING} className={classNames.fileList}>
           {existingFiles.map((file, index) => (
             <FileListItem
               key={`existing-${index}`}
+              disabled={disabled}
               file={file}
               index={index}
               previewable={Boolean(previewable)}
@@ -193,6 +194,7 @@ export const InputFileMultiplyAppendable: FC<Props> = ({
           {files.map((file, index) => (
             <FileListItem
               key={`new-${index}`}
+              disabled={disabled}
               file={file}
               index={index}
               previewable={Boolean(previewable)}

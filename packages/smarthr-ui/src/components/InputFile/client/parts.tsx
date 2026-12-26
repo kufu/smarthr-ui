@@ -54,10 +54,11 @@ export const FileListItem = memo<{
   file: File | ExistingFile
   index: number
   previewable: boolean
+  disabled?: boolean
   handleDeleteClick: (file: File | ExistingFile, index: number) => void
   handlePreviewClick: (file: File | ExistingFile) => void
   className: string
-}>(({ file, index, previewable, handleDeleteClick, handlePreviewClick, className }) => (
+}>(({ file, index, previewable, disabled, handleDeleteClick, handlePreviewClick, className }) => (
   <li className={className}>
     {previewable ? (
       isPreviewableFile(file) ? (
@@ -69,6 +70,7 @@ export const FileListItem = memo<{
       <span className={FILE_NAME_BUTTON_CLASSNAME}>{file.name}</span>
     )}
     <Button
+      disabled={disabled}
       variant="text"
       className="smarthr-ui-InputFile-deleteButton shr-shrink-0"
       onClick={() => handleDeleteClick(file, index)}
