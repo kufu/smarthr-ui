@@ -144,23 +144,56 @@ module.exports = {
     const importSpecifiers = []
     const reExportSpecifiers = []
     const jsxNames = []
-    // このファイルが公開している名前
-    const exportedNames = new Set()
+    // このファイルが公開している名前と、それを公開しているノード（ExportSpecifier。宣言の場合はnull）
+    const exportedNodes = new Map()
+    const addExportedNode = (name, node) => {
+      exportedNodes.set(name, [...(exportedNodes.get(name) ?? []), node])
+    }
     // 今回の実行で、新しくimportに追加する代替のアイコン
     const introducedNames = new Set()
     // 今回の実行で、新しく公開する代替のアイコン
     const introducedExports = new Set()
 
     /**
+     * 公開しているものが、smarthr-uiの同じ名前のexport（値）かどうかを返す
+     */
+    const isSmarthrUiExport = (specifier, name) => {
+      if (!specifier || specifier.exportKind === 'type' || specifier.parent.exportKind === 'type') {
+        return false
+      }
+
+      // `export { FaPencilIcon } from 'smarthr-ui'`
+      if (specifier.parent.source) {
+        return validSources.includes(specifier.parent.source.value) && getName(specifier.local) === name
+      }
+
+      // `import { FaPencilIcon } from 'smarthr-ui'; export { FaPencilIcon }`
+      const [definition] = findVariable(sourceCode, specifier, getName(specifier.local))?.defs ?? []
+
+      return (
+        !!definition &&
+        importSpecifiers.includes(definition.node) &&
+        getName(definition.node.imported) === name &&
+        !isTypeImport(definition.node)
+      )
+    }
+
+    /**
      * aliasファイルで、公開している名前を代替のアイコンに変える方法を返す。
      * 既に公開されている場合は取り除き（'remove'）、されていない場合は名前を変える（'rename'）。
-     * HINT: 代替が同じアイコンを同時に修正すると、同じ名前のexportが重複して構文エラーになる。
-     * 2件目以降はnullを返し、1件目の修正後の再実行時に「既に公開されている場合」として修正する
+     * 自動修正できない場合はnullを返す（検出のみになる）
      */
     const getExportAction = (newName) => {
-      if (exportedNames.has(newName)) {
-        return 'remove'
+      const nodes = exportedNodes.get(newName)
+
+      if (nodes) {
+        // HINT: 同じ名前で公開されているものが、smarthr-uiの代替のアイコンとは限らない（独自のコンポーネントなど）。
+        // 取り除くと、利用側が別のものを参照するようになるため、同じものと確認できた場合だけ取り除く
+        return nodes.every((node) => isSmarthrUiExport(node, newName)) ? 'remove' : null
       }
+
+      // HINT: 代替が同じアイコンを同時に修正すると、同じ名前のexportが重複して構文エラーになる。
+      // 2件目以降は、1件目の修正後の再実行時に「既に公開されている場合」として修正する
 
       if (introducedExports.has(newName)) {
         return null
@@ -307,8 +340,8 @@ module.exports = {
       JSXClosingElement: collectJSXName,
 
       ExportNamedDeclaration(node) {
-        node.specifiers.forEach((specifier) => exportedNames.add(getName(specifier.exported)))
-        sourceCode.getDeclaredVariables(node.declaration ?? node).forEach(({ name }) => exportedNames.add(name))
+        node.specifiers.forEach((specifier) => addExportedNode(getName(specifier.exported), specifier))
+        sourceCode.getDeclaredVariables(node.declaration ?? node).forEach(({ name }) => addExportedNode(name, null))
 
         // `export { FaPenIcon } from 'smarthr-ui'`
         if (node.source && validSources.includes(node.source.value)) {
