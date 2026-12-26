@@ -172,8 +172,25 @@ ruleTester.run('a11y-clickable-element-has-text', rule, {
     { code: `<button onClick={save}><Icon alt={alt} /></button>` },
     { code: `<button onClick={save} aria-label={label}><Icon /></button>` },
     { code: `<a href={url} aria-labelledby={id}><Icon /></a>` },
+    // type="label" のTooltipの直接の子は、Tooltipのmessageがアクセシブルネームになるため対象外
+    { code: `<Tooltip type="label" message="保存"><Button><Icon /></Button></Tooltip>` },
+    { code: `<Tooltip type="label" message="保存">
+  <Button>
+    <Icon />
+  </Button>
+</Tooltip>` },
+    { code: `<AnyTooltip type="label" message={message}><button><Icon /></button></AnyTooltip>` },
   ],
   invalid: [
+    // Tooltipのtypeがlabelではない場合は対象
+    { code: `<Tooltip message="補足"><Button><Icon /></Button></Tooltip>`, errors: [{ message: defaultErrorMessage }] },
+    { code: `<Tooltip type="description" message="補足"><Button><Icon /></Button></Tooltip>`, errors: [{ message: defaultErrorMessage }] },
+    // typeが式で指定されている場合は、値を判定できないため対象
+    { code: `<Tooltip type={type} message="保存"><Button><Icon /></Button></Tooltip>`, errors: [{ message: defaultErrorMessage }] },
+    // Tooltipの直接の子ではない場合は対象
+    { code: `<Tooltip type="label" message="保存"><span><Button><Icon /></Button></span></Tooltip>`, errors: [{ message: defaultErrorMessage }] },
+    // Tooltipではないコンポーネントのtype="label"は対象
+    { code: `<Any type="label"><Button><Icon /></Button></Any>`, errors: [{ message: defaultErrorMessage }] },
     // a要素は対象
     { code: `<a className={className}><Any /></a>`, errors: [{ message: defaultErrorMessage }] },
     // 改行・空白のみのテキストは、テキストがあるものとして扱わない
