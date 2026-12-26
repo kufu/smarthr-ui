@@ -24,6 +24,8 @@ JSXの要素名が `references` に含まれるかはESLintのバージョンや
 
 `export { FaPenIcon }` や `{ FaPenIcon }`（プロパティの省略記法）は、そのまま置き換えると利用側から見える名前が変わります。元の名前を保つ形（`FaPencilIcon as FaPenIcon`、`FaPenIcon: FaPencilIcon`）に書き換えます。
 
+ただし、`smarthrUiAlias` に一致するファイル（aliasファイル）では、公開している名前も置き換えます。`smarthrUiAlias` を指定するとaliasからのimportも置き換えるため、aliasファイルが古い名前のまま公開していると、利用側のimportが解決できなくなるためです。置き換え先を既に公開している場合は、exportが重複しないよう、元のexportを取り除きます。
+
 ### コンポーネントのリネームも同じ仕組みで扱う
 
 `AccordionPanel` 系のリネームと、別名だった `Base`・`BaseColumn` の削除は、置き換える名前の対応表（`COMPONENT_RENAMES`）を追加し、アイコンと同じ処理で置き換えています。メッセージだけを分けています。
@@ -40,6 +42,6 @@ importから参照箇所までを1つのfixにしているため、範囲が重�
 
 - 代替があり、名前が衝突しない → 自動修正
 - 置き換え先と同じ名前の別の変数がある → 検出のみ
-- `export { X } from 'smarthr-ui'` → 検出のみ（公開している名前を変えるべきか判断できない）
+- `export { X } from 'smarthr-ui'` → 検出のみ（公開している名前を変えるべきか判断できない）。aliasファイルでは自動修正
 - 代替が無い（`FaFloppyDiskIcon`） → 検出のみ
 - 文字列内のclassName → 自動修正
