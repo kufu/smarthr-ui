@@ -18,7 +18,6 @@
   "smarthr-ui/AppHeader/MobileHeader/openMenuAccordion": "Mở",
   "smarthr-ui/AppHeader/MobileHeader/closeMenuAccordion": "Đóng",
   "smarthr-ui/AppHeader/Launcher/searchInputTitle": "Nhập tên tính năng.",
-  "smarthr-ui/AppHeader/Launcher/clearSearchButtonIconAlt": "",
   "smarthr-ui/AppHeader/Launcher/favoriteModeText": "Tính năng thường dùng",
   "smarthr-ui/AppHeader/Launcher/allModeText": "Tất cả Tính năng",
   "smarthr-ui/AppHeader/Launcher/listText": "Danh sách các tính năng",
