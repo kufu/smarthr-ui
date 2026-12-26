@@ -1,4 +1,4 @@
-# smarthr/design-system-guideline-table-in-panel
+# smarthr-ui/design-system-guideline-table-in-panel
 
 Panelの端に接しているTableに、rounded属性を指定することを促すルールです
 
@@ -81,7 +81,7 @@ Tableの前後に存在する要素がすべて条件付きの場合、条件に
 ```js
 {
   rules: {
-    'smarthr/design-system-guideline-table-in-panel': 'error', // 'warn', 'off'
+    'smarthr-ui/design-system-guideline-table-in-panel': 'error', // 'warn', 'off'
   },
 }
 ```

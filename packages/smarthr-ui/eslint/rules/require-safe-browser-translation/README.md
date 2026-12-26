@@ -1,4 +1,4 @@
-# smarthr/require-safe-browser-translation
+# smarthr-ui/require-safe-browser-translation
 
 ブラウザの自動翻訳機能によるクラッシュを防ぐため、条件によって出入りする「要素で囲まれていない生のテキスト」を検知するルールです。
 
@@ -192,7 +192,7 @@ export const SafeBrowserTranslation = 'span' as const
 ```js
 {
   rules: {
-    'smarthr/require-safe-browser-translation': [
+    'smarthr-ui/require-safe-browser-translation': [
       'error', // 'warn', 'off'
       // {
       //   additionalTextComponentRegex: ['^Trans$'],

@@ -1,4 +1,4 @@
-# smarthr/design-system-guideline-prohibit-dialog-button-icon
+# smarthr-ui/design-system-guideline-prohibit-dialog-button-icon
 
 Dialogのボタンテキストにアイコンコンポーネント（名前が"Icon"で終わるコンポーネント）を含めることを禁止するルールです。
 
@@ -29,7 +29,7 @@ Dialogのボタンは、ユーザーが次に取るべきアクションを明�
 ```js
 {
   rules: {
-    'smarthr/design-system-guideline-prohibit-dialog-button-icon': 'error', // 'warn', 'off'
+    'smarthr-ui/design-system-guideline-prohibit-dialog-button-icon': 'error', // 'warn', 'off'
   },
 }
 ```

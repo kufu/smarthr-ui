@@ -1,4 +1,4 @@
-# smarthr/best-practice-for-remote-trigger-dialog
+# smarthr-ui/best-practice-for-remote-trigger-dialog
 
 RemoteDialogTriggerと、それに対応するDialog（ActionDialog・FormDialog・MessageDialog・ModelessDialog）のベストプラクティスをチェックするルールです。
 
@@ -79,7 +79,7 @@ Dialogのレンダリングは高コストのため、一つにまとめるこ�
 ```js
 {
   rules: {
-    'smarthr/best-practice-for-remote-trigger-dialog': 'error', // 'warn', 'off'
+    'smarthr-ui/best-practice-for-remote-trigger-dialog': 'error', // 'warn', 'off'
   },
 }
 ```

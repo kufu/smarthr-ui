@@ -1,4 +1,4 @@
-# smarthr/best-practice-for-button-element
+# smarthr-ui/best-practice-for-button-element
 
 button要素ではなく、smarthr-ui/Button、もしくはsmarthr-ui/UnstyledButtonの利用を促すルールです
 
@@ -18,7 +18,7 @@ React等を利用している場合、button要素とform要素のコード的�
 ```js
 {
   rules: {
-    'smarthr/best-practice-for-button-element': 'error', // 'warn', 'off'
+    'smarthr-ui/best-practice-for-button-element': 'error', // 'warn', 'off'
   },
 }
 ```
