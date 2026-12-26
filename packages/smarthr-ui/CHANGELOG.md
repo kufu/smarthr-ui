@@ -2,6 +2,32 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [105.5.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v105.4.0...smarthr-ui-v105.5.0) (2026-12-26)
+
+
+### Features
+
+* **eslint:** a11y-clickable-element-has-textで、type="label"のTooltipの直接の子をテキストが設定されたものとして扱う ([#7857](https://github.com/kufu/smarthr-ui/issues/7857)) ([79c55b2](https://github.com/kufu/smarthr-ui/commit/79c55b2be76aa03715d961e97eb4543c1d721fd0))
+* **eslint:** a11y-scroller-has-tabindexのscroll可能な要素・インタラクティブでない要素のチェックを、tabIndexの値がリテラル以外の場合にも対応させる ([#7832](https://github.com/kufu/smarthr-ui/issues/7832)) ([a910e17](https://github.com/kufu/smarthr-ui/commit/a910e17ed331998e83983a958900a1a28343da61))
+* **eslint:** a11y-scroller-has-tabindexのtabIndexの値のチェックを、0, -1になることが確定している式だけ許容するように変更する ([#7828](https://github.com/kufu/smarthr-ui/issues/7828)) ([6e66d9d](https://github.com/kufu/smarthr-ui/commit/6e66d9d787dbc543b3c04df7454c57a101d86645))
+* **eslint:** smarthr-ui/eslintをプラグインとして利用できるようにし、推奨設定を公開する ([#7847](https://github.com/kufu/smarthr-ui/issues/7847)) ([d713ea4](https://github.com/kufu/smarthr-ui/commit/d713ea44f81e6250ab92982e5edf8810f586f466))
+
+
+### Bug Fixes
+
+* **AppHeader:** アプリ検索のクリアボタンに代替テキストを設定する ([#7853](https://github.com/kufu/smarthr-ui/issues/7853)) ([2aeca85](https://github.com/kufu/smarthr-ui/commit/2aeca8551d0c81fa66459f7419b61901496f8d25))
+* **CurrencyInput:** autoFocusを指定した際、フォーカス中にもかかわらずカンマ付きの値が表示されるのを修正する ([#7836](https://github.com/kufu/smarthr-ui/issues/7836)) ([1f60773](https://github.com/kufu/smarthr-ui/commit/1f60773267e75cf202ad469f4c111c112f27166a))
+* **CurrencyInput:** form.reset()後にフォーマットが外れたまま残る問題を修正する ([#7415](https://github.com/kufu/smarthr-ui/issues/7415)) ([27e86ac](https://github.com/kufu/smarthr-ui/commit/27e86ac7e72cbb03a64f9b5cd90efefb73eee372))
+* **DraggableArea:** ModelessDialogの非推奨を解除する ([#7840](https://github.com/kufu/smarthr-ui/issues/7840)) ([975a3fd](https://github.com/kufu/smarthr-ui/commit/975a3fdf7d8e7f405db3606cfa19852c7c502be3))
+* **eslint:** a11y-clickable-element-has-textがテキストのないクリッカブルな要素を見逃すのを修正する ([#7834](https://github.com/kufu/smarthr-ui/issues/7834)) ([1c97e56](https://github.com/kufu/smarthr-ui/commit/1c97e567bbe9a0b83b633ead946a5d36ca8bcfea))
+* **eslint:** a11y-input-in-form-controlが独立した条件式にある複数の入力要素を見逃すのを修正する ([#7835](https://github.com/kufu/smarthr-ui/issues/7835)) ([a0db977](https://github.com/kufu/smarthr-ui/commit/a0db9774ae502df2d4933aca711950f1d322337b))
+* **eslint:** a11y-prohibit-input-placeholderが入れ子になった要素の属性を外側の要素の属性として扱うのを修正する ([#7829](https://github.com/kufu/smarthr-ui/issues/7829)) ([add16fc](https://github.com/kufu/smarthr-ui/commit/add16fcf24b04d781fd575ba17ab371fb7bf4499))
+* **eslint:** best-practice-for-default-propsがスプレッドの値を上書きしている属性を自動修正で削除するのを修正する ([#7830](https://github.com/kufu/smarthr-ui/issues/7830)) ([2648f35](https://github.com/kufu/smarthr-ui/commit/2648f352362768dfc42527085c9015fe54904954))
+* **eslint:** best-practice-for-response-messageの自動修正が誤ったコードを出力するのを修正する ([#7826](https://github.com/kufu/smarthr-ui/issues/7826)) ([a7fae3d](https://github.com/kufu/smarthr-ui/commit/a7fae3d2e9036f7193fae85e012ab64f761ee64e))
+* **eslint:** best-practice-for-text-componentの自動修正が属性を重複させる・残すクラスの引用符を壊すのを修正する ([#7833](https://github.com/kufu/smarthr-ui/issues/7833)) ([25618ae](https://github.com/kufu/smarthr-ui/commit/25618aea628be47961a7d23dc59a9f16a176e020))
+* **eslint:** design-system-guideline-prefer-panelがhover:などの修飾子をclassのprefixと誤認するのを修正する ([#7831](https://github.com/kufu/smarthr-ui/issues/7831)) ([e440554](https://github.com/kufu/smarthr-ui/commit/e440554d07df8f8adc066e98899cefb8b02b3eab))
+* variant付きのborder-noneでフォーカスインジケータの白い縁が細くなる問題を修正 ([#7736](https://github.com/kufu/smarthr-ui/issues/7736)) ([840193c](https://github.com/kufu/smarthr-ui/commit/840193c6bbb87107a628ed95c778556f52529188))
+
 ## [105.4.0](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-v105.3.1...smarthr-ui-v105.4.0) (2026-12-24)
 
 

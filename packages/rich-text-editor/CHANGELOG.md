@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.4](https://github.com/kufu/smarthr-ui/compare/rich-text-editor-v0.2.3...rich-text-editor-v0.2.4) (2026-12-26)
+
+
+### Bug Fixes
+
+* **RichTextEditor:** HTML で読み込んだ空行が 2 行分になり、画像の前に余分な空行ができる不具合を修正する ([#7759](https://github.com/kufu/smarthr-ui/issues/7759)) ([ac86696](https://github.com/kufu/smarthr-ui/commit/ac86696788276fb24487364e88d7d4ef4f8a69a2))
+
 ## [0.2.3](https://github.com/kufu/smarthr-ui/compare/rich-text-editor-v0.2.2...rich-text-editor-v0.2.3) (2026-12-24)
 
 
