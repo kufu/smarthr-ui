@@ -350,6 +350,14 @@ const a = <FaPencilIcon />`,
     filename: aliasFilename,
     errors: [renameError('AccordionPanel', 'Accordion'), renameError('AccordionPanelItem', 'AccordionItem')],
   },
+  // aliasファイルが、BaseとPanelの両方を公開している場合は、Baseのexportを取り除く
+  {
+    code: `export { Base, Panel } from 'smarthr-ui'`,
+    output: `export { Panel } from 'smarthr-ui'`,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [renameError('Base', 'Panel')],
+  },
   // aliasファイル以外では、smarthrUiAliasを指定していても、公開している名前を変えない
   {
     code: `import { FaPenIcon } from '@/components/parts/smarthr-ui'; export { FaPenIcon }`,
