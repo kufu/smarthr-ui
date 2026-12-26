@@ -67,7 +67,7 @@ const SEVERITIES = {
   'best-practice-for-layouts': 'error',
   'best-practice-for-object-props': 'error',
   'best-practice-for-remote-trigger-dialog': 'error',
-  'best-practice-for-response-message': 'off',
+  'best-practice-for-response-message': 'warn', // TODO: warnで導入。問題なければerrorに変更予定(導入時期はマージ時に追記する)
   'best-practice-for-text-component': 'error',
   'component-name': 'error',
   'design-system-guideline-bulk-action-row-button': 'error',
