@@ -135,7 +135,7 @@ smarthr-uiのコンポーネント名・属性・デフォルト値などを前�
 
 **ルールを新規に追加する・重大度を変更する場合**
 
-`eslint/index.js` の `rules` と `SEVERITIES`（ルールごとの重大度）に追加する。`configs.recommended`（ESLint用）と `configs.oxlint`（oxlint用）は、この2つから生成している。
+`eslint/index.js` の `rules` と `SEVERITIES`（ルールごとの重大度）に追加する。`configs.recommended`（ESLint用）と `configs.oxlint`（oxlint用）は、この2つから生成している。`LEGACY_SMARTHR_RULE_NAMES`（`eslint-plugin-smarthr` から移行したルールの一覧）には追加しないこと。
 
 - **新しいルールは `warn` で導入し、問題がなければ `error` に変更する。** `error` で追加すると、利用プロダクトがsmarthr-uiを更新しただけでlintが失敗するようになるため。`warn` で導入する際は、`error` に変更する時期の目安をコメントで残す（例: `// TODO: 2026/12にwarn導入。問題なければerrorに変更予定`）
 
@@ -151,7 +151,9 @@ smarthr-uiのコンポーネント名・属性・デフォルト値などを前�
 - ルールの新規追加と重大度の変更は届かない（ルール名と重大度を `eslint-plugin-smarthr`・`eslint-config-smarthr` 側が持っているため）
 - `meta`（オプションの `schema`、`fixable` など）の変更が届くのは、`eslint-plugin-smarthr` が kufu/tamatebako#1830 を含むバージョン以降の場合のみ。それより前のバージョン（6.38.x）との組み合わせでは、自動修正（fix）や提案（suggest）を新たに追加すると、ESLintが例外を投げてlintが失敗する
 
-`eslint-plugin-smarthr` は、今後これらのルールの提供をやめ、`smarthr/xxx` を「実行されると必ずエラーになる案内用のルール」に置き換える予定。推奨設定が `smarthr/xxx` を無効にしているのは、その案内用のルールを止めるためで、案内用のルールが削除されたら `eslint/index.js` の指定も削除する。
+`eslint-plugin-smarthr` は、今後これらのルールの提供をやめ、`smarthr/xxx` を「実行されると必ずエラーになる案内用のルール」に置き換える予定。推奨設定が `smarthr/xxx` を無効にしている（`eslint/index.js` の `LEGACY_SMARTHR_RULE_NAMES`）のは、その案内用のルールを止めるため。
+
+案内用のルールを削除する際は、**先にsmarthr-ui側の無効にする指定を削除し、そのsmarthr-uiが利用プロダクトに行き渡ってから、`eslint-plugin-smarthr` 側のルールを削除する**。oxlintは、プラグインに存在しないルールを設定すると、無効（`off`）の指定でも設定の読み込みに失敗するため、順序が逆になると利用プロダクトのlintが実行できなくなる。同じ理由で、新しく追加したルールを `smarthr/xxx` の名前で無効にしてはいけない。
 
 **ルールのドキュメント**
 

@@ -32,7 +32,8 @@ export default defineConfig({
 })
 ```
 
-`configs.oxlint` は、`oxlint-config-smarthr` と併せて利用してください（後述の `smarthr/xxx` を無効にする指定が、`oxlint-config-smarthr` が読み込むプラグインを前提にしているため）。
+- oxlint は 1.59.0 以上が必要です
+- `configs.oxlint` は、`oxlint-config-smarthr` と併せて利用してください（後述の `smarthr/xxx` を無効にする指定が、`oxlint-config-smarthr` が読み込むプラグインを前提にしているため）
 
 ### 重大度・オプションを変更する
 

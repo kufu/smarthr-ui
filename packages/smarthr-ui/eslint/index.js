@@ -81,17 +81,57 @@ const SEVERITIES = {
   'require-safe-browser-translation': 'warn', // TODO: 2026/11にwarn導入。問題なければerrorに変更予定
 }
 
-const toRuleConfigs = (prefix, toSeverity) =>
-  Object.fromEntries(Object.keys(rules).map((name) => [`${prefix}/${name}`, toSeverity(name)]))
+// 以前、eslint-plugin-smarthr が smarthr/xxx として提供していたルール
+// HINT: 移行期間中、eslint-plugin-smarthr は同名のルールを「実行されると必ずエラーになる案内用のルール」として残し、
+// eslint-config-smarthr・oxlint-config-smarthr がそれらを有効にしている(この設定の取り込み忘れに気づけるようにするため)
+// - この設定を取り込んだ場合は不要になるため、無効にする
+// - この一覧は移行のためのもので、ルールを新しく追加する際に追加してはいけない
+//   - oxlint は、プラグインに存在しないルールを設定すると、無効(off)の指定でも設定の読み込みに失敗する
+// - FIXME: 案内用のルールは、次の順序で削除する
+//   1. この一覧と、smarthr/xxx を無効にする指定を削除する
+//   2. その smarthr-ui が利用側に行き渡ってから、eslint-plugin-smarthr が案内用のルールを削除する
+//   (順序が逆になると、存在しないルールを無効にする指定が残り、oxlint で設定の読み込みに失敗する)
+const LEGACY_SMARTHR_RULE_NAMES = [
+  'a11y-clickable-element-has-text',
+  'a11y-form-control-in-form',
+  'a11y-heading-in-sectioning-content',
+  'a11y-help-link-with-support-href',
+  'a11y-input-has-name-attribute',
+  'a11y-input-in-form-control',
+  'a11y-prohibit-checkbox-or-radio-in-table-cell',
+  'a11y-prohibit-input-placeholder',
+  'a11y-prohibit-sectioning-content-in-form',
+  'a11y-prohibit-useless-sectioning-fragment',
+  'a11y-scroller-has-tabindex',
+  'a11y-trigger-has-button',
+  'autofixer-smarthr-ui-migration',
+  'best-practice-for-button-element',
+  'best-practice-for-consecutive-definition-list',
+  'best-practice-for-default-props',
+  'best-practice-for-interactive-element',
+  'best-practice-for-layouts',
+  'best-practice-for-object-props',
+  'best-practice-for-remote-trigger-dialog',
+  'best-practice-for-response-message',
+  'best-practice-for-text-component',
+  'component-name',
+  'design-system-guideline-bulk-action-row-button',
+  'design-system-guideline-prefer-panel',
+  'design-system-guideline-prohibit-dialog-button-icon',
+  'design-system-guideline-prohibit-disabled-while-pending',
+  'design-system-guideline-prohibit-double-icons',
+  'design-system-guideline-prohibit-information-panel-in-white-bg',
+  'design-system-guideline-prohibit-input-affix-interactive-element',
+  'design-system-guideline-table-in-panel',
+  'require-safe-browser-translation',
+]
+
+const toRuleConfigs = (prefix, names, toSeverity) =>
+  Object.fromEntries(names.map((name) => [`${prefix}/${name}`, toSeverity(name)]))
 
 const recommendedRules = {
-  ...toRuleConfigs(PLUGIN_NAME, (name) => SEVERITIES[name]),
-  // HINT: これらのルールは、以前は eslint-plugin-smarthr が smarthr/xxx として提供していた
-  // - 移行期間中、eslint-plugin-smarthr は同名のルールを「実行されると必ずエラーになる案内用のルール」として残し、
-  //   eslint-config-smarthr・oxlint-config-smarthr がそれらを有効にしている(この設定の取り込み忘れに気づけるようにするため)
-  // - この設定を取り込んだ場合は不要になるため、無効にする
-  // - FIXME: eslint-plugin-smarthr から案内用のルールが削除されたら、この指定も削除する
-  ...toRuleConfigs('smarthr', () => 'off'),
+  ...toRuleConfigs(PLUGIN_NAME, Object.keys(rules), (name) => SEVERITIES[name]),
+  ...toRuleConfigs('smarthr', LEGACY_SMARTHR_RULE_NAMES, () => 'off'),
 }
 
 const plugin = {
@@ -107,7 +147,7 @@ plugin.configs = {
     rules: recommendedRules,
   },
   // oxlint 用(oxlint の設定の extends に指定する)
-  // HINT: oxlint は、読み込まれていないプラグインのルールを設定すると、無効(off)の指定でもエラーにする
+  // HINT: oxlint は、読み込まれていないプラグインのルールを設定すると、無効(off)の指定でも設定の読み込みに失敗する
   // - smarthr/xxx を無効にしているため、oxlint-config-smarthr と併せて利用する必要がある
   oxlint: {
     jsPlugins: [{ name: PLUGIN_NAME, specifier: 'smarthr-ui/eslint' }],

@@ -34,16 +34,30 @@ describe('smarthr-ui/eslint', () => {
         }
       })
 
-      it('eslint-plugin-smarthr が残している同名の案内用ルールを、すべて無効にしている', () => {
-        for (const name of ruleNames) {
-          assert.strictEqual(rules[`smarthr/${name}`], 'off', name)
+      it('公開していないルールを設定していない', () => {
+        assert.deepStrictEqual(
+          Object.keys(rules).filter((name) => name.startsWith('smarthr-ui/')).sort(),
+          ruleNames.map((name) => `smarthr-ui/${name}`),
+        )
+      })
+
+      // HINT: oxlint は、プラグインに存在しないルールを設定すると、無効(off)の指定でも設定の読み込みに失敗する。
+      // eslint-plugin-smarthr が持つのは移行した32ルールの案内用ルールだけのため、新しく追加したルールを無効にしてはいけない
+      it('eslint-plugin-smarthr から移行した32ルールだけを、smarthr/xxx の名前で無効にしている', () => {
+        const legacyNames = Object.keys(rules).filter((name) => name.startsWith('smarthr/'))
+
+        assert.strictEqual(legacyNames.length, 32)
+
+        for (const name of legacyNames) {
+          assert.strictEqual(rules[name], 'off', name)
+          assert.ok(ruleNames.includes(name.slice('smarthr/'.length)), name)
         }
       })
 
-      it('公開していないルールを設定していない', () => {
+      it('smarthr-ui/xxx と smarthr/xxx 以外を設定していない', () => {
         assert.deepStrictEqual(
-          Object.keys(rules).sort(),
-          [...ruleNames.map((name) => `smarthr-ui/${name}`), ...ruleNames.map((name) => `smarthr/${name}`)].sort(),
+          Object.keys(rules).filter((name) => !/^smarthr(-ui)?\//.test(name)),
+          [],
         )
       })
     })
