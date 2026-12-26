@@ -24,9 +24,22 @@ JSXの要素名が `references` に含まれるかはESLintのバージョンや
 
 `export { FaPenIcon }` や `{ FaPenIcon }`（プロパティの省略記法）は、そのまま置き換えると利用側から見える名前が変わります。元の名前を保つ形（`FaPencilIcon as FaPenIcon`、`FaPenIcon: FaPencilIcon`）に書き換えます。
 
+### コンポーネントのリネームも同じ仕組みで扱う
+
+`AccordionPanel` 系のリネームは、置き換える名前の対応表（`COMPONENT_RENAMES`）を追加し、アイコンと同じ処理で置き換えています。メッセージだけを分けています。
+
+### escape hatch用classNameの置き換え
+
+`Literal` と `TemplateElement` の文字列に含まれる className を置き換えます。`smarthr-ui-AccordionPanel-item` のような派生は対象にし、`smarthr-ui-AccordionPanelFoo` のような別の名前は対象にしないよう、直後が英数字でないことを条件にしています。
+
+### 1回の実行で修正される件数
+
+importから参照箇所までを1つのfixにしているため、範囲が重なるfixは1回の実行で1件ずつ適用されます。ESLintは修正が無くなるまで繰り返し実行しますが、回数に上限（10回）があるため、同じファイルに対象が多いと1回の `eslint --fix` で修正しきれません。その場合は再実行で残りが修正されます。
+
 ## 自動修正の判断基準
 
 - 代替があり、名前が衝突しない → 自動修正
 - 置き換え先と同じ名前の別の変数がある → 検出のみ
 - `export { X } from 'smarthr-ui'` → 検出のみ（公開している名前を変えるべきか判断できない）
 - 代替が無い（`FaFloppyDiskIcon`） → 検出のみ
+- 文字列内のclassName → 自動修正

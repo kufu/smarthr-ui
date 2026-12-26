@@ -15,6 +15,20 @@ const replaceError = (oldName, newName) => ({
   data: { oldName, newName, to: 'v106', readmeUrl: README_URL },
 })
 
+const renameError = (oldName, newName) => ({
+  messageId: 'renamedComponent',
+  data: { oldName, newName, to: 'v106', readmeUrl: README_URL },
+})
+
+const classNameError = { messageId: 'renamedClassName', data: { to: 'v106', readmeUrl: README_URL } }
+
+const COMPONENT_RENAMES = [
+  ['AccordionPanel', 'Accordion'],
+  ['AccordionPanelItem', 'AccordionItem'],
+  ['AccordionPanelTrigger', 'AccordionTrigger'],
+  ['AccordionPanelContent', 'AccordionContent'],
+]
+
 const REPLACEMENTS = [
   ['FaChevronDownIcon', 'FaAngleDownIcon'],
   ['FaChevronLeftIcon', 'FaAngleLeftIcon'],
@@ -37,6 +51,16 @@ const valid = [
   // smarthr-ui以外からimportしているものは対象外
   { code: `import { FaPenIcon } from './icons'; const a = <FaPenIcon />`, options },
   { code: `export { FaPenIcon } from './icons'`, options },
+  // リネーム後のコンポーネント・className
+  {
+    code: `import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from 'smarthr-ui'; const a = <Accordion><AccordionItem name="a"><AccordionTrigger>a</AccordionTrigger><AccordionContent>b</AccordionContent></AccordionItem></Accordion>`,
+    options,
+  },
+  { code: `const a = '.smarthr-ui-Accordion-item'; const b = \`.smarthr-ui-Accordion > .smarthr-ui-Accordion-trigger\``, options },
+  // smarthr-ui以外からimportしている同名のコンポーネントは対象外
+  { code: `import { AccordionPanel } from './components'; const a = <AccordionPanel />`, options },
+  // 別のclassNameは対象外
+  { code: `const a = '.smarthr-ui-AccordionPanelFoo'`, options },
   // smarthrUiAliasを指定していない場合、aliasからのimportは対象外
   { code: `import { FaPenIcon } from '@/components/parts/smarthr-ui'`, options },
 ]
@@ -162,6 +186,69 @@ const a = <FaPencilIcon />`,
     output: null,
     options,
     errors: [{ messageId: 'removedIcon', data: { oldName: 'FaFloppyDiskIcon', to: 'v106', readmeUrl: README_URL } }],
+  },
+  // AccordionPanel系コンポーネントのリネーム
+  ...[...COMPONENT_RENAMES].map(([oldName, newName]) => ({
+    code: `import { ${oldName} } from 'smarthr-ui'; const a = <${oldName} className="a">b</${oldName}>`,
+    output: `import { ${newName} } from 'smarthr-ui'; const a = <${newName} className="a">b</${newName}>`,
+    options,
+    errors: [renameError(oldName, newName)],
+  })),
+  // 組み合わせて使用している場合
+  // HINT: importから参照箇所までを1つのfixにしているため、範囲が重なるfixは1回の実行で1件ずつ適用される。
+  // ESLintは修正が無くなるまで繰り返し実行するため、最終的にすべて置き換わる
+  {
+    code: `import { AccordionPanel, AccordionPanelItem } from 'smarthr-ui'; const a = <AccordionPanel><AccordionPanelItem name="a" /></AccordionPanel>`,
+    output: `import { Accordion, AccordionPanelItem } from 'smarthr-ui'; const a = <Accordion><AccordionPanelItem name="a" /></Accordion>`,
+    options,
+    errors: [renameError('AccordionPanel', 'Accordion'), renameError('AccordionPanelItem', 'AccordionItem')],
+  },
+  {
+    code: `import { Accordion, AccordionPanelItem } from 'smarthr-ui'; const a = <Accordion><AccordionPanelItem name="a" /></Accordion>`,
+    output: `import { Accordion, AccordionItem } from 'smarthr-ui'; const a = <Accordion><AccordionItem name="a" /></Accordion>`,
+    options,
+    errors: [renameError('AccordionPanelItem', 'AccordionItem')],
+  },
+  // 型としての参照
+  {
+    code: `import { AccordionPanel } from 'smarthr-ui'; type Props = React.ComponentProps<typeof AccordionPanel>`,
+    output: `import { Accordion } from 'smarthr-ui'; type Props = React.ComponentProps<typeof Accordion>`,
+    options,
+    languageOptions: { parser: tsParser },
+    errors: [renameError('AccordionPanel', 'Accordion')],
+  },
+  // リネーム後と同名の別のコンポーネントがある場合は、検出のみ
+  {
+    code: `import { AccordionPanel } from 'smarthr-ui'; import { Accordion } from './components'; const a = [<AccordionPanel />, <Accordion />]`,
+    output: null,
+    options,
+    errors: [renameError('AccordionPanel', 'Accordion')],
+  },
+  // re-exportは検出のみ
+  {
+    code: `export { AccordionPanel } from 'smarthr-ui'`,
+    output: null,
+    options,
+    errors: [renameError('AccordionPanel', 'Accordion')],
+  },
+  // escape hatch用className
+  {
+    code: `const a = '.smarthr-ui-AccordionPanel-item'`,
+    output: `const a = '.smarthr-ui-Accordion-item'`,
+    options,
+    errors: [classNameError],
+  },
+  {
+    code: `const a = styled.div\`.smarthr-ui-AccordionPanel > .smarthr-ui-AccordionPanel-trigger { color: \${color}; } .smarthr-ui-AccordionPanel-content { margin: 0; }\``,
+    output: `const a = styled.div\`.smarthr-ui-Accordion > .smarthr-ui-Accordion-trigger { color: \${color}; } .smarthr-ui-Accordion-content { margin: 0; }\``,
+    options,
+    errors: [classNameError, classNameError],
+  },
+  {
+    code: `const a = <div className="[&_.smarthr-ui-AccordionPanel-trigger]:shr-p-1" />`,
+    output: `const a = <div className="[&_.smarthr-ui-Accordion-trigger]:shr-p-1" />`,
+    options,
+    errors: [classNameError],
   },
   // smarthrUiAlias
   {

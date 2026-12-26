@@ -6,6 +6,8 @@
  * 対応する破壊的変更:
  * 1. 代替のあるアイコンの削除: 代替のアイコンに置き換えます（ICON_REPLACEMENTS を参照）
  * 2. FaFloppyDiskIcon の削除: 代替が無いため検出のみ
+ * 3. AccordionPanel系コンポーネントのリネーム: 新しい名前に置き換えます（COMPONENT_RENAMES を参照）
+ * 4. 上記に伴うescape hatch用classNameの変更: 文字列内のclassNameを置き換えます
  *
  * 参考: https://github.com/kufu/smarthr-ui/releases/tag/smarthr-ui-v106.0.0
  */
@@ -35,6 +37,22 @@ const ICON_REPLACEMENTS = new Map([
 
 // 削除されたアイコンのうち、代替が無いもの
 const REMOVED_ICONS = new Set(['FaFloppyDiskIcon'])
+
+// リネームされたコンポーネント
+const COMPONENT_RENAMES = new Map([
+  ['AccordionPanel', 'Accordion'],
+  ['AccordionPanelItem', 'AccordionItem'],
+  ['AccordionPanelTrigger', 'AccordionTrigger'],
+  ['AccordionPanelContent', 'AccordionContent'],
+])
+
+// 別の名前に置き換えるexport（削除されたアイコン・リネームされたコンポーネント）
+const getReplacement = (name) => ICON_REPLACEMENTS.get(name) ?? COMPONENT_RENAMES.get(name)
+
+// リネームされたescape hatch用className
+// HINT: `smarthr-ui-AccordionPanel-item` などの派生も対象にし、`smarthr-ui-AccordionPanelFoo` のような別の名前は対象にしない
+const OLD_CLASS_NAME_REGEX = /smarthr-ui-AccordionPanel(?![A-Za-z0-9])/g
+const NEW_CLASS_NAME = 'smarthr-ui-Accordion'
 
 // ============================================================
 // ヘルパー関数
@@ -121,6 +139,10 @@ module.exports = {
   messages: {
     replaceRemovedIcon:
       'smarthr-ui {{to}} では {{oldName}} が削除されました。{{newName}} を使用してください。詳細: {{readmeUrl}}',
+    renamedComponent:
+      'smarthr-ui {{to}} では {{oldName}} が {{newName}} にリネームされました。{{newName}} を使用してください。詳細: {{readmeUrl}}',
+    renamedClassName:
+      'smarthr-ui {{to}} では className "smarthr-ui-AccordionPanel" が "smarthr-ui-Accordion" に変更されました。詳細: {{readmeUrl}}',
     removedIcon:
       'smarthr-ui {{to}} では {{oldName}} が削除されました。代替のアイコンは無いため、別のアイコンを使用するか、アイコンを使わない表現に変更してください。詳細: {{readmeUrl}}',
   },
@@ -133,12 +155,12 @@ module.exports = {
     const introducedNames = new Set()
 
     const report = (node, oldName, fix) => {
-      const newName = ICON_REPLACEMENTS.get(oldName)
+      const newName = getReplacement(oldName)
 
       if (newName) {
         context.report({
           node,
-          messageId: 'replaceRemovedIcon',
+          messageId: COMPONENT_RENAMES.has(oldName) ? 'renamedComponent' : 'replaceRemovedIcon',
           data: { oldName, newName, to: TARGET_VERSION, readmeUrl: README_URL },
           fix,
         })
@@ -147,6 +169,25 @@ module.exports = {
           node,
           messageId: 'removedIcon',
           data: { oldName, to: TARGET_VERSION, readmeUrl: README_URL },
+        })
+      }
+    }
+
+    // 文字列内の、リネームされたclassNameを置き換える
+    const checkClassName = (node, text) => {
+      if (typeof text !== 'string' || !text.includes('smarthr-ui-AccordionPanel')) {
+        return
+      }
+
+      const source = sourceCode.getText(node)
+      const replaced = source.replace(OLD_CLASS_NAME_REGEX, NEW_CLASS_NAME)
+
+      if (replaced !== source) {
+        context.report({
+          node,
+          messageId: 'renamedClassName',
+          data: { to: TARGET_VERSION, readmeUrl: README_URL },
+          fix: (fixer) => fixer.replaceText(node, replaced),
         })
       }
     }
@@ -163,7 +204,7 @@ module.exports = {
      */
     const createFix = (specifier) => {
       const oldName = getName(specifier.imported)
-      const newName = ICON_REPLACEMENTS.get(oldName)
+      const newName = getReplacement(oldName)
 
       if (!newName) {
         return null
@@ -222,6 +263,14 @@ module.exports = {
         }
       },
 
+      // `.smarthr-ui-AccordionPanel-item` などのescape hatch用className
+      Literal(node) {
+        checkClassName(node, node.value)
+      },
+      TemplateElement(node) {
+        checkClassName(node, node.value.raw)
+      },
+
       JSXOpeningElement: collectJSXName,
       JSXClosingElement: collectJSXName,
 
@@ -237,7 +286,7 @@ module.exports = {
         importSpecifiers.forEach((specifier) => {
           const oldName = getName(specifier.imported)
 
-          if (ICON_REPLACEMENTS.has(oldName) || REMOVED_ICONS.has(oldName)) {
+          if (getReplacement(oldName) || REMOVED_ICONS.has(oldName)) {
             report(specifier, oldName, createFix(specifier))
           }
         })

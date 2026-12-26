@@ -39,7 +39,7 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 
 ### その他
 
-**AccordionPanel**
+**Accordion**
 - `iconPosition="left"`
 - `expandableMultiply={true}`
 
@@ -257,7 +257,7 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 - [Stack.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Layout/Stack/Stack.tsx)
 
 ### その他
-- [AccordionPanel.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/AccordionPanel/client/AccordionPanel.tsx)
+- [Accordion.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Accordion/client/Accordion.tsx)
 - [AnchorButton.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Button/AnchorButton.tsx)
 - [Button.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Button/Button.tsx)
 - [ControlledTooltip.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Tooltip/ControlledTooltip.tsx)（`Balloon`という名前で公開しています）

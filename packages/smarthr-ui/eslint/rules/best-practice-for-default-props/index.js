@@ -4,7 +4,7 @@
 
 // smarthr-uiコンポーネントのデフォルト値定義
 const DEFAULT_PROPS = {
-  AccordionPanel: {
+  Accordion: {
     iconPosition: 'left',
     expandableMultiply: true,
   },
