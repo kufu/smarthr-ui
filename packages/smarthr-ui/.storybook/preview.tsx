@@ -9,7 +9,6 @@ import {
 import { useEffect } from 'react'
 import { ReactGAImplementation } from 'react-ga4'
 import { INITIAL_VIEWPORTS } from 'storybook/viewport'
-import resolveConfig from 'tailwindcss/resolveConfig'
 
 // tv() が shr- プレフィックスを認識するために必要。
 // パッケージ利用側では package.json の sideEffects 宣言により index.js 経由で自動実行されるが、
@@ -20,13 +19,9 @@ import '../src/configureTwMerge'
 import './tailwind.css'
 // eslint-disable-next-line smarthr/require-barrel-import
 import '../../rich-text-editor/src/styles/index.css'
-import { EnvironmentProvider, IntlProvider, locales } from '../src'
-// eslint-disable-next-line smarthr/require-barrel-import
-import presetConfig from '../src/smarthr-ui-preset'
+import { EnvironmentProvider, IntlProvider, defaultColor, locales } from '../src'
 
 import type { Preview } from '@storybook/react-vite'
-
-const { backgroundColor } = resolveConfig(presetConfig).theme
 
 const isProduction = process.env.STORYBOOK_NODE_ENV === 'production'
 
@@ -87,9 +82,9 @@ const preview: Preview = {
     },
     backgrounds: {
       options: {
-        white: { name: 'white', value: backgroundColor.white },
-        background: { name: 'background', value: backgroundColor.background },
-        brand: { name: 'brand', value: backgroundColor.brand },
+        white: { name: 'white', value: defaultColor.WHITE },
+        background: { name: 'background', value: defaultColor.BACKGROUND },
+        brand: { name: 'brand', value: defaultColor.BRAND },
       },
     },
   },
