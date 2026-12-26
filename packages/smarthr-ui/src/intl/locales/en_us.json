@@ -18,7 +18,6 @@
   "smarthr-ui/AppHeader/MobileHeader/openMenuAccordion": "Open",
   "smarthr-ui/AppHeader/MobileHeader/closeMenuAccordion": "Close",
   "smarthr-ui/AppHeader/Launcher/searchInputTitle": "Enter the name of the App.",
-  "smarthr-ui/AppHeader/Launcher/clearSearchButtonIconAlt": "",
   "smarthr-ui/AppHeader/Launcher/favoriteModeText": "Favorite Apps",
   "smarthr-ui/AppHeader/Launcher/allModeText": "All Apps",
   "smarthr-ui/AppHeader/Launcher/listText": "App List",
