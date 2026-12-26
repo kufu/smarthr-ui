@@ -1,4 +1,4 @@
-# smarthr/best-practice-for-consecutive-definition-list
+# smarthr-ui/best-practice-for-consecutive-definition-list
 
 同階層に `DefinitionList` が連続して配置されている場合に警告するルールです。
 
@@ -11,7 +11,7 @@
 ```js
 {
   rules: {
-    'smarthr/best-practice-for-consecutive-definition-list': 'error', // 'warn', 'off'
+    'smarthr-ui/best-practice-for-consecutive-definition-list': 'error', // 'warn', 'off'
   },
 }
 ```

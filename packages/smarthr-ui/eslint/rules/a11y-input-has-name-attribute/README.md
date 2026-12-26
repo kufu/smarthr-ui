@@ -1,4 +1,4 @@
-# smarthr/a11y-input-has-name-attribute
+# smarthr-ui/a11y-input-has-name-attribute
 
 input, textarea, select など入力要素に name 属性を設定することを強制するルールです。
 
@@ -33,7 +33,7 @@ input, textarea, select など入力要素に name 属性を設定すること�
 ```js
 {
   rules: {
-    'smarthr/a11y-input-has-name-attribute': [
+    'smarthr-ui/a11y-input-has-name-attribute': [
       'error', // 'warn', 'off'
       // { checkType: 'always' } /* 'always' || 'allow-spread-attributes' */
     ]

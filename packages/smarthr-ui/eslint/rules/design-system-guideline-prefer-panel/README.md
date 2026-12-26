@@ -1,4 +1,4 @@
-# smarthr/design-system-guideline-prefer-panel
+# smarthr-ui/design-system-guideline-prefer-panel
 
 Panelと同等のスタイルを直接指定している要素に対して、smarthr-uiの `Panel` コンポーネントの利用を促すルールです
 
@@ -109,7 +109,7 @@ important(`!shr-p-1`、`shr:p-1!` など)が指定された余白がある場合
 ```js
 {
   rules: {
-    'smarthr/design-system-guideline-prefer-panel': 'error', // 'warn', 'off'
+    'smarthr-ui/design-system-guideline-prefer-panel': 'error', // 'warn', 'off'
   },
 }
 ```

@@ -1,4 +1,4 @@
-# smarthr/a11y-prohibit-checkbox-or-radio-in-table-cell
+# smarthr-ui/a11y-prohibit-checkbox-or-radio-in-table-cell
 
 テーブルセル（Th, Td）内に直接 Checkbox, RadioButton を配置することを禁止するルールです。<br />
 SmartHR UI には、デフォルトでアクセシブルネームを設定する TdCheckbox, ThCheckbox, TdRadioButton といったより適切なコンポーネントが用意されています。
@@ -136,7 +136,7 @@ TdCheckboxに設定する場合 **その行が一意に特定できる、人間�
 ```js
 {
   rules: {
-    'smarthr/a11y-prohibit-checkbox-or-radio-in-table-cell': [
+    'smarthr-ui/a11y-prohibit-checkbox-or-radio-in-table-cell': [
       'error', // 'warn', 'off'
     ]
   },

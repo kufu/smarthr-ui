@@ -1,4 +1,4 @@
-# smarthr/design-system-guideline-prohibit-information-panel-in-white-bg
+# smarthr-ui/design-system-guideline-prohibit-information-panel-in-white-bg
 
 InformationPanelを白背景に配置することを禁止します。
 

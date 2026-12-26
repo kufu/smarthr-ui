@@ -1,4 +1,4 @@
-# smarthr/best-practice-for-text-component
+# smarthr-ui/best-practice-for-text-component
 
 Textコンポーネントの適切な使用を促進するルールです。以下の3つのチェックを行います：
 
@@ -177,7 +177,7 @@ Textの属性とshr-プレフィックスのクラスを同時に使用してい
 ```js
 {
   rules: {
-    'smarthr/best-practice-for-text-component': 'error', // 'warn', 'off'
+    'smarthr-ui/best-practice-for-text-component': 'error', // 'warn', 'off'
   },
 }
 ```
