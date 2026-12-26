@@ -1,0 +1,73 @@
+const assert = require('node:assert')
+const fs = require('node:fs')
+const path = require('node:path')
+const { describe, it } = require('node:test')
+
+const { ESLint } = require('eslint')
+
+const plugin = require('..')
+const { version } = require('../../package.json')
+
+const ruleNames = Object.keys(plugin.rules)
+
+describe('smarthr-ui/eslint', () => {
+  it('プラグインの名前とバージョンを公開している', () => {
+    assert.deepStrictEqual(plugin.meta, { name: 'smarthr-ui', version })
+  })
+
+  it('rules ディレクトリにあるルールを、すべて公開している', () => {
+    const dirs = fs
+      .readdirSync(path.join(__dirname, '..', 'rules'), { withFileTypes: true })
+      .filter((dirent) => dirent.isDirectory())
+      .map(({ name }) => name)
+
+    assert.deepStrictEqual(ruleNames, dirs.sort())
+  })
+
+  for (const configName of ['recommended', 'oxlint']) {
+    describe(`configs.${configName}`, () => {
+      const { rules } = plugin.configs[configName]
+
+      it('公開しているすべてのルールに、重大度を設定している', () => {
+        for (const name of ruleNames) {
+          assert.match(String(rules[`smarthr-ui/${name}`]), /^(error|warn|off)$/, name)
+        }
+      })
+
+      it('eslint-plugin-smarthr が残している同名の案内用ルールを、すべて無効にしている', () => {
+        for (const name of ruleNames) {
+          assert.strictEqual(rules[`smarthr/${name}`], 'off', name)
+        }
+      })
+
+      it('公開していないルールを設定していない', () => {
+        assert.deepStrictEqual(
+          Object.keys(rules).sort(),
+          [...ruleNames.map((name) => `smarthr-ui/${name}`), ...ruleNames.map((name) => `smarthr/${name}`)].sort(),
+        )
+      })
+    })
+  }
+
+  it('configs.oxlint は、smarthr-ui/eslint をプラグインとして読み込む', () => {
+    assert.deepStrictEqual(plugin.configs.oxlint.jsPlugins, [{ name: 'smarthr-ui', specifier: 'smarthr-ui/eslint' }])
+  })
+
+  it('configs.recommended を ESLint の設定に取り込むと、smarthr-ui/xxx のルールで検知できる', async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: [
+        { languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } } },
+        plugin.configs.recommended,
+      ],
+    })
+    const [result] = await eslint.lintText('const Foo = () => <DropdownTrigger>ほげ</DropdownTrigger>', {
+      filePath: path.join(__dirname, 'index.fixture.js'),
+    })
+
+    assert.deepStrictEqual(
+      result.messages.map(({ ruleId }) => ruleId),
+      ['smarthr-ui/a11y-trigger-has-button'],
+    )
+  })
+})

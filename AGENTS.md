@@ -118,7 +118,7 @@ export const Wrapper: FC<{ onClick?: () => void }> = ({ onClick }) => {
 
 #### smarthr-uiの変更がESLintルールに波及する場合
 
-smarthr-uiのコンポーネント名・属性・デフォルト値などを前提にしたESLintルールは、`packages/smarthr-ui/eslint/` で管理し、`smarthr-ui/eslint` として公開している。`eslint-plugin-smarthr`（別リポジトリ `kufu/tamatebako` で管理）が、lint対象のファイルが利用しているsmarthr-uiからこれらを読み込み、同名のルール（`smarthr/xxx`）の実体として使う。そのため、smarthr-uiの変更に伴うルールの変更は、**同じPRで `packages/smarthr-ui/eslint/` を更新すれば、smarthr-uiのリリースと同時に利用プロダクトへ届く**。
+smarthr-uiのコンポーネント名・属性・デフォルト値などを前提にしたESLintルールは、`packages/smarthr-ui/eslint/` で管理し、推奨設定と併せて `smarthr-ui/eslint` として公開している。利用プロダクトは、この推奨設定を自身のESLint・oxlintの設定に取り込み、`smarthr-ui/xxx` という名前のルールとして使う（使い方は `packages/smarthr-ui/eslint/README.md` を参照）。そのため、smarthr-uiの変更に伴うルールの変更は、**同じPRで `packages/smarthr-ui/eslint/` を更新すれば、smarthr-uiのリリースと同時に利用プロダクトへ届く**。
 
 **公開コンポーネントのデフォルト値（デフォルトprops）を変更する場合**
 
@@ -133,17 +133,25 @@ smarthr-uiのコンポーネント名・属性・デフォルト値などを前�
 - 移行ルールは、**直近10メジャーバージョン分だけ**を保持する。新しいバージョンの移行ルールを追加するときは、同じPRでもっとも古いバージョンの移行ルールを削除する（手順は `eslint/rules/autofixer-smarthr-ui-migration/DEVELOPER.md` の「保持するversionの範囲」を参照）
 - 移行ルールは、利用プロダクトにインストールされているsmarthr-uiに含まれるものが使われる。そのため利用プロダクトは「smarthr-uiを更新する → ルールを設定して自動修正を実行する」の順で使う。一度に移行できるのは10メジャーバージョンまでで、それより離れている場合は途中のバージョンを経由する
 
-**`kufu/tamatebako` 側の対応が引き続き必要な場合**
+**ルールを新規に追加する・重大度を変更する場合**
 
-`smarthr-ui/eslint` から届くのは、ルールの実装（`create`）と `meta`（オプションの `schema`、`fixable`、`messages` など）で、ルール名は `eslint-plugin-smarthr` 側のものが使われる。そのため、**ルールを新規に追加する場合**は `kufu/tamatebako` 側の変更・リリースも必要になる（`eslint-plugin-smarthr` 側にも同名のルールと、取り込み対象への登録が必要）。
+`eslint/index.js` の `rules` と `SEVERITIES`（ルールごとの重大度）に追加する。`configs.recommended`（ESLint用）と `configs.oxlint`（oxlint用）は、この2つから生成している。
 
-`meta` の変更（オプション・自動修正・提案の追加など）については、次の点に注意すること。
+- **新しいルールは `warn` で導入し、問題がなければ `error` に変更する。** `error` で追加すると、利用プロダクトがsmarthr-uiを更新しただけでlintが失敗するようになるため。`warn` で導入する際は、`error` に変更する時期の目安をコメントで残す（例: `// TODO: 2026/12にwarn導入。問題なければerrorに変更予定`）
 
-- `meta` も届くのは、`eslint-plugin-smarthr` が kufu/tamatebako#1830 を含むバージョン以降の場合。それより前のバージョン（6.38.x）は、実装とエラーメッセージだけを取り込み、それ以外の `meta` は同梱しているルールのものを使う。この組み合わせでは、smarthr-ui側で自動修正（fix）や提案（suggest）を新たに追加すると、ESLintが例外を投げてlintが失敗する。利用プロダクトがどの順で更新するかは制御できないため、**対応済みの `eslint-plugin-smarthr` が利用プロダクトに行き渡るまでは、`meta` の変更を伴うルールの変更を避ける**こと
-- `meta` は、lintの実行ディレクトリから見つかるsmarthr-uiのものが使われる（実装は、lint対象のファイルが利用しているsmarthr-uiのものが使われる）。ワークスペースごとに異なるバージョンのsmarthr-uiを使うモノレポでは、新しいオプションを指定できないなど、`meta` と実装が食い違うことがある
-  - 食い違ってもlintが失敗することはない。`eslint-plugin-smarthr`（kufu/tamatebako#1830 を含むバージョン以降）は、取り込み対象のルールを常に `fixable`・`hasSuggestions` と宣言し、エラーメッセージも実行する実装自身のものに置き換えて報告するため
+**`eslint-plugin-smarthr`（`kufu/tamatebako`）を経由する従来の経路について**
 
-なお `eslint-plugin-smarthr` は同じルールを同梱しており、`smarthr-ui/eslint` を公開していないバージョンのsmarthr-uiを利用しているプロダクトでは、同梱されているルールが使われる。
+以前は、`eslint-plugin-smarthr` が同じルールを `smarthr/xxx` という名前で提供していた。`smarthr-ui/eslint` の推奨設定への移行期間中は、次の2つの経路が並存する。
+
+- 推奨設定を取り込んでいるプロダクト: `smarthr-ui/xxx` のルールが使われる。推奨設定は、同名の `smarthr/xxx` を無効にする
+- 取り込んでいないプロダクト: `eslint-plugin-smarthr` が、lint対象のファイルが利用しているsmarthr-uiからルールを読み込み、`smarthr/xxx` の実体として使う
+
+従来の経路には、次の制約がある。
+
+- ルールの新規追加と重大度の変更は届かない（ルール名と重大度を `eslint-plugin-smarthr`・`eslint-config-smarthr` 側が持っているため）
+- `meta`（オプションの `schema`、`fixable` など）の変更が届くのは、`eslint-plugin-smarthr` が kufu/tamatebako#1830 を含むバージョン以降の場合のみ。それより前のバージョン（6.38.x）との組み合わせでは、自動修正（fix）や提案（suggest）を新たに追加すると、ESLintが例外を投げてlintが失敗する
+
+`eslint-plugin-smarthr` は、今後これらのルールの提供をやめ、`smarthr/xxx` を「実行されると必ずエラーになる案内用のルール」に置き換える予定。推奨設定が `smarthr/xxx` を無効にしているのは、その案内用のルールを止めるためで、案内用のルールが削除されたら `eslint/index.js` の指定も削除する。
 
 **ルールのドキュメント**
 

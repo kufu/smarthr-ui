@@ -1,0 +1,64 @@
+# smarthr-ui/eslint
+
+smarthr-ui のコンポーネントを前提にした ESLint のルールと、その推奨設定です。smarthr-ui のバージョンに合ったルールを、smarthr-ui の更新だけで利用できます。
+
+- ルールの一覧と、各ルールの説明は [rules](./rules) を参照してください
+- ルール名は `smarthr-ui/xxx` です
+
+## 使い方
+
+smarthr-ui を利用しているパッケージの設定に、推奨設定を取り込みます。
+
+### ESLint
+
+```js
+// eslint.config.mjs
+import smarthr from 'eslint-config-smarthr'
+import smarthrUi from 'smarthr-ui/eslint'
+
+export default [...smarthr, smarthrUi.configs.recommended]
+```
+
+### oxlint
+
+```js
+// oxlint.config.mjs
+import { defineConfig } from 'oxlint'
+import smarthr from 'oxlint-config-smarthr'
+import smarthrUi from 'smarthr-ui/eslint'
+
+export default defineConfig({
+  extends: [smarthr, smarthrUi.configs.oxlint],
+})
+```
+
+`configs.oxlint` は、`oxlint-config-smarthr` と併せて利用してください（後述の `smarthr/xxx` を無効にする指定が、`oxlint-config-smarthr` が読み込むプラグインを前提にしているため）。
+
+### 重大度・オプションを変更する
+
+推奨設定のあとに、`smarthr-ui/xxx` の名前で指定します。
+
+```js
+export default [
+  ...smarthr,
+  smarthrUi.configs.recommended,
+  {
+    rules: {
+      'smarthr-ui/component-name': 'off',
+    },
+  },
+]
+```
+
+## 注意点
+
+- 設定ファイルは、smarthr-ui を依存に持つパッケージに置いてください。`smarthr-ui/eslint` は設定ファイルの位置から解決されるため、smarthr-ui を依存に持たない場所（モノレポのルートなど）に置くと読み込めません
+- 1つの設定で利用できる smarthr-ui は1つです。ワークスペースごとに異なるバージョンの smarthr-ui を利用している場合は、ワークスペースごとに設定を置いてください
+- 新しいルールは `warn` で追加され、一定期間のあと `error` に変更されます
+
+## eslint-plugin-smarthr の `smarthr/xxx` からの移行
+
+これらのルールは、以前は [eslint-plugin-smarthr](https://github.com/kufu/tamatebako/tree/master/packages/eslint-plugin-smarthr) が `smarthr/xxx` という名前で提供していました。
+
+1. 上記のとおり、推奨設定を取り込みます。推奨設定は、同名の `smarthr/xxx` を無効にするため、同じ内容が二重に報告されることはありません
+2. 設定や `eslint-disable` コメントで指定しているルール名を、`smarthr/xxx` から `smarthr-ui/xxx` に変更します。対象は [rules](./rules) にあるルールのみです（それ以外の `smarthr/xxx` は、引き続き eslint-plugin-smarthr が提供します）
