@@ -156,7 +156,7 @@ export const StepFormDialogContent: FC<Props> = ({
   const stepText = stepLength > 1 ? `（${activeStep}/${stepLength}）` : ''
 
   return (
-    // eslint-disable-next-line smarthr/a11y-prohibit-sectioning-content-in-form
+    // eslint-disable-next-line smarthr-ui/a11y-prohibit-sectioning-content-in-form
     <Section>
       <form onSubmit={functions.handleSubmitAction}>
         <div className={CLASS_NAMES.wrapper}>

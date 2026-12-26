@@ -127,6 +127,7 @@ export const Type: StoryObj<typeof Tooltip> = {
       <div>
         label:
         <Tooltip type="label" triggerType="icon" message="label">
+          {/* eslint-disable-next-line smarthr-ui/a11y-clickable-element-has-text -- type="label" のTooltipが、アイコンのみのButtonにアクセシブルネームを設定する */}
           <Button>
             <FaPencilIcon />
           </Button>
@@ -142,14 +143,14 @@ export const AriaDescribedbyTarget: StoryObj<typeof Tooltip> = {
     <Stack>
       <Cluster>
         wrapper + focusable:
-        {/* eslint-disable-next-line smarthr/best-practice-for-default-props -- ariaDescribedbyTargetの値比較が目的のstoryのため */}
+        {/* eslint-disable-next-line smarthr-ui/best-practice-for-default-props -- ariaDescribedbyTargetの値比較が目的のstoryのため */}
         <Tooltip ariaDescribedbyTarget="wrapper" message="wrapper + focusable">
           <Button>ボタン</Button>
         </Tooltip>
       </Cluster>
       <Cluster>
         wrapper + non-focusable:
-        {/* eslint-disable-next-line smarthr/best-practice-for-default-props -- ariaDescribedbyTargetの値比較が目的のstoryのため */}
+        {/* eslint-disable-next-line smarthr-ui/best-practice-for-default-props -- ariaDescribedbyTargetの値比較が目的のstoryのため */}
         <Tooltip ariaDescribedbyTarget="wrapper" message="wrapper + non-focusable">
           テキスト
         </Tooltip>

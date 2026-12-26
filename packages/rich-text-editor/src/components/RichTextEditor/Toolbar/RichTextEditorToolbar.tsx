@@ -585,6 +585,7 @@ export const RichTextEditorToolbar: FC = memo(() => {
       // 折り返して複数行になっても操作は左右キー1本の直線移動なので horizontal が実態に合う
       aria-orientation="horizontal"
     >
+      {/* eslint-disable-next-line smarthr-ui/a11y-scroller-has-tabindex -- 横スクロールする要素のため、はみ出している場合にキーボードでスクロールできるようtabIndexを設定している(スクロールの指定を定数で持っており、ルールが判定できない) */}
       <div
         ref={rowRef}
         tabIndex={isOverflowing && !isWrapped ? 0 : undefined}

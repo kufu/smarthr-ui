@@ -1,4 +1,4 @@
-/* eslint-disable smarthr/a11y-scroller-has-tabindex -- テスト用のスクロールコンテナのためoff */
+/* eslint-disable smarthr-ui/a11y-scroller-has-tabindex -- テスト用のスクロールコンテナのためoff */
 import { render, screen } from '@testing-library/react'
 
 import { Button } from '../Button'

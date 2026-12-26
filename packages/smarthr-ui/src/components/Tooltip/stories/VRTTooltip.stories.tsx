@@ -35,6 +35,7 @@ export default {
         <Button>ボタン</Button>
       </Tooltip>
       <Tooltip type="label" triggerType="icon" message="label">
+        {/* eslint-disable-next-line smarthr-ui/a11y-clickable-element-has-text -- type="label" のTooltipが、アイコンのみのButtonにアクセシブルネームを設定する */}
         <Button>
           <FaPencilIcon />
         </Button>

@@ -229,7 +229,7 @@ const Overlap: FC<PropsWithChildren<{ isOpen: boolean }>> = ({ isOpen, children 
       unmountOnExit
       classNames="shr-draggable-area-transition"
     >
-      {/* eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content -- Headingはchildren(DraggableArea本体のJSX)に含まれる */}
+      {/* eslint-disable-next-line smarthr-ui/a11y-heading-in-sectioning-content -- Headingはchildren(DraggableArea本体のJSX)に含まれる */}
       <Section ref={nodeRef} className={OVERLAP_CLASS_NAME}>
         {isOpen ? children : childrenBuffer}
       </Section>
@@ -575,7 +575,7 @@ export const DraggableArea: FC<Props> = ({
             }}
             aria-labelledby={labelId}
           >
-            {/* eslint-disable-next-line smarthr/a11y-scroller-has-tabindex -- dummy element for focus management. */}
+            {/* eslint-disable-next-line smarthr-ui/a11y-scroller-has-tabindex -- dummy element for focus management. */}
             <div tabIndex={-1} className="smarthr-ui-DraggableArea-firstFocusTarget" />
             <div className={classNames.header}>
               <Handler
@@ -584,7 +584,7 @@ export const DraggableArea: FC<Props> = ({
                 handleArrowKeyUp={functions.handleArrowKeyUp}
               />
               <div id={labelId} className="shr-my-1 shr-me-1 shr-min-w-0">
-                {/* eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content -- Overlap内のSectionでラップされている */}
+                {/* eslint-disable-next-line smarthr-ui/a11y-heading-in-sectioning-content -- Overlap内のSectionでラップされている */}
                 <Heading>{heading}</Heading>
               </div>
               <CloseButton
