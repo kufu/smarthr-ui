@@ -33,6 +33,9 @@ export default defineConfig({
 ```
 
 - oxlint は 1.59.0 以上が必要です
+- `eslint-plugin-smarthr` は 6.38.0 以上(`oxlint-config-smarthr` は 0.1.36 以上)が必要です
+  - `smarthr-ui/oxlint` は、後述の `smarthr/xxx` を無効にします。oxlint は、プラグインに存在しないルールを設定すると、無効の指定でも設定の読み込みに失敗するため、対象のルールがすべて揃っているバージョンが必要です
+  - バージョンが古い場合、`Rule 'xxx' not found in plugin 'smarthr'` というエラーになります
 - `smarthr-ui/oxlint` は、`oxlint-config-smarthr` と併せて利用してください（後述の `smarthr/xxx` を無効にする指定が、`oxlint-config-smarthr` が読み込むプラグインを前提にしているため）
 
 ### 重大度・オプションを変更する
@@ -54,6 +57,8 @@ export default [
 ## 注意点
 
 - 設定ファイルは、smarthr-ui を依存に持つパッケージに置いてください。`smarthr-ui/eslint`・`smarthr-ui/oxlint` は設定ファイルの位置から解決されるため、smarthr-ui を依存に持たない場所（モノレポのルートなど）に置くと読み込めません
+- lint を実行するディレクトリに、`tsconfig.json` が必要です。一部のルールが、実行するディレクトリの `tsconfig.json`(`compilerOptions.paths`)を参照するためです。見つからない場合は、エラーになります
+  - モノレポのルートなど、`tsconfig.json` が無いディレクトリから実行する場合は注意してください
 - 1つの設定で利用できる smarthr-ui は1つです。ワークスペースごとに異なるバージョンの smarthr-ui を利用している場合は、ワークスペースごとに設定を置いてください
 - 新しいルールは `warn` で追加され、一定期間のあと `error` に変更されます
 
