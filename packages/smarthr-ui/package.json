@@ -62,15 +62,24 @@
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
+    "oxlint": ">=1.59.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-intl": "^7.0.4 || ^8.0.0 || ^10.0.0"
+  },
+  "peerDependenciesMeta": {
+    "oxlint": {
+      "optional": true
+    }
   },
   "bugs": {
     "url": "https://github.com/kufu/smarthr-ui/issues"
   },
   "files": [
     "eslint/index.js",
+    "eslint/index.d.ts",
+    "eslint/oxlint.js",
+    "eslint/oxlint.d.ts",
     "eslint/package.json",
     "eslint/libs",
     "eslint/rules",
@@ -118,7 +127,14 @@
       "import": "./lib/*.js",
       "require": "./lib/*.cjs"
     },
-    "./eslint": "./eslint/index.js",
+    "./eslint": {
+      "types": "./eslint/index.d.ts",
+      "default": "./eslint/index.js"
+    },
+    "./oxlint": {
+      "types": "./eslint/oxlint.d.ts",
+      "default": "./eslint/oxlint.js"
+    },
     "./smarthr-ui.css": "./smarthr-ui.css",
     "./package.json": "./package.json",
     "./metadata.json": "./metadata.json"

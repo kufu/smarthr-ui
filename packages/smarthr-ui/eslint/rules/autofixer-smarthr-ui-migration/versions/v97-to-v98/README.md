@@ -94,7 +94,7 @@ function Component() {
 ```js
 {
   rules: {
-    'smarthr/autofixer-smarthr-ui-migration': ['error', [
+    'smarthr-ui/autofixer-smarthr-ui-migration': ['error', [
       // この行を削除
       { from: '97', to: '98' },
     ]],
@@ -107,7 +107,7 @@ function Component() {
 ```js
 {
   rules: {
-    'smarthr/autofixer-smarthr-ui-migration': [
+    'smarthr-ui/autofixer-smarthr-ui-migration': [
       'error',
       [
         { from: '97', to: '98' },

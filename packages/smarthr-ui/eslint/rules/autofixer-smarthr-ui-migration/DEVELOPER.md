@@ -511,22 +511,24 @@ createCheckers(context, sourceCode, options = {}) {
    ```
 
 3. **migratorの追加と設定**
-   - このルールは、対象プロダクトにインストールされているsmarthr-uiから読み込まれます（`eslint-plugin-smarthr` 6.38.0以降）。開発中のルールを使うには、対象プロダクトのsmarthr-uiを、開発中のsmarthr-uiに差し替えます
+   - このルールは、対象プロダクトにインストールされているsmarthr-uiのもの（`smarthr-ui/eslint`）が使われます。開発中のルールを使うには、対象プロダクトのsmarthr-uiを、開発中のsmarthr-uiに差し替えます
    ```bash
    # 相対パスで開発中のパッケージを追加（パスは環境に合わせて変更）
    pnpm add ../smarthr-ui/packages/smarthr-ui
    ```
    - lintの実行に必要なのは `eslint/` 配下だけのため、smarthr-uiをビルドしていなくても移行ルールの動作は確認できます（アプリケーションを動かす場合はビルドが必要です）
 
-   - ルールを設定します（`eslint.config.mjs`）
+   - ルールを設定します（`eslint.config.mjs`）。smarthr-uiが公開する推奨設定を取り込んだうえで、このルールを有効にします（推奨設定を取り込んでいないプロダクトでは、`eslint-plugin-smarthr` が提供する `smarthr/autofixer-smarthr-ui-migration` に読み替えてください）
    ```javascript
    import smarthr from 'eslint-config-smarthr'
+   import smarthrUi from 'smarthr-ui/eslint'
 
    export default [
      ...smarthr,
+     smarthrUi.configs.recommended,
      {
        rules: {
-         'smarthr/autofixer-smarthr-ui-migration': [
+         'smarthr-ui/autofixer-smarthr-ui-migration': [
            'error',
            { from: 'XX', to: 'YY', smarthrUiAlias: '@/components/parts/smarthr-ui' }
          ],

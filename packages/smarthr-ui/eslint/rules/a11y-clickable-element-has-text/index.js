@@ -8,6 +8,21 @@ const SCHEMA = [
   }
 ]
 
+// HINT: type="label" のTooltipは、直接の子の要素にaria-labelledbyを設定し、messageをアクセシブルネームにする
+// - Tooltipの直接の子の場合に限って、テキストがあるものとして扱う
+// - typeが式で指定されている場合(type={type})は値を判定できないため、対象にしない
+const hasLabelTooltipParent = (node) => {
+  const parent = node.parent
+
+  return (
+    parent.type === 'JSXElement' &&
+    /Tooltip$/.test(parent.openingElement.name.name) &&
+    parent.openingElement.attributes.some(
+      (attr) => attr.type === 'JSXAttribute' && attr.name.name === 'type' && attr.value?.type === 'Literal' && attr.value.value === 'label',
+    )
+  )
+}
+
 /**
  * @type {import('@typescript-eslint/utils').TSESLint.RuleModule<''>}
  */
@@ -33,6 +48,10 @@ module.exports = {
     // HINT: a要素は完全一致で判定する。前方一致(^a)にすると、article, aside, audioなどのクリッカブルではない要素も対象になってしまう
     return {
       [`JSXElement[openingElement.name.name=/((^b|B)utton|Anchor|Link|^a$)/]:has(JSXClosingElement):not(:has(:matches(JSXAttribute[name.name=/^(text|alt|aria-label(ledby)?)$/]:not(:matches([value=null],[value.value=""])),${text},${childExpression},JSXOpeningElement[name.name=/(SmartHRLogo|Text|Message|Localizer${customComponents})$/])))`]: (node) => {
+        if (hasLabelTooltipParent(node)) {
+          return
+        }
+
         context.report({
           node,
           message: `a, buttonなどのクリッカブルな要素内にはテキストを設定してください

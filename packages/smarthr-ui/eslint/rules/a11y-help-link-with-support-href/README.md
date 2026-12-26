@@ -1,4 +1,4 @@
-# smarthr/a11y-help-link-with-support-href
+# smarthr-ui/a11y-help-link-with-support-href
 
 [ヘルプページ](https://support.smarthr.jp/)へのリンクは[smarthr-ui/HelpLink](https://smarthr.design/products/components/text-link/help-link/)を使うことを促すルールです
 
@@ -38,7 +38,7 @@ hrefに設定されたURLがsupport関連であると判定される条件は以
 ```js
 {
   rules: {
-    'smarthr/a11y-help-link-with-support-href': [
+    'smarthr-ui/a11y-help-link-with-support-href': [
       'error', // 'warn', 'off'
     ]
   },

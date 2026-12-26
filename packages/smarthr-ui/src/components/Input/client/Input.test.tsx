@@ -39,7 +39,7 @@ describe('Input', () => {
     render(
       <form>
         <FormControl label="Input">
-          {/* eslint-disable-next-line smarthr/design-system-guideline-prohibit-input-affix-interactive-element */}
+          {/* eslint-disable-next-line smarthr-ui/design-system-guideline-prohibit-input-affix-interactive-element */}
           <Input
             name="input"
             suffix={<span>suffix</span>}
@@ -59,7 +59,7 @@ describe('Input', () => {
 
   it('FormControlを使わない単体利用でも、prefix/suffixのidがaria-labelledbyに結合される', () => {
     render(
-      // eslint-disable-next-line smarthr/a11y-input-in-form-control
+      // eslint-disable-next-line smarthr-ui/a11y-input-in-form-control
       <Input name="input" prefix="定員" suffix="名" />,
     )
 
@@ -74,7 +74,7 @@ describe('Input', () => {
     render(
       <form>
         <FormControl label="Input">
-          {/* eslint-disable-next-line smarthr/design-system-guideline-prohibit-input-affix-interactive-element -- subActionAreaがaria-labelledbyに影響しないことを確認するため、意図的に同時指定している */}
+          {/* eslint-disable-next-line smarthr-ui/design-system-guideline-prohibit-input-affix-interactive-element -- subActionAreaがaria-labelledbyに影響しないことを確認するため、意図的に同時指定している */}
           <Input name="input" suffix="名" subActionArea={<button type="button">クリア</button>} />
         </FormControl>
       </form>,

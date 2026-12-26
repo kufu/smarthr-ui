@@ -1,4 +1,4 @@
-# smarthr/autofixer-smarthr-ui-migration
+# smarthr-ui/autofixer-smarthr-ui-migration
 
 smarthr-ui のバージョン間の移行を支援する自動修正ルールです。
 
@@ -37,7 +37,7 @@ smarthr-uiが持っている移行の定義は、**直近10メジャーバージ
 ```javascript
 {
   "rules": {
-    "smarthr/autofixer-smarthr-ui-migration": ["error", { "from": "105", "to": "106" }]
+    "smarthr-ui/autofixer-smarthr-ui-migration": ["error", { "from": "105", "to": "106" }]
   }
 }
 ```
@@ -50,7 +50,7 @@ smarthr-uiが持っている移行の定義は、**直近10メジャーバージ
 {
   "rules": {
     // 100→101と102→103のルールが適用される（101→102がない場合は警告）
-    "smarthr/autofixer-smarthr-ui-migration": ["error", { "from": "100", "to": "103" }]
+    "smarthr-ui/autofixer-smarthr-ui-migration": ["error", { "from": "100", "to": "103" }]
   }
 }
 ```
@@ -97,7 +97,7 @@ import { useIntl } from '@/components/parts/smarthr-ui'
 ```javascript
 {
   "rules": {
-    "smarthr/autofixer-smarthr-ui-migration": [
+    "smarthr-ui/autofixer-smarthr-ui-migration": [
       "error",
       {
         "from": "98",
@@ -128,29 +128,43 @@ import { useIntl } from '@/components/parts/smarthr-ui'
 
 ## 使用方法
 
-### eslint-config-smarthr を使用している場合
-
-`.eslintrc.js` または `eslint.config.js` でルールを有効化してください:
+smarthr-ui が公開する推奨設定(`smarthr-ui/eslint`)を取り込んだうえで、このルールを有効にしてください。推奨設定の取り込み方は、[smarthr-ui/eslint の README](../../README.md) を参照してください。
 
 ```javascript
-module.exports = {
-  extends: ['smarthr'],
-  rules: {
-    'smarthr/autofixer-smarthr-ui-migration': ['error', { from: '105', to: '106' }],
+// eslint.config.mjs
+import smarthr from 'eslint-config-smarthr'
+import smarthrUi from 'smarthr-ui/eslint'
+
+export default [
+  ...smarthr,
+  smarthrUi.configs.recommended,
+  {
+    rules: {
+      'smarthr-ui/autofixer-smarthr-ui-migration': ['error', { from: '105', to: '106' }],
+    },
   },
-}
+]
 ```
 
-### 個別に使用する場合
+### 推奨設定を使用せず、個別に使用する場合
 
 ```javascript
-module.exports = {
-  plugins: ['smarthr'],
-  rules: {
-    'smarthr/autofixer-smarthr-ui-migration': ['error', { from: '105', to: '106' }],
+// eslint.config.mjs
+import smarthrUi from 'smarthr-ui/eslint'
+
+export default [
+  {
+    plugins: { 'smarthr-ui': smarthrUi },
+    rules: {
+      'smarthr-ui/autofixer-smarthr-ui-migration': ['error', { from: '105', to: '106' }],
+    },
   },
-}
+]
 ```
+
+### eslint-plugin-smarthr 経由で使用している場合
+
+smarthr-ui が公開する推奨設定を取り込んでいないプロダクトでは、`eslint-plugin-smarthr`(6.38.0 以上 7.0.0 未満)が、このルールを `smarthr/autofixer-smarthr-ui-migration` という名前で提供しています。その場合は、ルール名を読み替えて設定してください。
 
 ## 自動修正の実行
 
@@ -167,16 +181,20 @@ npm run lint:fix
 移行が完了したら、このルールを無効化またはオプションを更新してください:
 
 ```javascript
-module.exports = {
-  extends: ['smarthr'],
-  rules: {
-    // v106 への移行完了後はコメントアウトまたは削除
-    // 'smarthr/autofixer-smarthr-ui-migration': ['error', { from: '105', to: '106' }],
+// eslint.config.mjs
+export default [
+  ...smarthr,
+  smarthrUi.configs.recommended,
+  {
+    rules: {
+      // v106 への移行完了後はコメントアウトまたは削除
+      // 'smarthr-ui/autofixer-smarthr-ui-migration': ['error', { from: '105', to: '106' }],
 
-    // v107 への移行時は、smarthr-uiを更新してから新しいオプションを設定
-    // 'smarthr/autofixer-smarthr-ui-migration': ['error', { from: '106', to: '107' }],
+      // v107 への移行時は、smarthr-uiを更新してから新しいオプションを設定
+      // 'smarthr-ui/autofixer-smarthr-ui-migration': ['error', { from: '106', to: '107' }],
+    },
   },
-}
+]
 ```
 
 ## 制限事項

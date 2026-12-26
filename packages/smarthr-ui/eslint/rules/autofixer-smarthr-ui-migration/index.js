@@ -6,7 +6,7 @@
  * 使用例:
  * {
  *   "rules": {
- *     "smarthr/autofixer-smarthr-ui-migration": ["error", { "from": "105", "to": "106" }]
+ *     "smarthr-ui/autofixer-smarthr-ui-migration": ["error", { "from": "105", "to": "106" }]
  *   }
  * }
  *

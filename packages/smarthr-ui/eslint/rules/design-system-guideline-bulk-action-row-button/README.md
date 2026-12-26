@@ -1,4 +1,4 @@
-# smarthr/design-system-guideline-bulk-action-row-button
+# smarthr-ui/design-system-guideline-bulk-action-row-button
 
 BulkActionRow内では「すべてのオブジェクトを選択」ボタンの実装には Button[variant="tertiary"] を使用することを推奨するルールです
 
@@ -32,7 +32,7 @@ BulkActionRow内のクリッカブルな要素は画面遷移を伴わないた�
 ```js
 {
   rules: {
-    'smarthr/design-system-guideline-bulk-action-row-button': 'error', // 'warn', 'off'
+    'smarthr-ui/design-system-guideline-bulk-action-row-button': 'error', // 'warn', 'off'
   },
 }
 ```

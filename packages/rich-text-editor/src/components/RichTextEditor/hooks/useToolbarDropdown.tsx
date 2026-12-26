@@ -13,6 +13,7 @@ import {
   useState,
 } from 'react'
 import { flushSync } from 'react-dom'
+import { Panel } from 'smarthr-ui'
 
 import { useEnhancedEffect } from '../../../hooks/client/useEnhancedEffect'
 import { usePortal } from '../../../hooks/client/usePortal'
@@ -182,10 +183,12 @@ export function useToolbarDropdown({
         const { isVisible: visible, position: placement } = latest
 
         return latest.createPortal(
-          // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-          <div
+          <Panel
             ref={contentRef}
-            className={`shr-rte-border-shorthand shr-rte-absolute shr-rte-z-overlap-base shr-rte-box-border shr-rte-overflow-clip shr-rte-rounded-m shr-rte-bg-white shr-rte-shadow-layer-3 ${visible ? 'shr-rte-visible' : 'shr-rte-invisible'}`}
+            radius="s"
+            layer={3}
+            overflow="clip"
+            className={`shr-rte-border-shorthand shr-rte-absolute shr-rte-z-overlap-base shr-rte-box-border ${visible ? 'shr-rte-visible' : 'shr-rte-invisible'}`}
             style={{
               // 既定の縮む幅だと、画面の右端に近いときに縮んだ値で測られ、端からの余白を確保できない
               width: 'max-content',
@@ -202,7 +205,7 @@ export function useToolbarDropdown({
             onKeyDown={handleDelegateKeyDown}
           >
             {children}
-          </div>,
+          </Panel>,
         )
       },
     }
