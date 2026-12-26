@@ -299,7 +299,38 @@ module.exports = {
       // `import { FaPenIcon as EditIcon }` は、importする名前だけを置き換えればよい
       // HINT: `FaPenIcon as FaPenIcon` のように同じ名前の場合もあるため、名前ではなく位置で判定する
       if (specifier.local.range[0] !== specifier.imported.range[0]) {
-        return (fixer) => fixer.replaceText(specifier.imported, newName)
+        // aliasファイルが、別名でimportしたものを元の名前で公開している場合は、公開している名前も置き換える
+        // 例: `import { FaPenIcon as EditIcon } from 'smarthr-ui'; export { EditIcon as FaPenIcon }`
+        const exportSpecifiers = isAliasFile
+          ? sourceCode
+              .getDeclaredVariables(specifier)[0]
+              .references.map(({ identifier }) => identifier.parent)
+              .filter((parent) => parent.type === 'ExportSpecifier' && getName(parent.exported) === oldName)
+          : []
+
+        if (exportSpecifiers.length === 0) {
+          return (fixer) => fixer.replaceText(specifier.imported, newName)
+        }
+
+        const exportAction = getExportAction(newName)
+
+        if (!exportAction) {
+          return null
+        }
+
+        return (fixer) => [
+          fixer.replaceText(specifier.imported, newName),
+          ...exportSpecifiers.map((exportSpecifier) => {
+            if (exportAction === 'remove') {
+              return removeSpecifier(fixer, sourceCode, exportSpecifier)
+            }
+
+            // `export { FaPenIcon }`（`FaPenIcon as FaPenIcon` でimportしている場合）は、ローカルの名前を保つ
+            return exportSpecifier.local.range[0] === exportSpecifier.exported.range[0]
+              ? fixer.insertTextAfter(exportSpecifier, ` as ${newName}`)
+              : fixer.replaceText(exportSpecifier.exported, newName)
+          }),
+        ]
       }
 
       const [variable] = sourceCode.getDeclaredVariables(specifier)
