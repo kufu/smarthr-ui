@@ -1,4 +1,4 @@
-import { FaChevronRightIcon } from '../Icon'
+import { FaAngleRightIcon } from '../Icon'
 
 import { ListItem, type ListItemPaddingModifier, type ListItemProps } from './client'
 
@@ -48,7 +48,7 @@ export const ListItemAnchor: ListItemAnchor = <
     <ListItem
       {...rest}
       slot={{ renderer: slotRenderer, props: slotProps }}
-      action={<FaChevronRightIcon color="TEXT_LINK" />}
+      action={<FaAngleRightIcon color="TEXT_LINK" />}
       padding={padding}
     />
   )
