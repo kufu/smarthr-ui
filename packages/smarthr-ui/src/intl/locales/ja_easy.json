@@ -18,7 +18,6 @@
   "smarthr-ui/AppHeader/MobileHeader/openMenuAccordion": "開く",
   "smarthr-ui/AppHeader/MobileHeader/closeMenuAccordion": "閉じる",
   "smarthr-ui/AppHeader/Launcher/searchInputTitle": "アプリを　名前で　しらべます。",
-  "smarthr-ui/AppHeader/Launcher/clearSearchButtonIconAlt": "",
   "smarthr-ui/AppHeader/Launcher/favoriteModeText": "よく使うアプリ",
   "smarthr-ui/AppHeader/Launcher/allModeText": "すべてのアプリ",
   "smarthr-ui/AppHeader/Launcher/listText": "アプリのリスト",
