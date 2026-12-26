@@ -182,6 +182,42 @@ const a = <FaPencilIcon />`,
     filename: aliasFilename,
     errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
   },
+  // 別名でimportしたものを元の名前で公開している場合は、ローカルの名前を保ち、公開している名前を置き換える
+  {
+    code: `import { FaPenIcon as EditIcon } from 'smarthr-ui'; export { EditIcon as FaPenIcon }; const a = <EditIcon />`,
+    output: `import { FaPencilIcon as EditIcon } from 'smarthr-ui'; export { EditIcon as FaPencilIcon }; const a = <EditIcon />`,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
+  },
+  {
+    code: `import { FaPenIcon as FaPenIcon } from 'smarthr-ui'; export { FaPenIcon }`,
+    output: `import { FaPencilIcon as FaPenIcon } from 'smarthr-ui'; export { FaPenIcon as FaPencilIcon }`,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
+  },
+  {
+    code: `import { FaPenIcon as EditIcon, FaPencilIcon } from 'smarthr-ui'; export { EditIcon as FaPenIcon, FaPencilIcon }`,
+    output: `import { FaPencilIcon as EditIcon, FaPencilIcon } from 'smarthr-ui'; export { FaPencilIcon }`,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
+  },
+  {
+    code: `import { FaPenIcon as EditIcon } from 'smarthr-ui'; export { EditIcon as FaPenIcon }; export { FaPencilIcon } from './custom'`,
+    output: null,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
+  },
+  // aliasファイル以外では、別名でimportしたものを元の名前で公開していても、公開している名前を変えない
+  {
+    code: `import { FaPenIcon as EditIcon } from 'smarthr-ui'; export { EditIcon as FaPenIcon }`,
+    output: `import { FaPencilIcon as EditIcon } from 'smarthr-ui'; export { EditIcon as FaPenIcon }`,
+    options,
+    errors: [replaceError('FaPenIcon', 'FaPencilIcon')],
+  },
   // 代替のアイコンを既に公開している場合は、exportを取り除く
   {
     code: `import { FaPenIcon, FaPencilIcon } from 'smarthr-ui'; export { FaPenIcon, FaPencilIcon }`,
