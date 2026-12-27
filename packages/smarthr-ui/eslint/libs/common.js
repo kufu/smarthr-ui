@@ -73,6 +73,10 @@ const getRootPath = () => {
   return rootPath
 }
 
+// HINT: lint対象のファイルごとに package.json を探すと、ファイル数に比例してファイルシステムへのアクセスが増えるため、
+// 辿ったディレクトリの結果を、プロセスが終了するまで保持する。
+// エディタの拡張機能など、プロセスが残り続ける環境では、package.json を追加・削除しても、
+// プロセスを再起動するまで結果に反映されない（意図した仕様。READMEにも記載している）
 const packageRootPaths = new Map()
 
 /**
