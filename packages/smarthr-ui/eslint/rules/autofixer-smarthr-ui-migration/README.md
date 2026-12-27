@@ -82,7 +82,9 @@ import { useIntl } from '@/components/parts/smarthr-ui'
 
 alias のファイル（smarthr-ui を re-export しているファイル）かどうかの判定に、lint を実行するディレクトリの `tsconfig.json` の paths 設定（`@/*`）を使用します。
 
-`tsconfig.json` が無い場合や、paths 設定が無い場合は、alias のパスの一部（`@/components/parts/smarthr-ui` であれば `components/parts/smarthr-ui`）がファイルのパスに含まれるかどうかで判定します。意図しないファイルが alias のファイルとして扱われる場合は、paths を設定してください。
+paths 設定から求めたパスに一致しない場合は、alias のパスの一部（`@/components/parts/smarthr-ui` であれば `components/parts/smarthr-ui`）がファイルのパスに含まれるかどうかでも判定します。`tsconfig.json` が無い場合や、paths 設定が無い場合は、この判定だけを行います。
+
+そのため、paths 設定の有無に関わらず、alias と同じパスを含む別のファイル（例: `tests/components/parts/smarthr-ui.tsx`）も、alias のファイルとして扱われます。
 
 ```json
 {

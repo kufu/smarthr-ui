@@ -30,6 +30,15 @@ formとしてマークアップされている要素の子要素として存在�
 
 lintを実行するディレクトリや、`tsconfig.json` の設定には依存しません。
 
+### `package.json` をパッケージ以外の目的で置いている場合
+
+`package.json` があるディレクトリは、すべてパッケージの境界として扱います。ディレクトリの入口を指定するためなどの目的で、コンポーネントのディレクトリに `package.json` を置いている場合、そのディレクトリより上の名前は判定に使われません。
+
+```
+src/components/Form/Inner/package.json  ← 入口を指定するためのpackage.json
+src/components/Form/Inner/Body.tsx      ← 判定に使われるのは Body だけ（Form・Inner は使われない）
+```
+
 ## rules
 
 ```js
