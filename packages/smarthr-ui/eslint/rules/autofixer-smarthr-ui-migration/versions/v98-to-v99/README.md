@@ -7,7 +7,7 @@ smarthr-ui v99 での破壊的変更に対応する移行ルールです。
 ```json
 {
   "rules": {
-    "smarthr/autofixer-smarthr-ui-migration": ["error", { "from": "98", "to": "99" }]
+    "smarthr-ui/autofixer-smarthr-ui-migration": ["error", { "from": "98", "to": "99" }]
   }
 }
 ```

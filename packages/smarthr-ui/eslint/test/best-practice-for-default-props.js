@@ -67,7 +67,7 @@ ruleTester.run('best-practice-for-default-props', rule, {
     },
     // 新規追加コンポーネント: デフォルト値と異なる値
     {
-      code: '<AccordionPanel iconPosition="right">content</AccordionPanel>',
+      code: '<Accordion iconPosition="right">content</Accordion>',
     },
     {
       code: '<AnchorButton size="S" href="/">Click</AnchorButton>',
@@ -322,16 +322,16 @@ ruleTester.run('best-practice-for-default-props', rule, {
         },
       ],
     },
-    // AccordionPanel: iconPosition="left"
+    // Accordion: iconPosition="left"
     {
-      code: '<AccordionPanel iconPosition="left">content</AccordionPanel>',
-      output: '<AccordionPanel>content</AccordionPanel>',
+      code: '<Accordion iconPosition="left">content</Accordion>',
+      output: '<Accordion>content</Accordion>',
       errors: [{ message: /prop "iconPosition" はデフォルト値と同じため不要です/ }],
     },
-    // AccordionPanel: expandableMultiply={true}
+    // Accordion: expandableMultiply={true}
     {
-      code: '<AccordionPanel expandableMultiply={true}>content</AccordionPanel>',
-      output: '<AccordionPanel>content</AccordionPanel>',
+      code: '<Accordion expandableMultiply={true}>content</Accordion>',
+      output: '<Accordion>content</Accordion>',
       errors: [{ message: /prop "expandableMultiply" はデフォルト値と同じため不要です/ }],
     },
     // AnchorButton: size="M"

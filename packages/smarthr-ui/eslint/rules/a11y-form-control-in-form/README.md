@@ -1,7 +1,7 @@
-# smarthr/a11y-form-control-in-form
+# smarthr-ui/a11y-form-control-in-form
 
 fieldset, Fieldset, FormControl を利用する場合、form要素で囲むことを促すルールです。  
-このルールは[smarthr/a11y-input-in-form-control](../a11y-input-in-form-control) と組み合わせることでより厳密なチェックを行えます。
+このルールは[smarthr-ui/a11y-input-in-form-control](../a11y-input-in-form-control) と組み合わせることでより厳密なチェックを行えます。
 
 ## なぜform要素で囲むことを推奨するのか
 
@@ -118,7 +118,7 @@ const SampleFieldsets = () => (
 ```js
 {
   rules: {
-    'smarthr/a11y-form-control-in-form': 'error', // 'warn', 'off'
+    'smarthr-ui/a11y-form-control-in-form': 'error', // 'warn', 'off'
   },
 }
 ```

@@ -23,7 +23,7 @@ const SectioningContent: FC<PropsWithAs> = ({
   ...rest
 }) => (
   <Wrapper {...rest}>
-    {/* eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content */}
+    {/* eslint-disable-next-line smarthr-ui/a11y-heading-in-sectioning-content */}
     <SectioningFragment baseLevel={baseLevel}>{children}</SectioningFragment>
   </Wrapper>
 )

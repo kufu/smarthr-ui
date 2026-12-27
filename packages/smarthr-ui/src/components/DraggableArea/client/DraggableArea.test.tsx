@@ -344,7 +344,7 @@ describe('DraggableArea', () => {
     })
   })
 
-  describe('ModelessDialog(非推奨alias)', () => {
+  describe('ModelessDialog(alias)', () => {
     it('DraggableAreaと同じ動作をする', async () => {
       const handleClickClose = vi.fn()
       render(

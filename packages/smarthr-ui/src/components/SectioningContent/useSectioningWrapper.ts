@@ -24,7 +24,7 @@ const isSectioningContent = (as: AsType) => {
   return SECTIONING_CONTENTS_REGEX.test(target)
 }
 
-/** NOTE: Layout コンポーネントに変更がある場合、必ず [smarthr/a11y-heading-in-sectioning-content](https://github.com/kufu/eslint-plugin-smarthr/tree/main/rules/a11y-heading-in-sectioning-content) を見直すこと
+/** NOTE: Layout コンポーネントに変更がある場合、必ず [smarthr-ui/a11y-heading-in-sectioning-content](https://github.com/kufu/eslint-plugin-smarthr/tree/main/rules/a11y-heading-in-sectioning-content) を見直すこと
  */
 export const useSectionWrapper = (as: AsType) =>
   useMemo(() => (isSectioningContent(as) ? SectioningFragment : null), [as])

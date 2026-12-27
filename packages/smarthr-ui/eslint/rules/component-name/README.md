@@ -1,4 +1,4 @@
-# smarthr/component-name
+# smarthr-ui/component-name
 
 styled-componentなどでコンポーネントを作成する際の命名規則を設定するルールです。
 
@@ -33,7 +33,7 @@ styled-componentなどでコンポーネントを作成する際の命名規則�
 const Hoge = styled.select
 ```
 
-テキストを含むコンポーネント（名称の末尾が `Text`、`Message`、`Localizer` のコンポーネント）を拡張する場合も同様です。これらの名称は `smarthr/a11y-clickable-element-has-text` などが、テキストを含むコンポーネントかどうかの判定に利用します。
+テキストを含むコンポーネント（名称の末尾が `Text`、`Message`、`Localizer` のコンポーネント）を拡張する場合も同様です。これらの名称は `smarthr-ui/a11y-clickable-element-has-text` などが、テキストを含むコンポーネントかどうかの判定に利用します。
 
 ```jsx
 // NG: 翻訳したテキストを表示するLocalizerを拡張しているのに、Hogeという名称では推測できない
@@ -88,7 +88,7 @@ const HogeDialog = styled(Any)
 ```js
 {
   rules: {
-    'smarthr/component-name': 'error', // 'warn', 'off',
+    'smarthr-ui/component-name': 'error', // 'warn', 'off',
   },
 }
 ```

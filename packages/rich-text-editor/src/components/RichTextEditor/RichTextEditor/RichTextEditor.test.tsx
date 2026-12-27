@@ -429,7 +429,7 @@ describe('RichTextEditor', () => {
     it('ラベルをクリックすると本文にフォーカスする', async () => {
       const user = userEvent.setup()
       render(
-        // eslint-disable-next-line smarthr/a11y-form-control-in-form
+        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label="ラベル">
           <RichTextEditor />
         </FormControl>,
@@ -447,11 +447,11 @@ describe('RichTextEditor', () => {
       const user = userEvent.setup()
       render(
         <>
-          {/* eslint-disable-next-line smarthr/a11y-form-control-in-form */}
+          {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
           <FormControl label="ひとつめ">
             <RichTextEditor />
           </FormControl>
-          {/* eslint-disable-next-line smarthr/a11y-form-control-in-form */}
+          {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
           <FormControl label="ふたつめ">
             <RichTextEditor />
           </FormControl>
@@ -469,7 +469,7 @@ describe('RichTextEditor', () => {
     it('無効なときはフォーカスしない', async () => {
       const user = userEvent.setup()
       render(
-        // eslint-disable-next-line smarthr/a11y-form-control-in-form
+        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label="ラベル">
           <RichTextEditor disabled />
         </FormControl>,
@@ -485,7 +485,7 @@ describe('RichTextEditor', () => {
     it('readOnly のときもフォーカスする', async () => {
       const user = userEvent.setup()
       render(
-        // eslint-disable-next-line smarthr/a11y-form-control-in-form
+        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label="ラベル">
           <RichTextEditor readOnly />
         </FormControl>,
@@ -503,7 +503,7 @@ describe('RichTextEditor', () => {
     it('ラベル内のリンクはリンクの操作を優先する', async () => {
       const user = userEvent.setup()
       render(
-        // eslint-disable-next-line smarthr/a11y-form-control-in-form
+        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl
           label={
             <span>
@@ -527,7 +527,7 @@ describe('RichTextEditor', () => {
       const user = userEvent.setup()
       render(
         <>
-          {/* eslint-disable-next-line smarthr/a11y-form-control-in-form */}
+          {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
           <FormControl label="ラベル">
             <RichTextEditor />
           </FormControl>
@@ -549,7 +549,7 @@ describe('RichTextEditor', () => {
   describe('FormControl のラベルとの紐付け', () => {
     it('ラベルの id が後から変わっても、ラベルの文言を名前として読み上げる', async () => {
       const { rerender } = render(
-        // eslint-disable-next-line smarthr/a11y-form-control-in-form
+        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label={{ text: 'ラベル', id: 'first-label' }}>
           <RichTextEditor />
         </FormControl>,
@@ -560,7 +560,7 @@ describe('RichTextEditor', () => {
       )
 
       rerender(
-        // eslint-disable-next-line smarthr/a11y-form-control-in-form
+        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label={{ text: 'ラベル', id: 'second-label' }}>
           <RichTextEditor />
         </FormControl>,
@@ -575,7 +575,7 @@ describe('RichTextEditor', () => {
     it('ラベルが別の要素を指すと名前にせず、指し直すと名前に戻す', async () => {
       const { rerender } = render(
         <>
-          {/* eslint-disable-next-line smarthr/a11y-form-control-in-form */}
+          {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
           <FormControl label={{ text: 'ラベル', htmlFor: 'editor' }}>
             <RichTextEditor />
           </FormControl>
@@ -589,7 +589,7 @@ describe('RichTextEditor', () => {
 
       rerender(
         <>
-          {/* eslint-disable-next-line smarthr/a11y-form-control-in-form */}
+          {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
           <FormControl label={{ text: 'ラベル', htmlFor: 'other' }}>
             <RichTextEditor />
           </FormControl>
@@ -603,7 +603,7 @@ describe('RichTextEditor', () => {
 
       rerender(
         <>
-          {/* eslint-disable-next-line smarthr/a11y-form-control-in-form */}
+          {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
           <FormControl label={{ text: 'ラベル', htmlFor: 'editor' }}>
             <RichTextEditor />
           </FormControl>
@@ -629,7 +629,7 @@ describe('RichTextEditor', () => {
 
       try {
         const { rerender } = render(
-          // eslint-disable-next-line smarthr/a11y-form-control-in-form
+          // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
           <FormControl label={{ text: 'ラベル', id: 'shadow-label' }}>
             <RichTextEditor />
           </FormControl>,
@@ -645,7 +645,7 @@ describe('RichTextEditor', () => {
         await waitFor(() => expect(shadowRoot.activeElement).toBe(textbox))
 
         rerender(
-          // eslint-disable-next-line smarthr/a11y-form-control-in-form
+          // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
           <FormControl label={{ text: 'ラベル', id: 'shadow-label' }}>
             <RichTextEditor disabled />
           </FormControl>,
@@ -660,7 +660,7 @@ describe('RichTextEditor', () => {
 
     it('入力欄の id に引用符が含まれていても、ラベルと紐付く', async () => {
       render(
-        // eslint-disable-next-line smarthr/a11y-form-control-in-form
+        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label={{ text: 'ラベル', htmlFor: 'editor"1' }}>
           <RichTextEditor />
         </FormControl>,
@@ -781,7 +781,7 @@ describe('RichTextEditor', () => {
     describe('FormControl と併用したとき', () => {
       it('aria-label を指定すると、FormControl のラベルより優先する', async () => {
         render(
-          // eslint-disable-next-line smarthr/a11y-form-control-in-form
+          // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
           <FormControl label="ラベル">
             <RichTextEditor aria-label="本文" />
           </FormControl>,
@@ -797,7 +797,7 @@ describe('RichTextEditor', () => {
         const renderWith = (labelledBy?: string) => (
           <>
             <span id={EXTERNAL_NAME_ID}>外部の見出し</span>
-            {/* eslint-disable-next-line smarthr/a11y-form-control-in-form */}
+            {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
             <FormControl label="ラベル">
               <RichTextEditor aria-labelledby={labelledBy} />
             </FormControl>
@@ -817,7 +817,7 @@ describe('RichTextEditor', () => {
 
       it('aria-describedby に FormControl の補足と同じ id を渡しても、重ねて読ませない', async () => {
         const renderWith = (describedBy?: string) => (
-          // eslint-disable-next-line smarthr/a11y-form-control-in-form
+          // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
           <FormControl label="ラベル" helpMessage="FormControl の補足">
             <RichTextEditor aria-describedby={describedBy} />
           </FormControl>
@@ -838,7 +838,7 @@ describe('RichTextEditor', () => {
 
       it('指定した id を使い、FormControl のラベルと紐付く', async () => {
         render(
-          // eslint-disable-next-line smarthr/a11y-form-control-in-form
+          // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
           <FormControl label="ラベル">
             <RichTextEditor id="own-editor" />
           </FormControl>,
@@ -857,7 +857,7 @@ describe('RichTextEditor', () => {
         render(
           <>
             <span id={EXTERNAL_NAME_ID}>外部の見出し</span>
-            {/* eslint-disable-next-line smarthr/a11y-form-control-in-form */}
+            {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
             <FormControl label="ラベル">
               <RichTextEditor aria-labelledby={EXTERNAL_NAME_ID} />
             </FormControl>
@@ -874,7 +874,7 @@ describe('RichTextEditor', () => {
         render(
           <>
             <p id="external-description">外部の補足</p>
-            {/* eslint-disable-next-line smarthr/a11y-form-control-in-form */}
+            {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
             <FormControl label="ラベル" helpMessage="FormControl の補足">
               <RichTextEditor aria-describedby="external-description" />
             </FormControl>
@@ -894,7 +894,7 @@ describe('RichTextEditor', () => {
           <>
             <p id="first-description">補足A</p>
             <p id="second-description">補足B</p>
-            {/* eslint-disable-next-line smarthr/a11y-form-control-in-form */}
+            {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
             <FormControl label="ラベル" helpMessage="FormControl の補足">
               <RichTextEditor aria-describedby={describedBy} />
             </FormControl>
@@ -921,7 +921,7 @@ describe('RichTextEditor', () => {
   describe('エラー状態', () => {
     const renderInFormControl = (props: { error?: boolean }, errorMessages?: string) =>
       render(
-        // eslint-disable-next-line smarthr/a11y-form-control-in-form
+        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl errorMessages={errorMessages} label="ラベル">
           <RichTextEditor {...props} />
         </FormControl>,
@@ -955,7 +955,7 @@ describe('RichTextEditor', () => {
       await waitFor(() => expect(textbox).toHaveAttribute('aria-invalid', 'true'))
 
       rerender(
-        // eslint-disable-next-line smarthr/a11y-form-control-in-form
+        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label="ラベル">
           <RichTextEditor error />
         </FormControl>,
@@ -971,7 +971,7 @@ describe('RichTextEditor', () => {
       await waitFor(() => expect(textbox).toHaveAttribute('aria-invalid', 'true'))
 
       rerender(
-        // eslint-disable-next-line smarthr/a11y-form-control-in-form
+        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl errorMessages="必須です" label="ラベル">
           <RichTextEditor />
         </FormControl>,
@@ -986,7 +986,7 @@ describe('RichTextEditor', () => {
       const textbox = await waitFor(() => screen.getByRole('textbox'))
 
       rerender(
-        // eslint-disable-next-line smarthr/a11y-form-control-in-form
+        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label="ラベル">
           <RichTextEditor error />
         </FormControl>,
@@ -1002,7 +1002,7 @@ describe('RichTextEditor', () => {
       await waitFor(() => expect(textbox).toHaveAttribute('aria-invalid', 'true'))
 
       rerender(
-        // eslint-disable-next-line smarthr/a11y-form-control-in-form
+        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label="ラベル" helpMessage="補足">
           <RichTextEditor error />
         </FormControl>,

@@ -1,4 +1,4 @@
-# smarthr/a11y-scroller-has-tabindex
+# smarthr-ui/a11y-scroller-has-tabindex
 
 scroll可能な要素にtabindex属性を設定することを推奨し、インタラクティブでない要素に不要なtabindex属性が設定されていないかをチェックするルールです。
 
@@ -64,7 +64,7 @@ Scrollerコンポーネントはtabindex属性を自動的に設定するため�
 ```js
 {
   rules: {
-    'smarthr/a11y-scroller-has-tabindex': [
+    'smarthr-ui/a11y-scroller-has-tabindex': [
       'error', // 'warn', 'off'
     ]
   },

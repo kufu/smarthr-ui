@@ -89,7 +89,7 @@ export const FocusTrap: FC<Props> = ({ firstFocusTarget, ref, children, ...rest 
   return (
     <div {...rest} ref={functions.callbackRef}>
       {!firstFocusTarget && (
-        /* eslint-disable-next-line smarthr/a11y-scroller-has-tabindex -- dummy element for focus management. */
+        /* eslint-disable-next-line smarthr-ui/a11y-scroller-has-tabindex -- dummy element for focus management. */
         <div tabIndex={-1} className={DUMMY_FOCUS_CLASSNAME} />
       )}
       {children}

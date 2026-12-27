@@ -187,7 +187,7 @@ export const DialogContent: FC<Props> = ({
 
 const Overlay = memo<{ handleClickOverlay: (() => void) | undefined; className: string }>(
   ({ handleClickOverlay, className }) => (
-    // eslint-disable-next-line smarthr/best-practice-for-interactive-element
+    // eslint-disable-next-line smarthr-ui/best-practice-for-interactive-element
     <div role="presentation" className={className} onClick={handleClickOverlay} />
   ),
 )

@@ -414,4 +414,153 @@ describe('CurrencyInput', () => {
 
     expect(input).toHaveValue('2,000,000')
   })
+
+  it('autoFocusを指定した場合(非制御)、マウント時点でフォーカスされているためカンマなしの値になり、続けて入力しても不正な値にならないこと', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <form>
+        <FormControl label="CurrencyInput">
+          {/* eslint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため */}
+          <CurrencyInput name="currency" defaultValue="1000" autoFocus />
+        </FormControl>
+      </form>,
+    )
+
+    const input = screen.getByRole('textbox')
+
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue('1000')
+
+    await user.keyboard('2')
+
+    expect(input).toHaveValue('10002')
+
+    await user.tab()
+
+    expect(input).toHaveValue('10,002')
+  })
+
+  it('autoFocusを指定し、defaultValueにカンマが含まれている場合(非制御)も、マウント時点でカンマなしの値になること', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <form>
+        <FormControl label="CurrencyInput">
+          {/* eslint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため */}
+          <CurrencyInput name="currency" defaultValue="1,000" autoFocus />
+        </FormControl>
+      </form>,
+    )
+
+    const input = screen.getByRole('textbox')
+
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue('1000')
+
+    await user.keyboard('2')
+    await user.tab()
+
+    expect(input).toHaveValue('10,002')
+  })
+
+  it('StrictMode下でも、autoFocusを指定した場合(非制御)はマウント時点でカンマなしの値になること', () => {
+    render(
+      <StrictMode>
+        <form>
+          <FormControl label="CurrencyInput">
+            {/* eslint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため */}
+            <CurrencyInput name="currency" defaultValue="1000" autoFocus />
+          </FormControl>
+        </form>
+      </StrictMode>,
+    )
+
+    const input = screen.getByRole('textbox')
+
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue('1000')
+  })
+
+  it('autoFocusを指定した場合(制御)も、マウント時点でカンマなしの値になり、フォーカスを外すとフォーマットされること', async () => {
+    const user = userEvent.setup()
+
+    const Controlled = () => {
+      const [value, setValue] = useState('1000')
+
+      return (
+        <form>
+          <FormControl label="CurrencyInput">
+            <CurrencyInput
+              name="currency"
+              value={value}
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため
+              autoFocus
+              onChange={(e) => setValue(e.currentTarget.value)}
+            />
+          </FormControl>
+        </form>
+      )
+    }
+
+    render(<Controlled />)
+
+    const input = screen.getByRole('textbox')
+
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue('1000')
+
+    await user.keyboard('2')
+    await user.tab()
+
+    expect(input).toHaveValue('10,002')
+  })
+
+  it.each(['1000', '1,000'])(
+    'autoFocusを指定し、onFormatValueでstateを更新している場合(制御、value="%s")も、マウント時点でカンマなしの値になり、カンマ付きの値でonFormatValueが呼ばれないこと',
+    async (initialValue) => {
+      const user = userEvent.setup()
+      const onFormatValue = vi.fn()
+
+      const Controlled = () => {
+        const [value, setValue] = useState(initialValue)
+
+        return (
+          <form>
+            <FormControl label="CurrencyInput">
+              <CurrencyInput
+                name="currency"
+                value={value}
+                // eslint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため
+                autoFocus
+                onChange={(e) => setValue(e.currentTarget.value)}
+                onFormatValue={(formatted) => {
+                  onFormatValue(formatted)
+                  setValue(formatted)
+                }}
+              />
+            </FormControl>
+          </form>
+        )
+      }
+
+      render(<Controlled />)
+
+      const input = screen.getByRole('textbox')
+
+      expect(input).toHaveFocus()
+      expect(input).toHaveValue('1000')
+      // HINT: フォーカス中にカンマ付きの値でstateが更新されると、入力継続時に不正な値になる
+      expect(onFormatValue).not.toHaveBeenCalledWith('1,000')
+
+      await user.keyboard('2')
+
+      expect(input).toHaveValue('10002')
+
+      await user.tab()
+
+      expect(input).toHaveValue('10,002')
+      expect(onFormatValue).toHaveBeenLastCalledWith('10,002')
+    },
+  )
 })

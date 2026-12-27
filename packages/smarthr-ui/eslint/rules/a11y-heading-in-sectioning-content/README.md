@@ -1,4 +1,4 @@
-# smarthr/a11y-heading-in-sectioning-content
+# smarthr-ui/a11y-heading-in-sectioning-content
 
 HeadingコンポーネントをSectioningContent(Article, Aside, Nav, Section) のいずれかで囲むことを促すルールです。<br />
 同時にSectioningContentはHeadingを内包しているか、もチェックします
@@ -112,7 +112,7 @@ PageHeadingをSectioningContentで囲まない場合、html全体の見出しと
 ```js
 {
   rules: {
-    'smarthr/a11y-heading-in-sectioning-content': 'error', // 'warn', 'off'
+    'smarthr-ui/a11y-heading-in-sectioning-content': 'error', // 'warn', 'off'
   },
 }
 ```

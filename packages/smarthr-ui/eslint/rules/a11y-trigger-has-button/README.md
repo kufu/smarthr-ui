@@ -1,4 +1,4 @@
-# smarthr/a11y-trigger-has-button
+# smarthr-ui/a11y-trigger-has-button
 
 DropdownTriggerやDialogTrigger, DisclosureTrigger内にbutton要素を設置することを強制するルールです。
 
@@ -50,7 +50,7 @@ smarthr-ui/AnchorButtonも実体はa要素のため、エラーになります
 ```js
 {
   rules: {
-    'smarthr/a11y-trigger-has-button': 'error', // 'warn', 'off'
+    'smarthr-ui/a11y-trigger-has-button': 'error', // 'warn', 'off'
   },
 }
 ```

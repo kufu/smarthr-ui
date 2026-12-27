@@ -56,9 +56,6 @@ import {
   FaChartLine,
   FaChartPie,
   FaCheck,
-  FaChevronDown,
-  FaChevronLeft,
-  FaChevronRight,
   FaCircle,
   FaCircleCheck,
   FaCircleDot,
@@ -109,7 +106,6 @@ import {
   FaFilePowerpoint,
   FaFileWord,
   FaFilter,
-  FaFloppyDisk,
   FaFolder,
   FaFolderOpen,
   FaFolderPlus,
@@ -158,8 +154,6 @@ import {
   FaPaperclip,
   FaPaste,
   FaPause,
-  FaPen,
-  FaPenToSquare,
   FaPencil,
   FaPersonWalkingArrowLoopLeft,
   FaPiggyBank,
@@ -210,7 +204,6 @@ import {
   FaUser,
   FaUserCheck,
   FaUserClock,
-  FaUserLarge,
   FaUserPen,
   FaUserPlus,
   FaUsers,
@@ -280,9 +273,6 @@ export const FaChartColumnIcon = /*#__PURE__*/ generateIcon(FaChartColumn)
 export const FaChartLineIcon = /*#__PURE__*/ generateIcon(FaChartLine)
 export const FaChartPieIcon = /*#__PURE__*/ generateIcon(FaChartPie)
 export const FaCheckIcon = /*#__PURE__*/ generateIcon(FaCheck)
-export const FaChevronDownIcon = /*#__PURE__*/ generateIcon(FaChevronDown)
-export const FaChevronLeftIcon = /*#__PURE__*/ generateIcon(FaChevronLeft)
-export const FaChevronRightIcon = /*#__PURE__*/ generateIcon(FaChevronRight)
 export const FaCircleCheckIcon = /*#__PURE__*/ generateIcon(FaCircleCheck)
 export const FaCircleDotIcon = /*#__PURE__*/ generateIcon(FaCircleDot)
 export const FaCircleExclamationIcon = /*#__PURE__*/ generateIcon(FaCircleExclamation)
@@ -335,7 +325,6 @@ export const FaFilePdfIcon = /*#__PURE__*/ generateIcon(FaFilePdf)
 export const FaFilePowerpointIcon = /*#__PURE__*/ generateIcon(FaFilePowerpoint)
 export const FaFileWordIcon = /*#__PURE__*/ generateIcon(FaFileWord)
 export const FaFilterIcon = /*#__PURE__*/ generateIcon(FaFilter)
-export const FaFloppyDiskIcon = /*#__PURE__*/ generateIcon(FaFloppyDisk)
 export const FaFolderIcon = /*#__PURE__*/ generateIcon(FaFolder)
 export const FaFolderOpenIcon = /*#__PURE__*/ generateIcon(FaFolderOpen)
 export const FaFolderPlusIcon = /*#__PURE__*/ generateIcon(FaFolderPlus)
@@ -384,8 +373,6 @@ export const FaPaperPlaneIcon = /*#__PURE__*/ generateIcon(FaPaperPlane)
 export const FaPaperclipIcon = /*#__PURE__*/ generateIcon(FaPaperclip)
 export const FaPasteIcon = /*#__PURE__*/ generateIcon(FaPaste)
 export const FaPauseIcon = /*#__PURE__*/ generateIcon(FaPause)
-export const FaPenIcon = /*#__PURE__*/ generateIcon(FaPen)
-export const FaPenToSquareIcon = /*#__PURE__*/ generateIcon(FaPenToSquare)
 export const FaPencilIcon = /*#__PURE__*/ generateIcon(FaPencil)
 export const FaPersonWalkingArrowLoopLeftIcon = /*#__PURE__*/ generateIcon(
   FaPersonWalkingArrowLoopLeft,
@@ -440,7 +427,6 @@ export const FaUpRightAndDownLeftFromCenterIcon = /*#__PURE__*/ generateIcon(
 export const FaUserCheckIcon = /*#__PURE__*/ generateIcon(FaUserCheck)
 export const FaUserClockIcon = /*#__PURE__*/ generateIcon(FaUserClock)
 export const FaUserIcon = /*#__PURE__*/ generateIcon(FaUser)
-export const FaUserLargeIcon = /*#__PURE__*/ generateIcon(FaUserLarge)
 export const FaUserPenIcon = /*#__PURE__*/ generateIcon(FaUserPen)
 export const FaUserPlusIcon = /*#__PURE__*/ generateIcon(FaUserPlus)
 export const FaUsersIcon = /*#__PURE__*/ generateIcon(FaUsers)
