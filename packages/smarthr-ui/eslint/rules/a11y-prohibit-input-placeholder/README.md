@@ -1,4 +1,4 @@
-# smarthr/a11y-prohibit-input-placeholder
+# smarthr-ui/a11y-prohibit-input-placeholder
 
 input や textarea などの入力要素に対してplaceholder属性を設定することを禁止するルールです
 
@@ -40,7 +40,7 @@ placeholder属性のUI上の表示は薄い灰色となっている実装のブ�
 ```js
 {
   rules: {
-    'smarthr/a11y-prohibit-input-placeholder': 'error', // 'warn', 'off'
+    'smarthr-ui/a11y-prohibit-input-placeholder': 'error', // 'warn', 'off'
   },
 }
 ```

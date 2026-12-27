@@ -30,7 +30,7 @@ const classNameGenerator = tv({
       scroll: '',
     } satisfies Record<'auto' | 'scroll', string>,
   },
-  /* eslint-disable smarthr/a11y-scroller-has-tabindex -- Scroller自身がResizeObserverでスクロール可能かどうかを判定し、必要な場合のみtabIndex={0}をJSで動的に設定するため(callbackRef参照)、静的解析では検知できない */
+  /* eslint-disable smarthr-ui/a11y-scroller-has-tabindex -- Scroller自身がResizeObserverでスクロール可能かどうかを判定し、必要な場合のみtabIndex={0}をJSで動的に設定するため(callbackRef参照)、静的解析では検知できない */
   compoundVariants: [
     {
       direction: 'vertical',
@@ -63,7 +63,7 @@ const classNameGenerator = tv({
       className: 'shr-overflow-scroll',
     },
   ],
-  /* eslint-enable smarthr/a11y-scroller-has-tabindex */
+  /* eslint-enable smarthr-ui/a11y-scroller-has-tabindex */
 })
 
 // HINT: asを省略するとdivが描画されるため、divのシグネチャとasが必須のジェネリックなシグネチャに分ける。

@@ -1,4 +1,4 @@
 /** @public */
-export { Base, Panel } from './Panel'
+export { Panel } from './Panel'
 /** @public */
-export { BaseColumn, Groupbox } from './Groupbox'
+export { Groupbox } from './Groupbox'

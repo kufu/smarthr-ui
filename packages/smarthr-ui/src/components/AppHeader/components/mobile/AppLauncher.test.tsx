@@ -47,12 +47,12 @@ describe('AppLauncher', () => {
     const user = userEvent.setup()
     renderAppLauncher()
 
-    expect(screen.queryByRole('button', { name: '' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'クリア' })).not.toBeInTheDocument()
 
     await user.type(searchInput(), 'アプリA')
 
     expect(searchInput()).toHaveValue('アプリA')
-    expect(screen.getByRole('button', { name: '' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'クリア' })).toBeInTheDocument()
   })
 
   it('クリアボタンを押下すると検索欄にフォーカスが戻り、入力値がクリアされること', async () => {
@@ -60,7 +60,7 @@ describe('AppLauncher', () => {
     renderAppLauncher()
 
     await user.type(searchInput(), 'アプリA')
-    await user.click(screen.getByRole('button', { name: '' }))
+    await user.click(screen.getByRole('button', { name: 'クリア' }))
 
     expect(searchInput()).toHaveFocus()
 
@@ -69,6 +69,6 @@ describe('AppLauncher', () => {
     })
 
     expect(searchInput()).toHaveValue('')
-    expect(screen.queryByRole('button', { name: '' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'クリア' })).not.toBeInTheDocument()
   })
 })

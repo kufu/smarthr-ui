@@ -16,7 +16,7 @@ workflows:
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
-        - 'googleapis/release-please-action@v5.0.0'
+        - 'googleapis/release-please-action@v5.0.2'
         - 'pnpm/action-setup@v6.1.1'
     '.github/workflows/stalePR.yml':
         - 'actions/stale@v11.0.0'
@@ -55,9 +55,9 @@ dependencies:
         commit: 'sha1-c056ce8775da27bb0648edc1b2164349b2a25cc0'
         owner_id: 861398
         repo_id: 258521306
-    'googleapis/release-please-action@v5.0.0':
-        ref: 'v5.0.0'
-        commit: 'sha1-45996ed1f6d02564a971a2fa1b5860e934307cf7'
+    'googleapis/release-please-action@v5.0.2':
+        ref: 'v5.0.2'
+        commit: 'sha1-668c1de704f17c706ec89857d41bc761a4835d9a'
         owner_id: 16785467
         repo_id: 262236530
     'pnpm/action-setup@v6.1.1':

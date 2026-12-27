@@ -1,4 +1,4 @@
-# smarthr/design-system-guideline-prohibit-disabled-while-pending
+# smarthr-ui/design-system-guideline-prohibit-disabled-while-pending
 
 処理中(pending)状態を`disabled`属性で表現することを禁止するルールです。
 
@@ -73,7 +73,7 @@ disabled状態は「操作できない理由」を示すための属性で、見
 ```js
 {
   rules: {
-    'smarthr/design-system-guideline-prohibit-disabled-while-pending': 'error', // 'warn', 'off'
+    'smarthr-ui/design-system-guideline-prohibit-disabled-while-pending': 'error', // 'warn', 'off'
   },
 }
 ```

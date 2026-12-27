@@ -271,15 +271,14 @@ describe('useToolbarDropdown', () => {
       { fits: true, contentHeight: 100 },
       { fits: false, contentHeight: 400 },
     ])(
-      '上下に収まるか($fits)に関わらず、外枠が枠線・角丸・背景・影を持つ',
+      '上下に収まるか($fits)に関わらず、外枠が枠線を持つPanelになる',
       async ({ fits, contentHeight }) => {
         const content = await openWithContentHeight(contentHeight)
 
         expect(content.style.maxHeight === '').toBe(fits)
+        // HINT: 角丸・背景・影は smarthr-ui の Panel が持つ。枠線はPanelに無いため、このフックで指定している
+        expect(content).toHaveClass('smarthr-ui-Panel')
         expect(content).toHaveClass('shr-rte-border-shorthand')
-        expect(content).toHaveClass('shr-rte-rounded-m')
-        expect(content).toHaveClass('shr-rte-bg-white')
-        expect(content).toHaveClass('shr-rte-shadow-layer-3')
       },
     )
   })

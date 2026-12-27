@@ -27,8 +27,7 @@ type Props<T extends ElementType> = ExtendElementPropsWithRef<
 >
 
 export const panelClassNameGenerator = tv({
-  // TODO: smarthr-ui-Base はBaseコンポーネントのaliasが削除されてから消す
-  base: 'smarthr-ui-Panel smarthr-ui-Base forced-colors:shr-border-shorthand contrast-more:shr-border-high-contrast',
+  base: 'smarthr-ui-Panel forced-colors:shr-border-shorthand contrast-more:shr-border-high-contrast',
   variants: {
     paddingBlock,
     paddingInline,
@@ -40,7 +39,7 @@ export const panelClassNameGenerator = tv({
       s: 'shr-rounded-m',
       m: 'shr-rounded-l',
     } satisfies Record<NonNullable<Props<'div'>['radius']>, string>,
-    /* eslint-disable smarthr/a11y-scroller-has-tabindex -- overflowはPanel利用側が指定するpropsのため、tabIndexの設定もスクロール可能にする利用側の責務とする */
+    /* eslint-disable smarthr-ui/a11y-scroller-has-tabindex -- overflowはPanel利用側が指定するpropsのため、tabIndexの設定もスクロール可能にする利用側の責務とする */
     overflowBlock: {
       visible: 'shr-overflow-y-visible',
       hidden: 'shr-overflow-y-hidden',
@@ -55,7 +54,7 @@ export const panelClassNameGenerator = tv({
       scroll: 'shr-overflow-x-scroll',
       auto: 'shr-overflow-x-auto',
     } satisfies Record<Overflow, string>,
-    /* eslint-enable smarthr/a11y-scroller-has-tabindex */
+    /* eslint-enable smarthr-ui/a11y-scroller-has-tabindex */
     layer: {
       0: 'shr-shadow-layer-0',
       1: 'shr-shadow-layer-1',
@@ -107,7 +106,3 @@ export const Panel = <T extends ElementType = 'div'>({
 
   return body
 }
-
-/** @deprecated Base は非推奨です。Panel を使ってください。 */
-/** @alias */
-export const Base = Panel

@@ -1,4 +1,4 @@
-# smarthr/best-practice-for-interactive-element
+# smarthr-ui/best-practice-for-interactive-element
 
 インタラクティブな要素・コンポーネントの利用方法のベストプラクティスを定義するルールです。<br />
 以下の内容をチェックします
@@ -169,7 +169,7 @@ additionalInteractiveComponentRegexオプションに独自コンポーネント
 ```js
 {
   rules: {
-    'smarthr/best-practice-for-interactive-element': 'error', // 'warn', 'off'
+    'smarthr-ui/best-practice-for-interactive-element': 'error', // 'warn', 'off'
   },
 }
 ```

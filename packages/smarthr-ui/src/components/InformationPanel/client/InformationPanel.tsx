@@ -207,7 +207,7 @@ const MemoizedHeading = memo<
     <Heading
       {...rest}
       type="blockTitle"
-      // eslint-disable-next-line smarthr/a11y-heading-in-sectioning-content
+      // eslint-disable-next-line smarthr-ui/a11y-heading-in-sectioning-content
       unrecommendedTag={heading.unrecommendedTag}
       icon={{
         prefix: <StatusIcon status={type} color={ICON_COLOR_MAPPER[type]} />,

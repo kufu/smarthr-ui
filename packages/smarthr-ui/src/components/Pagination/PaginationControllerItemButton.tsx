@@ -1,6 +1,6 @@
 import { Localizer } from '../../intl'
 import { AnchorButton, Button } from '../Button'
-import { FaAnglesLeftIcon, FaAnglesRightIcon, FaChevronLeftIcon, FaChevronRightIcon } from '../Icon'
+import { FaAngleLeftIcon, FaAngleRightIcon, FaAnglesLeftIcon, FaAnglesRightIcon } from '../Icon'
 
 import type { ElementType, FC } from 'react'
 
@@ -16,7 +16,7 @@ type Props = {
 const ICON_MAPPER = {
   prev: {
     single: {
-      Icon: FaChevronLeftIcon,
+      Icon: FaAngleLeftIcon,
       alt: (
         <Localizer
           id="smarthr-ui/Pagination/controllerItemButtonPreviousLabel"
@@ -33,7 +33,7 @@ const ICON_MAPPER = {
   },
   next: {
     single: {
-      Icon: FaChevronRightIcon,
+      Icon: FaAngleRightIcon,
       alt: (
         <Localizer id="smarthr-ui/Pagination/controllerItemButtonNextLabel" defaultText="次へ" />
       ),

@@ -1,4 +1,4 @@
-# smarthr/a11y-input-in-form-control
+# smarthr-ui/a11y-input-in-form-control
 
 入力要素をsmarthr-ui/FormControl、もしくはsmarthr-ui/Fieldsetで囲むことを促すルールです
 
@@ -28,7 +28,7 @@ fielset要素はmarkupとしては必須でinputを持つ必要性はないこ�
 ```js
 {
   rules: {
-    'smarthr/a11y-input-in-form-control': [
+    'smarthr-ui/a11y-input-in-form-control': [
       'error', // 'warn', 'off',
       // {
       //   additionalInputComponents: ['^HogeSelector$'], // 単一の入力要素として扱いたいコンポーネント名を正規表現で入力する

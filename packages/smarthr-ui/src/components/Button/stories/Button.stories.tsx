@@ -123,7 +123,7 @@ export const OnlyIconLoading: StoryObj<typeof Button> = {
   name: 'loading(only Icon)',
   render: () => (
     <Button loading={true}>
-      <FaCirclePlusIcon />
+      <FaCirclePlusIcon alt="追加" />
     </Button>
   ),
 }

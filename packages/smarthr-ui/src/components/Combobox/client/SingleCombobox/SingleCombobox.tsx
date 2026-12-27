@@ -568,6 +568,8 @@ export const SingleCombobox = <T,>({
         type="text"
         form={form}
         // HINT: 検索文字列はフォームの送信対象ではないため、nameは設定しない。選択値はhidden inputで送信する
+        // nameが無くてもa11y上の不利益は無い。ラベルとの関連付けや必須・入力検証はnameに依存せず、
+        // ブラウザの入力補完はautoComplete="off"を既定値にしており前提にしていない
         // HINT: 選択済みならInputにはラベル文字が入っている
         // actualRequiredはアイテムが選択されているか？も同時に検証するため、requiredがtrueの場合actualRequiredもtrueであることは保証されない
         // requiredを設定することでスクリーンリーダーなどに常に必須であることが正しく伝わる

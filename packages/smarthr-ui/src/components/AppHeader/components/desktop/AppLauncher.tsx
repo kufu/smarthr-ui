@@ -195,7 +195,14 @@ export const AppLauncher: FC<Props> = ({ features: baseFeatures, loading, error 
 
 const ClearSearchButton = memo<{ onClick: () => void }>(({ onClick }) => (
   <UnstyledButton onClick={onClick}>
-    <FaCircleXmarkIcon />
+    <FaCircleXmarkIcon
+      alt={
+        <Localizer
+          id="smarthr-ui/AppHeader/Launcher/clearSearchButtonIconAlt"
+          defaultText="クリア"
+        />
+      }
+    />
   </UnstyledButton>
 ))
 
