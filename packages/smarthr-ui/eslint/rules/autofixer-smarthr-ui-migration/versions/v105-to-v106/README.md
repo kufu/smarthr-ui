@@ -195,6 +195,28 @@ const Example = () => (
 
 CSS・SCSSなど、ESLintの対象にならないファイルは検出されません。`smarthr-ui-AccordionPanel`・`smarthr-ui-Base` を検索して、手動で修正してください。
 
+## 対象外の変更（このルールでは対応しません）
+
+### `SingleCombobox`・`MultiCombobox` の検索用テキストボックスから `name` を削除
+
+`name` を指定した場合に、検索用テキストボックスへ設定されていた `name="query_${name}"` が削除されました。検索文字列はフォームの送信対象ではなくなり、FormDataには選択値（`name` を持つhidden input）だけが含まれます。propsに変更はありません。
+
+```html
+<!-- Before -->
+<input type="hidden" name="department" value="dept-a" />
+<input role="combobox" name="query_department" value="部署A" />
+
+<!-- After -->
+<input type="hidden" name="department" value="dept-a" />
+<input role="combobox" value="部署A" />
+```
+
+コンポーネントの使い方は変わらないため、このルールでは検出・自動修正しません。該当する場合は、手動で修正してください。
+
+- `query_${name}` で検索用テキストボックスを参照しているテストコード（`input[name="query_department"]`、Capybaraの `fill_in 'query_department'` など）は、ラベル名で参照する形に書き換えてください
+- `query_${name}` の値をフォームの送信データから受け取っている場合は、`onChangeInput` で検索文字列を取得する形に書き換えてください
+- `autoComplete` を指定している場合、ブラウザは `name` も入力補完の手がかりにするため、補完される内容が変わる可能性があります
+
 ## 自動修正が一度で完了しない場合
 
 このバージョンの自動修正は、importと参照箇所をまとめて置き換えるため、同じファイルに対象が多い場合は、1回の `eslint --fix` ですべてを修正しきれないことがあります。エラーが残った場合は、`eslint --fix` をもう一度実行してください。
