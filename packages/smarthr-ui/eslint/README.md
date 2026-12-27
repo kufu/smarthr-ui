@@ -60,10 +60,6 @@ export default [
 
 - 推奨設定は、`eslint-config-smarthr` / `oxlint-config-smarthr` より**後**に指定してください。前に指定すると、後述の `smarthr/xxx` を無効にする指定が上書きされ、同じ内容が二重に報告されたり、移行を案内するエラーが表示され続けたりします
 - 設定ファイルは、smarthr-ui を依存に持つパッケージに置いてください。`smarthr-ui/eslint`・`smarthr-ui/oxlint` は設定ファイルの位置から解決されるため、smarthr-ui を依存に持たない場所（モノレポのルートなど）に置くと読み込めません
-- lint を実行するディレクトリに、`compilerOptions.paths` を定義した `tsconfig.json` が必要です。一部のルールが、実行するディレクトリの `tsconfig.json` から `compilerOptions.paths` を参照するためです。見つからない場合は、エラーになります
-  - `compilerOptions.paths` は、その `tsconfig.json` に直接定義してください。`extends` で継承した定義は参照されません
-  - 実行するディレクトリに `.eslintrc.js` または `.eslintrc` があり、`parserOptions.project` が指定されている場合は、`tsconfig.json` ではなく、指定されているファイルが参照されます。詳細は [a11y-prohibit-sectioning-content-in-form の前提条件](./rules/a11y-prohibit-sectioning-content-in-form/README.md#前提条件) を参照してください
-  - モノレポのルートなど、`tsconfig.json` が無いディレクトリから実行する場合は注意してください
 - 1つの設定で利用できる smarthr-ui は1つです。ワークスペースごとに異なるバージョンの smarthr-ui を利用している場合は、ワークスペースごとに設定を置いてください
 - 新しいルールは `warn` で追加され、一定期間のあと `error` に変更されます
 

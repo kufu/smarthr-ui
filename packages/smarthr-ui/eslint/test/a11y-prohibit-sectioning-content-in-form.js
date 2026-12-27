@@ -1,5 +1,18 @@
 const rule = require('../rules/a11y-prohibit-sectioning-content-in-form')
 const RuleTester = require('eslint').RuleTester
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const { after } = require('node:test')
+
+// HINT: ファイルが属するパッケージ（最も近い package.json）より下のパスだけを判定に使うことを確認するため、
+// 実際のディレクトリを用意する。パッケージより上に、フォームを表す名前のディレクトリを置いている
+const tmpDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'smarthr-ui-eslint-')))
+const packageDir = path.join(tmpDir, 'EntryForm', 'project')
+
+fs.mkdirSync(packageDir, { recursive: true })
+fs.writeFileSync(path.join(packageDir, 'package.json'), '{}')
+after(() => fs.rmSync(tmpDir, { recursive: true, force: true }))
 
 const ruleTester = new RuleTester({
   languageOptions: {
@@ -27,12 +40,20 @@ ruleTester.run('a11y-prohibit-sectioning-content-in-form', rule, {
     { code: `<div><section>content</section></div>`, filename: '/app/page.tsx' },
     { code: `<div><aside>content</aside></div>`, filename: '/app/page.tsx' },
     { code: `<div><nav>content</nav></div>`, filename: '/app/page.tsx' },
+    // パッケージより上のディレクトリ名（EntryForm）は判定に使わない
+    { code: `<div><section>content</section></div>`, filename: path.join(packageDir, 'src', 'page.tsx') },
     { code: `<form><Fieldset>content</Fieldset></form>`, filename: '/app/FormDialog/page.tsx' },
     { code: `<FormControl><Input /></FormControl>`, filename: '/app/page.tsx' },
     { code: `<SideNav>content</SideNav>`, filename: '/app/Form/page.tsx' },
     { code: `<IndexNav>content</IndexNav>`, filename: '/app/FormDialog/page.tsx' },
   ],
   invalid: [
+    // パッケージより下のディレクトリ名は判定に使う
+    {
+      code: `<div><section>content</section></div>`,
+      filename: path.join(packageDir, 'src', 'Form', 'page.tsx'),
+      errors: [{ message: `section${ERROR_MESSAGE}` }]
+    },
     {
       code: `<form><article>content</article></form>`,
       filename: '/app/page.tsx',

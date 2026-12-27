@@ -80,7 +80,9 @@ import { useIntl } from '@/components/parts/smarthr-ui'
 
 #### 前提条件
 
-このオプションを使用するには、`tsconfig.json` で paths 設定が必要です。設定が無い場合、このオプションを読み込む移行ルール（v95→v96 〜 v98→v99）が移行の範囲に含まれていると、エラーになります。
+alias のファイル（smarthr-ui を re-export しているファイル）かどうかの判定に、lint を実行するディレクトリの `tsconfig.json` の paths 設定（`@/*`）を使用します。
+
+`tsconfig.json` が無い場合や、paths 設定が無い場合は、alias のパスの一部（`@/components/parts/smarthr-ui` であれば `components/parts/smarthr-ui`）がファイルのパスに含まれるかどうかで判定します。意図しないファイルが alias のファイルとして扱われる場合は、paths を設定してください。
 
 ```json
 {

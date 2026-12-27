@@ -22,23 +22,13 @@ form, fieldset, smarthr-ui/Fieldset 以下でSectioningContent(section, aside, a
 前提として**fieldset要素は内部に入力要素を含まない場合でもvalidであり、利用可能**です。<br />
 formとしてマークアップされている要素の子要素として存在する場合、見出し・説明文などもフォームを構成する一要素である、という思想のルールになっています。
 
-## 前提条件
+## ファイルのパスによる判定について
 
-このルールは、ファイルのパス（ディレクトリ名・ファイル名）からフォームを構成するコンポーネントかどうかを判定するため、`tsconfig.json` の `compilerOptions.paths` からフロントエンドのroot dirを取得します。
+このルールは、ファイルのパス（ディレクトリ名・ファイル名）からも、フォームを構成するコンポーネントかどうかを判定します。
 
-実行ディレクトリに `tsconfig.json` が無い場合、または `compilerOptions.paths` が設定されていない場合、このルールを有効にするとエラーになります。
+判定に使うのは、ファイルが属するパッケージ（ファイルから祖先へ辿って、最初に `package.json` があるディレクトリ）より下のパスです。パッケージより上のディレクトリ名（リポジトリを置いている場所など）は、判定に使いません。`package.json` が見つからない場合は、パス全体を判定に使います。
 
-読み込むファイルは、実行ディレクトリの `tsconfig.json` です。実行ディレクトリに `.eslintrc.js` または `.eslintrc` があり、`parserOptions.project` が指定されている場合は、そのファイルを読み込みます（`eslint.config.js` などのflat configの設定は参照しません）。
-
-```json
-{
-  "compilerOptions": {
-    "paths": {
-      "@/*": ["src/*"]
-    }
-  }
-}
-```
+lintを実行するディレクトリや、`tsconfig.json` の設定には依存しません。
 
 ## rules
 
