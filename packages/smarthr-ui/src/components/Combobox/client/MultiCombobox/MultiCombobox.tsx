@@ -647,17 +647,6 @@ export const MultiCombobox = <T,>({
       onKeyDown={functions.handleDelegateKeyDown}
       onKeyPress={functions.handleDelegateKeyPress}
     >
-      {name && (
-        <FormValueSelect
-          form={form}
-          name={name}
-          disabled={disabled}
-          multiple
-          values={formValues}
-          handleFocus={functions.handleFocusFormValue}
-        />
-      )}
-
       <Scroller className={classNames.inputArea}>
         <ul
           id={selectedListId}
@@ -718,6 +707,19 @@ export const MultiCombobox = <T,>({
           <p className={classNames.placeholder}>{placeholder}</p>
         )}
       </Scroller>
+
+      {/* HINT: forの無いlabelで包まれた場合、labelは最初のラベル付け可能な要素に関連付けられる
+          selectが検索用のテキストボックスより前にあると、labelがselectに関連付けられてしまうため、後ろに置く */}
+      {name && (
+        <FormValueSelect
+          form={form}
+          name={name}
+          disabled={disabled}
+          multiple
+          values={formValues}
+          handleFocus={functions.handleFocusFormValue}
+        />
+      )}
 
       <MemoizedCaretDown disabled={disabled} isExpanded={isExpanded} classNames={classNames} />
 

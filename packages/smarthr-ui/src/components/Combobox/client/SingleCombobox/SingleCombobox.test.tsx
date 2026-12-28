@@ -959,6 +959,26 @@ describe('SingleCombobox', () => {
       expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
     })
 
+    it('forの無いlabelで包んだ場合、labelが値を表すselectではなく、検索用テキストボックスに関連付けられること', () => {
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <form>
+            <label>
+              部署
+              {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- labelで直接包んだ場合の関連付けを確認する */}
+              <SingleCombobox
+                name="department"
+                selectedItem={null}
+                items={[{ label: 'option 1', value: 'value-1' }]}
+              />
+            </label>
+          </form>
+        </IntlProvider>,
+      )
+
+      expect(container.querySelector('label')!.control).toBe(screen.getByRole('combobox'))
+    })
+
     it('値を表すselectのfocus()を呼び出した場合、検索用テキストボックスにフォーカスが移ること', () => {
       const { container } = render(template({ name: 'department' }))
 
