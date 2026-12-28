@@ -811,10 +811,17 @@ describe('SingleCombobox', () => {
       { label: 'option 2', value: 'value-2' },
     ]
 
-    it('検索用のinputのnameには `query_` プレフィックスが付与されること', () => {
-      render(template({ name: 'department' }))
+    it('検索用のinputにはnameが設定されず、検索文字列がFormDataに含まれないこと', async () => {
+      const { container } = render(template({ name: 'department' }))
 
-      expect(combobox()).toHaveAttribute('name', 'query_department')
+      await userEvent.type(combobox(), 'option')
+
+      expect(combobox()).not.toHaveValue('')
+      expect(combobox()).not.toHaveAttribute('name')
+
+      const formData = new FormData(container.querySelector('form')!)
+
+      expect(Array.from(new Set(formData.keys()))).toEqual(['department'])
     })
 
     it('選択済みの場合、選択値を持つhidden inputがnameでFormDataから取得できること', () => {
