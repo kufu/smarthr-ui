@@ -901,6 +901,25 @@ describe('SingleCombobox', () => {
       rerender({ selectedItem: items[1] })
       expect(events).toHaveLength(1)
     })
+
+    it('hidden inputのfocus()で、検索用のテキストボックスにフォーカスが移ること', () => {
+      const { form } = setup()
+
+      // HINT: フォームライブラリは、検証エラーのある項目をform.elementsから探してfocus()を呼ぶ
+      ;(form.elements.namedItem('department') as HTMLInputElement).focus()
+      expect(combobox()).toHaveFocus()
+    })
+
+    it('値が変わった後も、hidden inputのfocus()でフォーカスが移ること', async () => {
+      const { form } = setup()
+
+      await userEvent.click(combobox())
+      await userEvent.click(screen.getByRole('option', { name: 'option 2' }))
+      await userEvent.click(document.body)
+      expect(combobox()).not.toHaveFocus()
+      ;(form.elements.namedItem('department') as HTMLInputElement).focus()
+      expect(combobox()).toHaveFocus()
+    })
   })
 
   describe('FormData', () => {

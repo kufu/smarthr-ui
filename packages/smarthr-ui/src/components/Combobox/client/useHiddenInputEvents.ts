@@ -19,6 +19,8 @@ type Args = {
  *
  * 発火時点でFormDataから最新の値を取得できるように、hidden inputへ値が反映された後に発火する。
  *
+ * また、hidden inputのfocus()が呼ばれた場合は、検索用のテキストボックスへフォーカスを移す。
+ *
  * @returns ユーザー操作で選択状態を変更する直前に呼び出す関数。
  *          通常のinputと同様、親からの値の変更やform.reset()ではinput・changeを発火しないために使う
  */
@@ -54,6 +56,20 @@ export const useHiddenInputEvents = ({ containerRef, value, isFocused }: Args) =
       input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
     }
   }, [value, isFocused, latest])
+
+  // HINT: hidden inputはフォーカスできず、focus()を呼んでも何も起きない。
+  // 検証エラーのある項目へfocus()でフォーカスを移すフォームライブラリ(Conformなど)のために、
+  // 検索用のテキストボックスへフォーカスを委譲する。
+  // MultiComboboxは選択数に応じてhidden input自体が増減するため、描画の都度設定する
+  useLayoutEffect(() => {
+    const container = latest.containerRef.current
+
+    container?.querySelectorAll<HTMLInputElement>('input[type="hidden"]').forEach((input) => {
+      input.focus = (options) => {
+        container.querySelector<HTMLInputElement>('input[role="combobox"]')?.focus(options)
+      }
+    })
+  })
 
   return useCallback(() => {
     isChangedByUserRef.current = true
