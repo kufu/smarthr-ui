@@ -898,6 +898,29 @@ describe('SingleCombobox', () => {
       expect(new FormData(form).getAll('department')).toEqual(['value-1', 'value-2'])
       expect(events).toEqual([])
     })
+
+    it('未選択の場合、hidden inputのfocus()で検索用のテキストボックスにフォーカスが移ること', () => {
+      const { form } = setup()
+
+      // HINT: フォームライブラリは、検証エラーのある項目をform.elementsから探してfocus()を呼ぶ
+      ;(form.elements.namedItem('department') as HTMLInputElement).focus()
+      expect(combobox()).toHaveFocus()
+    })
+
+    it('選択によってhidden inputが増えても、どのhidden inputのfocus()でもフォーカスが移ること', () => {
+      const { form } = setup({ selectedItems: items })
+      const inputs = Array.from(form.elements).filter(
+        (element): element is HTMLInputElement =>
+          element instanceof HTMLInputElement && element.name === 'department',
+      )
+
+      expect(inputs).toHaveLength(2)
+      inputs.forEach((input) => {
+        combobox().blur()
+        input.focus()
+        expect(combobox()).toHaveFocus()
+      })
+    })
   })
 
   describe('FormData', () => {
