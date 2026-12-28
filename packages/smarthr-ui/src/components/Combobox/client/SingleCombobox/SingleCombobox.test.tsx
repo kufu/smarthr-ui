@@ -805,6 +805,83 @@ describe('SingleCombobox', () => {
     })
   })
 
+  describe('hidden inputのイベント', () => {
+    const items = [
+      { label: 'option 1', value: 'value-1' },
+      { label: 'option 2', value: 'value-2' },
+    ]
+
+    // HINT: イベント発火時点のFormDataを記録し、最新の値が反映された後に発火していることも検証する
+    const setup = (props: Partial<ComponentPropsWithRef<typeof SingleCombobox>> = {}) => {
+      const events: Array<[string, FormDataEntryValue[]]> = []
+      const record = (e: Event) => {
+        const target = e.target as HTMLInputElement
+
+        if (target.name === 'department') {
+          events.push([e.type, new FormData(target.form!).getAll('department')])
+        }
+      }
+      const element = (override: typeof props = {}) => (
+        <IntlProvider locale="ja">
+          <form>
+            <FormControl label="コンボボックス">
+              <SingleCombobox {...props} {...override} name="department" items={items} />
+            </FormControl>
+          </form>
+        </IntlProvider>
+      )
+      const { container, rerender } = render(element())
+      const form = container.querySelector('form')!
+
+      ;['input', 'change'].forEach((type) => form.addEventListener(type, record))
+
+      return { events, form, rerender: (override: typeof props) => rerender(element(override)) }
+    }
+
+    it('選択・クリア時に、値が反映された状態でinput・changeが発火すること', async () => {
+      const { events } = setup()
+
+      await userEvent.click(combobox())
+      await userEvent.click(screen.getByRole('option', { name: 'option 2' }))
+      expect(events).toEqual([
+        ['input', ['value-2']],
+        ['change', ['value-2']],
+      ])
+
+      events.length = 0
+      await userEvent.click(clearButton())
+      expect(events).toEqual([
+        ['input', ['']],
+        ['change', ['']],
+      ])
+    })
+
+    it('検索文字列の入力だけでは発火しないこと', async () => {
+      const { events } = setup()
+
+      await userEvent.type(combobox(), 'option')
+      expect(events).toEqual([])
+    })
+
+    it('emptySelectionFallbackItemが選択される場合も、値が反映された状態でinput・changeが発火すること', async () => {
+      const { events } = setup({ emptySelectionFallbackItem: items[0] })
+
+      await userEvent.click(combobox())
+      await userEvent.tab()
+      expect(events).toEqual([
+        ['input', ['value-1']],
+        ['change', ['value-1']],
+      ])
+    })
+
+    it('親からの値の変更では発火しないこと', () => {
+      const controlled = setup({ selectedItem: items[0] })
+      controlled.rerender({ selectedItem: items[1] })
+      expect(new FormData(controlled.form).get('department')).toBe('value-2')
+      expect(controlled.events).toEqual([])
+    })
+  })
+
   describe('FormData', () => {
     const items = [
       { label: 'option 1', value: 'value-1' },
