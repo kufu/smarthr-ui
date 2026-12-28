@@ -252,6 +252,26 @@ module.exports = {
       }
     }
 
+    // import・exportの読み込み先、import()・require()の引数（モジュール指定子）かどうか
+    // HINT: `import './smarthr-ui-Base.css'` のようなファイルのパスを置き換えると、importが解決できなくなるため、classNameの置き換えの対象外にする
+    const isModuleSpecifier = (node) => {
+      const parent = node.parent
+
+      switch (parent?.type) {
+        case 'ImportDeclaration':
+        case 'ExportNamedDeclaration':
+        case 'ExportAllDeclaration':
+        case 'ImportExpression':
+          return parent.source === node
+        case 'TSExternalModuleReference':
+          return parent.expression === node
+        case 'CallExpression':
+          return parent.callee.type === 'Identifier' && parent.callee.name === 'require' && parent.arguments[0] === node
+        default:
+          return false
+      }
+    }
+
     // 文字列内の、リネームされたclassNameを置き換える
     const checkClassName = (node, text) => {
       if (typeof text !== 'string' || !text.includes('smarthr-ui-')) {
@@ -424,10 +444,14 @@ module.exports = {
 
       // `.smarthr-ui-AccordionPanel-item` などのescape hatch用className
       Literal(node) {
-        checkClassName(node, node.value)
+        if (!isModuleSpecifier(node)) {
+          checkClassName(node, node.value)
+        }
       },
       TemplateElement(node) {
-        checkClassName(node, node.value.raw)
+        if (!isModuleSpecifier(node.parent)) {
+          checkClassName(node, node.value.raw)
+        }
       },
 
       JSXOpeningElement: collectJSXName,

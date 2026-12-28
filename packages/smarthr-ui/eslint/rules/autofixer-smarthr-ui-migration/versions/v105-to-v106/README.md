@@ -193,6 +193,8 @@ const Example = () => (
 
 **自動修正:** ✅ 可能（JavaScript・TypeScriptのファイル内の、文字列とテンプレートリテラルに含まれる className を置き換えます）
 
+import・export の読み込み先、`import()`・`require()` の引数（例: `import './smarthr-ui-Base.css'`）は、ファイルのパスのため置き換えません。
+
 CSS・SCSSなど、ESLintの対象にならないファイルは検出されません。`smarthr-ui-AccordionPanel`・`smarthr-ui-Base` を検索して、手動で修正してください。
 
 ## 自動修正が一度で完了しない場合
