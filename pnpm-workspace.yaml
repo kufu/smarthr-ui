@@ -7,22 +7,11 @@ minimumReleaseAge: 10080
 allowBuilds:
   esbuild: true
 overrides:
-  js-yaml@>=4.0.0 <=5.2.1: '>=5.6.1'
-  # minimatch@11はCJSのdefault exportを廃止しておりeslint-plugin-import(minimatch@3系依存)が
-  # 壊れるため、全体ではなくsucraseが使うglob/minimatchにのみ適用する
-  'sucrase>glob': '>=14.0.9'
   # GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c: glob@13.0.6(AbortSignal bypass、ignore patternsの
-  # braceExpandMax未適用)の脆弱性修正。sucrase>globと同様パス指定にし、minimatch@3系には影響しない
+  # braceExpandMax未適用)の脆弱性修正。minimatch@11はCJSのdefault exportを廃止しておりeslint-plugin-import
+  # (minimatch@3系依存)が壊れるため、全体ではなくパス指定にし、minimatch@3系には影響しないようにする。
+  # @storybook/react-viteが、globに依存しないバージョン(0.9.1以降)を使うようになったら削除できる
   '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.9'
-auditConfig:
-  ignoreGhsas:
-    # HINT: GHSA-c6wh-w8c3-cv3g: glob@<=14.0.5(absolute ignore patternのバイパス)。
-    # 経路は rimraf@2.6.3(temp経由、@storybook/cli・@storybook/codemodのcodemod機能からのみ使用) が
-    # 依存する glob@7.2.3。rimraf@2.6.3はCJSの古いAPI(関数として直接呼び出す形)でglobに依存しており、
-    # 修正版のglob@14はAPIが全く異なる(Promiseベース)ため、overrideで上げるとrimraf自体が壊れる。
-    # このリポジトリではjscodeshift/codemod機能を一切使用していない(package.jsonにスクリプトが無い)ため、
-    # 実害がないと判断しignoreする。rimrafの依存更新か@storybook/cliの実装変更で解消されたタイミングで削除する
-    - GHSA-c6wh-w8c3-cv3g
 minimumReleaseAgeExclude:
   # eslint-config-smarthr@15.0.0とその依存のeslint-plugin-smarthr@7.0.0: ユーザー指示により
   # minimumReleaseAge(7日)の待機を一時解除する(2027-01-04以降は自然に満たすため、このエントリ自体は削除可)
