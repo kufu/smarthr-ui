@@ -71,6 +71,15 @@ const valid = [
   { code: `const a = <div className="custom-smarthr-ui-AccordionPanel my_smarthr-ui-AccordionPanel-item" />`, options },
   { code: `const a = <div className="custom-smarthr-ui-Base my_smarthr-ui-Base" />`, options },
   { code: `const a = '.smarthr-ui-BaseColumn, .smarthr-ui-Panel, .smarthr-ui-Groupbox'`, options },
+  // モジュール指定子（ファイルのパス）は、classNameの置き換えの対象外
+  { code: `import './smarthr-ui-Base.css'`, options },
+  { code: `import styles from './smarthr-ui-AccordionPanel.module.css'`, options },
+  { code: `export * from './smarthr-ui-Base'`, options },
+  { code: `export { a } from './smarthr-ui-Base'`, options },
+  { code: `const a = import('./smarthr-ui-Base.css')`, options },
+  { code: 'const a = import(`./smarthr-ui-Base.css`)', options },
+  { code: `const a = require('./smarthr-ui-Base.css')`, options },
+  { code: `import a = require('./smarthr-ui-Base')`, options, languageOptions: { parser: tsParser } },
   // smarthr-ui以外からimportしているBaseは対象外
   { code: `import { Base } from './components'; const a = <Base />`, options },
   // smarthrUiAliasを指定していない場合、aliasからのimportは対象外
@@ -270,6 +279,12 @@ const a = <FaPencilIcon />`,
     errors: [renameError('Base', 'Panel')],
   },
   // 削除されたclassName
+  {
+    code: `import './smarthr-ui-Base.css'; const a = require.resolve('.smarthr-ui-Base')`,
+    output: `import './smarthr-ui-Base.css'; const a = require.resolve('.smarthr-ui-Panel')`,
+    options,
+    errors: [classNameError('smarthr-ui-Base', 'smarthr-ui-Panel')],
+  },
   {
     code: `const a = '.smarthr-ui-Base > .smarthr-ui-AccordionPanel'`,
     output: `const a = '.smarthr-ui-Panel > .smarthr-ui-Accordion'`,

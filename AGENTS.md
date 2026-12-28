@@ -139,21 +139,22 @@ smarthr-uiのコンポーネント名・属性・デフォルト値などを前�
 
 - **新しいルールは `warn` で導入し、問題がなければ `error` に変更する。** `error` で追加すると、利用プロダクトがsmarthr-uiを更新しただけでlintが失敗するようになるため。`warn` で導入する際は、`error` に変更する時期の目安をコメントで残す（例: `// TODO: 2026/12にwarn導入。問題なければerrorに変更予定`）
 
-**`eslint-plugin-smarthr`（`kufu/tamatebako`）を経由する従来の経路について**
+**`eslint-plugin-smarthr`（`kufu/tamatebako`）との関係**
 
-以前は、`eslint-plugin-smarthr` が同じルールを `smarthr/xxx` という名前で提供していた。`smarthr-ui/eslint` の推奨設定への移行期間中は、次の2つの経路が並存する。
+以前は、`eslint-plugin-smarthr` が同じルールを `smarthr/xxx` という名前で提供していた。`eslint-plugin-smarthr` 7.0.0 以降は、これらのルールを持たない。
 
-- 推奨設定を取り込んでいるプロダクト: `smarthr-ui/xxx` のルールが使われる。推奨設定は、同名の `smarthr/xxx` を無効にする
-- 取り込んでいないプロダクト: `eslint-plugin-smarthr` が、lint対象のファイルが利用しているsmarthr-uiからルールを読み込み、`smarthr/xxx` の実体として使う
+- `eslint-plugin-smarthr` は、同名の `smarthr/xxx` を「実行されると必ずエラーになる案内用のルール」として残している。`eslint-config-smarthr`・`oxlint-config-smarthr` は、それらを有効にしている（推奨設定の取り込み忘れに気づけるようにするため）
+- 推奨設定は、`smarthr/xxx` を無効にする（`eslint/index.js` の `LEGACY_SMARTHR_RULE_NAMES`）。推奨設定を取り込んだプロダクトでは、案内用のルールは実行されず、`smarthr-ui/xxx` のルールが使われる
+- `LEGACY_SMARTHR_RULE_NAMES` は移行のための一覧で、ルールを新しく追加する際に追加してはいけない
 
-従来の経路には、次の制約がある。
+案内用のルールを削除する際は、**先にsmarthr-ui側の無効にする指定を削除し、そのsmarthr-uiが利用プロダクトに行き渡ってから、`eslint-plugin-smarthr` 側のルールを削除する**。oxlintは、プラグインに存在しないルールを設定すると、無効（`off`）の指定でも設定の読み込みに失敗するため、順序が逆になると利用プロダクトのlintが実行できなくなる。同じ理由で、新しく追加したルールを `smarthr/xxx` の名前で無効にしてはいけない。
+
+**`eslint-plugin-smarthr` 6.x を利用しているプロダクトについて**
+
+推奨設定を取り込まず、`eslint-plugin-smarthr` 6.x を使い続けているプロダクトでは、`eslint-plugin-smarthr`（6.38.0 以上）が、lint対象のファイルが利用しているsmarthr-uiからルールを読み込み、`smarthr/xxx` の実体として使う。この経路には、次の制約がある。
 
 - ルールの新規追加と重大度の変更は届かない（ルール名と重大度を `eslint-plugin-smarthr`・`eslint-config-smarthr` 側が持っているため）
 - `meta`（オプションの `schema`、`fixable` など）の変更が届くのは、`eslint-plugin-smarthr` が kufu/tamatebako#1830 を含むバージョン以降の場合のみ。それより前のバージョン（6.38.x）との組み合わせでは、自動修正（fix）や提案（suggest）を新たに追加すると、ESLintが例外を投げてlintが失敗する
-
-`eslint-plugin-smarthr` は、今後これらのルールの提供をやめ、`smarthr/xxx` を「実行されると必ずエラーになる案内用のルール」に置き換える予定。推奨設定が `smarthr/xxx` を無効にしている（`eslint/index.js` の `LEGACY_SMARTHR_RULE_NAMES`）のは、その案内用のルールを止めるため。
-
-案内用のルールを削除する際は、**先にsmarthr-ui側の無効にする指定を削除し、そのsmarthr-uiが利用プロダクトに行き渡ってから、`eslint-plugin-smarthr` 側のルールを削除する**。oxlintは、プラグインに存在しないルールを設定すると、無効（`off`）の指定でも設定の読み込みに失敗するため、順序が逆になると利用プロダクトのlintが実行できなくなる。同じ理由で、新しく追加したルールを `smarthr/xxx` の名前で無効にしてはいけない。
 
 **ルールのドキュメント**
 
