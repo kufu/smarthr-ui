@@ -23,6 +23,7 @@ import { useLocalize } from '../../../../intl'
 import { findDelegateTarget } from '../../../../libs/delegate'
 import { FaCaretDownIcon } from '../../../Icon'
 import { Scroller } from '../../../Scroller'
+import { FormValueSelect } from '../FormValueSelect'
 import { areItemsEqual, getSelectedLabelText } from '../helper'
 import { ListBox, useListbox } from '../useListbox'
 import { useMultiOptions } from '../useOptions'
@@ -517,6 +518,11 @@ export const MultiCombobox = <T,>({
           focus()
         }
       },
+      // HINT: フォームライブラリなどが、nameを持つ要素(FormValueSelect)のfocus()を呼び出した場合に、
+      // 検索用のテキストボックスへフォーカスを移す
+      handleFocusFormValue: () => {
+        input?.focus()
+      },
       handleCompositionStart: () => setIsComposing(true),
       handleCompositionEnd: () => setIsComposing(false),
       handleKeyDownInput: (e: KeyboardEvent<HTMLInputElement>) => {
@@ -596,6 +602,11 @@ export const MultiCombobox = <T,>({
     ref,
   )
 
+  const formValues = useMemo(
+    () => actualSelectedItems.map(({ value }) => value),
+    [actualSelectedItems],
+  )
+
   const classNames = useMemo(() => {
     const {
       wrapper,
@@ -636,8 +647,15 @@ export const MultiCombobox = <T,>({
       onKeyDown={functions.handleDelegateKeyDown}
       onKeyPress={functions.handleDelegateKeyPress}
     >
-      {name && actualSelectedItems.length === 0 && (
-        <input type="hidden" form={form} name={name} disabled={disabled} value="" />
+      {name && (
+        <FormValueSelect
+          form={form}
+          name={name}
+          disabled={disabled}
+          multiple
+          values={formValues}
+          handleFocus={functions.handleFocusFormValue}
+        />
       )}
 
       <Scroller className={classNames.inputArea}>
@@ -648,15 +666,6 @@ export const MultiCombobox = <T,>({
         >
           {actualSelectedItems.map((selectedItem) => (
             <li key={`${getSelectedLabelText(selectedItem)}-${selectedItem.value}`}>
-              {name && (
-                <input
-                  type="hidden"
-                  form={form}
-                  name={name}
-                  disabled={disabled}
-                  value={selectedItem.value}
-                />
-              )}
               <MultiSelectedItem
                 disabled={disabled}
                 item={selectedItem}
@@ -674,7 +683,7 @@ export const MultiCombobox = <T,>({
             role="combobox"
             type="text"
             form={form}
-            // HINT: 検索文字列はフォームの送信対象ではないため、nameは設定しない。選択値はhidden inputで送信する
+            // HINT: 検索文字列はフォームの送信対象ではないため、nameは設定しない。選択値はFormValueSelectで送信する
             // nameが無くてもa11y上の不利益は無い。ラベルとの関連付けや必須・入力検証はnameに依存せず、
             // ブラウザの入力補完はautoComplete="off"を既定値にしており前提にしていない
             // HINT: SingleComboboxとは違い、選択済みの場合別途SelectedItemが表示されるため、Inputは空になる

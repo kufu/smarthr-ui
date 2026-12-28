@@ -222,7 +222,7 @@ CSS・SCSSなど、ESLintの対象にならないファイルは検出されま�
 
 ### `SingleCombobox`・`MultiCombobox` の検索用テキストボックスから `name` を削除
 
-`name` を指定した場合に、検索用テキストボックスへ設定されていた `name="query_${name}"` が削除されました。検索文字列はフォームの送信対象ではなくなり、FormDataには選択値（`name` を持つhidden input）だけが含まれます。propsに変更はありません。
+`name` を指定した場合に、検索用テキストボックスへ設定されていた `name="query_${name}"` が削除されました。検索文字列はフォームの送信対象ではなくなり、FormDataには選択値だけが含まれます。propsに変更はありません。
 
 ```html
 <!-- Before -->
@@ -230,7 +230,7 @@ CSS・SCSSなど、ESLintの対象にならないファイルは検出されま�
 <input role="combobox" name="query_department" value="部署A" />
 
 <!-- After -->
-<input type="hidden" name="department" value="dept-a" />
+<select name="department">…</select><!-- 次の項目を参照 -->
 <input role="combobox" value="部署A" />
 ```
 
@@ -239,6 +239,38 @@ CSS・SCSSなど、ESLintの対象にならないファイルは検出されま�
 - `query_${name}` で検索用テキストボックスを参照しているテストコード（`input[name="query_department"]`、Capybaraの `fill_in 'query_department'` など）は、ラベル名で参照する形に書き換えてください
 - `query_${name}` の値をフォームの送信データから受け取っている場合は、`onChangeInput` で検索文字列を取得する形に書き換えてください
 - `autoComplete` を指定している場合、ブラウザは `name` も入力補完の手がかりにするため、補完される内容が変わる可能性があります
+
+### `SingleCombobox`・`MultiCombobox` の選択値を持つ要素を、hidden inputからselectに変更
+
+`name` を指定した場合に、選択値をフォームの値として表現する要素が、`<input type="hidden">` から、視覚的に隠した `<select>` に変わりました。フォームライブラリが `form.elements` から取得して、値の参照や `focus()` の呼び出しを行えるようにするためです。送信される内容（FormData）と、propsに変更はありません。
+
+```html
+<!-- Before: SingleCombobox -->
+<input type="hidden" name="department" value="dept-a" />
+
+<!-- After: SingleCombobox -->
+<select name="department" tabindex="-1" aria-hidden="true">
+  <option value="dept-a" selected>dept-a</option>
+</select>
+
+<!-- Before: MultiCombobox（選択済みアイテムごとに描画） -->
+<input type="hidden" name="departments[]" value="dept-a" />
+<input type="hidden" name="departments[]" value="dept-b" />
+
+<!-- After: MultiCombobox（1つのselectにまとめて描画） -->
+<select name="departments[]" multiple tabindex="-1" aria-hidden="true">
+  <option value="dept-a" selected>dept-a</option>
+  <option value="dept-b" selected>dept-b</option>
+</select>
+```
+
+- `<option>` は、選択済みのアイテムのものだけが描画されます。未選択の場合は、空文字の `<option>` が1つ描画されます（今までと同じく、空文字の値が送信されます）
+- selectは、Tabキーでの移動と支援技術の対象から外しています。`focus()` を呼び出すと、検索用テキストボックスにフォーカスが移ります
+
+コンポーネントの使い方は変わらないため、このルールでは検出・自動修正しません。該当する場合は、手動で修正してください。
+
+- hidden inputを参照しているテストコード（`input[type="hidden"][name="department"]`、Capybaraの `find('input[name="department"]', visible: false)` など）は、`select[name="department"]` を参照する形に書き換えてください
+- `form.elements` などからDOMを直接参照して値を読み取っている場合、`MultiCombobox` は、同じ `name` を持つ複数のinputではなく、1つの `select`（`multiple`）になります。選択値は `selectedOptions`、もしくはFormDataから取得してください
 
 ## 自動修正が一度で完了しない場合
 
