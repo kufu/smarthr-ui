@@ -1,0 +1,22 @@
+{
+  "name": "smarthr-ui-combobox-conform",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@conform-to/react": "1.21.5",
+    "@conform-to/zod": "1.21.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-intl": "10.2.2",
+    "smarthr-ui": "https://pkg.pr.new/smarthr-ui@f33b02d",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "5.2.0",
+    "vite": "7.3.8"
+  }
+}
