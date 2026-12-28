@@ -230,6 +230,7 @@ CSS・SCSSなど、ESLintの対象にならないファイルは検出されま�
 
 - `import * as UI from 'smarthr-ui'` のように名前空間としてimportし、`<UI.FaPenIcon />` のように使用している場合
 - CSS・SCSSなどのファイル内の className
+- 文字列の中で、エスケープした改行・タブ（`\n`・`\t` など）の直後に書かれている className（例: `'.a {}\n.smarthr-ui-Base {}'`）。`smarthr-ui-AccordionPanel`・`smarthr-ui-Base` を検索して確認してください
 - smarthr-uiを独自のパスからre-exportしていて、`smarthrUiAlias` オプションを指定していない場合（[smarthr-ui の alias を使用している場合](../../README.md#smarthr-ui-の-alias-を使用している場合)を参照）
 
 ## 参考
