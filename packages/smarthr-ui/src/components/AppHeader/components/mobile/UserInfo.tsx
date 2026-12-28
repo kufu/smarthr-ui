@@ -7,7 +7,7 @@ import { Localizer } from '../../../../intl'
 import { Button } from '../../../Button'
 import { Dialog } from '../../../Dialog'
 import { Dropdown, DropdownContent, DropdownTrigger } from '../../../Dropdown'
-import { FaGearIcon, FaGlobeIcon, FaUserLargeIcon } from '../../../Icon'
+import { FaGearIcon, FaGlobeIcon, FaUserIcon } from '../../../Icon'
 import { buildDisplayName } from '../../utils'
 import { CommonButton } from '../common/CommonButton'
 
@@ -79,7 +79,7 @@ const ActualUserInfo: FC<Pick<Props, 'accountUrl' | 'locale'> & { displayName: s
         <DropdownTrigger>
           <Button variant="skeleton" size="S" className={CLASS_NAMES.iconButton}>
             <span className={CLASS_NAMES.iconButtonInner}>
-              <FaUserLargeIcon
+              <FaUserIcon
                 alt={
                   <Localizer
                     id="smarthr-ui/AppHeader/MobileHeader/account"

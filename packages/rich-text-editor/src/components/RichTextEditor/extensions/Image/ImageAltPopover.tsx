@@ -1,7 +1,7 @@
 'use client'
 
 import { type FC, memo, useMemo, useRef, useState } from 'react'
-import { FaPenToSquareIcon, FormControl, Input } from 'smarthr-ui'
+import { FaPencilIcon, FormControl, Input } from 'smarthr-ui'
 
 import { useLatest } from '../../../../hooks/useLatest'
 import { useIntl } from '../../../../intl'
@@ -10,7 +10,7 @@ import { MediaPopoverForm } from '../MediaPopoverForm'
 import type { RovingButtonProps } from '../../hooks/useRovingToolbar'
 import type { Editor } from '@tiptap/react'
 
-const ICON = <FaPenToSquareIcon alt="" />
+const ICON = <FaPencilIcon alt="" />
 
 type Props = RovingButtonProps & {
   editor: Editor
