@@ -198,6 +198,8 @@ import・export の読み込み先、`import()`・`require()` の引数（例: `
 
 CSS・SCSSなど、ESLintの対象にならないファイルは検出されません。`smarthr-ui-AccordionPanel`・`smarthr-ui-Base` を検索して、手動で修正してください。
 
+テンプレートリテラルの埋め込みや文字列の連結で、className を名前の途中から組み立てている場合（例: `` `smarthr-ui-Base${suffix}` ``）も、埋め込みの手前までを className として置き換えます。組み立てた結果が別の名前（`smarthr-ui-BaseColumn` のような独自の className など）になる場合は、自動修正の結果を確認してください。
+
 ## 対象外の変更（このルールでは対応しません）
 
 ### `SingleCombobox`・`MultiCombobox` の検索用テキストボックスから `name` を削除
