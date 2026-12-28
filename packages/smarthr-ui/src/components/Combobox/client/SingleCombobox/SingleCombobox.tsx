@@ -230,6 +230,7 @@ export const SingleCombobox = <T,>({
   const markAsChangedByUser = useHiddenInputEvents({
     containerRef: triggerRef,
     value: actualSelectedItem?.value ?? '',
+    isFocused,
   })
 
   const selectFrame = useAnimationFrame()

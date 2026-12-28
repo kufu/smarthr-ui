@@ -833,7 +833,7 @@ describe('SingleCombobox', () => {
       const { container, rerender } = render(element())
       const form = container.querySelector('form')!
 
-      ;['input', 'change'].forEach((type) => form.addEventListener(type, record))
+      ;['input', 'change', 'focusout'].forEach((type) => form.addEventListener(type, record))
 
       return { events, form, rerender: (override: typeof props) => rerender(element(override)) }
     }
@@ -863,7 +863,15 @@ describe('SingleCombobox', () => {
       expect(events).toEqual([])
     })
 
-    it('emptySelectionFallbackItemが選択される場合も、値が反映された状態でinput・changeが発火すること', async () => {
+    it('フォーカスが外れた時にfocusoutが1度だけ発火すること', async () => {
+      const { events } = setup()
+
+      await userEvent.click(combobox())
+      await userEvent.click(document.body)
+      expect(events).toEqual([['focusout', ['']]])
+    })
+
+    it('emptySelectionFallbackItemが選択される場合、値が反映された後にfocusoutが発火すること', async () => {
       const { events } = setup({ emptySelectionFallbackItem: items[0] })
 
       await userEvent.click(combobox())
@@ -871,6 +879,7 @@ describe('SingleCombobox', () => {
       expect(events).toEqual([
         ['input', ['value-1']],
         ['change', ['value-1']],
+        ['focusout', ['value-1']],
       ])
     })
 
@@ -879,6 +888,18 @@ describe('SingleCombobox', () => {
       controlled.rerender({ selectedItem: items[1] })
       expect(new FormData(controlled.form).get('department')).toBe('value-2')
       expect(controlled.events).toEqual([])
+    })
+
+    it('制御時に親が選択を反映しない場合は発火しないこと', async () => {
+      const { events, rerender } = setup({ selectedItem: items[0] })
+
+      await userEvent.click(combobox())
+      await userEvent.click(screen.getByRole('option', { name: 'option 2' }))
+      await userEvent.click(document.body)
+      expect(events).toEqual([['focusout', ['value-1']]])
+
+      rerender({ selectedItem: items[1] })
+      expect(events).toHaveLength(1)
     })
   })
 
