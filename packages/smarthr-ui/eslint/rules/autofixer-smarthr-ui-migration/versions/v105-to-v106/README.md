@@ -71,6 +71,7 @@ aliasのファイルと、aliasからimportしているファイルの両方に�
 次の場合は、手動で確認・修正してください。
 
 - aliasのファイルが、代替のアイコンと同じ名前で、smarthr-ui以外のもの（独自のコンポーネントなど）を公開している場合は、検出のみです
+- aliasのファイルが、smarthr-ui以外から `export * from './custom'` の形で再公開している場合、その中に置き換え先と同じ名前（`FaPencilIcon`・`Accordion`・`Panel`・`Groupbox` など）があっても検出できません。自動修正で追加された `export { FaPencilIcon }` が優先され、aliasからその名前をimportしている箇所が、独自のものではなくsmarthr-uiのものを参照するようになります。自動修正の前に、`export *` の再公開元に同じ名前が無いかを確認してください
 - aliasのファイルが、オブジェクトのプロパティなど `export { ... }` 以外の形で公開している名前は、置き換えません
 
 ### 2. `FaFloppyDiskIcon` を削除（代替なし）
