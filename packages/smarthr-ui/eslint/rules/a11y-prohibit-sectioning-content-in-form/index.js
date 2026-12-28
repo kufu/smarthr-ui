@@ -1,4 +1,6 @@
-const { getRootPath } = require('../../libs/common')
+const path = require('path')
+
+const { getPackageRootPath } = require('../../libs/common')
 
 const asRegex = /^(as|forwardedAs)$/
 const asFormRegex = /^(form|fieldset)$/
@@ -108,7 +110,11 @@ module.exports = {
     schema: [],
   },
   create(context) {
-    const filenames = context.filename.replace(`${getRootPath()}/`, '').replace(extRegex, '').split('/')
+    // HINT: パッケージより上のディレクトリ名（リポジトリの置き場所など）で判定が変わらないよう、
+    // ファイルが属するパッケージ（最も近い package.json があるディレクトリ）より下のパスだけを判定に使う
+    const packageRootPath = getPackageRootPath(context.filename)
+    const relativeFilename = packageRootPath ? path.relative(packageRootPath, context.filename) : context.filename
+    const filenames = relativeFilename.replace(extRegex, '').split(/[\\/]/)
     const isInnerForm = filenames.some(includeWrapper)
     const notified = []
 

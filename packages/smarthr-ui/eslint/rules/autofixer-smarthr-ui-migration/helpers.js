@@ -15,9 +15,16 @@ const { getRootPath } = require('../../libs/common')
  */
 function isFileMatchingSmarthrUiAlias(filename, smarthrUiAlias) {
   // rootPathを使って絶対パスで比較を試みる
-  // HINT: tsconfig.json の paths 設定が必要になるのは、smarthrUiAliasオプションを指定した場合のみ
-  const resolved = smarthrUiAlias.replace(/^@\//, `${getRootPath()}/`)
-  if (filename.includes(resolved)) {
+  // HINT: tsconfig.json の paths 設定を読み込めない場合は、後続のパスの一部による判定に任せる
+  let rootPath = ''
+
+  try {
+    rootPath = getRootPath()
+  } catch {
+    // 何もしない
+  }
+
+  if (rootPath && filename.includes(smarthrUiAlias.replace(/^@\//, `${rootPath}/`))) {
     return true
   }
 
