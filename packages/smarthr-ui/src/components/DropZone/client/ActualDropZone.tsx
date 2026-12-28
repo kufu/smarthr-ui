@@ -76,12 +76,11 @@ const overrideEventDefault = (e: DragEvent<HTMLElement>) => {
 }
 
 const filterFilesByAccept = (files: FileList, accept: string | undefined) => {
-  const { accepted, rejected } = splitFilesByAccept(Array.from(files), accept)
-
   if (!accept) {
-    return { acceptedFiles: files, rejectedCount: rejected.length }
+    return { acceptedFiles: files, rejectedCount: 0 }
   }
 
+  const { accepted, rejected } = splitFilesByAccept(Array.from(files), accept)
   const buff = new DataTransfer()
   accepted.forEach((file) => buff.items.add(file))
 
@@ -205,7 +204,6 @@ export const ActualDropZone: FC<Props> = ({
           <NotificationBar
             role="status"
             type="warning"
-            bold
             onClose={functions.handleCloseRejectedNotice}
           >
             {/* HINT: 閉じるボタンの名前が入力要素の説明に含まれないよう、メッセージ部分だけを関連付ける */}

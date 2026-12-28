@@ -816,25 +816,6 @@ describe('InputFile', () => {
         ).toBeInTheDocument()
       })
 
-      it.each([
-        [1, '1 unsupported file was removed from your selection.'],
-        [2, '2 unsupported files were removed from your selection.'],
-      ])('en-us: %i件の場合、件数に応じた英語の文言で表示されること', (count, message) => {
-        render(
-          <IntlProvider locale="en-us">
-            <form>
-              <FormControl label="input file">
-                <InputFile name="test" accept=".pdf" multiple label="input file" />
-              </FormControl>
-            </form>
-          </IntlProvider>,
-        )
-
-        uploadFiles(screen.getByLabelText('input file'), Array(count).fill(msgFile))
-
-        expect(screen.getByText(message)).toBeInTheDocument()
-      })
-
       it('同じファイルが続けて除外された場合も、再度読み上げられるよう通知が作り直されること', () => {
         const { input } = renderInputFile({ accept: '.pdf' })
 

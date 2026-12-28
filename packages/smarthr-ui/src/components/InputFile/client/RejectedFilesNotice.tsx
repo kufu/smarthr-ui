@@ -1,5 +1,6 @@
 import { Localizer } from '../../../intl'
 import { NotificationBar } from '../../NotificationBar'
+import { Groupbox } from '../../Panel'
 
 import type { FC } from 'react'
 
@@ -16,8 +17,9 @@ type Props = {
  * 除外後の値自体は正常なため、FormControlのエラーメッセージではなく警告として表示し、割り込まずに読み上げる
  */
 export const RejectedFilesNotice: FC<Props> = ({ messageId, count, handleClose }) => (
-  <div className="shr-self-stretch">
-    <NotificationBar role="status" type="warning" bold paneled onClose={handleClose}>
+  // HINT: NotificationBarの背景は白のため、Panelなど白い背景の上でも区別できるようGroupboxで囲む
+  <Groupbox padding={0.5} className="shr-self-stretch">
+    <NotificationBar role="status" type="warning" onClose={handleClose}>
       {/* HINT: 閉じるボタンの名前が入力要素の説明に含まれないよう、メッセージ部分だけを関連付ける */}
       <span id={messageId}>
         <Localizer
@@ -27,5 +29,5 @@ export const RejectedFilesNotice: FC<Props> = ({ messageId, count, handleClose }
         />
       </span>
     </NotificationBar>
-  </div>
+  </Groupbox>
 )
