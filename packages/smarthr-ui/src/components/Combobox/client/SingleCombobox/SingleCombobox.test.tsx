@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 
@@ -983,6 +983,46 @@ describe('SingleCombobox', () => {
       const { container } = render(template({ name: 'department' }))
 
       act(() => container.querySelector<HTMLSelectElement>('select[name="department"]')!.focus())
+
+      expect(combobox()).toHaveFocus()
+    })
+
+    it('値を表すselectのfocus()を呼び出した場合、select自身はフォーカスを受けず、selectからfocusoutが発火しないこと', () => {
+      const { container } = render(template({ name: 'department' }))
+
+      const formValueSelect = container.querySelector<HTMLSelectElement>(
+        'select[name="department"]',
+      )!
+      const onFocusIn = vi.fn()
+      const onFocusOut = vi.fn()
+      formValueSelect.addEventListener('focusin', onFocusIn)
+      formValueSelect.addEventListener('focusout', onFocusOut)
+
+      act(() => formValueSelect.focus())
+
+      expect(combobox()).toHaveFocus()
+      expect(onFocusIn).not.toHaveBeenCalled()
+      expect(onFocusOut).not.toHaveBeenCalled()
+    })
+
+    it('値を表すselectのfocus()に渡したオプションが、検索用テキストボックスのfocus()に渡されること', () => {
+      const { container } = render(template({ name: 'department' }))
+
+      const focus = vi.spyOn(combobox(), 'focus')
+
+      act(() =>
+        container
+          .querySelector<HTMLSelectElement>('select[name="department"]')!
+          .focus({ preventScroll: true }),
+      )
+
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+    })
+
+    it('focus()を経由せずに値を表すselectがフォーカスを受けた場合も、検索用テキストボックスにフォーカスが移ること', () => {
+      const { container } = render(template({ name: 'department' }))
+
+      fireEvent.focus(container.querySelector('select[name="department"]')!)
 
       expect(combobox()).toHaveFocus()
     })

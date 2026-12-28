@@ -520,8 +520,8 @@ export const MultiCombobox = <T,>({
       },
       // HINT: フォームライブラリなどが、nameを持つ要素(FormValueSelect)のfocus()を呼び出した場合に、
       // 検索用のテキストボックスへフォーカスを移す
-      handleFocusFormValue: () => {
-        input?.focus()
+      handleFocusFormValue: (focusOptions?: FocusOptions) => {
+        input?.focus(focusOptions)
       },
       handleCompositionStart: () => setIsComposing(true),
       handleCompositionEnd: () => setIsComposing(false),

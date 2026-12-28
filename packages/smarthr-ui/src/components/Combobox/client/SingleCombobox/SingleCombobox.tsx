@@ -394,8 +394,8 @@ export const SingleCombobox = <T,>({
       },
       // HINT: フォームライブラリなどが、nameを持つ要素(FormValueSelect)のfocus()を呼び出した場合に、
       // 検索用のテキストボックスへフォーカスを移す
-      handleFocusFormValue: () => {
-        inputNode?.focus()
+      handleFocusFormValue: (focusOptions?: FocusOptions) => {
+        inputNode?.focus(focusOptions)
       },
       handleClickClear: (e: MouseEvent) => {
         e.stopPropagation()
