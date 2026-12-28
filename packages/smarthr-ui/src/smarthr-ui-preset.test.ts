@@ -1,7 +1,4 @@
-import { tv } from 'tailwind-variants'
-
-// configureTwMergeをimportして設定を適用
-import './configureTwMerge'
+import { tv } from './libs/tv'
 
 describe('twMergeConfig', () => {
   describe('classGroups', () => {

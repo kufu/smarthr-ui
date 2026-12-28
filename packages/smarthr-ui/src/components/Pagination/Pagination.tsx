@@ -1,6 +1,6 @@
 import { type FC, memo, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../libs/tv'
 import { Cluster, Reel } from '../Layout'
 
 import { PaginationControllerItemButton } from './PaginationControllerItemButton'

@@ -8,10 +8,10 @@ import {
   useLayoutEffect,
   useMemo,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useEscapeCallbackRef } from '../../../hooks/client/useEscapeCallbackRef'
 import { useLatest } from '../../../hooks/useLatest'
+import { tv } from '../../../libs/tv'
 import { dialogSize } from '../../../tailwind'
 import { Scroller } from '../../Scroller'
 

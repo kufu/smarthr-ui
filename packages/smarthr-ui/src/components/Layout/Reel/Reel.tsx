@@ -1,6 +1,6 @@
 import { type ElementType, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../../libs/tv'
 import { Scroller } from '../../Scroller'
 import { useSectionWrapper } from '../../SectioningContent'
 

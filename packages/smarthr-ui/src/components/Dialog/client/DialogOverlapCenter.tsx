@@ -2,8 +2,8 @@
 
 import { type FC, useMemo, useRef } from 'react'
 import { CSSTransition } from 'react-transition-group'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../../libs/tv'
 import { Center } from '../../Layout'
 
 import type { ExtendElementPropsWithoutRef } from '../../../types'

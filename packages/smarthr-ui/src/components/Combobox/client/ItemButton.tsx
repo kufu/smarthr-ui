@@ -1,9 +1,9 @@
 'use client'
 
 import { type MouseEvent, memo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { Localizer } from '../../../intl'
+import { tv } from '../../../libs/tv'
 import { FaCirclePlusIcon } from '../../Icon'
 import { Text } from '../../Text'
 

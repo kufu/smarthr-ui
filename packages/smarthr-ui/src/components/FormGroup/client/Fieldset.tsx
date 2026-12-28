@@ -1,9 +1,9 @@
 'use client'
 
 import { type FC, type ReactNode, memo, useId, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useObjectAttributes } from '../../../hooks/useObjectAttributes'
+import { tv } from '../../../libs/tv'
 import { Cluster } from '../../Layout'
 import { VisuallyHiddenText } from '../../VisuallyHiddenText'
 

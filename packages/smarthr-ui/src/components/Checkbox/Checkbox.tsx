@@ -1,6 +1,6 @@
 import { type FC, type PropsWithChildren, memo, useId, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../libs/tv'
 import { FaCheckIcon, FaMinusIcon } from '../Icon'
 
 import { ActualCheckbox } from './client'

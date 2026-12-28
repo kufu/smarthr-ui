@@ -7,7 +7,8 @@ import {
   createContext,
   useMemo,
 } from 'react'
-import { tv } from 'tailwind-variants'
+
+import { tv } from '../../../libs/tv'
 
 type ListDividerWidth = 'full' | 'content'
 

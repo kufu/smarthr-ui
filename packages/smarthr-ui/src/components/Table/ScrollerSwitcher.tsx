@@ -1,6 +1,6 @@
 import { type FC, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../libs/tv'
 import { Scroller } from '../Scroller'
 
 // HINT: client/index.ts経由だとTableReelの再export分も巻き込まれ、

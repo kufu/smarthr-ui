@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../libs/tv'
 import { Cluster } from '../Layout'
 import { Text } from '../Text'
 

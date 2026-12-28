@@ -5,8 +5,8 @@ import {
   type PropsWithChildren,
   useMemo,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../libs/tv'
 import { UnstyledButton } from '../Button'
 
 import { itemClassNameGenerator } from './itemClassNameGenerator'

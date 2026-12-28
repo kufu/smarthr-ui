@@ -1,7 +1,7 @@
 import { type FC, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useObjectAttributes } from '../../hooks/useObjectAttributes'
+import { tv } from '../../libs/tv'
 
 import { HorizontalStepItem } from './HorizontalStepItem'
 import { VerticalStepItem } from './VerticalStepItem'

@@ -13,11 +13,11 @@ import {
   useRef,
   useState,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useAnimationFrame } from '../../../../hooks/client/useAnimationFrame'
 import { useMergeRefs } from '../../../../hooks/client/useMergeRefs'
 import { useLatest } from '../../../../hooks/useLatest'
+import { tv } from '../../../../libs/tv'
 
 import type { ExtendElementPropsWithRef } from '../../../../types'
 

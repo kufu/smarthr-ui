@@ -1,7 +1,7 @@
 import dayjs from 'dayjs'
 import { type FC, type ReactNode, useId, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../libs/tv'
 import { Cluster, Stack } from '../Layout'
 import { Section } from '../SectioningContent'
 import { Text } from '../Text'

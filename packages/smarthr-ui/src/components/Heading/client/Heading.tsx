@@ -1,8 +1,8 @@
 'use client'
 
 import { type ComponentPropsWithRef, memo, useContext, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../../libs/tv'
 import { LevelContext } from '../../SectioningContent'
 import { STYLE_TYPE_MAP, Text } from '../../Text'
 import { VisuallyHiddenText } from '../../VisuallyHiddenText'

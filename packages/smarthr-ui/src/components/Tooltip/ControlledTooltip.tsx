@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
+
+import { tv } from '../../libs/tv'
 
 import type { ExtendElementPropsWithoutRef } from '../../types'
 

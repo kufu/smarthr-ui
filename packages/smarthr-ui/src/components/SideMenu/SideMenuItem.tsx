@@ -1,6 +1,6 @@
 import { type ElementType, type ReactNode, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../libs/tv'
 import { Text } from '../Text'
 
 import type { ExtendElementPropsWithoutRef } from '../../types'

@@ -8,8 +8,8 @@ import {
   useContext,
   useMemo,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../../libs/tv'
 import { Heading } from '../../Heading'
 import { Cluster, Stack } from '../../Layout'
 import { SectioningFragment } from '../../SectioningContent'

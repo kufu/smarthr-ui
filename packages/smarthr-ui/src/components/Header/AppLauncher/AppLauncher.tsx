@@ -1,7 +1,7 @@
 import { type FC, type ReactNode, memo, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { Localizer } from '../../../intl'
+import { tv } from '../../../libs/tv'
 import { Button } from '../../Button'
 import { Dropdown, DropdownContent, DropdownTrigger } from '../../Dropdown'
 import { Heading } from '../../Heading'

@@ -1,8 +1,8 @@
 'use client'
 
 import { type FC, type KeyboardEventHandler, useContext, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../../libs/tv'
 import { Portal } from '../../Portal'
 import { DropdownCloser } from '../DropdownCloser'
 

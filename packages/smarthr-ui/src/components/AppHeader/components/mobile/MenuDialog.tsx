@@ -12,11 +12,11 @@ import {
   useRef,
 } from 'react'
 import { CSSTransition } from 'react-transition-group'
-import { tv } from 'tailwind-variants'
 
 import { useMergeRefs } from '../../../../hooks/client/useMergeRefs'
 import { useLatest } from '../../../../hooks/useLatest'
 import { Localizer } from '../../../../intl'
+import { tv } from '../../../../libs/tv'
 import { Button } from '../../../Button'
 import { FocusTrap } from '../../../Dialog'
 import { FaXmarkIcon } from '../../../Icon'

@@ -1,6 +1,6 @@
 import { type ChangeEvent, type FC, type KeyboardEventHandler, memo, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../libs/tv'
 import { FaAngleRightIcon } from '../Icon'
 import { Cluster } from '../Layout'
 

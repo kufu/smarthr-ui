@@ -1,9 +1,9 @@
 'use client'
 
 import { type FC, type MouseEvent, memo, useMemo, useState } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useIntl } from '../../../../../intl'
+import { tv } from '../../../../../libs/tv'
 import { UnstyledButton } from '../../../../Button'
 import { Scroller } from '../../../../Scroller'
 

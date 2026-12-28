@@ -1,7 +1,7 @@
 import { type ElementType, type ReactNode, memo, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useObjectAttributes } from '../../hooks/useObjectAttributes'
+import { tv } from '../../libs/tv'
 
 import { TextOverflowTooltip } from './client'
 

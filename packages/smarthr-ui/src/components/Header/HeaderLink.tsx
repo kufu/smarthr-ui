@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../libs/tv'
 import { AnchorButton } from '../Button'
 
 import type { ExtendElementPropsWithRef } from '../../types'

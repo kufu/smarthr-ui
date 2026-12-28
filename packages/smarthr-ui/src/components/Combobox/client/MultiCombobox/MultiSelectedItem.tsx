@@ -9,10 +9,10 @@ import {
   useMemo,
   useState,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useLatest } from '../../../../hooks/useLatest'
 import { Localizer } from '../../../../intl'
+import { tv } from '../../../../libs/tv'
 import { UnstyledButton } from '../../../Button'
 import { Chip } from '../../../Chip'
 import { FaCircleXmarkIcon } from '../../../Icon'

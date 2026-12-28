@@ -1,9 +1,9 @@
 'use client' // eslint-disable-line local-rules/require-client
 
 import { type FC, memo, useMemo, useState } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { Localizer } from '../../../../intl'
+import { tv } from '../../../../libs/tv'
 import { Button } from '../../../Button'
 import { Dialog } from '../../../Dialog'
 import { Dropdown, DropdownContent, DropdownTrigger } from '../../../Dropdown'

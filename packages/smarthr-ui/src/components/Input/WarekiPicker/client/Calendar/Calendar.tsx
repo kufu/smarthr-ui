@@ -10,10 +10,10 @@ import {
   useMemo,
   useState,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useLatest } from '../../../../../hooks/useLatest'
 import { Localizer, useDateFormat } from '../../../../../intl'
+import { tv } from '../../../../../libs/tv'
 import { Button } from '../../../../Button'
 import { FaCaretDownIcon, FaChevronLeftIcon, FaChevronRightIcon } from '../../../../Icon'
 import { Cluster } from '../../../../Layout'

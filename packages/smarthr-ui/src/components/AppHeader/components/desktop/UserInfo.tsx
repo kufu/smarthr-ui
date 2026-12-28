@@ -1,7 +1,7 @@
 import { type FC, type PropsWithChildren, type ReactNode, memo, useId, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { Localizer } from '../../../../intl'
+import { tv } from '../../../../libs/tv'
 import { AnchorButton, Button } from '../../../Button'
 import {
   Dropdown,

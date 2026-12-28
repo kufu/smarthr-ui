@@ -1,7 +1,7 @@
 import { type ComponentPropsWithoutRef, type FC, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { Localizer } from '../../intl'
+import { tv } from '../../libs/tv'
 import { Heading } from '../Heading'
 import { Panel } from '../Panel'
 import { Nav } from '../SectioningContent'

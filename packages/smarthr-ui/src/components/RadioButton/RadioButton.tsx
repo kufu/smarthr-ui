@@ -6,7 +6,8 @@ import {
   useId,
   useMemo,
 } from 'react'
-import { tv } from 'tailwind-variants'
+
+import { tv } from '../../libs/tv'
 
 import { ActualRadioButton } from './client'
 

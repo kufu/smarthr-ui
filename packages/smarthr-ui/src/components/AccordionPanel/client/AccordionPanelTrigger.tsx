@@ -9,9 +9,9 @@ import {
   useContext,
   useMemo,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { getIsInclude } from '../../../libs/map'
+import { tv } from '../../../libs/tv'
 import { Heading } from '../../Heading'
 import { FaCaretDownIcon, FaCaretRightIcon } from '../../Icon'
 import { Cluster } from '../../Layout'

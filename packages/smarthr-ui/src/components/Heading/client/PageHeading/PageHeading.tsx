@@ -1,12 +1,12 @@
 'use client'
 
 import { type ComponentPropsWithRef, type FC, memo, useCallback, useId, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useAnimationFrame } from '../../../../hooks/client/useAnimationFrame'
 import { useMergeRefs } from '../../../../hooks/client/useMergeRefs'
 import { useLatest } from '../../../../hooks/useLatest'
 import { IS_NEXT_JS } from '../../../../libs/nextjs'
+import { tv } from '../../../../libs/tv'
 import { STYLE_TYPE_MAP, Text } from '../../../Text'
 import { VisuallyHiddenText, visuallyHiddenTextClassName } from '../../../VisuallyHiddenText'
 

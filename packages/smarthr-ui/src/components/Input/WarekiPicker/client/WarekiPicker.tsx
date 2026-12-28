@@ -13,7 +13,6 @@ import {
   useRef,
   useState,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useAnimationFrame } from '../../../../hooks/client/useAnimationFrame'
 import { useAreaClickCallbackRef } from '../../../../hooks/client/useAreaClickCallbackRef'
@@ -22,6 +21,7 @@ import { useMergeRefs } from '../../../../hooks/client/useMergeRefs'
 import { useTheme } from '../../../../hooks/client/useTheme'
 import { useLatest } from '../../../../hooks/useLatest'
 import { useIntl } from '../../../../intl'
+import { tv } from '../../../../libs/tv'
 import { FaCalendarDaysIcon } from '../../../Icon'
 import { Input } from '../../client'
 

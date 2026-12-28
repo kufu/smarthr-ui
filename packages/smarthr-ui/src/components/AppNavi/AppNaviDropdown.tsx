@@ -6,8 +6,8 @@ import {
   type ReactNode,
   useMemo,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
+import { tv } from '../../libs/tv'
 import { UnstyledButton } from '../Button'
 import { Dropdown, DropdownContent, DropdownTrigger } from '../Dropdown'
 import { FaCaretDownIcon, type generateIcon } from '../Icon'

@@ -1,9 +1,9 @@
 'use client' // eslint-disable-line local-rules/require-client
 
 import { type FC, memo, useContext } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { Localizer } from '../../../../intl'
+import { tv } from '../../../../libs/tv'
 import { OpenInNewTabIcon } from '../../../Icon'
 import { Center, Stack } from '../../../Layout'
 import { Loader } from '../../../Loader'

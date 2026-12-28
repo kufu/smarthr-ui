@@ -1,10 +1,10 @@
 'use client'
 
 import { type FC, type MouseEvent, type ReactNode, memo, useMemo, useState } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useLatest } from '../../../hooks/useLatest'
 import { useLocalize } from '../../../intl'
+import { tv } from '../../../libs/tv'
 import { Button } from '../../Button'
 
 import type { ExtendElementPropsWithoutRef } from '../../../types'

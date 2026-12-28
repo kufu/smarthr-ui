@@ -5,11 +5,11 @@ import {
   type ReactNode,
   useMemo,
 } from 'react'
-import { tv } from 'tailwind-variants'
 
 import { useObjectAttributes } from '../../../hooks/useObjectAttributes'
 import { type ResponseStatus, useResponseStatus } from '../../../hooks/useResponseStatus'
 import { Localizer } from '../../../intl'
+import { tv } from '../../../libs/tv'
 import { Button } from '../../Button'
 import { FaRotateLeftIcon, FilterIcon } from '../../Icon'
 import { Cluster, Stack } from '../../Layout'

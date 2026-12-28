@@ -1,5 +1,6 @@
 import { type ComponentPropsWithRef, type ReactElement, useMemo } from 'react'
-import { tv } from 'tailwind-variants'
+
+import { tv } from '../../libs/tv'
 
 import type { TimelineItem } from './TimelineItem'
 import type { ExtendElementPropsWithRef } from '../../types'
