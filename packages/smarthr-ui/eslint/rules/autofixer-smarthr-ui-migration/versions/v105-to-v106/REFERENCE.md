@@ -26,9 +26,22 @@ JSXの要素名が `references` に含まれるかはESLintのバージョンや
 
 ただし、`smarthrUiAlias` に一致するファイル（aliasファイル）では、公開している名前も置き換えます（別名でimportしたものを元の名前で公開している場合を含みます）。`smarthrUiAlias` を指定するとaliasからのimportも置き換えるため、aliasファイルが古い名前のまま公開していると、利用側のimportが解決できなくなるためです。置き換え先を既に公開している場合は、exportが重複しないよう、元のexportを取り除きます。ただし、同じ名前で公開されているものがsmarthr-uiの置き換え先とは限らないため（独自のコンポーネントなど）、smarthr-uiの同じ名前の値を公開していると確認できた場合だけ取り除き、それ以外は検出のみにします。
 
+### コンポーネントのリネームも同じ仕組みで扱う
+
+`AccordionPanel` 系のリネームは、置き換える名前の対応表（`COMPONENT_RENAMES`）を追加し、アイコンと同じ処理で置き換えています。メッセージだけを分けています。
+
+### escape hatch用classNameの置き換え
+
+`Literal` と `TemplateElement` の文字列に含まれる className を置き換えます。`smarthr-ui-AccordionPanel-item` のような派生は対象にし、`smarthr-ui-AccordionPanelFoo` のような別の名前は対象にしないよう、直後が英数字でないことを条件にしています。`custom-smarthr-ui-AccordionPanel` のような独自のclassNameも対象にしないよう、直前が英数字・`-`・`_` でないことも条件にしています。
+
+### 1回の実行で修正される件数
+
+importから参照箇所までを1つのfixにしているため、範囲が重なるfixは1回の実行で1件ずつ適用されます。ESLintは修正が無くなるまで繰り返し実行しますが、回数に上限（10回）があるため、同じファイルに対象が多いと1回の `eslint --fix` で修正しきれません。その場合は再実行で残りが修正されます。
+
 ## 自動修正の判断基準
 
 - 代替があり、名前が衝突しない → 自動修正
 - 置き換え先と同じ名前の別の変数がある → 検出のみ
 - `export { X } from 'smarthr-ui'` → 検出のみ（公開している名前を変えるべきか判断できない）。aliasファイルでは自動修正
 - 代替が無い（`FaFloppyDiskIcon`） → 検出のみ
+- 文字列内のclassName → 自動修正

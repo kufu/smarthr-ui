@@ -79,16 +79,95 @@ aliasのファイルと、aliasからimportしているファイルの両方に�
 
 **自動修正:** ❌ 検出のみ
 
+### 3. `AccordionPanel` 系のコンポーネントをリネーム
+
+`AccordionPanel` は内部で `Panel` を利用していないため、実態に合わせて名前が変更されました。props・挙動・見た目に変更はありません。
+
+| 変更前 | 変更後 |
+|---|---|
+| `AccordionPanel` | `Accordion` |
+| `AccordionPanelItem` | `AccordionItem` |
+| `AccordionPanelTrigger` | `AccordionTrigger` |
+| `AccordionPanelContent` | `AccordionContent` |
+
+**Before:**
+
+```tsx
+import { AccordionPanel, AccordionPanelContent, AccordionPanelItem, AccordionPanelTrigger } from 'smarthr-ui'
+
+const Example = () => (
+  <AccordionPanel>
+    <AccordionPanelItem name="item1">
+      <AccordionPanelTrigger>タイトル</AccordionPanelTrigger>
+      <AccordionPanelContent>コンテンツ</AccordionPanelContent>
+    </AccordionPanelItem>
+  </AccordionPanel>
+)
+```
+
+**After:**
+
+```tsx
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from 'smarthr-ui'
+
+const Example = () => (
+  <Accordion>
+    <AccordionItem name="item1">
+      <AccordionTrigger>タイトル</AccordionTrigger>
+      <AccordionContent>コンテンツ</AccordionContent>
+    </AccordionItem>
+  </Accordion>
+)
+```
+
+**自動修正:** ✅ 可能（importと、同じファイル内で参照している箇所をまとめて置き換えます）
+
+検出のみになる条件と、`smarthrUiAlias` を指定している場合の動作は、アイコンの場合と同じです。プロダクト内に `Accordion` などの同じ名前のコンポーネントが既にある場合は、名前が衝突するため検出のみになります。手動で修正してください。
+
+#### プロダクト内に `Accordion` という名前の独自のコンポーネントがある場合
+
+`smarthr-ui/best-practice-for-default-props` は、コンポーネントの名前だけで対象を判定します。v106 からは `Accordion` という名前のコンポーネントに、smarthr-uiの `Accordion` のデフォルト値（`iconPosition="left"`・`expandableMultiply={true}`）が適用されます。
+
+独自の `Accordion` のデフォルト値がこれと異なる場合、デフォルト値と同じと判定された属性が、自動修正で削除されます。`defaultProps` オプションで、独自のコンポーネントのデフォルト値を指定してください。
+
+```js
+{
+  "smarthr-ui/best-practice-for-default-props": ["error", {
+    "defaultProps": {
+      "Accordion": {
+        "expandableMultiply": false  // 独自のコンポーネントのデフォルト値
+      }
+    }
+  }]
+}
+```
+
+### 4. escape hatch 用の className を変更
+
+コンポーネントのリネームに伴い、`smarthr-ui-AccordionPanel` で始まる className が変更されました。
+
+| 変更前 | 変更後 |
+|---|---|
+| `smarthr-ui-AccordionPanel` | `smarthr-ui-Accordion` |
+| `smarthr-ui-AccordionPanel-item` | `smarthr-ui-Accordion-item` |
+| `smarthr-ui-AccordionPanel-trigger` | `smarthr-ui-Accordion-trigger` |
+| `smarthr-ui-AccordionPanel-content` | `smarthr-ui-Accordion-content` |
+
+**自動修正:** ✅ 可能（JavaScript・TypeScriptのファイル内の、文字列とテンプレートリテラルに含まれる className を置き換えます）
+
+CSS・SCSSなど、ESLintの対象にならないファイルは検出されません。`smarthr-ui-AccordionPanel` を検索して、手動で修正してください。
+
+## 自動修正が一度で完了しない場合
+
+このバージョンの自動修正は、importと参照箇所をまとめて置き換えるため、同じファイルに対象が多い場合は、1回の `eslint --fix` ですべてを修正しきれないことがあります。エラーが残った場合は、`eslint --fix` をもう一度実行してください。
+
 ## 検出できないケース
 
 以下は検出されません。該当する場合は、手動で修正してください。
 
 - `import * as UI from 'smarthr-ui'` のように名前空間としてimportし、`<UI.FaPenIcon />` のように使用している場合
+- CSS・SCSSなどのファイル内の className
 - smarthr-uiを独自のパスからre-exportしていて、`smarthrUiAlias` オプションを指定していない場合（[smarthr-ui の alias を使用している場合](../../README.md#smarthr-ui-の-alias-を使用している場合)を参照）
-
-## escape hatch className の変更はありません
-
-`smarthr-ui-` で始まる className に変更はありません。CSS/SCSS/styled-components の修正は不要です。
 
 ## 参考
 
