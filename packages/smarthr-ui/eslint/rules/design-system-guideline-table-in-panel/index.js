@@ -1,6 +1,6 @@
 const TABLE_ELEMENT = 'JSXElement[openingElement.name.name=/Table$/]'
 // HINT: TabPanelなどは角丸・影を持つPanelではないため対象外
-const PANEL_NAME_REGEX = /((?<!Tab)Panel|Base)$/
+const PANEL_NAME_REGEX = /(?<!Tab)Panel$/
 // HINT: Panelと子要素の間に存在していても、子要素がPanelの端に接することが変わらない要素
 const PASS_THROUGH_NAME_REGEX = /(Stack|Scroller|Provider)$/
 const CONDITIONAL_EXPRESSION_REGEX = /^(LogicalExpression|ConditionalExpression)$/

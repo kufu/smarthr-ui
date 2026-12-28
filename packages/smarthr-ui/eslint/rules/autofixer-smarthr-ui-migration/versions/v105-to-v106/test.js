@@ -20,9 +20,14 @@ const renameError = (oldName, newName) => ({
   data: { oldName, newName, to: 'v106', readmeUrl: README_URL },
 })
 
-const classNameError = { messageId: 'renamedClassName', data: { to: 'v106', readmeUrl: README_URL } }
+const classNameError = (oldName = 'smarthr-ui-AccordionPanel', newName = 'smarthr-ui-Accordion') => ({
+  messageId: 'renamedClassName',
+  data: { oldName, newName, to: 'v106', readmeUrl: README_URL },
+})
 
 const COMPONENT_RENAMES = [
+  ['Base', 'Panel'],
+  ['BaseColumn', 'Groupbox'],
   ['AccordionPanel', 'Accordion'],
   ['AccordionPanelItem', 'AccordionItem'],
   ['AccordionPanelTrigger', 'AccordionTrigger'],
@@ -64,6 +69,19 @@ const valid = [
   // 別のclassNameは対象外
   { code: `const a = '.smarthr-ui-AccordionPanelFoo'`, options },
   { code: `const a = <div className="custom-smarthr-ui-AccordionPanel my_smarthr-ui-AccordionPanel-item" />`, options },
+  { code: `const a = <div className="custom-smarthr-ui-Base my_smarthr-ui-Base" />`, options },
+  { code: `const a = '.smarthr-ui-BaseColumn, .smarthr-ui-Panel, .smarthr-ui-Groupbox'`, options },
+  // モジュール指定子（ファイルのパス）は、classNameの置き換えの対象外
+  { code: `import './smarthr-ui-Base.css'`, options },
+  { code: `import styles from './smarthr-ui-AccordionPanel.module.css'`, options },
+  { code: `export * from './smarthr-ui-Base'`, options },
+  { code: `export { a } from './smarthr-ui-Base'`, options },
+  { code: `const a = import('./smarthr-ui-Base.css')`, options },
+  { code: 'const a = import(`./smarthr-ui-Base.css`)', options },
+  { code: `const a = require('./smarthr-ui-Base.css')`, options },
+  { code: `import a = require('./smarthr-ui-Base')`, options, languageOptions: { parser: tsParser } },
+  // smarthr-ui以外からimportしているBaseは対象外
+  { code: `import { Base } from './components'; const a = <Base />`, options },
   // smarthrUiAliasを指定していない場合、aliasからのimportは対象外
   { code: `import { FaPenIcon } from '@/components/parts/smarthr-ui'`, options },
 ]
@@ -239,19 +257,39 @@ const a = <FaPencilIcon />`,
     code: `const a = '.smarthr-ui-AccordionPanel-item'`,
     output: `const a = '.smarthr-ui-Accordion-item'`,
     options,
-    errors: [classNameError],
+    errors: [classNameError()],
   },
   {
     code: `const a = styled.div\`.smarthr-ui-AccordionPanel > .smarthr-ui-AccordionPanel-trigger { color: \${color}; } .smarthr-ui-AccordionPanel-content { margin: 0; }\``,
     output: `const a = styled.div\`.smarthr-ui-Accordion > .smarthr-ui-Accordion-trigger { color: \${color}; } .smarthr-ui-Accordion-content { margin: 0; }\``,
     options,
-    errors: [classNameError, classNameError],
+    errors: [classNameError(), classNameError()],
   },
   {
     code: `const a = <div className="[&_.smarthr-ui-AccordionPanel-trigger]:shr-p-1" />`,
     output: `const a = <div className="[&_.smarthr-ui-Accordion-trigger]:shr-p-1" />`,
     options,
-    errors: [classNameError],
+    errors: [classNameError()],
+  },
+  // Baseの置き換え先のPanelが、既にimportされている
+  {
+    code: `import { Base, Panel } from 'smarthr-ui'; const a = <Panel><Base /></Panel>`,
+    output: `import { Panel } from 'smarthr-ui'; const a = <Panel><Panel /></Panel>`,
+    options,
+    errors: [renameError('Base', 'Panel')],
+  },
+  // 削除されたclassName
+  {
+    code: `import './smarthr-ui-Base.css'; const a = require.resolve('.smarthr-ui-Base')`,
+    output: `import './smarthr-ui-Base.css'; const a = require.resolve('.smarthr-ui-Panel')`,
+    options,
+    errors: [classNameError('smarthr-ui-Base', 'smarthr-ui-Panel')],
+  },
+  {
+    code: `const a = '.smarthr-ui-Base > .smarthr-ui-AccordionPanel'`,
+    output: `const a = '.smarthr-ui-Panel > .smarthr-ui-Accordion'`,
+    options,
+    errors: [classNameError(), classNameError('smarthr-ui-Base', 'smarthr-ui-Panel')],
   },
   // smarthrUiAlias: aliasファイルでは、利用側のimportも置き換えられるため、公開している名前も置き換える
   {
@@ -365,6 +403,14 @@ const a = <FaPencilIcon />`,
     filename: aliasFilename,
     errors: [renameError('AccordionPanel', 'Accordion'), renameError('AccordionPanelItem', 'AccordionItem')],
   },
+  // aliasファイルが、BaseとPanelの両方を公開している場合は、Baseのexportを取り除く
+  {
+    code: `export { Base, Panel } from 'smarthr-ui'`,
+    output: `export { Panel } from 'smarthr-ui'`,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [renameError('Base', 'Panel')],
+  },
   // 代替のアイコンと同じ名前で、smarthr-ui以外のものを公開している場合は、検出のみ
   // HINT: exportを取り除くと、利用側が別のものを参照するようになる
   {
@@ -404,6 +450,14 @@ const a = <FaPencilIcon />`,
     options: aliasOptions,
     filename: aliasFilename,
     errors: [renameError('AccordionPanel', 'Accordion')],
+  },
+  // aliasファイルが、Panelという名前の独自のコンポーネントを公開している場合は、検出のみ
+  {
+    code: `export { Base } from 'smarthr-ui'; export { Panel } from './custom'`,
+    output: null,
+    options: aliasOptions,
+    filename: aliasFilename,
+    errors: [renameError('Base', 'Panel')],
   },
   // aliasファイル以外では、smarthrUiAliasを指定していても、公開している名前を変えない
   {

@@ -55,7 +55,7 @@ ruleTester.run('design-system-guideline-table-in-panel', rule, {
     // Panelではない
     { code: `<TabPanel><Table /></TabPanel>` },
     { code: `<HogeTabPanel><Table /></HogeTabPanel>` },
-    { code: `<BaseColumn><Table /></BaseColumn>` },
+    { code: `<Groupbox><Table /></Groupbox>` },
     { code: `<Stack><Table /></Stack>` },
     { code: `<Table />` },
     // Tableではない
@@ -72,8 +72,8 @@ ruleTester.run('design-system-guideline-table-in-panel', rule, {
       errors: [{ message: errorMessage({ edges: '上端・下端', rounded: 'all' }) }],
     },
     {
-      code: `<Base><HogeTable /></Base>`,
-      errors: [{ message: errorMessage({ table: 'HogeTable', panel: 'Base', edges: '上端・下端', rounded: 'all' }) }],
+      code: `<Panel><HogeTable /></Panel>`,
+      errors: [{ message: errorMessage({ table: 'HogeTable', panel: 'Panel', edges: '上端・下端', rounded: 'all' }) }],
     },
     {
       code: `<HogePanel><><Table /></></HogePanel>`,

@@ -51,16 +51,16 @@ contentBgColorが未指定、または"WHITE"が指定されている場合:
 
 以下の場合はエラーになりません:
 
-### BaseColumnまたはGroupbox内にある場合
+### Groupbox内にある場合
 
-BaseColumnまたはGroupboxは背景色を持つため、その中にInformationPanelを配置することは問題ありません:
+Groupboxは背景色を持つため、その中にInformationPanelを配置することは問題ありません:
 
 ```tsx
 // ✅ Good
 <Panel>
-  <BaseColumn>
+  <Groupbox>
     <InformationPanel>情報</InformationPanel>
-  </BaseColumn>
+  </Groupbox>
 </Panel>
 
 <Panel>
@@ -95,14 +95,8 @@ BaseColumnまたはGroupboxは背景色を持つため、その中にInformation
   <InformationPanel>情報</InformationPanel>
 </Cluster>
 
-// ✅ Good: BaseColumnまたはGroupboxを使用
+// ✅ Good: Groupboxを使用
 <Panel>
-  <BaseColumn>
-    <InformationPanel>情報</InformationPanel>
-  </BaseColumn>
-</Panel>
-
-<Base>
   <Groupbox>
     <InformationPanel>情報</InformationPanel>
   </Groupbox>
@@ -158,7 +152,7 @@ DialogContents（Dialog内部のコンテンツ領域）はデフォルトで白
 
 **解決方法:**
 1. contentBgColorを指定する（推奨）
-2. BaseColumnまたはGroupboxで包む
+2. Groupboxで包む
 
 ```tsx
 // ✅ Good: contentBgColorを指定
@@ -166,11 +160,11 @@ DialogContents（Dialog内部のコンテンツ領域）はデフォルトで白
   <InformationPanel>情報</InformationPanel>
 </ActionDialog>
 
-// ✅ Good: BaseColumnで包む
+// ✅ Good: Groupboxで包む
 <ActionDialog>
-  <BaseColumn>
+  <Groupbox>
     <InformationPanel>情報</InformationPanel>
-  </BaseColumn>
+  </Groupbox>
 </ActionDialog>
 
 // ✅ Good: Groupboxで包む
