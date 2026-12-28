@@ -143,6 +143,24 @@ const Example = () => (
 }
 ```
 
+**独自の `Accordion` と、smarthr-uiの `Accordion` の両方を使用している場合は、この設定をプロジェクト全体に適用しないでください。** 設定はsmarthr-uiの `Accordion` にも適用されるため、上の例では `<Accordion expandableMultiply={false}>` の属性が自動修正で削除され、複数の項目を同時に開けるようになります。次のどちらかで対応してください。
+
+- 独自の `Accordion` を使用しているファイルだけに、設定を適用する
+
+  ```js
+  // eslint.config.mjs
+  {
+    files: ['src/features/faq/**/*.tsx'], // 独自の Accordion を使用しているファイル
+    rules: {
+      'smarthr-ui/best-practice-for-default-props': ['error', {
+        defaultProps: { Accordion: { expandableMultiply: false } },
+      }],
+    },
+  }
+  ```
+
+- 独自のコンポーネントの名前を、`Accordion` 以外に変更する
+
 ### 4. 非推奨の `Base`・`BaseColumn` を削除
 
 `Base`・`BaseColumn` は、`Panel`・`Groupbox` の別名として残されていた非推奨のコンポーネントです。props・挙動・見た目に変更はなく、名前の置き換えだけで移行できます。
