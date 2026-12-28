@@ -674,7 +674,9 @@ export const MultiCombobox = <T,>({
             role="combobox"
             type="text"
             form={form}
-            name={name ? `query_${name}` : undefined}
+            // HINT: 検索文字列はフォームの送信対象ではないため、nameは設定しない。選択値はhidden inputで送信する
+            // nameが無くてもa11y上の不利益は無い。ラベルとの関連付けや必須・入力検証はnameに依存せず、
+            // ブラウザの入力補完はautoComplete="off"を既定値にしており前提にしていない
             // HINT: SingleComboboxとは違い、選択済みの場合別途SelectedItemが表示されるため、Inputは空になる
             // actualRequiredはアイテムが選択されているか？も同時に検証するため、requiredがtrueの場合でも
             // 選択済みアイテムがある場合はactualRequiredはfalseになる

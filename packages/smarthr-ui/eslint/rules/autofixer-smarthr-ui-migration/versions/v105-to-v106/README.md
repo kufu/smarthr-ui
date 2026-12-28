@@ -71,6 +71,7 @@ aliasのファイルと、aliasからimportしているファイルの両方に�
 次の場合は、手動で確認・修正してください。
 
 - aliasのファイルが、代替のアイコンと同じ名前で、smarthr-ui以外のもの（独自のコンポーネントなど）を公開している場合は、検出のみです
+- aliasのファイルが、smarthr-ui以外から `export * from './custom'` の形で再公開している場合、その中に置き換え先と同じ名前（`FaPencilIcon`・`Accordion`・`Panel`・`Groupbox` など）があっても検出できません。自動修正で追加された `export { FaPencilIcon }` が優先され、aliasからその名前をimportしている箇所が、独自のものではなくsmarthr-uiのものを参照するようになります。自動修正の前に、`export *` の再公開元に同じ名前が無いかを確認してください
 - aliasのファイルが、オブジェクトのプロパティなど `export { ... }` 以外の形で公開している名前は、置き換えません
 
 ### 2. `FaFloppyDiskIcon` を削除（代替なし）
@@ -142,6 +143,24 @@ const Example = () => (
 }
 ```
 
+**独自の `Accordion` と、smarthr-uiの `Accordion` の両方を使用している場合は、この設定をプロジェクト全体に適用しないでください。** 設定はsmarthr-uiの `Accordion` にも適用されるため、上の例では `<Accordion expandableMultiply={false}>` の属性が自動修正で削除され、複数の項目を同時に開けるようになります。次のどちらかで対応してください。
+
+- 独自の `Accordion` を使用しているファイルだけに、設定を適用する
+
+  ```js
+  // eslint.config.mjs
+  {
+    files: ['src/features/faq/**/*.tsx'], // 独自の Accordion を使用しているファイル
+    rules: {
+      'smarthr-ui/best-practice-for-default-props': ['error', {
+        defaultProps: { Accordion: { expandableMultiply: false } },
+      }],
+    },
+  }
+  ```
+
+- 独自のコンポーネントの名前を、`Accordion` 以外に変更する
+
 ### 4. 非推奨の `Base`・`BaseColumn` を削除
 
 `Base`・`BaseColumn` は、`Panel`・`Groupbox` の別名として残されていた非推奨のコンポーネントです。props・挙動・見た目に変更はなく、名前の置き換えだけで移行できます。
@@ -197,6 +216,30 @@ import・export の読み込み先、`import()`・`require()` の引数（例: `
 
 CSS・SCSSなど、ESLintの対象にならないファイルは検出されません。`smarthr-ui-AccordionPanel`・`smarthr-ui-Base` を検索して、手動で修正してください。
 
+テンプレートリテラルの埋め込みや文字列の連結で、className を名前の途中から組み立てている場合（例: `` `smarthr-ui-Base${suffix}` ``）も、埋め込みの手前までを className として置き換えます。組み立てた結果が別の名前（`smarthr-ui-BaseColumn` のような独自の className など）になる場合は、自動修正の結果を確認してください。
+
+## 対象外の変更（このルールでは対応しません）
+
+### `SingleCombobox`・`MultiCombobox` の検索用テキストボックスから `name` を削除
+
+`name` を指定した場合に、検索用テキストボックスへ設定されていた `name="query_${name}"` が削除されました。検索文字列はフォームの送信対象ではなくなり、FormDataには選択値（`name` を持つhidden input）だけが含まれます。propsに変更はありません。
+
+```html
+<!-- Before -->
+<input type="hidden" name="department" value="dept-a" />
+<input role="combobox" name="query_department" value="部署A" />
+
+<!-- After -->
+<input type="hidden" name="department" value="dept-a" />
+<input role="combobox" value="部署A" />
+```
+
+コンポーネントの使い方は変わらないため、このルールでは検出・自動修正しません。該当する場合は、手動で修正してください。
+
+- `query_${name}` で検索用テキストボックスを参照しているテストコード（`input[name="query_department"]`、Capybaraの `fill_in 'query_department'` など）は、ラベル名で参照する形に書き換えてください
+- `query_${name}` の値をフォームの送信データから受け取っている場合は、`onChangeInput` で検索文字列を取得する形に書き換えてください
+- `autoComplete` を指定している場合、ブラウザは `name` も入力補完の手がかりにするため、補完される内容が変わる可能性があります
+
 ## 自動修正が一度で完了しない場合
 
 このバージョンの自動修正は、importと参照箇所をまとめて置き換えるため、同じファイルに対象が多い場合は、1回の `eslint --fix` ですべてを修正しきれないことがあります。エラーが残った場合は、`eslint --fix` をもう一度実行してください。
@@ -207,6 +250,7 @@ CSS・SCSSなど、ESLintの対象にならないファイルは検出されま�
 
 - `import * as UI from 'smarthr-ui'` のように名前空間としてimportし、`<UI.FaPenIcon />` のように使用している場合
 - CSS・SCSSなどのファイル内の className
+- 文字列の中で、エスケープした改行・タブ（`\n`・`\t` など）の直後に書かれている className（例: `'.a {}\n.smarthr-ui-Base {}'`）。`smarthr-ui-AccordionPanel`・`smarthr-ui-Base` を検索して確認してください
 - smarthr-uiを独自のパスからre-exportしていて、`smarthrUiAlias` オプションを指定していない場合（[smarthr-ui の alias を使用している場合](../../README.md#smarthr-ui-の-alias-を使用している場合)を参照）
 
 ## 参考
