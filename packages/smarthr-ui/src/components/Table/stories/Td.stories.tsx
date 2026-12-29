@@ -1,6 +1,7 @@
 import { Chip } from '../../Chip'
 import { Table } from '../Table'
 import { Td } from '../Td'
+import { TdRadioButton } from '../TdRadioButton'
 import { Th } from '../Th'
 
 import type { Meta, StoryFn, StoryObj } from '@storybook/react-vite'
@@ -65,6 +66,50 @@ export const VAlign: StoryObj<typeof Td> = {
             vAlign: <Chip>baseline</Chip>
           </Td>
         </tr>
+      </tbody>
+    </Table>
+  ),
+}
+
+export const CheckableFor: StoryObj<typeof Td> = {
+  name: 'checkableFor',
+  render: (args) => (
+    <Table>
+      <thead>
+        <tr>
+          <Th>
+            <span className="shr-sr-only">選択</span>
+          </Th>
+          <Th>氏名</Th>
+          <Th>部署</Th>
+        </tr>
+      </thead>
+      <tbody>
+        {[
+          { id: 'crew-1', nameId: 'crew-1-name', name: '草野 栄一郎', department: '人事部' },
+          { id: 'crew-2', nameId: 'crew-2-name', name: '内海 透', department: '開発部' },
+          {
+            id: 'crew-3',
+            nameId: 'crew-3-name',
+            name: '芹澤 宏昭',
+            department: '営業部',
+            disabled: true,
+          },
+        ].map(({ id, nameId, name, department, disabled }) => (
+          <tr key={id}>
+            <TdRadioButton
+              id={id}
+              name="crew"
+              disabled={disabled}
+              value={id}
+              aria-labelledby={nameId}
+            />
+            <Td {...args} id={nameId} checkableFor={id}>
+              {name}
+            </Td>
+            <Td {...args}>{department}</Td>
+          </tr>
+        ))}
       </tbody>
     </Table>
   ),
