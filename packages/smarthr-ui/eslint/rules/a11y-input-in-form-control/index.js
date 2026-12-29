@@ -18,6 +18,7 @@ const SUFFIX_S_REGEX = /s$/
 const az_REGEX = /[a-z]/
 const LABEL_TAG_REGEX = /^(label|legend)$/
 const NATIVE_INPUT_REGEX = /^(input|select|textarea)$/
+const SIDE_LABEL_MESSAGE_ATTRIBUTES_REGEX = /^(helpMessage|exampleMessage|errorMessages|supplementaryMessage)$/
 const DETAIL_URL = 'https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control'
 
 // ラベルを視覚的に非表示にする方法の案内
@@ -30,6 +31,7 @@ const LABEL_MESSAGES = {
  - 入力要素のラベルは、入力要素を smarthr-ui/FormControl で囲み、label属性に指定してください
    - FormControlはラベル・ヘルプメッセージ・エラーメッセージを、入力要素と適切に紐づけます
    - 画面上に表示するラベルが存在しない場合は、label属性に \`{ text: 'ラベル', unrecommendedHide: true }\` を指定して、ラベルを非表示にしてください
+   - ラベルを入力要素の左に1行で表示する場合は、label属性に \`{ text: 'ラベル', position: 'left' }\` を指定してください
    - smarthr-ui以外の入力要素など、FormControlのラベルが自動で紐づかない場合は、label属性に \`{ text: 'ラベル', htmlFor: 'id' }\` を指定し、入力要素のid属性に同じ文字列を指定してください
  - チェックボックス、ラジオボタンのラベルは、smarthr-ui/Checkbox、smarthr-ui/RadioButton のchildrenに指定してください
    - 枠線で囲んだ領域全体をクリックできるようにする場合は、smarthr-ui/CheckboxPanel、smarthr-ui/RadioButtonPanel を利用してください
@@ -70,6 +72,16 @@ const hasExplicitHtmlFor = (openingElement) => {
       return true
   }
 }
+
+// FormControlのlabel属性で、positionに'left'を指定しているか(オブジェクトを直接指定している場合のみ判定する)
+const findLeftPositionLabel = (a) =>
+  a.name?.name === 'label' &&
+  a.value?.type === 'JSXExpressionContainer' &&
+  a.value.expression.type === 'ObjectExpression' &&
+  a.value.expression.properties.some(
+    (prop) => prop.type === 'Property' && (prop.key?.name === 'position' || prop.key?.value === 'position') && prop.value?.value === 'left',
+  )
+const findSideLabelMessageAttribute = (a) => SIDE_LABEL_MESSAGE_ATTRIBUTES_REGEX.test(a.name?.name)
 
 const IGNORE_INPUT_CHECK_PARENT_TYPE = /^(Program|ExportNamedDeclaration)$/
 
@@ -377,6 +389,22 @@ module.exports = {
 
         if (formControlMatcher) {
           const isRoleGroup = node.attributes.find(findRoleGroup)
+
+          // ラベルを入力要素の左に表示するFormControlは、ラベルと入力要素だけを並べる用途を想定している
+          if (FORM_CONTROL_REGEX.test(nodeName) && node.attributes.some(findLeftPositionLabel)) {
+            const messageAttributes = node.attributes.filter(findSideLabelMessageAttribute).map((a) => a.name.name)
+
+            if (messageAttributes.length > 0) {
+              context.report({
+                node,
+                message: `${nodeName} のlabel属性に \`position: 'left'\` を指定した場合、${messageAttributes.join('、')}属性は利用できません。
+ - 詳細: ${DETAIL_URL}
+ - ラベルを入力要素の左に表示するレイアウトは、ラベルと入力要素だけを並べる用途を想定しており、ヘルプメッセージ・エラーメッセージなどの表示位置は調整されません
+ - 方法1: label属性の \`position: 'left'\` を削除し、ラベルを入力要素の上に表示してください
+ - 方法2: ラベルを入力要素の左に表示したまま、ヘルプメッセージ・エラーメッセージなどを表示する必要がある場合は、smarthr-uiの開発チームに相談してください`,
+              })
+            }
+          }
 
           if (!FORM_CONTROL_REGEX.test(nodeName) && isRoleGroup) {
             const component = formControlMatcher[1]

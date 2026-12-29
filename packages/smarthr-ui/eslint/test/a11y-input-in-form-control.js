@@ -95,6 +95,7 @@ ${DETAIL}
  - 入力要素のラベルは、入力要素を smarthr-ui/FormControl で囲み、label属性に指定してください
    - FormControlはラベル・ヘルプメッセージ・エラーメッセージを、入力要素と適切に紐づけます
    - 画面上に表示するラベルが存在しない場合は、label属性に \`{ text: 'ラベル', unrecommendedHide: true }\` を指定して、ラベルを非表示にしてください
+   - ラベルを入力要素の左に1行で表示する場合は、label属性に \`{ text: 'ラベル', position: 'left' }\` を指定してください
    - smarthr-ui以外の入力要素など、FormControlのラベルが自動で紐づかない場合は、label属性に \`{ text: 'ラベル', htmlFor: 'id' }\` を指定し、入力要素のid属性に同じ文字列を指定してください
  - チェックボックス、ラジオボタンのラベルは、smarthr-ui/Checkbox、smarthr-ui/RadioButton のchildrenに指定してください
    - 枠線で囲んだ領域全体をクリックできるようにする場合は、smarthr-ui/CheckboxPanel、smarthr-ui/RadioButtonPanel を利用してください
@@ -114,8 +115,23 @@ ${DETAIL}
  - 方法2: ${formControl} のlabel属性に \`{ text: 'ラベル', htmlFor: 'id' }\` を指定し、${name}要素のid属性に同じ文字列を指定してください。この文字列はhtml内で一意である必要があります
    - この場合、ヘルプメッセージ・エラーメッセージは自動では紐づきません。必要に応じて ${name}要素のaria-describedby属性などを指定してください`
 
+const sideLabelWithMessages = (formControl, attributes) => `${formControl} のlabel属性に \`position: 'left'\` を指定した場合、${attributes}属性は利用できません。
+${DETAIL}
+ - ラベルを入力要素の左に表示するレイアウトは、ラベルと入力要素だけを並べる用途を想定しており、ヘルプメッセージ・エラーメッセージなどの表示位置は調整されません
+ - 方法1: label属性の \`position: 'left'\` を削除し、ラベルを入力要素の上に表示してください
+ - 方法2: ラベルを入力要素の左に表示したまま、ヘルプメッセージ・エラーメッセージなどを表示する必要がある場合は、smarthr-uiの開発チームに相談してください`
+
 ruleTester.run('a11y-input-in-form-control', rule, {
   valid: [
+    // ラベルを入力要素の左に表示する場合、ラベルと入力要素だけであればOK
+    { code: `<HogeFormControl label={{ text: 'any', position: 'left' }}><HogeSelect /></HogeFormControl>` },
+    { code: `<HogeFormControl label={{ text: 'any', position: 'left' }} statusLabels={any} subActionArea={any}><HogeSelect /></HogeFormControl>` },
+    // ラベルを入力要素の上に表示する場合は、ヘルプメッセージ・エラーメッセージなどを指定できる
+    { code: `<HogeFormControl label={{ text: 'any', position: 'top' }} helpMessage="any" errorMessages={any}><HogeInput /></HogeFormControl>` },
+    { code: `<HogeFormControl label="any" helpMessage="any"><HogeInput /></HogeFormControl>` },
+    // positionの値を判定できない場合は対象外
+    { code: `<HogeFormControl label={{ text: 'any', position }} helpMessage="any"><HogeInput /></HogeFormControl>` },
+    { code: `<HogeFormControl label={label} helpMessage="any"><HogeInput /></HogeFormControl>` },
     { code: '<input type="hidden" />' },
     // 値のない属性でも、例外にならない
     { code: '<HogeFormControl><Input type /></HogeFormControl>' },
@@ -170,6 +186,14 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: '<Select aria-labelledby="hoge" />' },
   ],
   invalid: [
+    {
+      code: `<HogeFormControl label={{ text: 'any', position: 'left' }} helpMessage="any"><HogeSelect /></HogeFormControl>`,
+      errors: [ { message: sideLabelWithMessages('HogeFormControl', 'helpMessage') } ],
+    },
+    {
+      code: `<FormControl label={{ text: 'any', 'position': 'left' }} exampleMessage="any" errorMessages={any} supplementaryMessage="any"><HogeInput /></FormControl>`,
+      errors: [ { message: sideLabelWithMessages('FormControl', 'exampleMessage、errorMessages、supplementaryMessage') } ],
+    },
     // label、legend要素の直接利用
     { code: '<label>any</label>', errors: [ { message: prohibitLabel('label要素') } ] },
     { code: '<label htmlFor="any">any</label>', errors: [ { message: prohibitLabel('label要素') } ] },

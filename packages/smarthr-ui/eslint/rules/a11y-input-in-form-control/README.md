@@ -42,6 +42,7 @@ fielset要素はmarkupとしては必須でinputを持つ必要性はないこ�
 | --- | --- |
 | 入力要素のラベル | 入力要素を `FormControl` で囲み、`label` 属性に指定する |
 | 入力要素のグループの名前（legend要素） | `Fieldset` の `legend` 属性に指定する |
+| 入力要素の左に、1行で表示するラベル | `FormControl` の `label` 属性に `{ text: 'ラベル', position: 'left' }` を指定する |
 | チェックボックス・ラジオボタンのラベル | `Checkbox`・`RadioButton` の children に指定する |
 | 枠線で囲んだ領域全体をクリックして選択する | `CheckboxPanel`・`RadioButtonPanel` を利用する |
 | テーブルの別のセルをクリックして選択する | `Td` の `checkableFor` 属性に、入力要素の `id` 属性と同じ文字列を指定する |
@@ -57,6 +58,21 @@ FormControlがラベル・ヘルプメッセージ・エラーメッセージを
 
 - FormControlの `label` 属性で、`htmlFor` を指定している（`label` 属性に変数を指定しているなど、内容を判定できない場合も含みます）
 - 入力要素に `aria-label` 属性、もしくは `aria-labelledby` 属性を指定している
+
+### ラベルを入力要素の左に表示する場合
+
+FormControlの `label` 属性に `{ text: 'ラベル', position: 'left' }` を指定すると、ラベルを入力要素の左に、1行で表示できます。
+
+このレイアウトは、ラベルと入力要素だけを並べる用途を想定しており、ヘルプメッセージ・エラーメッセージなどの表示位置は調整されません。そのため、`position: 'left'` と、次の属性を同時に指定した場合はエラーにします。
+
+- `helpMessage`
+- `exampleMessage`
+- `errorMessages`
+- `supplementaryMessage`
+
+ラベルを入力要素の左に表示したまま、これらを表示する必要がある場合は、smarthr-uiの開発チームに相談してください。
+
+`label` 属性に変数を指定しているなど、`position` の値を判定できない場合は対象外です。
 
 ### id属性による判定について
 
@@ -112,6 +128,13 @@ FormControlがラベル・ヘルプメッセージ・エラーメッセージを
 // FormControlのラベルは、素の入力要素と自動では紐づかないためNG
 <FormControl label="氏名">
   <input />
+</FormControl>
+```
+
+```jsx
+// ラベルを入力要素の左に表示する場合、ヘルプメッセージ・エラーメッセージなどは指定できないためNG
+<FormControl label={{ text: '表示件数', position: 'left' }} helpMessage="1ページに表示する件数">
+  <Select />
 </FormControl>
 ```
 
@@ -173,6 +196,13 @@ FormControlがラベル・ヘルプメッセージ・エラーメッセージを
 // 画面上にラベルを表示しない場合も、FormControlでラベルを設定する
 <FormControl label={{ text: '氏名', unrecommendedHide: true }}>
   <Input />
+</FormControl>
+```
+
+```jsx
+// ラベルを入力要素の左に、1行で表示する
+<FormControl label={{ text: '表示件数', position: 'left' }}>
+  <Select />
 </FormControl>
 ```
 
