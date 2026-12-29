@@ -108,7 +108,7 @@ fielset要素はmarkupとしては必須でinputを持つ必要性はないこ�
 ```
 
 ```jsx
-// smarthr-ui/Checkbox はlabelを含むため、なんの入力要素かが単独で伝えられるので
+// smarthr-ui/Checkbox、smarthr-ui/CheckboxPanel はlabelを含むため、なんの入力要素かが単独で伝えられるので
 // FormControl・Fieldsetで囲む必要はない (Fieldsetで囲んでも問題はない)
 <Checkbox />
 ```

@@ -64,6 +64,7 @@ ruleTester.run('best-practice-for-layouts', rule, {
     { code: `<Cluster inline={true}><Text /><Button /></Cluster>` },
     { code: `<Cluster inline={someCondition}><Text /><Button /></Cluster>` },
     { code: `<RadioButtonPanel><AnyStack forwardedAs="span"><A /><B /></AnyStack></RadioButtonPanel>` },
+    { code: `<CheckboxPanel><AnyStack forwardedAs="span"><A /><B /></AnyStack></CheckboxPanel>` },
   ],
   invalid: [
     { code: `<Stack><Hoge /></Stack>`, errors: [ { message: errorMessage('Stack', 'Stack') } ] },

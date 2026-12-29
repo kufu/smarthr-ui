@@ -37,6 +37,7 @@
 - Accordion
 - Anchor
 - Checkbox
+- CheckboxPanel
 - Date
 - DatetimeLocal
 - Dialog

@@ -7,6 +7,8 @@ export { DisclosureTrigger, DisclosureContent } from './components/Disclosure'
 /** @public */
 export { Checkbox } from './components/Checkbox'
 /** @public */
+export { CheckboxPanel } from './components/CheckboxPanel'
+/** @public */
 export { Chip } from './components/Chip'
 /** @public */
 export {
