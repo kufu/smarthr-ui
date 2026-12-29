@@ -51,6 +51,32 @@ export default {
 
 export const VRT = {}
 
+export const VRTLabelPositionLeft: StoryObj<typeof FormControl> = {
+  render: () => (
+    <Stack gap={1.5}>
+      <FormControl label={{ text: 'フォームコントロール', position: 'left' }}>
+        <Input name="formcontrol_left" />
+      </FormControl>
+      <Cluster gap={1.5}>
+        <FormControl label={{ text: '対象年月', position: 'left' }}>
+          <Input name="formcontrol_left_1" />
+        </FormControl>
+        <FormControl
+          statusLabels={<StatusLabel>任意</StatusLabel>}
+          label={{ text: '部署', position: 'left' }}
+        >
+          <Input name="formcontrol_left_2" />
+        </FormControl>
+      </Cluster>
+      <div className="shr-w-[16em]">
+        <FormControl label={{ text: '幅が狭い場合も折り返さないラベル', position: 'left' }}>
+          <Input name="formcontrol_left_3" />
+        </FormControl>
+      </div>
+    </Stack>
+  ),
+}
+
 export const VRTForcedColors: StoryObj = {
   parameters: {
     chromatic: { forcedColors: 'active' },

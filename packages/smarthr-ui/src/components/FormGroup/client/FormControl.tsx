@@ -15,27 +15,30 @@ import type { CommonProps, LabelComponentProps, ObjectLabelType } from './type'
 
 const labelObjectConverter = (label: ReactNode) => ({ text: label })
 
+const LEFT_LABEL_CLASS_NAME = 'shr-shrink-0 shr-flex-nowrap shr-whitespace-nowrap'
+
 type Props = CommonProps & {
   label: ReactNode | ObjectLabelType
 }
 
 export const FormControl: FC<Props> = ({ label: orgLabel, className, ...rest }) => {
-  const classNames = useMemo(() => {
-    const { wrapper, childrenWrapper } = classNameGenerator()
-
-    return {
-      wrapper: wrapper({ className }),
-      childrenWrapper: childrenWrapper(),
-    }
-  }, [className])
-
-  const baseId = useId()
-  const [childInputId, setChildInputId] = useState<string>('')
-
   const baseLabel = useObjectAttributes<ReactNode | ObjectLabelType, ObjectLabelType>(
     orgLabel,
     labelObjectConverter,
   )
+  const labelPosition = baseLabel.position
+
+  const classNames = useMemo(() => {
+    const { wrapper, childrenWrapper } = classNameGenerator()
+
+    return {
+      wrapper: wrapper({ className, labelPosition }),
+      childrenWrapper: childrenWrapper(),
+    }
+  }, [className, labelPosition])
+
+  const baseId = useId()
+  const [childInputId, setChildInputId] = useState<string>('')
   const label = {
     ...baseLabel,
     htmlFor: baseLabel.htmlFor || childInputId || `${baseId}-htmlFor`,
@@ -119,6 +122,7 @@ const LabelComponent = memo<LabelComponentProps>(
     labelType = 'blockTitle',
     label,
     labelIcon,
+    labelPosition,
     subActionArea,
     statusLabels,
   }) => {
@@ -142,7 +146,11 @@ const LabelComponent = memo<LabelComponentProps>(
     // labelが全幅に広がり、テキストが無い部分をクリックしても入力要素にフォーカスが移ってしまう
     // そのためsubActionAreaが無い場合も横方向のClusterで包み、labelの幅を内容分に保つ
     return (
-      <Cluster justify="space-between">
+      <Cluster
+        justify="space-between"
+        // HINT: ラベルを入力要素の左に表示する場合、幅が狭くてもラベルが折り返したり縮んだりしないようにする
+        className={labelPosition === 'left' ? LEFT_LABEL_CLASS_NAME : undefined}
+      >
         <LabelCluster {...attrs}>{body}</LabelCluster>
         {subActionArea && <div className="shr-grow">{subActionArea}</div>}
       </Cluster>

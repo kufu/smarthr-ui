@@ -1,10 +1,60 @@
 import { render, screen } from '@testing-library/react'
 
+// HINT: classNameの衝突の解決(shr-プレフィックス)を、利用時と同じ設定で確認する
+import '../../../configureTwMerge'
 import { Input } from '../../Input'
 
 import { FormControl } from './FormControl'
 
 describe('FormControl', () => {
+  describe('label.position', () => {
+    it('指定しない場合、ラベルと入力要素は縦に並ぶ', () => {
+      const { container } = render(
+        <form>
+          <FormControl label="label">
+            <Input name="test" />
+          </FormControl>
+        </form>,
+      )
+
+      const wrapper = container.querySelector('.smarthr-ui-FormControl')
+
+      expect(wrapper).toHaveClass('shr-flex-col')
+      expect(wrapper).not.toHaveClass('shr-flex-row')
+    })
+
+    it('left を指定した場合、ラベルと入力要素が横に並び、ラベルは折り返さない', () => {
+      const { container } = render(
+        <form>
+          <FormControl label={{ text: 'label', position: 'left' }}>
+            <Input name="test" />
+          </FormControl>
+        </form>,
+      )
+
+      const wrapper = container.querySelector('.smarthr-ui-FormControl')
+
+      expect(wrapper).toHaveClass('shr-flex-row', 'shr-items-center', 'shr-gap-x-0.5')
+      expect(wrapper).not.toHaveClass('shr-flex-col')
+      expect(container.querySelector('label')!.parentElement).toHaveClass(
+        'shr-whitespace-nowrap',
+        'shr-shrink-0',
+      )
+    })
+
+    it('left を指定した場合も、ラベルは入力要素に紐づく', () => {
+      render(
+        <form>
+          <FormControl label={{ text: 'label', position: 'left' }}>
+            <Input name="test" />
+          </FormControl>
+        </form>,
+      )
+
+      expect(screen.getByRole('textbox', { name: 'label' })).toBeInTheDocument()
+    })
+  })
+
   it('errorMessagesが指定されている場合、子のinput要素にaria-invalidが付与される', () => {
     render(
       <form>

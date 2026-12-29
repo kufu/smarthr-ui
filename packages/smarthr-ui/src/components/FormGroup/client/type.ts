@@ -15,6 +15,15 @@ export type ObjectLabelType = {
   icon?: IconType
   /** ラベルを視覚的に隠すかどうか */
   unrecommendedHide?: boolean
+  /**
+   * ラベルの位置。`left` を指定すると、入力要素の左に1行で表示する。
+   * 一覧の絞り込み条件など、ラベルと入力要素だけを1行に収める場合に使う。
+   *
+   * `left` を指定した場合、ヘルプメッセージ・入力例・エラーメッセージ・補足メッセージの表示は考慮していない
+   *
+   * @default 'top'
+   */
+  position?: 'top' | 'left'
   /** ラベルを紐づける入力要素のID属性と同じ値 */
   htmlFor?: string
   /** ラベルに適用する `id` 値 */
@@ -48,6 +57,7 @@ export type LabelComponentProps = {
   label: ReactNode
   labelType: TextProps['styleType']
   labelIcon?: IconType
+  labelPosition?: ObjectLabelType['position']
   unrecommendedHideLabel?: boolean
   managedHtmlFor: string
   managedLabelId: string

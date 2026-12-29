@@ -14,4 +14,16 @@ export const classNameGenerator = tv({
     ],
     childrenWrapper: 'smarthr-ui-FormControl-childrenWrapper',
   },
+  variants: {
+    labelPosition: {
+      top: {},
+      // HINT: ラベルを入力要素の左に1行で表示する。Stackの縦方向の間隔は横並びでは効かないため、横方向の間隔を指定する
+      left: {
+        wrapper: 'shr-flex-row shr-items-center shr-gap-x-0.5',
+      },
+    },
+  },
+  defaultVariants: {
+    labelPosition: 'top',
+  },
 })
