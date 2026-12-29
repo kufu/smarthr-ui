@@ -55,8 +55,22 @@ export const VRT: StoryObj<typeof RadioButtonPanel> = {
   },
 }
 
+export const VRTBorderless: StoryObj<typeof RadioButtonPanel> = {
+  ...VRT,
+  args: {
+    bordered: false,
+  },
+}
+
 export const VRTForcedColors: StoryObj<typeof RadioButtonPanel> = {
   ...VRT,
+  parameters: {
+    chromatic: { forcedColors: 'active' },
+  },
+}
+
+export const VRTBorderlessForcedColors: StoryObj<typeof RadioButtonPanel> = {
+  ...VRTBorderless,
   parameters: {
     chromatic: { forcedColors: 'active' },
   },

@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 
+// HINT: classNameの衝突の解決(shr-プレフィックス)を、利用時と同じ設定で確認する
+import '../../configureTwMerge'
 import { Fieldset } from '../FormGroup'
 
 import { RadioButtonPanel } from './RadioButtonPanel'
@@ -62,5 +64,24 @@ describe('RadioButtonPanel', () => {
     await user.click(container.querySelectorAll('.smarthr-ui-RadioButtonPanel')[1])
 
     expect(screen.getByRole('radio', { name: '選択肢B' })).toBeChecked()
+  })
+
+  it('bordered に false を指定した場合、枠線と角丸を表示しない', () => {
+    const { container } = render(
+      <form>
+        <Fieldset legend="RadioButtonPanel">
+          <RadioButtonPanel name="radio" value="a" label="選択肢A" />
+          <RadioButtonPanel name="radio" value="b" bordered={false} label="選択肢B" />
+        </Fieldset>
+      </form>,
+    )
+
+    const [bordered, borderless] = container.querySelectorAll('.smarthr-ui-RadioButtonPanel')
+
+    expect(bordered).toHaveClass('shr-border-shorthand', 'shr-rounded-l')
+    expect(bordered).not.toHaveClass('shr-rounded-none')
+    expect(borderless).toHaveClass('shr-rounded-none', 'forced-colors:shr-border-none')
+    expect(borderless).not.toHaveClass('shr-border-shorthand')
+    expect(borderless).not.toHaveClass('shr-rounded-l')
   })
 })
