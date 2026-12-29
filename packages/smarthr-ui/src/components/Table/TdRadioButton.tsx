@@ -42,6 +42,7 @@ export const TdRadioButton: FC<Props> = ({ vAlign, children, className, ...rest 
   return (
     // Td に必要な属性やイベントは不要
     <Td vAlign={vAlign} className={classNames.wrapper}>
+      {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- セル全体をクリックできるようにするため、label要素を直接利用する */}
       <label className={classNames.inner}>
         {/* eslint-disable-next-line smarthr-ui/a11y-prohibit-checkbox-or-radio-in-table-cell */}
         <RadioButton {...rest} className={classNames.radio} />

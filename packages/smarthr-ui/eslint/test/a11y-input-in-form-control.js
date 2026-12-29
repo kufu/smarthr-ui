@@ -14,25 +14,25 @@ const noLabeledInput = (name) => `${name} を、smarthr-ui/FormControl もしく
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - FormControlで入力要素を囲むことでラベルと入力要素が適切に紐づき、操作性が高まります
    - 画面上に表示するラベルが存在しない場合でも、必ずその入力要素は何であるか、どんな値を入力すればいいのか？を伝えるため、ラベルの設定は必須です。
-     - この場合、FormControlのdangerouslyTitleHidden属性をtrueにして、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)
+     - この場合、FormControlのlabel属性に \`{ text: 'ラベル', unrecommendedHide: true }\` を指定して、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)
  - ${name}が入力要素とラベル・タイトル・説明など含む概念を表示するコンポーネントの場合、コンポーネント名を/(FormControl|(F|^f)ieldset)$/とマッチするように修正してください
  - ${name}が入力要素自体を表現するコンポーネントの一部である場合、ルートとなるコンポーネントの名称を/(RadioButton(Panel)?(s)?|Check(B|b)ox(es|s)?|(Search)?(I|^i)nput(File)?|(T|^t)extarea|(S|^s)elect|Combo(B|b)ox|Picker)$/とマッチするように修正してください`
 const noLabeledSelect = (name) => `${name} を、smarthr-ui/FormControl もしくはそれを拡張したコンポーネントが囲むようマークアップを変更してください。
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - FormControlで入力要素を囲むことでラベルと入力要素が適切に紐づき、操作性が高まります
    - 画面上に表示するラベルが存在しない場合でも、必ずその入力要素は何であるか、どんな値を入力すればいいのか？を伝えるため、ラベルの設定は必須です。
-     - この場合、FormControlのdangerouslyTitleHidden属性をtrueにして、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)
+     - この場合、FormControlのlabel属性に \`{ text: 'ラベル', unrecommendedHide: true }\` を指定して、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)
  - ${name}が入力要素とラベル・タイトル・説明など含む概念を表示するコンポーネントの場合、コンポーネント名を/(FormControl|(F|^f)ieldset)$/とマッチするように修正してください
  - ${name}が入力要素自体を表現するコンポーネントの一部である場合、ルートとなるコンポーネントの名称を/(RadioButton(Panel)?(s)?|Check(B|b)ox(es|s)?|(Search)?(I|^i)nput(File)?|(T|^t)extarea|(S|^s)elect|Combo(B|b)ox|Picker)$/とマッチするように修正してください`
 const invalidPureCheckboxInFormControl = (name) => `HogeFormControl が ${name} を含んでいます。smarthr-ui/FormControl を smarthr-ui/Fieldset に変更し、正しくグルーピングされるように修正してください。
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
- - 可能なら${name}はsmarthr-ui/Checkboxへの変更を検討してください。難しい場合は ${name} と結びつくlabel要素が必ず存在するよう、マークアップする必要があることに注意してください。`
+ - ${name}はsmarthr-ui/Checkboxに変更してください。smarthr-ui/Checkboxはlabel要素を内包しています`
 const invalidCheckboxInFormControl = (name) => `HogeFormControl が ${name} を含んでいます。smarthr-ui/FormControl を smarthr-ui/Fieldset に変更し、正しくグルーピングされるように修正してください。
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control`
 const invalidPureRadioInFormControl = (name) => `HogeFormControl が ${name} を含んでいます。smarthr-ui/FormControl を smarthr-ui/Fieldset に変更し、正しくグルーピングされるように修正してください。
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - Fieldsetで同じname属性のラジオボタン全てを囲むことで正しくグループ化され、適切なタイトル・説明を追加出来ます
- - 可能なら${name}はsmarthr-ui/RadioButton、smarthr-ui/RadioButtonPanelへの変更を検討してください。難しい場合は ${name} と結びつくlabel要素が必ず存在するよう、マークアップする必要があることに注意してください。`
+ - ${name}はsmarthr-ui/RadioButton、smarthr-ui/RadioButtonPanelに変更してください。smarthr-ui/RadioButton、smarthr-ui/RadioButtonPanelはlabel要素を内包しています`
 const invalidRadioInFormControl = (name) => `HogeFormControl が ${name} を含んでいます。smarthr-ui/FormControl を smarthr-ui/Fieldset に変更し、正しくグルーピングされるように修正してください。
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - Fieldsetで同じname属性のラジオボタン全てを囲むことで正しくグループ化され、適切なタイトル・説明を追加出来ます`
@@ -42,45 +42,42 @@ const invalidMultiInputsInFormControl = () => `HogeFormControl が複数の入�
    - コピーアンドペーストがしやすくなる、ブラウザの自動補完などがより適切に反映されるなど多大なメリットがあります
  - 方法2: HogeFormControlをsmarthr-ui/Fieldset、もしくはそれを拡張したコンポーネントに変更した上で、入力要素を一つずつsmarthr-ui/FormControlで囲むようにマークアップを変更してください
    - 画面上に表示するラベルが存在しない場合でも、必ずその入力要素は何であるか、どんな値を入力すればいいのか？を伝えるため、ラベルの設定は必須です。
-     - この場合、FormControlのdangerouslyTitleHidden属性をtrueにして、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)
+     - この場合、FormControlのlabel属性に \`{ text: 'ラベル', unrecommendedHide: true }\` を指定して、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)
  - 方法3: HogeFormControl が smarthr-ui/FormControl、もしくはそれを拡張しているコンポーネントではない場合、名称を /(FormControl|(F|^f)ieldset)$/ にマッチしないものに変更してください`
 const noLabeledInputInFieldset = (name) => `HogeFieldset が ラベルを持たない入力要素(${name})を含んでいます。入力要素が何であるかを正しく伝えるため、以下の方法のいずれかで修正してください。
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - 方法1: HogeFieldset を smarthr-ui/FormControl、もしくはそれを拡張したコンポーネントに変更してください
    - 画面上に表示するラベルが存在しない場合でも、必ずその入力要素は何であるか、どんな値を入力すればいいのか？を伝えるため、ラベルの設定は必須です。
-     - この場合、FormControlのdangerouslyTitleHidden属性をtrueにして、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)
+     - この場合、FormControlのlabel属性に \`{ text: 'ラベル', unrecommendedHide: true }\` を指定して、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)
  - 方法2: ${name} がlabel要素を含むコンポーネントである場合、名称を/(FormControl)$/にマッチするものに変更してください
    - smarthr-ui/FormControl はlabel要素を内包しています
  - 方法3: ${name} がRadioButton、もしくはCheckboxを表すコンポーネントの場合、名称を/(RadioButton(Panel)?(s)?|Check(B|b)ox(es|s)?)$/にマッチするものに変更してください
    - smarthr-ui/RadioButton、smarthr-ui/RadioButtonPanel、smarthr-ui/Checkbox はlabel要素を内包しています
- - 方法4: HogeFieldset が smarthr-ui/Fieldset、もしくはそれを拡張しているコンポーネントではない場合、名称を /Fieldset$/ にマッチしないものに変更してください
- - 方法5: 別途label要素が存在し、それらと紐づけたい場合はlabel要素のhtmlFor属性、${name}のid属性に同じ文字列を指定してください。この文字列はhtml内で一意である必要があります`
+ - 方法4: HogeFieldset が smarthr-ui/Fieldset、もしくはそれを拡張しているコンポーネントではない場合、名称を /Fieldset$/ にマッチしないものに変更してください`
 const noLabeledInputInFieldsetWithSelect = (name) => `HogeFieldset が ラベルを持たない入力要素(${name})を含んでいます。入力要素が何であるかを正しく伝えるため、以下の方法のいずれかで修正してください。
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - 方法1: HogeFieldset を smarthr-ui/FormControl、もしくはそれを拡張したコンポーネントに変更してください
    - 画面上に表示するラベルが存在しない場合でも、必ずその入力要素は何であるか、どんな値を入力すればいいのか？を伝えるため、ラベルの設定は必須です。
-     - この場合、FormControlのdangerouslyTitleHidden属性をtrueにして、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)
+     - この場合、FormControlのlabel属性に \`{ text: 'ラベル', unrecommendedHide: true }\` を指定して、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)
  - 方法2: ${name} がlabel要素を含むコンポーネントである場合、名称を/(FormControl)$/にマッチするものに変更してください
    - smarthr-ui/FormControl はlabel要素を内包しています
  - 方法3: ${name} がRadioButton、もしくはCheckboxを表すコンポーネントの場合、名称を/(RadioButton(Panel)?(s)?|Check(B|b)ox(es|s)?)$/にマッチするものに変更してください
    - smarthr-ui/RadioButton、smarthr-ui/RadioButtonPanel、smarthr-ui/Checkbox はlabel要素を内包しています
- - 方法4: HogeFieldset が smarthr-ui/Fieldset、もしくはそれを拡張しているコンポーネントではない場合、名称を /Fieldset$/ にマッチしないものに変更してください
- - 方法5: 別途label要素が存在し、それらと紐づけたい場合はlabel要素のhtmlFor属性、${name}のid属性に同じ文字列を指定してください。この文字列はhtml内で一意である必要があります`
+ - 方法4: HogeFieldset が smarthr-ui/Fieldset、もしくはそれを拡張しているコンポーネントではない場合、名称を /Fieldset$/ にマッチしないものに変更してください`
 const useFormControlInsteadOfSection = (name, section) => `${name}は${section}より先に、smarthr-ui/FormControlが入力要素を囲むようマークアップを以下のいずれかの方法で変更してください。
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - 方法1: ${section} をFormControl、もしくはそれを拡張したコンポーネントに変更してください
    - ${section} 内のHeading要素はFormControlのtitle属性に変更してください
  - 方法2: ${section} と ${name} の間に FormControl が存在するようにマークアップを変更してください
    - 画面上に表示するラベルが存在しない場合でも、必ずその入力要素は何であるか、どんな値を入力すればいいのか？を伝えるため、ラベルの設定は必須です。
-     - この場合、FormControlのdangerouslyTitleHidden属性をtrueにして、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)
- - 方法3: 別途label要素が存在し、それらと紐づけたい場合はlabel要素のhtmlFor属性、${name}のid属性に同じ文字列を指定してください。この文字列はhtml内で一意である必要があります`
+     - この場合、FormControlのlabel属性に \`{ text: 'ラベル', unrecommendedHide: true }\` を指定して、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)`
 const useFormControlInsteadOfSectionInRadio = (name, section) => `${name}は${section}より先に、smarthr-ui/Fieldsetが入力要素を囲むようマークアップを以下のいずれかの方法で変更してください。
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - 方法1: ${section} をFieldset、もしくはそれを拡張したコンポーネントに変更してください
    - ${section} 内のHeading要素はFieldsetのtitle属性に変更してください
  - 方法2: ${section} と ${name} の間に Fieldset が存在するようにマークアップを変更してください
    - 画面上に表示するラベルが存在しない場合でも、必ずその入力要素は何であるか、どんな値を入力すればいいのか？を伝えるため、ラベルの設定は必須です。
-     - この場合、FieldsetのdangerouslyTitleHidden属性をtrueにして、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)`
+     - この場合、Fieldsetのlegend属性に \`{ text: 'ラベル', unrecommendedHide: true }\` を指定して、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)`
 const invalidFieldsetHasRoleGroup = (fieldset, base) => `${fieldset}に 'role="group" が設定されています。${base} をつかってマークアップする場合、'role="group"' は不要です
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - ${fieldset} が ${base}、もしくはそれを拡張しているコンポーネントではない場合、名称を /(FormControl|(F|^f)ieldset)$/ にマッチしないものに変更してください`
@@ -92,20 +89,58 @@ const invalidChildreninFormControl = (children) => `FormControl が、${children
 const requireMultiInputInFormControlWithRoleGroup = () => `HogeFormControl内に入力要素が2個以上存在しないため、'role=\"group\"'を削除してください。'role=\"group\"'は複数の入力要素を一つのグループとして扱うための属性です。
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - HogeFormControl内に2つ以上の入力要素が存在する場合、入力要素を含むコンポーネント名全てを/(RadioButton(Panel)?(s)?|Check(B|b)ox(es|s)?|(Search)?(I|^i)nput(File)?|(T|^t)extarea|(S|^s)elect|Combo(B|b)ox|Picker)$/、もしくは/(FormControl|(F|^f)ieldset)$/にマッチする名称に変更してください`
+const DETAIL = ' - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control'
+const prohibitLabel = (target) => `${target}を直接利用せず、smarthr-ui/FormControlなど、label要素を内包するコンポーネントを利用してください。
+${DETAIL}
+ - 入力要素のラベルは、入力要素を smarthr-ui/FormControl で囲み、label属性に指定してください
+   - FormControlはラベル・ヘルプメッセージ・エラーメッセージを、入力要素と適切に紐づけます
+   - 画面上に表示するラベルが存在しない場合は、label属性に \`{ text: 'ラベル', unrecommendedHide: true }\` を指定して、ラベルを非表示にしてください
+   - smarthr-ui以外の入力要素など、FormControlのラベルが自動で紐づかない場合は、label属性に \`{ text: 'ラベル', htmlFor: 'id' }\` を指定し、入力要素のid属性に同じ文字列を指定してください
+ - チェックボックス、ラジオボタンのラベルは、smarthr-ui/Checkbox、smarthr-ui/RadioButton のchildrenに指定してください
+   - 枠線で囲んだ領域全体をクリックできるようにする場合は、smarthr-ui/CheckboxPanel、smarthr-ui/RadioButtonPanel を利用してください
+   - テーブルの別のセルをクリックして選択できるようにする場合は、smarthr-ui/Td の checkableFor属性に、入力要素のid属性と同じ文字列を指定してください
+ - label要素の中には、ボタンなどのクリックできる要素を設置できません。ラベルの横に設置する場合は、FormControlの subActionArea属性を利用してください
+ - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`
+const prohibitLegend = (target) => `${target}を直接利用せず、smarthr-ui/Fieldsetを利用してください。
+${DETAIL}
+ - 複数の入力要素をグループ化する場合は、smarthr-ui/Fieldset で囲み、グループの名前をlegend属性に指定してください
+   - Fieldsetはfieldset要素とlegend要素を内包し、ヘルプメッセージ・エラーメッセージも適切に紐づけます
+   - 画面上に表示するタイトルが存在しない場合は、legend属性に \`{ text: 'タイトル', unrecommendedHide: true }\` を指定して、タイトルを非表示にしてください
+ - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`
+const unboundNativeInput = (formControl, name) => `${formControl} のラベルは、${name}要素と自動では紐づきません。以下の方法のいずれかで修正してください。
+${DETAIL}
+ - 方法1: ${name}要素を、smarthr-ui/Input、smarthr-ui/Select、smarthr-ui/Textarea など、smarthr-uiの入力要素に変更してください
+   - smarthr-ui/FormControl は、smarthr-uiの入力要素とラベル・ヘルプメッセージ・エラーメッセージを自動で紐づけます
+ - 方法2: ${formControl} のlabel属性に \`{ text: 'ラベル', htmlFor: 'id' }\` を指定し、${name}要素のid属性に同じ文字列を指定してください。この文字列はhtml内で一意である必要があります
+   - この場合、ヘルプメッセージ・エラーメッセージは自動では紐づきません。必要に応じて ${name}要素のaria-describedby属性などを指定してください`
 
 ruleTester.run('a11y-input-in-form-control', rule, {
   valid: [
     { code: '<input type="hidden" />' },
     // 値のない属性でも、例外にならない
-    { code: '<HogeFormControl><input type /></HogeFormControl>' },
-    { code: '<HogeFormControl role><input /></HogeFormControl>' },
+    { code: '<HogeFormControl><Input type /></HogeFormControl>' },
+    { code: '<HogeFormControl role><Input /></HogeFormControl>' },
     { code: '<HogeFormGroup />' },
     { code: '<HogeFormControl><DraggableArea><FugaFormControl><Input /></FugaFormControl></DraggableArea></HogeFormControl>' },
     { code: '<HogeFormControl><ActionDialog><FugaFormControl><Input /></FugaFormControl></ActionDialog></HogeFormControl>' },
     { code: '<HogeFormControl />' },
     { code: '<HogeFieldset />' },
-    { code: '<HogeFormControl><input /></HogeFormControl>' },
-    { code: '<HogeFormControl><input title="any" /></HogeFormControl>' },
+    { code: '<HogeFormControl><Input /></HogeFormControl>' },
+    { code: '<HogeFormControl><Input title="any" /></HogeFormControl>' },
+    // FormControlのlabel属性でhtmlForを明示している場合は、素の入力要素でも紐づけられる
+    { code: `<HogeFormControl label={{ text: 'any', htmlFor: 'any' }}><input id="any" /></HogeFormControl>` },
+    { code: `<HogeFormControl label={{ text: 'any', 'htmlFor': id }}><textarea id={id} /></HogeFormControl>` },
+    // label属性の内容を判定できない場合は、明示しているものとして扱う
+    { code: '<HogeFormControl label={label}><input /></HogeFormControl>' },
+    { code: `<HogeFormControl label={{ ...label, text: 'any' }}><select /></HogeFormControl>` },
+    // aria-label、aria-labelledbyでラベルを設定している場合
+    { code: '<HogeFormControl label="any"><input aria-label="any" /></HogeFormControl>' },
+    { code: '<HogeFormControl label="any"><input aria-labelledby="any" /></HogeFormControl>' },
+    // label、legendを名前に含むだけのコンポーネントや、asでそれ以外の要素を指定している場合
+    { code: '<Label>any</Label>' },
+    { code: '<StatusLabel>any</StatusLabel>' },
+    { code: '<Text as="p">any</Text>' },
+    { code: '<Text as={label}>any</Text>' },
     { code: '<HogeFormControl><HogeSelect /></HogeFormControl>' },
     { code: '<HogeFormControl><HogeComboBox title="any" /></HogeFormControl>' },
     { code: '<HogeFieldset><Input type="checkbox" /><Input type="checkbox" /></HogeFieldset>' },
@@ -123,9 +158,6 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: `export const MonthPicker = () => <input type="month" />` },
     { code: `function AnyPicker() { return <input /> }` },
     { code: `<Fieldset><HogeFieldset /><HogeFormControl /></Fieldset>` },
-    { code: '<HogeFieldset><HogeCheckBox /><HogeInput id="any" /></HogeFieldset>' },
-    { code: '<FugaSection><HogeInput id="any" /></FugaSection>' },
-    { code: '<HogeTextarea id="any" />' },
     { code: '<Fieldset><HogeRadioButtons /></Fieldset>' },
     { code: '<Fieldset><HogeRadioButtonPanels /></Fieldset>' },
     { code: '<Fieldset><HogeCheckBoxes /></Fieldset>' },
@@ -138,6 +170,31 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: '<Select aria-labelledby="hoge" />' },
   ],
   invalid: [
+    // label、legend要素の直接利用
+    { code: '<label>any</label>', errors: [ { message: prohibitLabel('label要素') } ] },
+    { code: '<label htmlFor="any">any</label>', errors: [ { message: prohibitLabel('label要素') } ] },
+    { code: '<fieldset><legend>any</legend></fieldset>', errors: [ { message: prohibitLegend('legend要素') } ] },
+    { code: '<Text as="label">any</Text>', errors: [ { message: prohibitLabel('label要素(<Text as="label">)') } ] },
+    { code: '<Cluster forwardedAs="label">any</Cluster>', errors: [ { message: prohibitLabel('label要素(<Cluster forwardedAs="label">)') } ] },
+    { code: '<VisuallyHiddenText as="legend">any</VisuallyHiddenText>', errors: [ { message: prohibitLegend('legend要素(<VisuallyHiddenText as="legend">)') } ] },
+    // label要素とhtmlFor・idで紐づけていても、label要素と入力要素の両方をエラーにする
+    {
+      code: '<div><label htmlFor="any">any</label><HogeInput id="any" /></div>',
+      errors: [ { message: prohibitLabel('label要素') }, { message: noLabeledInput('HogeInput') } ],
+    },
+    {
+      code: '<label><input type="checkbox" />any</label>',
+      errors: [ { message: prohibitLabel('label要素') } ],
+    },
+    // id属性だけでは、ラベルが設定されているとは判断しない
+    { code: '<HogeFieldset><HogeCheckBox /><HogeInput id="any" /></HogeFieldset>', errors: [ { message: noLabeledInputInFieldset('HogeInput') } ] },
+    { code: '<FugaSection><HogeInput id="any" /></FugaSection>', errors: [ { message: useFormControlInsteadOfSection('HogeInput', 'FugaSection') } ] },
+    { code: '<HogeTextarea id="any" />', errors: [ { message: noLabeledInput('HogeTextarea') } ] },
+    // FormControlのラベルは、素の入力要素と自動では紐づかない
+    { code: '<HogeFormControl><input /></HogeFormControl>', errors: [ { message: unboundNativeInput('HogeFormControl', 'input') } ] },
+    { code: '<HogeFormControl><input title="any" /></HogeFormControl>', errors: [ { message: unboundNativeInput('HogeFormControl', 'input') } ] },
+    { code: '<FormControl label="any"><textarea /></FormControl>', errors: [ { message: unboundNativeInput('FormControl', 'textarea') } ] },
+    { code: `<FormControl label={{ text: 'any', unrecommendedHide: true }}><select id="any" /></FormControl>`, errors: [ { message: unboundNativeInput('FormControl', 'select') } ] },
     { code: `<input />`, errors: [ { message: noLabeledInput('input') } ] },
     { code: '<HogeFormGroup><input /></HogeFormGroup>', errors: [ { message: noLabeledInput('input') } ] },
     { code: `<HogeInput />`, errors: [ { message: noLabeledInput('HogeInput') } ] },

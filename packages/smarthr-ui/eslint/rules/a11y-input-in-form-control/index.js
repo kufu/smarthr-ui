@@ -16,6 +16,60 @@ const LAYOUT_COMPONENT_REGEX = /((C(ent|lust)er)|Reel|Stack)$/
 const AS_REGEX = /^(as|forwardedAs)$/
 const SUFFIX_S_REGEX = /s$/
 const az_REGEX = /[a-z]/
+const LABEL_TAG_REGEX = /^(label|legend)$/
+const NATIVE_INPUT_REGEX = /^(input|select|textarea)$/
+const DETAIL_URL = 'https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control'
+
+// ラベルを視覚的に非表示にする方法の案内
+const hiddenLabelGuide = (component) =>
+  `${component}の${component === 'Fieldset' ? 'legend' : 'label'}属性に \`{ text: 'ラベル', unrecommendedHide: true }\` を指定して、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)`
+
+const LABEL_MESSAGES = {
+  label: (target) => `${target}を直接利用せず、smarthr-ui/FormControlなど、label要素を内包するコンポーネントを利用してください。
+ - 詳細: ${DETAIL_URL}
+ - 入力要素のラベルは、入力要素を smarthr-ui/FormControl で囲み、label属性に指定してください
+   - FormControlはラベル・ヘルプメッセージ・エラーメッセージを、入力要素と適切に紐づけます
+   - 画面上に表示するラベルが存在しない場合は、label属性に \`{ text: 'ラベル', unrecommendedHide: true }\` を指定して、ラベルを非表示にしてください
+   - smarthr-ui以外の入力要素など、FormControlのラベルが自動で紐づかない場合は、label属性に \`{ text: 'ラベル', htmlFor: 'id' }\` を指定し、入力要素のid属性に同じ文字列を指定してください
+ - チェックボックス、ラジオボタンのラベルは、smarthr-ui/Checkbox、smarthr-ui/RadioButton のchildrenに指定してください
+   - 枠線で囲んだ領域全体をクリックできるようにする場合は、smarthr-ui/CheckboxPanel、smarthr-ui/RadioButtonPanel を利用してください
+   - テーブルの別のセルをクリックして選択できるようにする場合は、smarthr-ui/Td の checkableFor属性に、入力要素のid属性と同じ文字列を指定してください
+ - label要素の中には、ボタンなどのクリックできる要素を設置できません。ラベルの横に設置する場合は、FormControlの subActionArea属性を利用してください
+ - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`,
+  legend: (target) => `${target}を直接利用せず、smarthr-ui/Fieldsetを利用してください。
+ - 詳細: ${DETAIL_URL}
+ - 複数の入力要素をグループ化する場合は、smarthr-ui/Fieldset で囲み、グループの名前をlegend属性に指定してください
+   - Fieldsetはfieldset要素とlegend要素を内包し、ヘルプメッセージ・エラーメッセージも適切に紐づけます
+   - 画面上に表示するタイトルが存在しない場合は、legend属性に \`{ text: 'タイトル', unrecommendedHide: true }\` を指定して、タイトルを非表示にしてください
+ - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`,
+}
+
+// as、forwardedAs属性でlabel、legendを指定している属性を探す
+const findAsLabel = (a) => AS_REGEX.test(a.name?.name) && LABEL_TAG_REGEX.test(a.value?.value)
+
+// FormControlのlabel属性で、htmlForを明示しているか(明示していない、と断定できない場合もtrueを返す)
+const hasExplicitHtmlFor = (openingElement) => {
+  const label = openingElement.attributes.find((a) => a.name?.name === 'label')
+  const expression = label?.value?.type === 'JSXExpressionContainer' ? label.value.expression : null
+
+  if (!expression) {
+    return false
+  }
+
+  switch (expression.type) {
+    case 'ObjectExpression':
+      // HINT: スプレッド構文が含まれる場合は、htmlForが含まれている可能性があるため、明示しているものとして扱う
+      return expression.properties.some((prop) => prop.type !== 'Property' || prop.key?.name === 'htmlFor' || prop.key?.value === 'htmlFor')
+    case 'Literal':
+    case 'TemplateLiteral':
+    case 'JSXElement':
+    case 'JSXFragment':
+      return false
+    default:
+      // HINT: 変数などは内容を判定できない
+      return true
+  }
+}
 
 const IGNORE_INPUT_CHECK_PARENT_TYPE = /^(Program|ExportNamedDeclaration)$/
 
@@ -66,6 +120,21 @@ module.exports = {
     return {
       JSXOpeningElement: (node) => {
         const nodeName = node.name.name || '';
+
+        // label、legend要素の直接利用(as、forwardedAs属性での指定を含む)
+        if (LABEL_TAG_REGEX.test(nodeName)) {
+          context.report({ node, message: LABEL_MESSAGES[nodeName](`${nodeName}要素`) })
+        } else {
+          const asLabel = node.attributes.find(findAsLabel)
+
+          if (asLabel) {
+            context.report({
+              node,
+              message: LABEL_MESSAGES[asLabel.value.value](`${asLabel.value.value}要素(<${nodeName} ${asLabel.name.name}="${asLabel.value.value}">)`),
+            })
+          }
+        }
+
         const isFormControlInput = FORM_CONTROL_INPUTS_REGEX.test(nodeName)
         const isAdditionalMultiInput = checkAdditionalMultiInputComponents(nodeName)
         let conditionalExpressions = []
@@ -86,10 +155,9 @@ module.exports = {
           if (isFormControlInput) {
             for (const i of node.attributes) {
               if (i.name) {
-                // HINT: idが設定されている場合、htmlForでlabelと紐づく可能性が高いため無視する
-                // aria-label, aria-labelledbyが設定されている場合は疑似ラベルが設定されているため許容する
+                // HINT: aria-label, aria-labelledbyが設定されている場合は疑似ラベルが設定されているため許容する
+                // id属性が設定されているだけでは、ラベルと紐づいているとは判断しない(label要素の直接利用は禁止しているため)
                 switch (i.name.name) {
-                  case 'id':
                   case 'aria-label':
                   case 'aria-labelledby':
                     isPseudoLabel = true
@@ -160,23 +228,33 @@ module.exports = {
                         context.report({
                           node: n,
                           message: `${name} が ${nodeName} を含んでいます。smarthr-ui/${matcherFormControl[1]} を smarthr-ui/Fieldset に変更し、正しくグルーピングされるように修正してください。
- - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control${isRadio ? `
+ - 詳細: ${DETAIL_URL}${isRadio ? `
  - Fieldsetで同じname属性のラジオボタン全てを囲むことで正しくグループ化され、適切なタイトル・説明を追加出来ます` : ''}${isPureInput ? `
- - 可能なら${nodeName}は${convertComp}への変更を検討してください。難しい場合は ${nodeName} と結びつくlabel要素が必ず存在するよう、マークアップする必要があることに注意してください。` : ''}`,
+ - ${nodeName}は${convertComp}に変更してください。${convertComp}はlabel要素を内包しています` : ''}`,
                         });
                       } else if (isMultiInput && !conditionalHit && !reportedMultiInputFormControls.has(n)) {
                         reportedMultiInputFormControls.add(n)
                         context.report({
                           node: n,
                           message: `${name} が複数の入力要素を含んでいます。ラベルと入力要素の紐づけが正しく行われない可能性があるため、以下の方法のいずれかで修正してください。
- - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 詳細: ${DETAIL_URL}
  - 方法1: 郵便番号や電話番号など、本来一つの概念の入力要素を分割して複数の入力要素にしている場合、一つの入力要素にまとめることを検討してください
    - コピーアンドペーストがしやすくなる、ブラウザの自動補完などがより適切に反映されるなど多大なメリットがあります
  - 方法2: ${name}をsmarthr-ui/Fieldset、もしくはそれを拡張したコンポーネントに変更した上で、入力要素を一つずつsmarthr-ui/FormControlで囲むようにマークアップを変更してください
    - 画面上に表示するラベルが存在しない場合でも、必ずその入力要素は何であるか、どんな値を入力すればいいのか？を伝えるため、ラベルの設定は必須です。
-     - この場合、FormControlのdangerouslyTitleHidden属性をtrueにして、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)
+     - この場合、${hiddenLabelGuide('FormControl')}
  - 方法3: ${name} が smarthr-ui/${matcherFormControl[1]}、もしくはそれを拡張しているコンポーネントではない場合、名称を ${FROM_CONTROLS_REGEX} にマッチしないものに変更してください`,
                         });
+                      } else if (NATIVE_INPUT_REGEX.test(nodeName) && !isPseudoLabel && !hasExplicitHtmlFor(openingElement)) {
+                        context.report({
+                          node,
+                          message: `${name} のラベルは、${nodeName}要素と自動では紐づきません。以下の方法のいずれかで修正してください。
+ - 詳細: ${DETAIL_URL}
+ - 方法1: ${nodeName}要素を、smarthr-ui/Input、smarthr-ui/Select、smarthr-ui/Textarea など、smarthr-uiの入力要素に変更してください
+   - smarthr-ui/FormControl は、smarthr-uiの入力要素とラベル・ヘルプメッセージ・エラーメッセージを自動で紐づけます
+ - 方法2: ${name} のlabel属性に \`{ text: 'ラベル', htmlFor: 'id' }\` を指定し、${nodeName}要素のid属性に同じ文字列を指定してください。この文字列はhtml内で一意である必要があります
+   - この場合、ヘルプメッセージ・エラーメッセージは自動では紐づきません。必要に応じて ${nodeName}要素のaria-describedby属性などを指定してください`,
+                        })
                       }
                     // HINT: 何らかの方法でラベルが設定されている場合、無視する
                     } else if (!isRadio && !isCheckbox && !isPseudoLabel) {
@@ -185,16 +263,15 @@ module.exports = {
                       context.report({
                         node: n,
                         message: `${name} が ラベルを持たない入力要素(${nodeName})を含んでいます。入力要素が何であるかを正しく伝えるため、以下の方法のいずれかで修正してください。
- - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 詳細: ${DETAIL_URL}
  - 方法1: ${name} を smarthr-ui/FormControl、もしくはそれを拡張したコンポーネントに変更してください
    - 画面上に表示するラベルが存在しない場合でも、必ずその入力要素は何であるか、どんな値を入力すればいいのか？を伝えるため、ラベルの設定は必須です。
-     - この場合、FormControlのdangerouslyTitleHidden属性をtrueにして、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)
+     - この場合、${hiddenLabelGuide('FormControl')}
  - 方法2: ${nodeName} がlabel要素を含むコンポーネントである場合、名称を${FORM_CONTROL_REGEX}にマッチするものに変更してください
    - smarthr-ui/FormControl はlabel要素を内包しています
  - 方法3: ${nodeName} がRadioButton、もしくはCheckboxを表すコンポーネントの場合、名称を${LABELED_INPUTS_REGEX}にマッチするものに変更してください
    - smarthr-ui/RadioButton、smarthr-ui/RadioButtonPanel、smarthr-ui/Checkbox はlabel要素を内包しています
- - 方法4: ${name} が smarthr-ui/Fieldset、もしくはそれを拡張しているコンポーネントではない場合、名称を ${FIELDSET_REGEX} にマッチしないものに変更してください
- - 方法5: 別途label要素が存在し、それらと紐づけたい場合はlabel要素のhtmlFor属性、${nodeName}のid属性に同じ文字列を指定してください。この文字列はhtml内で一意である必要があります`,
+ - 方法4: ${name} が smarthr-ui/Fieldset、もしくはそれを拡張しているコンポーネントではない場合、名称を ${FIELDSET_REGEX} にマッチしないものに変更してください`,
                       });
                     }
 
@@ -213,13 +290,12 @@ module.exports = {
                         context.report({
                           node,
                           message: `${nodeName}は${actualName}より先に、smarthr-ui/${wrapComponentName}が入力要素を囲むようマークアップを以下のいずれかの方法で変更してください。
- - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 詳細: ${DETAIL_URL}
  - 方法1: ${actualName} を${wrapComponentName}、もしくはそれを拡張したコンポーネントに変更してください
    - ${actualName} 内のHeading要素は${wrapComponentName}のtitle属性に変更してください
  - 方法2: ${actualName} と ${nodeName} の間に ${wrapComponentName} が存在するようにマークアップを変更してください
    - 画面上に表示するラベルが存在しない場合でも、必ずその入力要素は何であるか、どんな値を入力すればいいのか？を伝えるため、ラベルの設定は必須です。
-     - この場合、${wrapComponentName}のdangerouslyTitleHidden属性をtrueにして、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)${isRadio ? '' : `
- - 方法3: 別途label要素が存在し、それらと紐づけたい場合はlabel要素のhtmlFor属性、${nodeName}のid属性に同じ文字列を指定してください。この文字列はhtml内で一意である必要があります`}`,
+     - この場合、${hiddenLabelGuide(wrapComponentName)}`,
                         });
                       }
 
@@ -269,11 +345,11 @@ module.exports = {
                   context.report({
                     node,
                     message: `${nodeName} を、smarthr-ui/${wrapComponentName} もしくはそれを拡張したコンポーネントが囲むようマークアップを変更してください。
- - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 詳細: ${DETAIL_URL}
  - ${wrapComponentName}で入力要素を囲むことでラベルと入力要素が適切に紐づき、操作性が高まります${isRadio ? `
  - FieldsetでRadioButtonを囲むことでグループ化された入力要素に対して適切なタイトル・説明を追加出来ます` : `
    - 画面上に表示するラベルが存在しない場合でも、必ずその入力要素は何であるか、どんな値を入力すればいいのか？を伝えるため、ラベルの設定は必須です。
-     - この場合、${wrapComponentName}のdangerouslyTitleHidden属性をtrueにして、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)`}
+     - この場合、${hiddenLabelGuide(wrapComponentName)}`}
  - ${nodeName}が入力要素とラベル・タイトル・説明など含む概念を表示するコンポーネントの場合、コンポーネント名を${FROM_CONTROLS_REGEX}とマッチするように修正してください
  - ${nodeName}が入力要素自体を表現するコンポーネントの一部である場合、ルートとなるコンポーネントの名称を${FORM_CONTROL_INPUTS_REGEX}とマッチするように修正してください`,
                   });
@@ -309,7 +385,7 @@ module.exports = {
             context.report({
               node,
               message: `${nodeName}に 'role="group" が設定されています。${actualComponent} をつかってマークアップする場合、'role="group"' は不要です
- - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 詳細: ${DETAIL_URL}
  - ${nodeName} が ${actualComponent}、もしくはそれを拡張しているコンポーネントではない場合、名称を ${FROM_CONTROLS_REGEX} にマッチしないものに変更してください`,
             });
 
@@ -334,7 +410,7 @@ module.exports = {
                     context.report({
                       node: n,
                       message: `${name} が、${nodeName} を子要素として持っており、マークアップとして正しくない状態になっています。以下のいずれかの方法で修正を試みてください。
- - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 詳細: ${DETAIL_URL}
  - 方法1: 親要素である${name}をsmarthr-ui/${matcher[1]}、もしくはそれを拡張していないコンポーネントでマークアップしてください
    - ${matcher[1]}ではなく、smarthr-ui/Fieldset、もしくはsmarthr-ui/Section + smarthr-ui/Heading などでのマークアップを検討してください
  - 方法2: 親要素である${name}がsmarthr-ui/${matcher[1]}を拡張したコンポーネントではない場合、コンポーネント名を${FORM_CONTROL_REGEX}と一致しない名称に変更してください`,
@@ -464,7 +540,7 @@ module.exports = {
               context.report({
                 node,
                 message: `${nodeName}内に入力要素が2個以上存在しないため、'role="group"'を削除してください。'role="group"'は複数の入力要素を一つのグループとして扱うための属性です。
- - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 詳細: ${DETAIL_URL}
  - ${nodeName}内に2つ以上の入力要素が存在する場合、入力要素を含むコンポーネント名全てを${FORM_CONTROL_INPUTS_REGEX}、もしくは${FROM_CONTROLS_REGEX}にマッチする名称に変更してください`,
               });
             }

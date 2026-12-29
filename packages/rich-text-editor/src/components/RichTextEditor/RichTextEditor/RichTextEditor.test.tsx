@@ -531,7 +531,9 @@ describe('RichTextEditor', () => {
           <FormControl label="ラベル">
             <RichTextEditor />
           </FormControl>
+          {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- 別のフォームのlabel要素をクリックした場合の動作を確認する */}
           <label htmlFor="other">別のフォーム</label>
+          {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- 別のフォームのlabel要素をクリックした場合の動作を確認する */}
           <input id="other" name="other" />
         </>,
         { wrapper: Wrapper },
@@ -700,6 +702,7 @@ describe('RichTextEditor', () => {
       const user = userEvent.setup()
       render(
         <>
+          {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- FormControlを使わず、label要素と紐づけた場合の動作を確認する */}
           <label id="own-label" htmlFor="own-editor">
             自前のラベル
           </label>
@@ -722,9 +725,11 @@ describe('RichTextEditor', () => {
     it('id を変えると、新しい id を指す label の文言を名前にする', async () => {
       const renderWith = (editorId: string) => (
         <>
+          {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- FormControlを使わず、label要素と紐づけた場合の動作を確認する */}
           <label id="first-label" htmlFor="first-editor">
             ひとつめ
           </label>
+          {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- FormControlを使わず、label要素と紐づけた場合の動作を確認する */}
           <label id="second-label" htmlFor="second-editor">
             ふたつめ
           </label>

@@ -88,6 +88,7 @@ export const Checkbox: FC<Props> = ({ mixed, className, children, disabled, id, 
         <CheckIconArea mixed={mixed} classNames={classNames} />
       </span>
       {children && (
+        // eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- 入力要素のラベルを内包するコンポーネントの実装のため、label要素を直接利用する
         <label htmlFor={checkBoxId} className={classNames.label}>
           {children}
         </label>

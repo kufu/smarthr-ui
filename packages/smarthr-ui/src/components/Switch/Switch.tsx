@@ -102,6 +102,7 @@ const MemoizedLabel = memo<
   const Component = unrecommendedLabelHidden ? VisuallyHiddenText : Text
 
   return (
+    // eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- 入力要素のラベルを内包するコンポーネントの実装のため、label要素を直接利用する
     <Component {...rest} as="label">
       {children}
     </Component>

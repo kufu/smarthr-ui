@@ -54,6 +54,7 @@ export const ThCheckbox: FC<Props> = ({ vAlign, fixed, className, rowSpan, colSp
       colSpan={colSpan}
       className={classNames.wrapper}
     >
+      {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- セル全体をクリックできるようにするため、label要素を直接利用する */}
       <label className={classNames.inner}>
         <ControlledTooltip
           as="span"

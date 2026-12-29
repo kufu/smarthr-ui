@@ -144,6 +144,7 @@ const LabelComponent = memo<LabelComponentProps>(
     )
     // HINT: legendはfieldsetのchildrenの先頭に設置することがmarkupとして求められる
     // そのためUIの調整を可能にするため、常にvisuallyHiddenでfieldsetのchildrenの先頭に埋め込む
+    // eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- legend要素を内包するコンポーネントの実装のため、legend要素を直接利用する
     const legend = <VisuallyHiddenText as="legend">{body}</VisuallyHiddenText>
 
     if (unrecommendedHideLabel) {

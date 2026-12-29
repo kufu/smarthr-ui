@@ -85,5 +85,6 @@ const AriaHiddenBox = memo<{ className: string }>(({ className }) => (
 ))
 
 const LabeledChildren = memo<ComponentPropsWithRef<'label'>>(
+  // eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- 入力要素のラベルを内包するコンポーネントの実装のため、label要素を直接利用する
   ({ children, ...rest }) => children && <label {...rest}>{children}</label>,
 )

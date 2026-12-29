@@ -69,7 +69,9 @@ export const BrowserItem: FC<Props> = ({
   )
 
   return (
+    // eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- 入力要素のラベルを内包するコンポーネントの実装のため、label要素を直接利用する
     <label htmlFor={inputId} className={actualClassName}>
+      {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- 直前のlabel要素がラベルになる。グループ化はBrowserが行う */}
       <input
         type="radio"
         id={inputId}
