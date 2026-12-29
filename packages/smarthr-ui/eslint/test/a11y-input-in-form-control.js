@@ -93,6 +93,15 @@ const requireMultiInputInFormControlWithRoleGroup = () => `HogeFormControl内に
  - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
  - HogeFormControl内に2つ以上の入力要素が存在する場合、入力要素を含むコンポーネント名全てを/(RadioButton(Panel)?(s)?|Check(B|b)ox(es|s)?|(Search)?(I|^i)nput(File)?|(T|^t)extarea|(S|^s)elect|Combo(B|b)ox|Picker)$/、もしくは/(FormControl|(F|^f)ieldset)$/にマッチする名称に変更してください`
 
+const prohibitFieldset = (target) => `${target}を直接利用せず、smarthr-ui/Fieldsetを利用してください。
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 複数の入力要素をグループ化する場合は、smarthr-ui/Fieldset で囲み、グループの名前をlegend属性に指定してください
+   - Fieldsetはfieldset要素とlegend要素を内包し、ヘルプメッセージ・エラーメッセージも適切に紐づけます
+   - 画面上に表示するタイトルが存在しない場合は、legend属性に \`{ text: 'タイトル', unrecommendedHide: true }\` を指定して、タイトルを非表示にしてください
+ - 複数の入力要素をまとめて無効化する目的の場合も、Fieldsetのdisabled属性を利用し、何のグループであるかを伝えるため、legend属性を指定してください
+ - フォームを構成しない、項目名と値を並べるだけの表示などの場合は、smarthr-ui/DefinitionList など、内容に適したコンポーネントを利用してください
+ - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`
+
 ruleTester.run('a11y-input-in-form-control', rule, {
   valid: [
     { code: '<input type="hidden" />' },
@@ -138,6 +147,11 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: '<Select aria-labelledby="hoge" />' },
   ],
   invalid: [
+    { code: '<fieldset><legend>any</legend></fieldset>', errors: [ { message: prohibitFieldset('fieldset要素') } ] },
+    { code: '<fieldset disabled><HogeFormControl /></fieldset>', errors: [ { message: prohibitFieldset('fieldset要素') } ] },
+    { code: '<fieldset aria-label="any"><HogeCheckbox /></fieldset>', errors: [ { message: prohibitFieldset('fieldset要素') } ] },
+    { code: '<Stack as="fieldset" />', errors: [ { message: prohibitFieldset('fieldset要素(<Stack as="fieldset">)') } ] },
+    { code: '<StyledBase forwardedAs="fieldset" disabled />', errors: [ { message: prohibitFieldset('fieldset要素(<StyledBase forwardedAs="fieldset">)') } ] },
     { code: `<input />`, errors: [ { message: noLabeledInput('input') } ] },
     { code: '<HogeFormGroup><input /></HogeFormGroup>', errors: [ { message: noLabeledInput('input') } ] },
     { code: `<HogeInput />`, errors: [ { message: noLabeledInput('HogeInput') } ] },
@@ -160,7 +174,7 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: '<FugaSection><HogeRadioButton /></FugaSection>', errors: [ { message: useFormControlInsteadOfSectionInRadio('HogeRadioButton', 'FugaSection') } ] },
     { code: `const AnyHoge = () => <input />`, errors: [ { message: noLabeledInput('input') } ] },
     { code: '<HogeFieldset role="group"><HogeFormControl /><HogeRadioButton /></HogeFieldset>', errors: [ { message: invalidFieldsetHasRoleGroup('HogeFieldset', 'smarthr-ui/Fieldset') } ] },
-    { code: '<fieldset role="group"><HogeFormControl /><HogeRadioButton /></fieldset>', errors: [ { message: invalidFieldsetHasRoleGroup('fieldset', 'fieldset') } ] },
+    { code: '<fieldset role="group"><HogeFormControl /><HogeRadioButton /></fieldset>', errors: [ { message: prohibitFieldset('fieldset要素') }, { message: invalidFieldsetHasRoleGroup('fieldset', 'fieldset') } ] },
     { code: '<FormControl><HogeFieldset /></FormControl>', errors: [ { message: invalidChildreninFormControl('HogeFieldset') } ] },
     { code: '<FormControl><HogeFormControl /></FormControl>', errors: [ { message: invalidChildreninFormControl('HogeFormControl') } ] },
     { code: '<HogeFormControl role="group"><HogeInput /></HogeFormControl>', errors: [ { message: requireMultiInputInFormControlWithRoleGroup() } ] },

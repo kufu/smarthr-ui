@@ -2,6 +2,8 @@
 
 入力要素をsmarthr-ui/FormControl、もしくはsmarthr-ui/Fieldsetで囲むことを促すルールです
 
+あわせて、fieldset要素を直接利用することを禁止し、smarthr-ui/Fieldsetの利用を促します。
+
 ## なぜFormControl、Fieldsetで囲まなければならないのか
 
 FormControl、Fieldsetはそれぞれlabel要素、fieldset要素とlegend要素を含み、それらは適切に入力要素と関連付けされます。<br />
@@ -23,6 +25,20 @@ form要素以下で見出しとして利用される事が多いlabel要素、le
 
 fielset要素はmarkupとしては必須でinputを持つ必要性はないこと、form内に存在する見出しはformの別の入力要素に対する説明である場合がほとんどであることなどからこのルールではform要素以下では全ての見出しをlabel, legendに統一するためこのチェックを行っています。
 
+## fieldset要素を直接利用してはならない理由
+
+入力要素のグループは、fieldset要素を直接書かず、smarthr-ui/Fieldset で設定します。
+
+- **グループの名前の設定漏れを防ぐ**: fieldset要素を直接書いた場合、legend要素を書き忘れる、fieldset要素の直下以外にlegend要素を置いてしまうなど、グループの名前が正しく設定されないことがあります。Fieldsetは `legend` 属性が必須で、legend要素を適切な位置に出力します
+- **画面上にタイトルを表示しない場合も、名前を設定できる**: `legend={{ text: 'タイトル', unrecommendedHide: true }}` を指定すると、タイトルを視覚的に非表示にできます
+- **無効化するだけの目的でも、名前を設定する**: `<fieldset disabled>` のように、複数の入力要素をまとめて無効化する目的で利用する場合も、何のグループを無効化しているのかを伝えるため、名前が必要です。Fieldsetの `disabled` 属性を利用し、`legend` 属性を指定してください
+- **項目名と値を並べるだけの表示には利用しない**: フォームを構成しない、項目名と値を並べるだけの表示などは、`DefinitionList` など、内容に適したコンポーネントを利用してください
+- **意匠が揃う**: タイトル・必須などのステータス・ヘルプメッセージ・エラーメッセージの表示が統一され、入力要素とも適切に紐づきます
+
+`as` 属性・`forwardedAs` 属性でfieldset要素を指定した場合（`<Stack as="fieldset">` など）も、同じように検知します。
+
+上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください。
+
 ## rules
 
 ```js
@@ -40,6 +56,27 @@ fielset要素はmarkupとしては必須でinputを持つ必要性はないこ�
 ```
 
 ## ❌ Incorrect
+
+```jsx
+// fieldset要素を直接利用しているためNG
+<fieldset>
+  <legend>連絡先</legend>
+</fieldset>
+```
+
+```jsx
+// as属性・forwardedAs属性でfieldset要素を指定しているためNG
+<Stack as="fieldset" />
+```
+
+```jsx
+// 無効化するだけの目的でも、fieldset要素を直接利用しているためNG
+<fieldset disabled>
+  <FormControl label="氏名">
+    <Input />
+  </FormControl>
+</fieldset>
+```
 
 ```jsx
 // FormControlで囲まれていないためNG
@@ -93,6 +130,15 @@ fielset要素はmarkupとしては必須でinputを持つ必要性はないこ�
 ```
 
 ## ✅ Correct
+
+```jsx
+// 複数の入力要素をまとめて無効化する場合も、Fieldsetで名前を設定する
+<Fieldset legend={{ text: '連絡先', unrecommendedHide: true }} disabled={isLoading}>
+  <FormControl label="氏名">
+    <Input />
+  </FormControl>
+</Fieldset>
+```
 
 ```jsx
 <FormControl title="any heading">

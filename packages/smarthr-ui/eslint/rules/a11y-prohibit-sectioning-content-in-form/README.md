@@ -1,6 +1,8 @@
 # smarthr-ui/a11y-prohibit-sectioning-content-in-form
 
-form, fieldset, smarthr-ui/Fieldset 以下でSectioningContent(section, aside, article, nav)が利用されている場合、smarthr-ui/Fieldset, fieldset要素に置き換えることを促すルールです。
+form, fieldset, smarthr-ui/Fieldset 以下でSectioningContent(section, aside, article, nav)が利用されている場合、smarthr-ui/Fieldsetに置き換えることを促すルールです。
+
+fieldset要素の直接利用は、[smarthr-ui/a11y-input-in-form-control](../a11y-input-in-form-control) で禁止しています。
 
 ## なぜSectioninContent要素ではなく、fieldset要素を使うことを推奨するのか
 
