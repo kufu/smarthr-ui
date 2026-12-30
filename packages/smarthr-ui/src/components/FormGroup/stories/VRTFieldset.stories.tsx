@@ -66,6 +66,25 @@ export default {
 
 export const VRT = {}
 
+// HINT: legendを非表示にし、childrenより前に表示する要素が無い場合、childrenの上部に余白が出来ないことを確認する
+// 枠線は、余白の有無を画面上で判別するためのもの
+export const VRTUnrecommendedHideLegendOnly: StoryObj = {
+  render: () => (
+    <Stack gap={1}>
+      {[undefined, '補足メッセージがあればここに入れます。'].map((supplementaryMessage) => (
+        <div key={supplementaryMessage ?? 'none'} className="shr-border-shorthand">
+          <Fieldset
+            legend={{ text: 'フィールドセットタイトル', unrecommendedHide: true }}
+            supplementaryMessage={supplementaryMessage}
+          >
+            {_childrenOptions.radio}
+          </Fieldset>
+        </div>
+      ))}
+    </Stack>
+  ),
+}
+
 export const VRTForcedColors: StoryObj = {
   ...VRT,
   parameters: {
