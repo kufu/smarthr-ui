@@ -113,6 +113,7 @@ export const Fieldset: FC<Props> = ({ legend: orgLegend, innerMargin, className,
   )
 
   return (
+    // eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- fieldset要素を内包するコンポーネントの実装のため、fieldset要素を直接利用する
     <FormGroup
       {...rest}
       as="fieldset"

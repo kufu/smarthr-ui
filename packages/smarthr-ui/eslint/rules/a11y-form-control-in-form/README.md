@@ -1,6 +1,7 @@
 # smarthr-ui/a11y-form-control-in-form
 
-fieldset, Fieldset, FormControl を利用する場合、form要素で囲むことを促すルールです。  
+Fieldset, FormControl を利用する場合、form要素で囲むことを促すルールです。  
+fieldset要素も同じように判定しますが、fieldset要素の直接利用は、[smarthr-ui/a11y-input-in-form-control](../a11y-input-in-form-control) で禁止しています。  
 このルールは[smarthr-ui/a11y-input-in-form-control](../a11y-input-in-form-control) と組み合わせることでより厳密なチェックを行えます。
 
 ## なぜform要素で囲むことを推奨するのか
@@ -131,7 +132,6 @@ const Sample = () => (
   <>
     <FormControl />
     <HogeFieldset />
-    <fieldset />
   </>
 )
 ```
@@ -162,7 +162,6 @@ const Sample1 = () => (
   <StyledForm>
     <FormControl />
     <HogeFieldset />
-    <fieldset />
   </StyledForm>
 )
 const Sample2 = () => (
@@ -170,7 +169,6 @@ const Sample2 = () => (
   <Hoge as="form">
     <FormControl />
     <HogeFieldset />
-    <fieldset />
   </Hoge>
 )
 ```

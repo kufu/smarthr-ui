@@ -1,8 +1,10 @@
 # smarthr-ui/a11y-prohibit-sectioning-content-in-form
 
-form, fieldset, smarthr-ui/Fieldset 以下でSectioningContent(section, aside, article, nav)が利用されている場合、smarthr-ui/Fieldset, fieldset要素に置き換えることを促すルールです。
+form, fieldset, smarthr-ui/Fieldset 以下でSectioningContent(section, aside, article, nav)が利用されている場合、smarthr-ui/Fieldsetに置き換えることを促すルールです。
 
-## なぜSectioninContent要素ではなく、fieldset要素を使うことを推奨するのか
+fieldset要素の直接利用は、[smarthr-ui/a11y-input-in-form-control](../a11y-input-in-form-control) で禁止しています。
+
+## なぜSectioninContent要素ではなく、Fieldsetを使うことを推奨するのか
 
 このルールは適用することでマークアップの方針が定められ、利用者の利便性を上げることを目的にしています。
 
@@ -17,9 +19,9 @@ form, fieldset, smarthr-ui/Fieldset 以下でSectioningContent(section, aside, a
 
 **フォーム内でlegend・label要素を利用しないことはa11yの観点からは不可能なため、SectioningContent+Heading要素は利用しないことを推奨しています**。
 
-### 内部に入力要素を持たない場合もfieldset要素でマークアップすることは問題ないのか？
+### 内部に入力要素を持たない場合もFieldsetでマークアップすることは問題ないのか？
 
-前提として**fieldset要素は内部に入力要素を含まない場合でもvalidであり、利用可能**です。<br />
+前提として**Fieldsetが出力するfieldset要素は、内部に入力要素を含まない場合でもvalidであり、利用可能**です。<br />
 formとしてマークアップされている要素の子要素として存在する場合、見出し・説明文などもフォームを構成する一要素である、という思想のルールになっています。
 
 ## ファイルのパスによる判定について
@@ -65,7 +67,7 @@ const AnyComponent = <form>
 ```
 
 ```jsx
-// fieldset要素以下にAsideが存在するためNG
+// Fieldset以下にAsideが存在するためNG
 const AnyComponent = <Fieldset>
   <Aside>
     <Heading>ANY TITLE.</Heading>

@@ -16,6 +16,19 @@ const LAYOUT_COMPONENT_REGEX = /((C(ent|lust)er)|Reel|Stack)$/
 const AS_REGEX = /^(as|forwardedAs)$/
 const SUFFIX_S_REGEX = /s$/
 const az_REGEX = /[a-z]/
+const FIELDSET_TAG = 'fieldset'
+
+const prohibitFieldsetMessage = (target) => `${target}を直接利用せず、smarthr-ui/Fieldsetを利用してください。
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 複数の入力要素をグループ化する場合は、smarthr-ui/Fieldset で囲み、グループの名前をlegend属性に指定してください
+   - Fieldsetはfieldset要素とlegend要素を内包し、ヘルプメッセージ・エラーメッセージも適切に紐づけます
+   - 画面上に表示するタイトルが存在しない場合は、legend属性に \`{ text: 'タイトル', unrecommendedHide: true }\` を指定して、タイトルを非表示にしてください
+ - 複数の入力要素をまとめて無効化する目的の場合も、Fieldsetのdisabled属性を利用し、何のグループであるかを伝えるため、legend属性を指定してください
+ - フォームを構成しない、項目名と値を並べるだけの表示などの場合は、smarthr-ui/DefinitionList など、内容に適したコンポーネントを利用してください
+ - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`
+
+// as、forwardedAs属性でfieldsetを指定している属性を探す
+const findAsFieldset = (a) => AS_REGEX.test(a.name?.name) && a.value?.value === FIELDSET_TAG
 
 const IGNORE_INPUT_CHECK_PARENT_TYPE = /^(Program|ExportNamedDeclaration)$/
 
@@ -66,6 +79,18 @@ module.exports = {
     return {
       JSXOpeningElement: (node) => {
         const nodeName = node.name.name || '';
+
+        // fieldset要素の直接利用(as、forwardedAs属性での指定を含む)
+        if (nodeName === FIELDSET_TAG) {
+          context.report({ node, message: prohibitFieldsetMessage('fieldset要素') })
+        } else {
+          const asFieldset = node.attributes.find(findAsFieldset)
+
+          if (asFieldset) {
+            context.report({ node, message: prohibitFieldsetMessage(`fieldset要素(<${nodeName} ${asFieldset.name.name}="fieldset">)`) })
+          }
+        }
+
         const isFormControlInput = FORM_CONTROL_INPUTS_REGEX.test(nodeName)
         const isAdditionalMultiInput = checkAdditionalMultiInputComponents(nodeName)
         let conditionalExpressions = []
