@@ -24,7 +24,9 @@ const fieldsetClassNameGenerator = tv({
     // https://kufuinc.slack.com/archives/CGC58MW01/p1737944965871159?thread_ts=1737541173.404369&cid=CGC58MW01
     withDefaultMargin: {
       true: {
-        childrenWrapper: '[:not([hidden])_~_&&&]:shr-mt-0.5',
+        // HINT: legend要素は常に視覚的に隠して出力しているため、余白を広げる条件から除外する
+        // 除外しない場合、legendを非表示(unrecommendedHide)にした際も、childrenの上部に余白が出来てしまう
+        childrenWrapper: '[:not([hidden]):not(legend)_~_&&&]:shr-mt-0.5',
       },
     },
   },
