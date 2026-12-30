@@ -96,7 +96,7 @@
     "react-dom": "^19.3.1",
     "react-intl": "^10.2.2",
     "rimraf": "^6.1.6",
-    "rollup": "^4.71.1",
+    "rollup": "^5.2.1",
     "rollup-plugin-preserve-directives": "^0.4.0",
     "smarthr-ui": "workspace:^",
     "storybook": "10.6.11",
