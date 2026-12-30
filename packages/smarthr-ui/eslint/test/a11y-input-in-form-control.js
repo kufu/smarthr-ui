@@ -109,6 +109,10 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: '<HogeFormControl><input type /></HogeFormControl>' },
     { code: '<HogeFormControl role><input /></HogeFormControl>' },
     { code: '<HogeFormGroup />' },
+    // as、forwardedAs属性でfieldset以外を指定している場合、値を判定できない場合は対象外
+    { code: '<Stack as="div" />' },
+    { code: '<Stack as={as} />' },
+    { code: '<StyledBase forwardedAs={as} />' },
     { code: '<HogeFormControl><DraggableArea><FugaFormControl><Input /></FugaFormControl></DraggableArea></HogeFormControl>' },
     { code: '<HogeFormControl><ActionDialog><FugaFormControl><Input /></FugaFormControl></ActionDialog></HogeFormControl>' },
     { code: '<HogeFormControl />' },

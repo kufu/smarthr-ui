@@ -37,6 +37,11 @@ fielset要素はmarkupとしては必須でinputを持つ必要性はないこ�
 
 `as` 属性・`forwardedAs` 属性でfieldset要素を指定した場合（`<Stack as="fieldset">` など）も、同じように検知します。
 
+### Fieldsetに置き換える際の注意
+
+- **`disabled` 属性を指定すると、見た目も変わります**: Fieldsetの `disabled` 属性は、内包する入力要素を無効化するだけでなく、タイトル・ヘルプメッセージなどの文字色を、無効であることを示す色に変更します。`<fieldset disabled>` を置き換える場合は、表示が意図どおりかを確認してください
+- **fieldset要素を出力する独自のコンポーネントも対象です**: Fieldsetと同じ役割のコンポーネントをプロダクトで実装している場合も、smarthr-ui/Fieldset の利用を検討してください
+
 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください。
 
 ## rules
