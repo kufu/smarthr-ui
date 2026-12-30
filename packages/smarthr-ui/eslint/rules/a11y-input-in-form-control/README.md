@@ -39,7 +39,33 @@ fielset要素はmarkupとしては必須でinputを持つ必要性はないこ�
 
 ### Fieldsetに置き換える際の注意
 
-- **`disabled` 属性を指定すると、見た目も変わります**: Fieldsetの `disabled` 属性は、内包する入力要素を無効化するだけでなく、タイトル・ヘルプメッセージなどの文字色を、無効であることを示す色に変更します。`<fieldset disabled>` を置き換える場合は、表示が意図どおりかを確認してください
+- **`disabled` 属性を指定すると、見た目も変わります**: Fieldsetの `disabled` 属性は、内包する入力要素を無効化するだけでなく、Fieldsetの中の文字色を、無効であることを示す色に変更します。対象は、タイトル、内包するFormControl・Fieldsetのラベル・ヘルプメッセージ・入力例・補足・エラーメッセージ（アイコンを含む）、チェックボックス・ラジオボタンのラベルなどです。`<fieldset disabled>` を置き換える場合は、表示が意図どおりかを確認してください
+- **内包する要素の並びは、Fieldsetの中で指定します**: Fieldsetは、内包する要素同士の間隔を調整しません（`innerMargin` 属性は、タイトルと内包する要素の間隔です）。`<Stack as="fieldset" gap={1.5}>` のように、レイアウト用のコンポーネントをfieldset要素にしていた場合は、Fieldsetの中にレイアウト用のコンポーネントを設置してください
+
+```jsx
+// Before
+<Stack as="fieldset" gap={1.5} disabled={isLoading}>
+  <FormControl label="氏名">
+    <Input />
+  </FormControl>
+  <FormControl label="住所">
+    <Input />
+  </FormControl>
+</Stack>
+
+// After
+<Fieldset legend={{ text: '連絡先', unrecommendedHide: true }} disabled={isLoading}>
+  <Stack gap={1.5}>
+    <FormControl label="氏名">
+      <Input />
+    </FormControl>
+    <FormControl label="住所">
+      <Input />
+    </FormControl>
+  </Stack>
+</Fieldset>
+```
+
 - **fieldset要素を出力する独自のコンポーネントも対象です**: Fieldsetと同じ役割のコンポーネントをプロダクトで実装している場合も、smarthr-ui/Fieldset の利用を検討してください
 
 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください。
