@@ -18,6 +18,10 @@ const toHTML = (attrs: Record<string, unknown>) =>
   )
 
 describe('AlignedYoutube の HTML 出力', () => {
+  it('iframe に、支援技術が内容を判別するための名前を付ける', () => {
+    expect(toHTML({})).toMatch(/<iframe[^>]*title="YouTube"/)
+  })
+
   it('iframe に縦横比を保って縮む style を付ける', () => {
     expect(toHTML({ width: 320, height: 180 })).toMatch(
       /<iframe[^>]*style="border: 0px; max-width: 100%; height: auto; aspect-ratio: 320 \/ 180;"/,
