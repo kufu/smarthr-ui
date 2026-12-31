@@ -11,6 +11,28 @@ describe('Calendar', () => {
   const renderWithIntl = (component: React.ReactElement, locale: keyof typeof locales = 'ja') =>
     render(<IntlProvider locale={locale}>{component}</IntlProvider>)
 
+  it('単体で使う場合、dialogとして扱われないこと', () => {
+    renderWithIntl(<Calendar value={new Date(2020, 0, 15)} onSelectDate={vi.fn()} />)
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('idを指定した場合、表示中の年月をaria-labelledbyで参照できること', () => {
+    const yearMonthId = 'calendar-year-month'
+
+    renderWithIntl(
+      <Calendar
+        role="dialog"
+        id="calendar"
+        value={new Date(2020, 0, 15)}
+        aria-labelledby={yearMonthId}
+        onSelectDate={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('dialog', { name: '2020年1月' })).toHaveAttribute('id', 'calendar')
+  })
+
   it('value で指定した日付が選択されていること', () => {
     renderWithIntl(<Calendar value={new Date(2020, 0, 15)} onSelectDate={vi.fn()} />)
 

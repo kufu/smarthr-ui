@@ -126,7 +126,7 @@ describe('Dialog', () => {
     expect(screen.getByRole('button', { name: 'close' })).toHaveFocus()
     await userEvent.tab()
     // suffixに表示される和暦表記がaria-labelledbyで合流するため、アクセシブルネームに含まれる
-    expect(screen.getByRole('textbox', { name: 'dialog_datepicker 令和3年1月1日' })).toHaveFocus()
+    expect(screen.getByRole('combobox', { name: 'dialog_datepicker 令和3年1月1日' })).toHaveFocus()
   })
 
   it('IME 変換中の Tab はフォーカストラップの対象外になること', async () => {
