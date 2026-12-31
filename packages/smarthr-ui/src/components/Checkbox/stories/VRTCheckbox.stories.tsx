@@ -23,6 +23,8 @@ const Template = (
               checked={isChecked}
               mixed={isMixed}
               error={isError}
+              // HINT: 見た目を変えずに名前を設定するため、childrenを渡さずにaria-labelを指定する
+              aria-label="VRT"
             />
           )),
         ),
