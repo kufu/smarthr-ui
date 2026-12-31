@@ -70,6 +70,11 @@ const FIELDSET_NAME_REGEX = /Field(S|s)et$/
 const FIELDSET_ATTRIBUTE_REGEX = /^(legend|statusLabels)$/
 const PANEL_NAME_REGEX = /(RadioButton|Check(B|b)ox)Panel$/
 const PANEL_ATTRIBUTE = 'label'
+// checkableFor属性を指定したTdは、childrenをlabel要素で囲んで出力する
+const CHECKABLE_TD_NAME_REGEX = /Td$/
+const CHECKABLE_TD_ATTRIBUTE = 'checkableFor'
+const isCheckableTd = (openingElement) =>
+  CHECKABLE_TD_NAME_REGEX.test(openingElement.name.name) && openingElement.attributes.some((a) => a.name?.name === CHECKABLE_TD_ATTRIBUTE)
 const TOOLTIP_NAME_REGEX = /Tooltip$/
 const PORTAL_NAME_REGEX = /Portal$/
 const TOOLTIP_MESSAGE_ATTRIBUTE = 'message'
@@ -84,6 +89,9 @@ const SELECTORS = {
   // ただし、パネルはlabel要素・入力要素以外のクリックを入力要素に転送するため、操作可能な要素を置くと、クリックした際に選択状態も変わる
   // 扱いは https://github.com/kufu/smarthr-ui/issues/7892 で検討する
   panel: `JSXOpeningElement[name.name=${PANEL_NAME_REGEX}] > JSXAttribute[name.name="${PANEL_ATTRIBUTE}"] ${INTERACTIVE_ELEMENT}`,
+  // checkableFor属性を指定したTdのchildrenは、label要素の中に出力される
+  // HINT: checkableFor属性の有無は、findTargetで判定する
+  checkableTd: `JSXElement[openingElement.name.name=${CHECKABLE_TD_NAME_REGEX}] > ${CHILDREN} ${INTERACTIVE_ELEMENT}`,
   // childrenは、label要素の中に出力される
   labeledInput: `JSXElement[openingElement.name.name=${LABELED_INPUT_NAME_REGEX}] > ${CHILDREN} ${INTERACTIVE_ELEMENT}`,
 }
@@ -110,6 +118,11 @@ ${COMMON_REASON}
  - ${attribute}属性の値は、label要素の中に出力されます
 ${COMMON_REASON}
  - 操作可能な要素は、${component}の外に配置してください`,
+  checkableTd: (component, element) => `${component}のchildrenに、操作可能な要素(${element})を配置することはできません。
+ - 詳細: ${DETAIL_URL}
+ - checkableFor属性を指定した${component}のchildrenは、label要素の中に出力されます
+${COMMON_REASON}
+ - 操作可能な要素は、checkableFor属性を指定していない別のセルに配置してください`,
   labeledInput: (component, element, isLinkAllowed) => `${component}のchildrenに、操作可能な要素(${element})を配置することはできません。
  - 詳細: ${DETAIL_URL}
  - ${component}のchildrenは、label要素の中に出力されます
@@ -188,6 +201,11 @@ module.exports = {
               return { type: 'labeledInput', component, isLinkAllowed }
             }
 
+            // HINT: 操作可能な要素自身と、属性を経由して辿り着いた場合(childrenではない)は対象外
+            if (prev !== current.openingElement && prev !== node && isCheckableTd(current.openingElement)) {
+              return isNested ? null : { type: 'checkableTd', component }
+            }
+
             // HINT: 操作可能な要素自身は除く
             if (prev !== node && isInteractiveElement(current.openingElement)) {
               isNested = true
@@ -224,6 +242,8 @@ module.exports = {
           message:
             target.type === 'labeledInput'
               ? MESSAGES.labeledInput(target.component, node.name.name, target.isLinkAllowed)
+              : target.type === 'checkableTd'
+                ? MESSAGES.checkableTd(target.component, node.name.name)
               : MESSAGES[target.type](target.component, target.attribute, node.name.name),
         })
       }
@@ -233,6 +253,7 @@ module.exports = {
       [SELECTORS.formControl]: check,
       [SELECTORS.fieldset]: check,
       [SELECTORS.panel]: check,
+      [SELECTORS.checkableTd]: check,
       [SELECTORS.labeledInput]: check,
     }
   },
