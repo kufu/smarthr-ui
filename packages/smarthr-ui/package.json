@@ -37,7 +37,7 @@
     "@types/react-transition-group": "^4.4.12",
     "autoprefixer": "^10.7.1",
     "chromatic": "^18.19.1",
-    "glob": "15.0.9",
+    "glob": "15.0.14",
     "jsdom": "^31.0.1",
     "npm-run-all2": "^9.1.0",
     "playwright": "^1.66.1",
