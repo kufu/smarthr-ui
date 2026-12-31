@@ -13,6 +13,8 @@ export default {
     const value = '2024/11/06'
     const width = '100%'
     const formatDate = (date: Date | null) => dayjs(date).format('YYYY年MM月DD')
+    // HINT: 見た目を変えずに名前を設定するため、FormControlで囲まずにaria-labelを指定する
+    const ariaLabel = 'VRT'
 
     const matrices = [
       { error: false, disabled: false },
@@ -30,18 +32,21 @@ export default {
               name="warekipicker_default"
               disabled={m.disabled}
               error={m.error}
+              aria-label={ariaLabel}
             />
             <WarekiPicker
               name="warekipicker_value"
               disabled={m.disabled}
               value={value}
               error={m.error}
+              aria-label={ariaLabel}
             />
             <WarekiPicker
               name="warekipicker_width"
               disabled={m.disabled}
               error={m.error}
               width={width}
+              aria-label={ariaLabel}
             />
             <WarekiPicker
               name="warekipicker_formatdate"
@@ -49,6 +54,7 @@ export default {
               value={value}
               error={m.error}
               formatDate={formatDate}
+              aria-label={ariaLabel}
             />
             <WarekiPicker
               name="warekipicker_narrow"
@@ -57,6 +63,7 @@ export default {
               error={m.error}
               formatDate={formatDate}
               width="240px"
+              aria-label={ariaLabel}
             />
           </>
         ))}
