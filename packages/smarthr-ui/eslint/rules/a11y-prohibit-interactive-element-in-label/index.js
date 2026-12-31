@@ -1,0 +1,149 @@
+const { INTERACTIVE_COMPONENT_NAMES } = require('../best-practice-for-interactive-element')
+
+const HANDLER_ATTRIBUTE_REGEX = /^(on[A-Z]|handle[A-Z])/
+const DETAIL_URL = 'https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-prohibit-interactive-element-in-label'
+
+// 操作可能な要素(ボタン・リンク・入力要素など)、もしくはイベントハンドラを持つ要素
+// TODO: Tooltipは、利用箇所が多く、置き換え先が揃っていないため、対象外にしている
+// 対象に含めるかは https://github.com/kufu/smarthr-ui/issues/7891 で検討する
+const INTERACTIVE_ELEMENT = `JSXOpeningElement:matches([name.name=/${INTERACTIVE_COMPONENT_NAMES}/], :has(> JSXAttribute[name.name=${HANDLER_ATTRIBUTE_REGEX}]))`
+
+// childrenとして渡される値(文字列以外)
+const CHILDREN = ':matches(JSXElement, JSXExpressionContainer, JSXFragment)'
+
+// childrenが、そのままlabel要素の中に出力されるコンポーネント
+// HINT: TdCheckbox、ThCheckbox、TdRadioButtonも、末尾が一致するため対象になる
+const LABELED_INPUT_NAME_REGEX = /(Check(B|b)ox|RadioButton|Switch)$/
+
+const FORM_CONTROL_NAME_REGEX = /FormControl$/
+const FORM_CONTROL_ATTRIBUTE_REGEX = /^(label|statusLabels)$/
+const FIELDSET_NAME_REGEX = /Field(S|s)et$/
+const FIELDSET_ATTRIBUTE_REGEX = /^(legend|statusLabels)$/
+const PANEL_NAME_REGEX = /(RadioButton|Check(B|b)ox)Panel$/
+const PANEL_ATTRIBUTE = 'label'
+
+const SELECTORS = {
+  // label属性・statusLabels属性の値は、label要素の中に出力される
+  formControl: `JSXOpeningElement[name.name=${FORM_CONTROL_NAME_REGEX}] > JSXAttribute[name.name=${FORM_CONTROL_ATTRIBUTE_REGEX}] ${INTERACTIVE_ELEMENT}`,
+  // legend属性・statusLabels属性の値は、legend要素の中に出力される
+  fieldset: `JSXOpeningElement[name.name=${FIELDSET_NAME_REGEX}] > JSXAttribute[name.name=${FIELDSET_ATTRIBUTE_REGEX}] ${INTERACTIVE_ELEMENT}`,
+  // label属性の値は、label要素の中に出力される
+  // TODO: パネルの説明(children)は、label要素の外に出力されるため、対象外にしている
+  // ただし、パネルはlabel要素・入力要素以外のクリックを入力要素に転送するため、操作可能な要素を置くと、クリックした際に選択状態も変わる
+  // 扱いは https://github.com/kufu/smarthr-ui/issues/7892 で検討する
+  panel: `JSXOpeningElement[name.name=${PANEL_NAME_REGEX}] > JSXAttribute[name.name="${PANEL_ATTRIBUTE}"] ${INTERACTIVE_ELEMENT}`,
+  // childrenは、label要素の中に出力される
+  labeledInput: `JSXElement[openingElement.name.name=${LABELED_INPUT_NAME_REGEX}] > ${CHILDREN} ${INTERACTIVE_ELEMENT}`,
+}
+
+const COMMON_REASON = ` - label要素の中には、関連付けた入力要素以外の操作可能な要素を設置できません
+   - ボタン・入力要素は、HTMLの仕様上、設置できません
+   - リンクは、クリックした際の動作が分かりにくくなる、入力要素の名前にリンクの文言が含まれてしまうなど、アクセシビリティの観点から推奨されません`
+
+const MESSAGES = {
+  formControl: (component, attribute, element) => `${component}の${attribute}属性に、操作可能な要素(${element})を配置することはできません。
+ - 詳細: ${DETAIL_URL}
+ - ${attribute}属性の値は、label要素の中に出力されます
+${COMMON_REASON}
+ - ボタン・リンクなどの操作可能な要素は、${component}の subActionArea属性に配置してください
+ - ラベルの補足となる説明は、${component}の helpMessage属性に配置してください`,
+  fieldset: (component, attribute, element) => `${component}の${attribute}属性に、操作可能な要素(${element})を配置することはできません。
+ - 詳細: ${DETAIL_URL}
+ - ${attribute}属性の値は、legend要素の中に出力されます
+   - smarthr-ui/Fieldset は、スクリーンリーダー向けのlegend要素と、画面に表示する要素の2箇所に同じ内容を出力するため、操作可能な要素を配置すると、画面に表示されないフォーカスの移動先が出来てしまいます
+ - ボタン・リンクなどの操作可能な要素は、${component}の subActionArea属性に配置してください
+ - グループの補足となる説明は、${component}の helpMessage属性に配置してください`,
+  panel: (component, attribute, element) => `${component}の${attribute}属性に、操作可能な要素(${element})を配置することはできません。
+ - 詳細: ${DETAIL_URL}
+ - ${attribute}属性の値は、label要素の中に出力されます
+${COMMON_REASON}
+ - 操作可能な要素は、${component}の外に配置してください`,
+  labeledInput: (component, element) => `${component}のchildrenに、操作可能な要素(${element})を配置することはできません。
+ - 詳細: ${DETAIL_URL}
+ - ${component}のchildrenは、label要素の中に出力されます
+${COMMON_REASON}
+ - 操作可能な要素は、${component}の外に配置してください
+   - 例: 「<TextLink>利用規約</TextLink>に同意する」のようにリンクを含めている場合は、リンクを含む文を${component}の前後に配置し、childrenは「同意する」などの文字列のみにしてください`,
+}
+
+const SCHEMA = []
+
+/**
+ * @type {import('@typescript-eslint/utils').TSESLint.RuleModule<''>}
+ */
+module.exports = {
+  meta: {
+    type: 'problem',
+    schema: SCHEMA,
+  },
+  create(context) {
+    // 操作可能な要素から祖先を辿り、もっとも近い対象(属性、もしくはchildrenを受け取るコンポーネント)を探す
+    // HINT: 対象の属性・childrenが入れ子になっている場合、同じ要素が複数のセレクタに一致するため、もっとも近い対象に対して1回だけ報告する
+    const findTarget = (node) => {
+      let prev = node
+      let current = node.parent
+
+      while (current) {
+        switch (current.type) {
+          case 'JSXAttribute': {
+            const attribute = current.name.name
+            const component = current.parent.name.name
+
+            if (FORM_CONTROL_NAME_REGEX.test(component) && FORM_CONTROL_ATTRIBUTE_REGEX.test(attribute)) {
+              return { type: 'formControl', component, attribute }
+            } else if (FIELDSET_NAME_REGEX.test(component) && FIELDSET_ATTRIBUTE_REGEX.test(attribute)) {
+              return { type: 'fieldset', component, attribute }
+            } else if (PANEL_NAME_REGEX.test(component) && attribute === PANEL_ATTRIBUTE) {
+              return { type: 'panel', component, attribute }
+            }
+
+            break
+          }
+          case 'JSXElement': {
+            const component = current.openingElement.name.name
+
+            // HINT: 操作可能な要素自身と、属性を経由して辿り着いた場合(childrenではない)は対象外
+            if (prev !== current.openingElement && prev !== node && LABELED_INPUT_NAME_REGEX.test(component)) {
+              return { type: 'labeledInput', component }
+            }
+
+            break
+          }
+        }
+
+        prev = current
+        current = current.parent
+      }
+
+      return null
+    }
+
+    const reported = new Set()
+    const check = (node) => {
+      if (reported.has(node)) {
+        return
+      }
+
+      const target = findTarget(node)
+
+      if (target) {
+        reported.add(node)
+        context.report({
+          node,
+          message:
+            target.type === 'labeledInput'
+              ? MESSAGES.labeledInput(target.component, node.name.name)
+              : MESSAGES[target.type](target.component, target.attribute, node.name.name),
+        })
+      }
+    }
+
+    return {
+      [SELECTORS.formControl]: check,
+      [SELECTORS.fieldset]: check,
+      [SELECTORS.panel]: check,
+      [SELECTORS.labeledInput]: check,
+    }
+  },
+}
+module.exports.schema = SCHEMA

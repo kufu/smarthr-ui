@@ -1,0 +1,104 @@
+const rule = require('../rules/a11y-prohibit-interactive-element-in-label')
+const RuleTester = require('eslint').RuleTester
+
+const ruleTester = new RuleTester({
+  languageOptions: {
+    parserOptions: {
+      ecmaFeatures: {
+        jsx: true,
+      },
+    },
+  },
+})
+
+const DETAIL = ' - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-prohibit-interactive-element-in-label'
+const COMMON_REASON = ` - label要素の中には、関連付けた入力要素以外の操作可能な要素を設置できません
+   - ボタン・入力要素は、HTMLの仕様上、設置できません
+   - リンクは、クリックした際の動作が分かりにくくなる、入力要素の名前にリンクの文言が含まれてしまうなど、アクセシビリティの観点から推奨されません`
+
+const formControl = (component, attribute, element) => `${component}の${attribute}属性に、操作可能な要素(${element})を配置することはできません。
+${DETAIL}
+ - ${attribute}属性の値は、label要素の中に出力されます
+${COMMON_REASON}
+ - ボタン・リンクなどの操作可能な要素は、${component}の subActionArea属性に配置してください
+ - ラベルの補足となる説明は、${component}の helpMessage属性に配置してください`
+const fieldset = (component, attribute, element) => `${component}の${attribute}属性に、操作可能な要素(${element})を配置することはできません。
+${DETAIL}
+ - ${attribute}属性の値は、legend要素の中に出力されます
+   - smarthr-ui/Fieldset は、スクリーンリーダー向けのlegend要素と、画面に表示する要素の2箇所に同じ内容を出力するため、操作可能な要素を配置すると、画面に表示されないフォーカスの移動先が出来てしまいます
+ - ボタン・リンクなどの操作可能な要素は、${component}の subActionArea属性に配置してください
+ - グループの補足となる説明は、${component}の helpMessage属性に配置してください`
+const panel = (component, attribute, element) => `${component}の${attribute}属性に、操作可能な要素(${element})を配置することはできません。
+${DETAIL}
+ - ${attribute}属性の値は、label要素の中に出力されます
+${COMMON_REASON}
+ - 操作可能な要素は、${component}の外に配置してください`
+const labeledInput = (component, element) => `${component}のchildrenに、操作可能な要素(${element})を配置することはできません。
+${DETAIL}
+ - ${component}のchildrenは、label要素の中に出力されます
+${COMMON_REASON}
+ - 操作可能な要素は、${component}の外に配置してください
+   - 例: 「<TextLink>利用規約</TextLink>に同意する」のようにリンクを含めている場合は、リンクを含む文を${component}の前後に配置し、childrenは「同意する」などの文字列のみにしてください`
+
+ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
+  valid: [
+    // 文字列・アイコン・StatusLabelなど、操作できない要素は配置できる
+    { code: '<FormControl label="any"><Input /></FormControl>' },
+    { code: `<FormControl label={{ text: 'any', icon: <FaAddressBookIcon /> }}><Input /></FormControl>` },
+    { code: '<FormControl label={<Text>any</Text>} statusLabels={<StatusLabel>any</StatusLabel>}><Input /></FormControl>' },
+    { code: '<Fieldset legend={<Stack as="span">any</Stack>} statusLabels={[<StatusLabel key="a">any</StatusLabel>]}><Any /></Fieldset>' },
+    { code: '<Checkbox name="any" onChange={handleChange}>any</Checkbox>' },
+    { code: '<RadioButton><Text>any</Text></RadioButton>' },
+    { code: '<Switch>{any}</Switch>' },
+    { code: '<RadioButtonPanel label="any">any</RadioButtonPanel>' },
+    // 対象外の属性・childrenには、操作可能な要素を配置できる
+    { code: '<FormControl label="any" subActionArea={<Button>any</Button>} helpMessage={<TextLink href="/">any</TextLink>}><Input /></FormControl>' },
+    { code: '<Fieldset legend="any" subActionArea={<Button>any</Button>}><Checkbox>any</Checkbox><Button>any</Button></Fieldset>' },
+    { code: '<Any label={<Button>any</Button>} />' },
+    { code: '<Checkbox foo={<Button>any</Button>}>any</Checkbox>' },
+    // 属性・childrenに直接記述していない要素は、判定できないため対象外
+    { code: '<FormControl label={label}><Input /></FormControl>' },
+    { code: '<Checkbox>{children}</Checkbox>' },
+    // TODO: Tooltipは対象外(https://github.com/kufu/smarthr-ui/issues/7891)
+    { code: '<FormControl label={<Cluster>any<Tooltip message="any"><FaCircleInfoIcon /></Tooltip></Cluster>}><Input /></FormControl>' },
+    { code: '<RadioButton>any<Tooltip message="any" triggerType="icon"><FaCircleInfoIcon /></Tooltip></RadioButton>' },
+    // TODO: パネルの説明(children)は対象外(https://github.com/kufu/smarthr-ui/issues/7892)
+    { code: '<RadioButtonPanel label="any">any<TextLink href="/">any</TextLink></RadioButtonPanel>' },
+    { code: '<CheckboxPanel label="any"><Button>any</Button></CheckboxPanel>' },
+  ],
+  invalid: [
+    // FormControlのlabel・statusLabels
+    { code: '<FormControl label={<Cluster>any<Button>any</Button></Cluster>}><Input /></FormControl>', errors: [{ message: formControl('FormControl', 'label', 'Button') }] },
+    { code: `<HogeFormControl label={{ text: <>any<TextLink href="/">any</TextLink></> }}><Input /></HogeFormControl>`, errors: [{ message: formControl('HogeFormControl', 'label', 'TextLink') }] },
+    { code: '<FormControl label={<a href="/">any</a>}><Input /></FormControl>', errors: [{ message: formControl('FormControl', 'label', 'a') }] },
+    { code: '<FormControl label="any" statusLabels={<HogeButton>any</HogeButton>}><Input /></FormControl>', errors: [{ message: formControl('FormControl', 'statusLabels', 'HogeButton') }] },
+    { code: '<FormControl label={<span onClick={handleClick}>any</span>}><Input /></FormControl>', errors: [{ message: formControl('FormControl', 'label', 'span') }] },
+    { code: '<FormControl label={cond ? <RemoteDialogTrigger>any</RemoteDialogTrigger> : "any"}><Input /></FormControl>', errors: [{ message: formControl('FormControl', 'label', 'RemoteDialogTrigger') }] },
+    // Fieldsetのlegend・statusLabels
+    { code: '<Fieldset legend={<>any<Checkbox>any</Checkbox></>}><Any /></Fieldset>', errors: [{ message: fieldset('Fieldset', 'legend', 'Checkbox') }] },
+    { code: `<HogeFieldset legend={{ text: <Cluster>any<Select /></Cluster> }}><Any /></HogeFieldset>`, errors: [{ message: fieldset('HogeFieldset', 'legend', 'Select') }] },
+    { code: '<Fieldset legend="any" statusLabels={<a href="/">any</a>}><Any /></Fieldset>', errors: [{ message: fieldset('Fieldset', 'statusLabels', 'a') }] },
+    // Checkbox・RadioButton・Switchのchildren
+    { code: '<Checkbox name="any" onChange={handleChange}>any<TextLink href="/">any</TextLink>any</Checkbox>', errors: [{ message: labeledInput('Checkbox', 'TextLink') }] },
+    { code: '<RadioButton>{cond && <Button>any</Button>}</RadioButton>', errors: [{ message: labeledInput('RadioButton', 'Button') }] },
+    { code: '<Switch><span onClick={handleClick}>any</span></Switch>', errors: [{ message: labeledInput('Switch', 'span') }] },
+    { code: '<HogeCheckbox><Cluster as="span">any<Input /></Cluster></HogeCheckbox>', errors: [{ message: labeledInput('HogeCheckbox', 'Input') }] },
+    { code: '<TdCheckbox><a href="/">any</a></TdCheckbox>', errors: [{ message: labeledInput('TdCheckbox', 'a') }] },
+    { code: '<TdRadioButton><><Button>any</Button></></TdRadioButton>', errors: [{ message: labeledInput('TdRadioButton', 'Button') }] },
+    { code: '<Checkbox><Checkbox>any</Checkbox></Checkbox>', errors: [{ message: labeledInput('Checkbox', 'Checkbox') }] },
+    // RadioButtonPanel・CheckboxPanelのlabel
+    { code: '<RadioButtonPanel label={<>any<Input /></>}>any</RadioButtonPanel>', errors: [{ message: panel('RadioButtonPanel', 'label', 'Input') }] },
+    { code: '<CheckboxPanel label={<TextLink href="/">any</TextLink>} />', errors: [{ message: panel('CheckboxPanel', 'label', 'TextLink') }] },
+    // 属性を経由している場合(childrenではない)は、その属性の対象として扱わない
+    { code: '<Checkbox><Any foo={<Button>any</Button>} /></Checkbox>', errors: [{ message: labeledInput('Checkbox', 'Button') }] },
+    // 入れ子になっている場合、同じ要素は1回だけ報告する(もっとも近い属性・childrenに対して報告する)
+    {
+      code: '<RadioButtonPanel label={<FormControl label="any"><Select /></FormControl>} />',
+      errors: [{ message: panel('RadioButtonPanel', 'label', 'FormControl') }, { message: panel('RadioButtonPanel', 'label', 'Select') }],
+    },
+    {
+      code: '<Checkbox><FormControl label={<Button>any</Button>}><Input /></FormControl></Checkbox>',
+      errors: [{ message: labeledInput('Checkbox', 'FormControl') }, { message: formControl('FormControl', 'label', 'Button') }, { message: labeledInput('Checkbox', 'Input') }],
+    },
+  ],
+})
