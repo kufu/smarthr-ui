@@ -17,3 +17,9 @@ minimumReleaseAgeExclude:
   # minimumReleaseAge(7日)の待機を一時解除する(2027-01-04以降は自然に満たすため、このエントリ自体は削除可)
   - eslint-config-smarthr@15.0.0
   - eslint-plugin-smarthr@7.0.0
+  # glob@15.0.14とその依存(minimatch@11.0.26、@isaacs/nonrecursive-glob-match@1.1.13): GHSA-w4g8-mp59-hhc3の修正を
+  # 取り込むため、ユーザー指示によりminimumReleaseAge(7日)の待機を一時解除する
+  # (2027-01-02以降は自然に満たすため、このエントリ自体は削除可)
+  - glob@15.0.14
+  - minimatch@11.0.26
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
