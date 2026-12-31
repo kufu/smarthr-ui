@@ -9,7 +9,7 @@
     "eslint": "^9.39.5",
     "eslint-config-smarthr": "^15.0.0",
     "eslint-plugin-perfectionist": "^5.14.0",
-    "eslint-plugin-storybook": "^10.6.11",
+    "eslint-plugin-storybook": "^11.1.0",
     "husky": "^9.1.7",
     "knip": "^6.48.0",
     "lint-staged": "^17.7.1",
