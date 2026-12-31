@@ -38,7 +38,7 @@ ${DETAIL}
  - ${component}のchildrenは、label要素の中に出力されます
 ${COMMON_REASON}
  - 操作可能な要素は、${component}の外に配置してください
-   - 例: 「<TextLink>利用規約</TextLink>に同意する」のようにリンクを含めている場合は、リンクを含む文を${component}の前後に配置し、childrenは「同意する」などの文字列のみにしてください`
+ - リンク(a要素・smarthr-ui/TextLinkなど)は、アクセシビリティの観点から推奨されませんが、現時点ではエラーにしていません`
 
 ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
   valid: [
@@ -83,6 +83,12 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     { code: '<Switch><><Route path="/" element={<LoginForm />} /></></Switch>' },
     { code: '<Switch>{isAdmin && <Route path="/" render={() => <Button>any</Button>} />}</Switch>' },
     { code: '<Switch>{isAdmin ? <Route path="/a" element={<AdminForm />} /> : <Redirect to="/" />}</Switch>' },
+    // TODO: Checkbox・RadioButton・Switchのchildrenにあるリンクは対象外(https://github.com/kufu/smarthr-ui/issues/7901)
+    { code: '<Checkbox name="any" onChange={handleChange}><TextLink href="/">any</TextLink>any</Checkbox>' },
+    { code: '<RadioButton>any<a href="/">any</a></RadioButton>' },
+    { code: '<Switch name="any" onChange={handleChange}>any<HelpLink href="/">any</HelpLink></Switch>' },
+    { code: '<TdCheckbox><a href="/" onClick={handleClick}>any</a></TdCheckbox>' },
+    { code: `<Checkbox>{t('any', { link: <TextLink href="/">any</TextLink> })}</Checkbox>` },
     // TODO: パネルの説明(children)は対象外(https://github.com/kufu/smarthr-ui/issues/7892)
     { code: '<RadioButtonPanel label="any">any<TextLink href="/">any</TextLink></RadioButtonPanel>' },
     { code: '<CheckboxPanel label="any"><Button>any</Button></CheckboxPanel>' },
@@ -107,18 +113,20 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     // Portalの外にある要素は検知する
     { code: '<Checkbox><Button>any</Button><Portal><Button>any</Button></Portal></Checkbox>', errors: [{ message: labeledInput('Checkbox', 'Button') }] },
     // Route・Redirectを含まないSwitchは、smarthr-ui/Switchとして検知する
-    { code: '<Switch name="any" onChange={handleChange}>any<TextLink href="/">any</TextLink></Switch>', errors: [{ message: labeledInput('Switch', 'TextLink') }] },
+    { code: '<Switch name="any" onChange={handleChange}>any<Button>any</Button></Switch>', errors: [{ message: labeledInput('Switch', 'Button') }] },
     { code: '<Switch>{items.map((item) => <Button key={item.id}>any</Button>)}</Switch>', errors: [{ message: labeledInput('Switch', 'Button') }] },
     // Fieldsetのlegend・statusLabels
     { code: '<Fieldset legend={<>any<Checkbox>any</Checkbox></>}><Any /></Fieldset>', errors: [{ message: fieldset('Fieldset', 'legend', 'Checkbox') }] },
     { code: `<HogeFieldset legend={{ text: <Cluster>any<Select /></Cluster> }}><Any /></HogeFieldset>`, errors: [{ message: fieldset('HogeFieldset', 'legend', 'Select') }] },
     { code: '<Fieldset legend="any" statusLabels={<a href="/">any</a>}><Any /></Fieldset>', errors: [{ message: fieldset('Fieldset', 'statusLabels', 'a') }] },
     // Checkbox・RadioButton・Switchのchildren
-    { code: '<Checkbox name="any" onChange={handleChange}>any<TextLink href="/">any</TextLink>any</Checkbox>', errors: [{ message: labeledInput('Checkbox', 'TextLink') }] },
+    { code: '<Checkbox name="any" onChange={handleChange}>any<AnchorButton href="/">any</AnchorButton>any</Checkbox>', errors: [{ message: labeledInput('Checkbox', 'AnchorButton') }] },
+    // childrenにあるリンクは対象外だが、リンクの中にある操作可能な要素は検知する
+    { code: '<Checkbox><TextLink href="/"><Button>any</Button></TextLink></Checkbox>', errors: [{ message: labeledInput('Checkbox', 'Button') }] },
     { code: '<RadioButton>{cond && <Button>any</Button>}</RadioButton>', errors: [{ message: labeledInput('RadioButton', 'Button') }] },
     { code: '<Switch><span onClick={handleClick}>any</span></Switch>', errors: [{ message: labeledInput('Switch', 'span') }] },
     { code: '<HogeCheckbox><Cluster as="span">any<Input /></Cluster></HogeCheckbox>', errors: [{ message: labeledInput('HogeCheckbox', 'Input') }] },
-    { code: '<TdCheckbox><a href="/">any</a></TdCheckbox>', errors: [{ message: labeledInput('TdCheckbox', 'a') }] },
+    { code: '<TdCheckbox><button type="button">any</button></TdCheckbox>', errors: [{ message: labeledInput('TdCheckbox', 'button') }] },
     { code: '<TdRadioButton><><Button>any</Button></></TdRadioButton>', errors: [{ message: labeledInput('TdRadioButton', 'Button') }] },
     { code: '<Checkbox><Checkbox>any</Checkbox></Checkbox>', errors: [{ message: labeledInput('Checkbox', 'Checkbox') }] },
     // RadioButtonPanel・CheckboxPanelのlabel
@@ -139,8 +147,8 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     { code: '<Checkbox><Button prefix={<a href="/">any</a>}>any</Button></Checkbox>', errors: [{ message: labeledInput('Checkbox', 'Button') }] },
     // 並んでいる操作可能な要素は、それぞれ報告する
     {
-      code: '<Checkbox><Button>any</Button><TextLink href="/">any</TextLink></Checkbox>',
-      errors: [{ message: labeledInput('Checkbox', 'Button') }, { message: labeledInput('Checkbox', 'TextLink') }],
+      code: '<Checkbox><Button>any</Button><Input /><TextLink href="/">any</TextLink></Checkbox>',
+      errors: [{ message: labeledInput('Checkbox', 'Button') }, { message: labeledInput('Checkbox', 'Input') }],
     },
     // 対象の属性・childrenが入れ子になっている場合、もっとも近い対象に対して報告する(内側の対象の問題は、別の問題として報告する)
     {

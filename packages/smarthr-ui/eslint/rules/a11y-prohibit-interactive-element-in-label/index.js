@@ -17,6 +17,13 @@ const isInteractiveElement = (openingElement) =>
   (INTERACTIVE_COMPONENT_NAME_REGEX.test(openingElement.name.name) ||
     openingElement.attributes.some((a) => HANDLER_ATTRIBUTE_REGEX.test(a.name?.name)))
 
+// リンクとして扱う要素(a要素、名前の末尾がLink・Anchorのコンポーネント)
+// TODO: Checkbox・RadioButton・Switchのchildrenにあるリンクは、「<TextLink>利用規約</TextLink>に同意する」のような書き方が
+// 一般的で、置き換え先が決まっていないため、対象外にしている
+// 対象に含めるかは https://github.com/kufu/smarthr-ui/issues/7901 で検討する
+const LINK_NAME_REGEX = /(^a|Link(s)?|Anchor)$/
+const isLinkElement = (openingElement) => openingElement.name.type === 'JSXIdentifier' && LINK_NAME_REGEX.test(openingElement.name.name)
+
 // childrenとして渡される値(文字列以外)
 const CHILDREN = ':matches(JSXElement, JSXExpressionContainer, JSXFragment)'
 
@@ -104,7 +111,7 @@ ${COMMON_REASON}
  - ${component}のchildrenは、label要素の中に出力されます
 ${COMMON_REASON}
  - 操作可能な要素は、${component}の外に配置してください
-   - 例: 「<TextLink>利用規約</TextLink>に同意する」のようにリンクを含めている場合は、リンクを含む文を${component}の前後に配置し、childrenは「同意する」などの文字列のみにしてください`,
+ - リンク(a要素・smarthr-ui/TextLinkなど)は、アクセシビリティの観点から推奨されませんが、現時点ではエラーにしていません`,
 }
 
 const SCHEMA = []
@@ -125,7 +132,10 @@ module.exports = {
     const findTarget = (node) => {
       let prev = node
       let current = node.parent
+      // 対象までの間に、他の操作可能な要素があるか
       let isNested = false
+      // 対象までの間に、リンク以外の操作可能な要素があるか
+      let isNestedInNonLink = false
 
       while (current) {
         switch (current.type) {
@@ -158,12 +168,18 @@ module.exports = {
 
             // HINT: 操作可能な要素自身と、属性を経由して辿り着いた場合(childrenではない)は対象外
             if (prev !== current.openingElement && prev !== node && LABELED_INPUT_NAME_REGEX.test(component)) {
-              return isNested || isRouterSwitch(current) ? null : { type: 'labeledInput', component }
+              // HINT: childrenにあるリンクは対象外(LINK_NAME_REGEXのTODOを参照)
+              // リンクは報告しないため、リンクの中にある操作可能な要素は、リンクの入れ子として扱わずに報告する
+              return isLinkElement(node) || isNestedInNonLink || isRouterSwitch(current) ? null : { type: 'labeledInput', component }
             }
 
             // HINT: 操作可能な要素自身は除く
             if (prev !== node && isInteractiveElement(current.openingElement)) {
               isNested = true
+
+              if (!isLinkElement(current.openingElement)) {
+                isNestedInNonLink = true
+              }
             }
 
             break
