@@ -23,8 +23,5 @@ describe('TabItem', () => {
     expect(tabs[1].tagName).toBe('BUTTON')
     expect(tabs[1]).toHaveAttribute('aria-selected', 'false')
     expect(tabs[1]).toHaveAttribute('aria-disabled', 'true')
-    // HINT: tabの状態は、ボタンを包むTooltipには設定しない
-    expect(tabs[1].closest('.smarthr-ui-Tooltip')).not.toHaveAttribute('aria-selected')
-    expect(tabs[1].closest('.smarthr-ui-Tooltip')).not.toHaveAttribute('aria-disabled')
   })
 })

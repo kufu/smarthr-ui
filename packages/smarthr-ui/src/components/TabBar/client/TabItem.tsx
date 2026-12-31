@@ -105,7 +105,7 @@ export const TabItem: FC<Props> = ({
   if (disabled && disabledReason.text) {
     return (
       // HINT: tabのroleと状態は、Tooltipではなくボタンに設定する
-      // Tooltipはフォーカス可能な要素を含む場合にpresentation roleになるため、Tooltipに設定するとtabとして扱われない
+      // Tooltipは渡されたroleを出力しないため、Tooltipに設定するとtabとして扱われない
       <Tooltip
         // HINT: TabBar の grow 指定時にボタンが Tooltip の幅・高さいっぱいに広がるよう flex にする
         className="shr-inline-flex focus-visible:shr-focus-indicator"
