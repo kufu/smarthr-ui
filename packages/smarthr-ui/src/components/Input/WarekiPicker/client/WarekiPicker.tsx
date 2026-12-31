@@ -468,13 +468,16 @@ export const WarekiPicker: FC<Props> = ({
       <Input
         {...rest}
         ref={mergedRef}
+        // HINT: aria-expandedは、role指定のないinput(textbox)には指定できないため、comboboxにする
+        // 開く対象はカレンダー(dialog)のため、aria-haspopupにはdialogを指定する
+        role="combobox"
         disabled={disabled}
         defaultValue={initialInputValue}
         width="100%"
         className={classNames.inputContainer}
         aria-expanded={isCalendarShown}
         aria-controls={calenderId}
-        aria-haspopup={true}
+        aria-haspopup="dialog"
         onChange={isCalendarShown ? functions.closeCalendar : undefined}
         onKeyPress={functions.handleKeyPressInput}
         onFocus={functions.handleFocusInput}

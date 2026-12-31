@@ -79,6 +79,7 @@ export const Calendar: FC<Props> = ({
   }, [className])
 
   const yearPickerId = useId()
+  const yearMonthId = useId()
 
   const formattedFrom = useMemo(() => {
     const date = getFromDate(from)
@@ -187,9 +188,11 @@ export const Calendar: FC<Props> = ({
   )
 
   return (
-    <div {...rest} className={classNames.container}>
+    // HINT: 入力要素(combobox)のaria-haspopup="dialog"と対応させるため、dialogにする
+    // 名前には、表示中の年月を使う
+    <div {...rest} role="dialog" className={classNames.container} aria-labelledby={yearMonthId}>
       <header className={classNames.header}>
-        <YearMonthRender className={classNames.yearMonth}>
+        <YearMonthRender id={yearMonthId} className={classNames.yearMonth}>
           {calculatedCurrentMonth.yearMonthText}
         </YearMonthRender>
         <YearSelectButton

@@ -66,7 +66,7 @@ export const From: StoryObj<typeof WarekiPicker> = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(canvas.getByRole('textbox'))
+    await userEvent.click(canvas.getByRole('combobox'))
   },
 }
 
@@ -77,7 +77,7 @@ export const To: StoryObj<typeof WarekiPicker> = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(canvas.getByRole('textbox'))
+    await userEvent.click(canvas.getByRole('combobox'))
   },
 }
 
