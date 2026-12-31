@@ -144,8 +144,8 @@ module.exports = {
    - 送信用ボタンのonClickをform要素のonSubmitに移動し、送信用ボタンのtype属性に "submit" を指定することでより適切にマークアップ出来ます
      - その際、onSubmitの動作中で "e.preventDefault()" と "e.stopPropagation()" を指定する必要がある場合があります。
  - form内の見出しとなる要素をlegend, labelのみに統一することでスクリーンリーダーのジャンプ機能などの利便性が向上します
- - smarthr-ui/Fieldset が利用できない場合、fieldset要素とlegend要素を使ったマークアップに修正してください
-   - その際、fieldset要素の直下にlegend要素が存在するようにしてください。他要素がfieldsetとlegendの間に存在すると、正しく紐づけが行われない場合があります`,
+ - smarthr-ui/Fieldset が利用できない場合は、smarthr-uiの開発チームに相談してください
+   - fieldset要素、legend要素の直接利用は、smarthr-ui/a11y-input-in-form-control で禁止しています`,
                 })
               }
             }
@@ -164,8 +164,8 @@ module.exports = {
    - 送信用ボタンのonClickをform要素のonSubmitに移動し、送信用ボタンのtype属性に "submit" を指定することでより適切にマークアップ出来ます
      - その際、onSubmitの動作中で "e.preventDefault()" と "e.stopPropagation()" を指定する必要がある場合があります。
  - form内の見出しとなる要素をlegend, labelのみに統一することでスクリーンリーダーのジャンプ機能などの利便性が向上します
- - smarthr-ui/Fieldset が利用できない場合、fieldset要素とlegend要素を使ったマークアップに修正してください
-   - その際、fieldset要素の直下にlegend要素が存在するようにしてください。他要素がfieldsetとlegendの間に存在すると、正しく紐づけが行われない場合があります`,
+ - smarthr-ui/Fieldset が利用できない場合は、smarthr-uiの開発チームに相談してください
+   - fieldset要素、legend要素の直接利用は、smarthr-ui/a11y-input-in-form-control で禁止しています`,
                 })
               }
             }
