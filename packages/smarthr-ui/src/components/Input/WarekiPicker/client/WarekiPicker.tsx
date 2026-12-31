@@ -69,7 +69,16 @@ type Props = ExtendElementPropsWithRef<
       other: { date: Date | null; formatValue: string; errors: string[] },
     ) => void
   },
-  { omit: 'type' | 'onKeyPress' | 'onFocus' | 'aria-expanded' | 'aria-controls' | 'aria-haspopup' }
+  {
+    omit:
+      | 'type'
+      | 'onKeyPress'
+      | 'onFocus'
+      | 'role'
+      | 'aria-expanded'
+      | 'aria-controls'
+      | 'aria-haspopup'
+  }
 >
 
 const DEFAULT_FROM = new Date(1900, 0, 1)
