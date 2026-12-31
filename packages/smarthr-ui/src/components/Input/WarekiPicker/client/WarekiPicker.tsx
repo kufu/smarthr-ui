@@ -179,6 +179,8 @@ export const WarekiPicker: FC<Props> = ({
   const containerRef = useRef<HTMLDivElement>(null)
   const [inputRect, setInputRect] = useState<DOMRect | null>(null)
   const calenderId = useId()
+  // HINT: Calendarは、idを指定すると年月の表示に `${id}-year-month` のidを設定する
+  const calendarYearMonthId = `${calenderId}-year-month`
 
   const [selectedDate, setSelectedDate] = useState<Date | null>(() =>
     parseStringDate(value !== undefined ? value : defaultValue, parseInput),
@@ -494,10 +496,14 @@ export const WarekiPicker: FC<Props> = ({
         <Portal inputRect={inputRect}>
           <Calendar
             ref={mergedCalendarRef}
+            // HINT: 入力要素(combobox)のaria-haspopup="dialog"と対応させるため、dialogにする
+            // 名前には、カレンダーが表示中の年月を使う
+            role="dialog"
             id={calenderId}
             value={selectedDate || undefined}
             from={from}
             to={to}
+            aria-labelledby={calendarYearMonthId}
             onSelectDate={functions.handleSelectDateCalendar}
           />
         </Portal>
