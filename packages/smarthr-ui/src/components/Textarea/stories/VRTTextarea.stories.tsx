@@ -21,6 +21,10 @@ export default {
       ))}
     </Stack>
   ),
+  args: {
+    // HINT: 見た目を変えずに名前を設定するため、FormControlで囲まずにaria-labelを指定する
+    'aria-label': 'VRT',
+  },
   parameters: {
     pseudo: {
       focusVisible: ['#focus-visible textarea'],

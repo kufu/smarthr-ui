@@ -1,3 +1,4 @@
+import { FormControl } from '../../FormGroup'
 import { Stack } from '../../Layout'
 import { Textarea } from '../client'
 
@@ -6,7 +7,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 export default {
   title: 'Components/Textarea',
   component: Textarea,
-  render: (args) => <Textarea {...args} />,
+  // HINT: 入力要素は、ラベルを持つFormControlの中で使う
+  render: (args) => (
+    <FormControl label="ラベル">
+      <Textarea {...args} />
+    </FormControl>
+  ),
   argTypes: {
     disabled: { description: '非活性', type: 'boolean' },
   },
@@ -37,9 +43,11 @@ export const Error: StoryObj<typeof Textarea> = {
 export const Width: StoryObj<typeof Textarea> = {
   name: 'width',
   render: (args) => (
-    <Stack align="flex-start">
+    <Stack>
       {['15em', '50%', 200].map((width) => (
-        <Textarea {...args} key={width} width={width} />
+        <FormControl key={width} label={`width: ${width}`}>
+          <Textarea {...args} width={width} />
+        </FormControl>
       ))}
     </Stack>
   ),
