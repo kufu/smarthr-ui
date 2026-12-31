@@ -6,6 +6,7 @@ const DETAIL_URL = 'https://github.com/kufu/smarthr-ui/tree/master/packages/smar
 // 操作可能な要素(ボタン・リンク・入力要素など)、もしくはイベントハンドラを持つ要素
 // TODO: Tooltipは、利用箇所が多く、置き換え先が揃っていないため、対象外にしている
 // 対象に含めるかは https://github.com/kufu/smarthr-ui/issues/7891 で検討する
+// HINT: Tooltipにハンドラ属性を指定している場合は、ハンドラ属性を持つ要素として検知する
 const INTERACTIVE_ELEMENT = `JSXOpeningElement:matches([name.name=/${INTERACTIVE_COMPONENT_NAMES}/], :has(> JSXAttribute[name.name=${HANDLER_ATTRIBUTE_REGEX}]))`
 
 // childrenとして渡される値(文字列以外)

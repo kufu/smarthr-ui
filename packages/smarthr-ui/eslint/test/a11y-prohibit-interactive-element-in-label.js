@@ -74,6 +74,8 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     { code: '<FormControl label="any" statusLabels={<HogeButton>any</HogeButton>}><Input /></FormControl>', errors: [{ message: formControl('FormControl', 'statusLabels', 'HogeButton') }] },
     { code: '<FormControl label={<span onClick={handleClick}>any</span>}><Input /></FormControl>', errors: [{ message: formControl('FormControl', 'label', 'span') }] },
     { code: '<FormControl label={cond ? <RemoteDialogTrigger>any</RemoteDialogTrigger> : "any"}><Input /></FormControl>', errors: [{ message: formControl('FormControl', 'label', 'RemoteDialogTrigger') }] },
+    // Tooltipは対象外だが、ハンドラ属性を指定している場合は検知する
+    { code: '<FormControl label={<Tooltip message="any" onFocus={handleFocus}><FaCircleInfoIcon /></Tooltip>}><Input /></FormControl>', errors: [{ message: formControl('FormControl', 'label', 'Tooltip') }] },
     // Fieldsetのlegend・statusLabels
     { code: '<Fieldset legend={<>any<Checkbox>any</Checkbox></>}><Any /></Fieldset>', errors: [{ message: fieldset('Fieldset', 'legend', 'Checkbox') }] },
     { code: `<HogeFieldset legend={{ text: <Cluster>any<Select /></Cluster> }}><Any /></HogeFieldset>`, errors: [{ message: fieldset('HogeFieldset', 'legend', 'Select') }] },
