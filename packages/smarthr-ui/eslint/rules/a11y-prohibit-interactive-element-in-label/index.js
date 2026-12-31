@@ -22,7 +22,14 @@ const CHILDREN = ':matches(JSXElement, JSXExpressionContainer, JSXFragment)'
 
 // childrenが、そのままlabel要素の中に出力されるコンポーネント
 // HINT: TdCheckbox、ThCheckbox、TdRadioButtonも、末尾が一致するため対象になる
-const LABELED_INPUT_NAME_REGEX = /(Check(B|b)ox|RadioButton|Switch)$/
+// HINT: Switchは、入力要素ではないコンポーネント(表示の切り替え用のコンポーネントなど)の名前にも使われるため、完全一致の場合のみ対象にする
+const LABELED_INPUT_NAME_REGEX = /((Check(B|b)ox|RadioButton)$|^Switch$)/
+// react-router(v5)のSwitchは、ルーティングの定義で、入力要素ではないため対象外にする
+const ROUTER_SWITCH_NAME = 'Switch'
+const ROUTER_CHILD_NAME_REGEX = /(Route|^Redirect)$/
+const isRouterSwitch = (element) =>
+  element.openingElement.name.name === ROUTER_SWITCH_NAME &&
+  element.children.some((child) => child.type === 'JSXElement' && ROUTER_CHILD_NAME_REGEX.test(child.openingElement.name.name))
 
 const FORM_CONTROL_NAME_REGEX = /FormControl$/
 const FORM_CONTROL_ATTRIBUTE_REGEX = /^(label|statusLabels)$/
@@ -129,7 +136,7 @@ module.exports = {
 
             // HINT: 操作可能な要素自身と、属性を経由して辿り着いた場合(childrenではない)は対象外
             if (prev !== current.openingElement && prev !== node && LABELED_INPUT_NAME_REGEX.test(component)) {
-              return isNested ? null : { type: 'labeledInput', component }
+              return isNested || isRouterSwitch(current) ? null : { type: 'labeledInput', component }
             }
 
             // HINT: 操作可能な要素自身は除く

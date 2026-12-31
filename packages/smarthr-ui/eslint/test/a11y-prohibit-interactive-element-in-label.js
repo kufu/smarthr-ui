@@ -73,6 +73,12 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     { code: '<FormControl label={<UI.Button onClick={handleClick}>any</UI.Button>}><Input /></FormControl>' },
     { code: '<Checkbox><UI.Text onClick={handleClick}>any</UI.Text></Checkbox>' },
     { code: '<UI.FormControl label={<Button>any</Button>}><Input /></UI.FormControl>' },
+    // 名前の末尾がSwitchの独自のコンポーネントは、入力要素とは限らないため対象外
+    { code: '<HogeSwitch><SegmentedControl options={options} /></HogeSwitch>' },
+    // react-router(v5)のSwitchは、ルーティングの定義のため対象外
+    { code: '<Switch><Route path="/" element={<LoginForm />} /><Redirect to="/" /></Switch>' },
+    { code: '<Switch><Route path="/" render={() => <Button>any</Button>} /></Switch>' },
+    { code: '<Switch><PrivateRoute path="/"><NavLink to="/">any</NavLink></PrivateRoute></Switch>' },
     // TODO: パネルの説明(children)は対象外(https://github.com/kufu/smarthr-ui/issues/7892)
     { code: '<RadioButtonPanel label="any">any<TextLink href="/">any</TextLink></RadioButtonPanel>' },
     { code: '<CheckboxPanel label="any"><Button>any</Button></CheckboxPanel>' },
