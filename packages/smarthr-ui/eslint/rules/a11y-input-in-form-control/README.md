@@ -2,7 +2,7 @@
 
 入力要素をsmarthr-ui/FormControl、もしくはsmarthr-ui/Fieldsetで囲むことを促すルールです
 
-あわせて、fieldset要素を直接利用することを禁止し、smarthr-ui/Fieldsetの利用を促します。
+あわせて、fieldset要素・legend要素を直接利用することを禁止し、smarthr-ui/Fieldsetの利用を促します。
 
 ## なぜFormControl、Fieldsetで囲まなければならないのか
 
@@ -25,22 +25,29 @@ form要素以下で見出しとして利用される事が多いlabel要素、le
 
 fielset要素はmarkupとしては必須でinputを持つ必要性はないこと、form内に存在する見出しはformの別の入力要素に対する説明である場合がほとんどであることなどからこのルールではform要素以下では全ての見出しをlabel, legendに統一するためこのチェックを行っています。
 
-## fieldset要素を直接利用してはならない理由
+## fieldset要素、legend要素を直接利用してはならない理由
 
-入力要素のグループは、fieldset要素を直接書かず、smarthr-ui/Fieldset で設定します。
+入力要素のグループと、その名前は、fieldset要素・legend要素を直接書かず、smarthr-ui/Fieldset で設定します。
 
 - **グループの名前の設定漏れを防ぐ**: fieldset要素を直接書いた場合、legend要素を書き忘れる、fieldset要素の直下以外にlegend要素を置いてしまうなど、グループの名前が正しく設定されないことがあります。Fieldsetは `legend` 属性が必須で、legend要素を適切な位置に出力します
 - **画面上にタイトルを表示しない場合も、名前を設定できる**: `legend={{ text: 'タイトル', unrecommendedHide: true }}` を指定すると、タイトルを視覚的に非表示にできます
 - **無効化するだけの目的でも、名前を設定する**: `<fieldset disabled>` のように、複数の入力要素をまとめて無効化する目的で利用する場合も、何のグループを無効化しているのかを伝えるため、名前が必要です。Fieldsetの `disabled` 属性を利用し、`legend` 属性を指定してください
 - **項目名と値を並べるだけの表示には利用しない**: フォームを構成しない、項目名と値を並べるだけの表示などは、`DefinitionList` など、内容に適したコンポーネントを利用してください
 - **意匠が揃う**: タイトル・必須などのステータス・ヘルプメッセージ・エラーメッセージの表示が統一され、入力要素とも適切に紐づきます
+- **legend要素は、fieldset要素の中でしか意味を持たない**: fieldset要素を直接利用しない以上、legend要素を直接書く場面はありません。Fieldsetの中にlegend要素を書いた場合は、Fieldsetが出力するlegend要素と重複します。グループの名前は、Fieldsetの `legend` 属性に指定してください
+- **タイトルの横に表示する要素は、専用の属性に指定する**: legend要素の中に、必須などの状態・ボタン・リンク・アイコンを設置している場合は、Fieldsetの `statusLabels` 属性、`subActionArea` 属性、`legend` 属性の `{ text: 'タイトル', icon: <XxxIcon /> }` を利用してください
 
-`as` 属性・`forwardedAs` 属性に、文字列でfieldset要素を指定した場合（`<Stack as="fieldset">` など）も、同じように検知します。変数など、値を判定できない指定（`<Stack as={tag}>` など）は検知しません。
+次の指定も、同じように検知します。
+
+- `as` 属性・`forwardedAs` 属性に、文字列でfieldset要素・legend要素を指定した場合（`<Stack as="fieldset">`・`<Text as="legend">` など）
+- styled-componentsで、fieldset要素・legend要素を指定した場合（``styled.fieldset`...` ``・``styled('legend')`...` `` など）
+
+変数など、値を判定できない指定（`<Stack as={tag}>`・``styled(tag)`...` `` など）は検知しません。
 
 ### Fieldsetに置き換える際の注意
 
 - **`disabled` 属性を指定すると、見た目も変わります**: Fieldsetの `disabled` 属性は、内包する入力要素を無効化するだけでなく、Fieldsetの中の文字色を、無効であることを示す色に変更します。対象は、タイトル、内包するFormControl・Fieldsetのラベル・ヘルプメッセージ・入力例・補足・エラーメッセージ（アイコンを含む）、チェックボックス・ラジオボタンのラベルなどです。`<fieldset disabled>` を置き換える場合は、表示が意図どおりかを確認してください
-- **fieldset要素を出力するコンポーネントは、その実装で検知します**: fieldset要素を出力するコンポーネントをプロダクトで実装している場合、その実装（`<fieldset>`・`as="fieldset"` などを記述した箇所）で検知します。コンポーネントを利用する側では検知しません。Fieldsetと同じ役割のコンポーネントの場合は、smarthr-ui/Fieldset の利用を検討してください
+- **fieldset要素を出力するコンポーネントは、その実装で検知します**: fieldset要素を出力するコンポーネントをプロダクトで実装している場合、その実装（`<fieldset>`・`as="fieldset"`・`styled.fieldset` などを記述した箇所）で検知します。コンポーネントを利用する側では検知しません。Fieldsetと同じ役割のコンポーネントの場合は、smarthr-ui/Fieldset の利用を検討してください
 - **内包する要素の並びは、Fieldsetの中で指定します**: Fieldsetは、内包する要素同士の間隔を調整しません（`innerMargin` 属性は、タイトル・ヘルプメッセージなどと、内包する要素の間隔です）。`<Stack as="fieldset" gap={1.5}>` のように、レイアウト用のコンポーネントをfieldset要素にしていた場合は、Fieldsetの中にレイアウト用のコンポーネントを設置してください
 
 ```jsx
@@ -88,10 +95,23 @@ fielset要素はmarkupとしては必須でinputを持つ必要性はないこ�
 ## ❌ Incorrect
 
 ```jsx
-// fieldset要素を直接利用しているためNG
+// fieldset要素・legend要素を直接利用しているためNG
 <fieldset>
   <legend>連絡先</legend>
 </fieldset>
+```
+
+```jsx
+// Fieldsetの中でも、legend要素を直接利用しているためNG
+<Fieldset legend="連絡先">
+  <Text as="legend">連絡先</Text>
+</Fieldset>
+```
+
+```jsx
+// styled-componentsでfieldset要素・legend要素を指定しているためNG
+const StyledFieldset = styled.fieldset``
+const StyledLegend = styled('legend')``
 ```
 
 ```jsx

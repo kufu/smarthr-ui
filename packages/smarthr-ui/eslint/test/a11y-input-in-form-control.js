@@ -102,6 +102,14 @@ const prohibitFieldset = (target) => `${target}を直接利用せず、smarthr-u
  - フォームを構成しない、項目名と値を並べるだけの表示などの場合は、smarthr-ui/DefinitionList など、内容に適したコンポーネントを利用してください
  - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`
 
+const prohibitLegend = (target) => `${target}を直接利用せず、smarthr-ui/Fieldsetを利用してください。
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 入力要素のグループの名前は、smarthr-ui/Fieldset のlegend属性に指定してください
+   - Fieldsetはfieldset要素とlegend要素を内包し、legend要素を適切な位置に出力します
+   - 画面上に表示するタイトルが存在しない場合は、legend属性に \`{ text: 'タイトル', unrecommendedHide: true }\` を指定して、タイトルを非表示にしてください
+ - タイトルの横に表示する要素は、legend要素の中に設置せず、Fieldsetの statusLabels属性（必須などの状態）、subActionArea属性（ボタン・リンクなど）、legend属性の \`{ text: 'タイトル', icon: <XxxIcon /> }\`（アイコン）を利用してください
+ - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`
+
 ruleTester.run('a11y-input-in-form-control', rule, {
   valid: [
     { code: '<input type="hidden" />' },
@@ -111,6 +119,12 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: '<HogeFormGroup />' },
     // as、forwardedAs属性でfieldset以外を指定している場合、値を判定できない場合は対象外
     { code: '<Stack as="div" />' },
+    // styled-componentsでfieldset、legend以外の要素を指定している場合、値を判定できない場合は対象外
+    { code: 'const Hoge = styled.div``' },
+    { code: 'const Hoge = styled(Stack)``' },
+    { code: 'const Hoge = styled(tag)``' },
+    { code: 'const Hoge = styled[tag]``' },
+    { code: 'const Hoge = other.fieldset' },
     { code: '<Stack as={as} />' },
     { code: '<StyledBase forwardedAs={as} />' },
     { code: '<HogeFormControl><DraggableArea><FugaFormControl><Input /></FugaFormControl></DraggableArea></HogeFormControl>' },
@@ -151,7 +165,16 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: '<Select aria-labelledby="hoge" />' },
   ],
   invalid: [
-    { code: '<fieldset><legend>any</legend></fieldset>', errors: [ { message: prohibitFieldset('fieldset要素') } ] },
+    { code: '<fieldset><legend>any</legend></fieldset>', errors: [ { message: prohibitFieldset('fieldset要素') }, { message: prohibitLegend('legend要素') } ] },
+    { code: '<HogeFieldset><legend>any</legend></HogeFieldset>', errors: [ { message: prohibitLegend('legend要素') } ] },
+    { code: '<div><legend>any</legend></div>', errors: [ { message: prohibitLegend('legend要素') } ] },
+    { code: '<Text as="legend">any</Text>', errors: [ { message: prohibitLegend('legend要素(<Text as="legend">)') } ] },
+    { code: '<StyledText forwardedAs="legend">any</StyledText>', errors: [ { message: prohibitLegend('legend要素(<StyledText forwardedAs="legend">)') } ] },
+    { code: 'const Hoge = styled.fieldset``', errors: [ { message: prohibitFieldset('fieldset要素(styled.fieldset)') } ] },
+    { code: 'const Hoge = styled.fieldset.attrs({ disabled: true })``', errors: [ { message: prohibitFieldset('fieldset要素(styled.fieldset)') } ] },
+    { code: 'const Hoge = styled.legend``', errors: [ { message: prohibitLegend('legend要素(styled.legend)') } ] },
+    { code: `const Hoge = styled('fieldset')\`\``, errors: [ { message: prohibitFieldset(`fieldset要素(styled('fieldset'))`) } ] },
+    { code: `const Hoge = styled('legend')\`\``, errors: [ { message: prohibitLegend(`legend要素(styled('legend'))`) } ] },
     { code: '<fieldset disabled><HogeFormControl /></fieldset>', errors: [ { message: prohibitFieldset('fieldset要素') } ] },
     { code: '<fieldset aria-label="any"><HogeCheckbox /></fieldset>', errors: [ { message: prohibitFieldset('fieldset要素') } ] },
     { code: '<Stack as="fieldset" />', errors: [ { message: prohibitFieldset('fieldset要素(<Stack as="fieldset">)') } ] },
