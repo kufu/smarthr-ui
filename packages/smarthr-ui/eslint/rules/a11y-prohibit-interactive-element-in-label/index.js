@@ -7,7 +7,15 @@ const DETAIL_URL = 'https://github.com/kufu/smarthr-ui/tree/master/packages/smar
 // TODO: Tooltipは、利用箇所が多く、置き換え先が揃っていないため、対象外にしている
 // 対象に含めるかは https://github.com/kufu/smarthr-ui/issues/7891 で検討する
 // HINT: Tooltipにハンドラ属性を指定している場合は、ハンドラ属性を持つ要素として検知する
-const INTERACTIVE_ELEMENT = `JSXOpeningElement:matches([name.name=/${INTERACTIVE_COMPONENT_NAMES}/], :has(> JSXAttribute[name.name=${HANDLER_ATTRIBUTE_REGEX}]))`
+// HINT: 名前空間つきのタグ(<UI.Button>など)は、smarthr-uiの他のルールと同じく、判定の対象外にする
+const INTERACTIVE_ELEMENT = `JSXOpeningElement[name.type="JSXIdentifier"]:matches([name.name=/${INTERACTIVE_COMPONENT_NAMES}/], :has(> JSXAttribute[name.name=${HANDLER_ATTRIBUTE_REGEX}]))`
+
+// INTERACTIVE_ELEMENTと同じ条件を、祖先の要素に対して判定する
+const INTERACTIVE_COMPONENT_NAME_REGEX = new RegExp(INTERACTIVE_COMPONENT_NAMES)
+const isInteractiveElement = (openingElement) =>
+  openingElement.name.type === 'JSXIdentifier' &&
+  (INTERACTIVE_COMPONENT_NAME_REGEX.test(openingElement.name.name) ||
+    openingElement.attributes.some((a) => HANDLER_ATTRIBUTE_REGEX.test(a.name?.name)))
 
 // childrenとして渡される値(文字列以外)
 const CHILDREN = ':matches(JSXElement, JSXExpressionContainer, JSXFragment)'
@@ -23,6 +31,7 @@ const FIELDSET_ATTRIBUTE_REGEX = /^(legend|statusLabels)$/
 const PANEL_NAME_REGEX = /(RadioButton|Check(B|b)ox)Panel$/
 const PANEL_ATTRIBUTE = 'label'
 const TOOLTIP_NAME_REGEX = /Tooltip$/
+const PORTAL_NAME_REGEX = /Portal$/
 const TOOLTIP_MESSAGE_ATTRIBUTE = 'message'
 
 const SELECTORS = {
@@ -82,9 +91,12 @@ module.exports = {
   create(context) {
     // 操作可能な要素から祖先を辿り、もっとも近い対象(属性、もしくはchildrenを受け取るコンポーネント)を探す
     // HINT: 対象の属性・childrenが入れ子になっている場合、同じ要素が複数のセレクタに一致するため、もっとも近い対象に対して1回だけ報告する
+    // HINT: 操作可能な要素が入れ子になっている場合(FormControlの中のInputなど)、1箇所の問題に複数の報告が出ないよう、
+    // もっとも外側の要素だけを報告する(対象までの間に、他の操作可能な要素がある場合は報告しない)
     const findTarget = (node) => {
       let prev = node
       let current = node.parent
+      let isNested = false
 
       while (current) {
         switch (current.type) {
@@ -98,11 +110,11 @@ module.exports = {
             }
 
             if (FORM_CONTROL_NAME_REGEX.test(component) && FORM_CONTROL_ATTRIBUTE_REGEX.test(attribute)) {
-              return { type: 'formControl', component, attribute }
+              return isNested ? null : { type: 'formControl', component, attribute }
             } else if (FIELDSET_NAME_REGEX.test(component) && FIELDSET_ATTRIBUTE_REGEX.test(attribute)) {
-              return { type: 'fieldset', component, attribute }
+              return isNested ? null : { type: 'fieldset', component, attribute }
             } else if (PANEL_NAME_REGEX.test(component) && attribute === PANEL_ATTRIBUTE) {
-              return { type: 'panel', component, attribute }
+              return isNested ? null : { type: 'panel', component, attribute }
             }
 
             break
@@ -110,9 +122,19 @@ module.exports = {
           case 'JSXElement': {
             const component = current.openingElement.name.name
 
+            // HINT: Portal(名前の末尾がPortalのコンポーネント)の内容は、label要素の外(document.bodyなど)に出力されるため、対象外
+            if (PORTAL_NAME_REGEX.test(component)) {
+              return null
+            }
+
             // HINT: 操作可能な要素自身と、属性を経由して辿り着いた場合(childrenではない)は対象外
             if (prev !== current.openingElement && prev !== node && LABELED_INPUT_NAME_REGEX.test(component)) {
-              return { type: 'labeledInput', component }
+              return isNested ? null : { type: 'labeledInput', component }
+            }
+
+            // HINT: 操作可能な要素自身は除く
+            if (prev !== node && isInteractiveElement(current.openingElement)) {
+              isNested = true
             }
 
             break
@@ -128,7 +150,8 @@ module.exports = {
 
     const reported = new Set()
     const check = (node) => {
-      if (reported.has(node)) {
+      // HINT: Portal自身も、label要素の外に出力されるため、対象外
+      if (reported.has(node) || PORTAL_NAME_REGEX.test(node.name.name)) {
         return
       }
 

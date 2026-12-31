@@ -65,6 +65,14 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     // Tooltipのmessage属性の内容は、label要素の外に出力されるため対象外
     { code: '<FormControl label={<Tooltip message={<TextLink href="/">any</TextLink>}><FaCircleInfoIcon /></Tooltip>}><Input /></FormControl>' },
     { code: '<Checkbox>any<HelpTooltip message={<>any<Button>any</Button></>}><FaCircleInfoIcon /></HelpTooltip></Checkbox>' },
+    // Portal(名前の末尾がPortalのコンポーネント)の内容は、label要素の外に出力されるため対象外
+    { code: '<Checkbox>any<Portal><Button>any</Button></Portal></Checkbox>' },
+    { code: '<FormControl label={<>any<HogePortal><TextLink href="/">any</TextLink></HogePortal></>}><Input /></FormControl>' },
+    { code: '<RadioButton>any<Portal onClick={handleClick}>any</Portal></RadioButton>' },
+    // 名前空間つきのタグは、ハンドラ属性を指定していても対象外
+    { code: '<FormControl label={<UI.Button onClick={handleClick}>any</UI.Button>}><Input /></FormControl>' },
+    { code: '<Checkbox><UI.Text onClick={handleClick}>any</UI.Text></Checkbox>' },
+    { code: '<UI.FormControl label={<Button>any</Button>}><Input /></UI.FormControl>' },
     // TODO: パネルの説明(children)は対象外(https://github.com/kufu/smarthr-ui/issues/7892)
     { code: '<RadioButtonPanel label="any">any<TextLink href="/">any</TextLink></RadioButtonPanel>' },
     { code: '<CheckboxPanel label="any"><Button>any</Button></CheckboxPanel>' },
@@ -86,6 +94,8 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     },
     // Tooltip以外のコンポーネントのmessage属性は、出力先を判定できないため検知する
     { code: '<Checkbox><Any message={<Button>any</Button>} /></Checkbox>', errors: [{ message: labeledInput('Checkbox', 'Button') }] },
+    // Portalの外にある要素は検知する
+    { code: '<Checkbox><Button>any</Button><Portal><Button>any</Button></Portal></Checkbox>', errors: [{ message: labeledInput('Checkbox', 'Button') }] },
     // Fieldsetのlegend・statusLabels
     { code: '<Fieldset legend={<>any<Checkbox>any</Checkbox></>}><Any /></Fieldset>', errors: [{ message: fieldset('Fieldset', 'legend', 'Checkbox') }] },
     { code: `<HogeFieldset legend={{ text: <Cluster>any<Select /></Cluster> }}><Any /></HogeFieldset>`, errors: [{ message: fieldset('HogeFieldset', 'legend', 'Select') }] },
@@ -103,14 +113,26 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     { code: '<CheckboxPanel label={<TextLink href="/">any</TextLink>} />', errors: [{ message: panel('CheckboxPanel', 'label', 'TextLink') }] },
     // 属性を経由している場合(childrenではない)は、その属性の対象として扱わない
     { code: '<Checkbox><Any foo={<Button>any</Button>} /></Checkbox>', errors: [{ message: labeledInput('Checkbox', 'Button') }] },
-    // 入れ子になっている場合、同じ要素は1回だけ報告する(もっとも近い属性・childrenに対して報告する)
+    // 操作可能な要素が入れ子になっている場合、もっとも外側の要素だけを報告する
     {
       code: '<RadioButtonPanel label={<FormControl label="any"><Select /></FormControl>} />',
-      errors: [{ message: panel('RadioButtonPanel', 'label', 'FormControl') }, { message: panel('RadioButtonPanel', 'label', 'Select') }],
+      errors: [{ message: panel('RadioButtonPanel', 'label', 'FormControl') }],
     },
     {
+      code: '<RadioButtonPanel label={<div>any<Fieldset legend="any"><FormControl label="any"><Select /></FormControl><FormControl label="any"><Input /></FormControl></Fieldset></div>} />',
+      errors: [{ message: panel('RadioButtonPanel', 'label', 'Fieldset') }],
+    },
+    { code: '<Checkbox><span onClick={handleClick}><Button>any</Button></span></Checkbox>', errors: [{ message: labeledInput('Checkbox', 'span') }] },
+    { code: '<Checkbox><Button prefix={<a href="/">any</a>}>any</Button></Checkbox>', errors: [{ message: labeledInput('Checkbox', 'Button') }] },
+    // 並んでいる操作可能な要素は、それぞれ報告する
+    {
+      code: '<Checkbox><Button>any</Button><TextLink href="/">any</TextLink></Checkbox>',
+      errors: [{ message: labeledInput('Checkbox', 'Button') }, { message: labeledInput('Checkbox', 'TextLink') }],
+    },
+    // 対象の属性・childrenが入れ子になっている場合、もっとも近い対象に対して報告する(内側の対象の問題は、別の問題として報告する)
+    {
       code: '<Checkbox><FormControl label={<Button>any</Button>}><Input /></FormControl></Checkbox>',
-      errors: [{ message: labeledInput('Checkbox', 'FormControl') }, { message: formControl('FormControl', 'label', 'Button') }, { message: labeledInput('Checkbox', 'Input') }],
+      errors: [{ message: labeledInput('Checkbox', 'FormControl') }, { message: formControl('FormControl', 'label', 'Button') }],
     },
   ],
 })

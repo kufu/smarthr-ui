@@ -27,10 +27,13 @@ legend要素についても、smarthr-ui/Fieldset は、スクリーンリーダ
 - 操作可能なコンポーネント・要素（`Button`・`TextLink`・`a`・`Input`・`Select`・`Checkbox`・`XxxDialog` など。[smarthr-ui/best-practice-for-interactive-element](../best-practice-for-interactive-element) と同じ一覧で判定します）
 - `onXxxx`・`handleXxxx` といったハンドラ属性を持つ要素
 
+操作可能な要素が入れ子になっている場合（`FormControl` の中の `Input` など）は、もっとも外側の要素だけをエラーにします。
+
 ### 対象外
 
 - **変数や、別のコンポーネントの中にある要素**: 属性・childrenに直接記述した要素だけを判定します（`label={label}`、`label={<LabelWithButton />}` などは判定できません）
-- **名前空間つきのタグ**: `<UI.FormControl>`・`<UI.Button>` のように、名前空間つきで記述したタグは判定しません（smarthr-uiの他のルールと同じ判定方法に揃えています）
+- **名前空間つきのタグ**: `<UI.FormControl>`・`<UI.Button>` のように、名前空間つきで記述したタグは判定しません。ハンドラ属性を指定している場合も判定しません（smarthr-uiの他のルールと同じ判定方法に揃えています）
+- **`Portal` の中にある要素**: 名前の末尾が `Portal` のコンポーネントの内容は、label要素の外（`document.body` など）に出力されるため、判定しません
 - **`Tooltip`**: 利用箇所が多く、置き換え先が揃っていないため、対象外にしています。対象に含めるかは [#7891](https://github.com/kufu/smarthr-ui/issues/7891) で検討します
   - `Tooltip` に `onXxxx`・`handleXxxx` といったハンドラ属性を指定している場合は、ハンドラ属性を持つ要素として検知します
   - `Tooltip` の `message` 属性の内容は、label要素の外（ツールチップの吹き出し）に出力されるため、判定しません。`Tooltip` のchildrenは判定します
