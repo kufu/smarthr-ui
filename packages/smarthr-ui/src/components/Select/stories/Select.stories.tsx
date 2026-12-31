@@ -1,5 +1,6 @@
 import { action } from 'storybook/actions'
 
+import { FormControl } from '../../FormGroup'
 import { Stack } from '../../Layout'
 import { Select } from '../Select'
 
@@ -8,7 +9,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 export default {
   title: 'Components/Select',
   component: Select,
-  render: (args) => <Select {...args} />,
+  // HINT: 入力要素は、ラベルを持つFormControlの中で使う
+  render: (args) => (
+    <FormControl label="ラベル">
+      <Select {...args} />
+    </FormControl>
+  ),
   argTypes: {
     disabled: { control: 'boolean' },
   },
@@ -60,9 +66,11 @@ export const Error: StoryObj<typeof Select> = {
 export const Width: StoryObj<typeof Select> = {
   name: 'width',
   render: (args) => (
-    <Stack align="flex-start">
+    <Stack>
       {['15em', '50%', 200].map((width) => (
-        <Select {...args} key={width} width={width} />
+        <FormControl key={width} label={`width: ${width}`}>
+          <Select {...args} width={width} />
+        </FormControl>
       ))}
     </Stack>
   ),
@@ -71,9 +79,11 @@ export const Width: StoryObj<typeof Select> = {
 export const Size: StoryObj<typeof Select> = {
   name: 'size',
   render: (args) => (
-    <Stack align="flex-start">
+    <Stack>
       {([undefined, 'M', 'S'] as const).map((size) => (
-        <Select {...args} key={String(size)} size={size} />
+        <FormControl key={String(size)} label={`size: ${size}`}>
+          <Select {...args} size={size} />
+        </FormControl>
       ))}
     </Stack>
   ),

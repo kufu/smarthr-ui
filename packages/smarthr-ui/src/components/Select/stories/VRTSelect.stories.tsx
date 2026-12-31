@@ -38,6 +38,8 @@ export default {
   ),
   args: {
     options: [{ label: '選択肢1', value: '1' }],
+    // HINT: 見た目を変えずに名前を設定するため、FormControlで囲まずにaria-labelを指定する
+    'aria-label': 'VRT',
   },
   parameters: {
     chromatic: { disableSnapshot: false },
