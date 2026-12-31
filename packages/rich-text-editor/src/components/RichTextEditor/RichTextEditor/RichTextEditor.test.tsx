@@ -508,6 +508,7 @@ describe('RichTextEditor', () => {
           label={
             <span>
               ラベル
+              {/* eslint-disable-next-line smarthr-ui/a11y-prohibit-interactive-element-in-label -- ラベル内にリンクがある場合の動作を確認する */}
               <a href="https://example.com/help">詳細</a>
             </span>
           }

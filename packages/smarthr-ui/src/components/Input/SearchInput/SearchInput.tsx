@@ -16,7 +16,7 @@ type Props = Omit<ComponentPropsWithRef<typeof InputWithTooltip>, 'prefix'> & {
 
 const classNameGenerator = tv({
   slots: {
-    label: 'shr-inline-block',
+    wrapper: 'shr-inline-block',
     input: '',
   },
   variants: {
@@ -30,23 +30,25 @@ const classNameGenerator = tv({
 })
 
 export const SearchInput: FC<Props> = ({ width, className, variant, ...rest }) => {
-  const labelStyle = {
+  const wrapperStyle = {
     width: typeof width === 'number' ? `${width}px` : width,
   }
-  const existsWidth = Boolean(labelStyle.width)
+  const existsWidth = Boolean(wrapperStyle.width)
 
   const classNames = useMemo(() => {
-    const { label, input } = classNameGenerator()
+    const { wrapper, input } = classNameGenerator()
 
     return {
-      label: label({ className }),
+      wrapper: wrapper({ className }),
       input: input({ existsWidth }),
     }
   }, [existsWidth, className])
 
   return (
-    // eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- 入力要素のラベルを内包するコンポーネントの実装のため、label要素を直接利用する
-    <label className={classNames.label} style={labelStyle}>
+    // HINT: 入力要素のアクセシブルネームは、Inputがprefix(検索アイコンの代替テキスト)をaria-labelledbyで紐づけて設定する
+    // クリックでのフォーカス移動も、Inputが行う
+    // label要素で囲むと、subActionAreaなどの操作可能な要素がlabel要素の中に入ってしまうため、span要素にしている
+    <span className={classNames.wrapper} style={wrapperStyle}>
       <InputWithTooltip
         {...rest}
         className={classNames.input}
@@ -62,6 +64,6 @@ export const SearchInput: FC<Props> = ({ width, className, variant, ...rest }) =
           )
         }
       />
-    </label>
+    </span>
   )
 }

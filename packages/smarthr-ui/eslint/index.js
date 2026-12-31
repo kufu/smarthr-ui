@@ -17,6 +17,7 @@ const rules = {
     'a11y-input-in-form-control': require('./rules/a11y-input-in-form-control'),
     'a11y-prohibit-checkbox-or-radio-in-table-cell': require('./rules/a11y-prohibit-checkbox-or-radio-in-table-cell'),
     'a11y-prohibit-input-placeholder': require('./rules/a11y-prohibit-input-placeholder'),
+    'a11y-prohibit-interactive-element-in-label': require('./rules/a11y-prohibit-interactive-element-in-label'),
     'a11y-prohibit-sectioning-content-in-form': require('./rules/a11y-prohibit-sectioning-content-in-form'),
     'a11y-prohibit-useless-sectioning-fragment': require('./rules/a11y-prohibit-useless-sectioning-fragment'),
     'a11y-scroller-has-tabindex': require('./rules/a11y-scroller-has-tabindex'),
@@ -55,6 +56,7 @@ const SEVERITIES = {
   'a11y-input-in-form-control': 'error',
   'a11y-prohibit-checkbox-or-radio-in-table-cell': 'error',
   'a11y-prohibit-input-placeholder': 'error',
+  'a11y-prohibit-interactive-element-in-label': 'warn', // TODO: 2026/12にwarn導入。問題なければerrorに変更予定
   'a11y-prohibit-sectioning-content-in-form': 'error',
   'a11y-prohibit-useless-sectioning-fragment': 'error',
   'a11y-scroller-has-tabindex': 'error',
