@@ -240,6 +240,20 @@ CSS・SCSSなど、ESLintの対象にならないファイルは検出されま�
 - `query_${name}` の値をフォームの送信データから受け取っている場合は、`onChangeInput` で検索文字列を取得する形に書き換えてください
 - `autoComplete` を指定している場合、ブラウザは `name` も入力補完の手がかりにするため、補完される内容が変わる可能性があります
 
+### `ThCheckbox` が `children` を受け取らなくなりました
+
+`ThCheckbox` のpropsの型から、`children` が削除されました。チェックボックスの名前は「すべての項目を選択/解除」で固定のため、`children` を指定する必要はありません。
+
+```tsx
+// Before
+<ThCheckbox name="all">すべて選択</ThCheckbox>
+
+// After
+<ThCheckbox name="all" />
+```
+
+`children` を指定している場合は、TypeScriptの型エラーになります。このルールでは検出・自動修正しないため、手動で削除してください。
+
 ## 自動修正が一度で完了しない場合
 
 このバージョンの自動修正は、importと参照箇所をまとめて置き換えるため、同じファイルに対象が多い場合は、1回の `eslint --fix` ですべてを修正しきれないことがあります。エラーが残った場合は、`eslint --fix` をもう一度実行してください。
