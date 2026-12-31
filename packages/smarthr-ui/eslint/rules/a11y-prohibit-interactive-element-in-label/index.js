@@ -27,9 +27,31 @@ const LABELED_INPUT_NAME_REGEX = /((Check(B|b)ox|RadioButton)$|^Switch$)/
 // react-router(v5)のSwitchは、ルーティングの定義で、入力要素ではないため対象外にする
 const ROUTER_SWITCH_NAME = 'Switch'
 const ROUTER_CHILD_NAME_REGEX = /(Route|^Redirect)$/
-const isRouterSwitch = (element) =>
-  element.openingElement.name.name === ROUTER_SWITCH_NAME &&
-  element.children.some((child) => child.type === 'JSXElement' && ROUTER_CHILD_NAME_REGEX.test(child.openingElement.name.name))
+// HINT: Route・Redirectは、配列のmap・Fragment・条件式の中に記述される場合があるため、Switchの中をすべて探す
+const hasRouterChild = (node) => {
+  if (!node || typeof node.type !== 'string') {
+    return false
+  }
+
+  if (node.type === 'JSXElement' && ROUTER_CHILD_NAME_REGEX.test(node.openingElement.name.name)) {
+    return true
+  }
+
+  for (const key in node) {
+    if (key === 'parent') {
+      continue
+    }
+
+    const value = node[key]
+
+    if (Array.isArray(value) ? value.some(hasRouterChild) : hasRouterChild(value)) {
+      return true
+    }
+  }
+
+  return false
+}
+const isRouterSwitch = (element) => element.openingElement.name.name === ROUTER_SWITCH_NAME && element.children.some(hasRouterChild)
 
 const FORM_CONTROL_NAME_REGEX = /FormControl$/
 const FORM_CONTROL_ATTRIBUTE_REGEX = /^(label|statusLabels)$/

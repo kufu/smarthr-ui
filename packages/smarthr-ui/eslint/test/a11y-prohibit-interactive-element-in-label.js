@@ -79,6 +79,10 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     { code: '<Switch><Route path="/" element={<LoginForm />} /><Redirect to="/" /></Switch>' },
     { code: '<Switch><Route path="/" render={() => <Button>any</Button>} /></Switch>' },
     { code: '<Switch><PrivateRoute path="/"><NavLink to="/">any</NavLink></PrivateRoute></Switch>' },
+    { code: '<Switch>{routes.map((r) => <Route key={r.path} path={r.path} element={<LoginForm />} />)}</Switch>' },
+    { code: '<Switch><><Route path="/" element={<LoginForm />} /></></Switch>' },
+    { code: '<Switch>{isAdmin && <Route path="/" render={() => <Button>any</Button>} />}</Switch>' },
+    { code: '<Switch>{isAdmin ? <Route path="/a" element={<AdminForm />} /> : <Redirect to="/" />}</Switch>' },
     // TODO: パネルの説明(children)は対象外(https://github.com/kufu/smarthr-ui/issues/7892)
     { code: '<RadioButtonPanel label="any">any<TextLink href="/">any</TextLink></RadioButtonPanel>' },
     { code: '<CheckboxPanel label="any"><Button>any</Button></CheckboxPanel>' },
@@ -102,6 +106,9 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     { code: '<Checkbox><Any message={<Button>any</Button>} /></Checkbox>', errors: [{ message: labeledInput('Checkbox', 'Button') }] },
     // Portalの外にある要素は検知する
     { code: '<Checkbox><Button>any</Button><Portal><Button>any</Button></Portal></Checkbox>', errors: [{ message: labeledInput('Checkbox', 'Button') }] },
+    // Route・Redirectを含まないSwitchは、smarthr-ui/Switchとして検知する
+    { code: '<Switch name="any" onChange={handleChange}>any<TextLink href="/">any</TextLink></Switch>', errors: [{ message: labeledInput('Switch', 'TextLink') }] },
+    { code: '<Switch>{items.map((item) => <Button key={item.id}>any</Button>)}</Switch>', errors: [{ message: labeledInput('Switch', 'Button') }] },
     // Fieldsetのlegend・statusLabels
     { code: '<Fieldset legend={<>any<Checkbox>any</Checkbox></>}><Any /></Fieldset>', errors: [{ message: fieldset('Fieldset', 'legend', 'Checkbox') }] },
     { code: `<HogeFieldset legend={{ text: <Cluster>any<Select /></Cluster> }}><Any /></HogeFieldset>`, errors: [{ message: fieldset('HogeFieldset', 'legend', 'Select') }] },
