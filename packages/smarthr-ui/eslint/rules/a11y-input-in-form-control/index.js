@@ -16,6 +16,28 @@ const LAYOUT_COMPONENT_REGEX = /((C(ent|lust)er)|Reel|Stack)$/
 const AS_REGEX = /^(as|forwardedAs)$/
 const SUFFIX_S_REGEX = /s$/
 const az_REGEX = /[a-z]/
+const FIELDSET_TAGS_REGEX = /^(fieldset|legend)$/
+
+const PROHIBIT_FIELDSET_TAG_MESSAGES = {
+  fieldset: (target) => `${target}を直接利用せず、smarthr-ui/Fieldsetを利用してください。
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 複数の入力要素をグループ化する場合は、smarthr-ui/Fieldset で囲み、グループの名前をlegend属性に指定してください
+   - Fieldsetはfieldset要素とlegend要素を内包し、ヘルプメッセージ・エラーメッセージも適切に紐づけます
+   - 画面上に表示するタイトルが存在しない場合は、legend属性に \`{ text: 'タイトル', unrecommendedHide: true }\` を指定して、タイトルを非表示にしてください
+ - 複数の入力要素をまとめて無効化する目的の場合も、Fieldsetのdisabled属性を利用し、何のグループであるかを伝えるため、legend属性を指定してください
+ - フォームを構成しない、項目名と値を並べるだけの表示などの場合は、smarthr-ui/DefinitionList など、内容に適したコンポーネントを利用してください
+ - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`,
+  legend: (target) => `${target}を直接利用せず、smarthr-ui/Fieldsetを利用してください。
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 入力要素のグループの名前は、smarthr-ui/Fieldset のlegend属性に指定してください
+   - Fieldsetはfieldset要素とlegend要素を内包し、legend要素を適切な位置に出力します
+   - 画面上に表示するタイトルが存在しない場合は、legend属性に \`{ text: 'タイトル', unrecommendedHide: true }\` を指定して、タイトルを非表示にしてください
+ - タイトルの横に表示する要素は、legend要素の中に設置せず、Fieldsetの statusLabels属性（必須などの状態）、subActionArea属性（ボタン・リンクなど）、legend属性の \`{ text: 'タイトル', icon: <XxxIcon /> }\`（アイコン）を利用してください
+ - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`,
+}
+
+// as、forwardedAs属性でfieldset、legendを指定している属性を探す
+const findAsFieldsetTag = (a) => AS_REGEX.test(a.name?.name) && FIELDSET_TAGS_REGEX.test(a.value?.value)
 
 const IGNORE_INPUT_CHECK_PARENT_TYPE = /^(Program|ExportNamedDeclaration)$/
 
@@ -64,8 +86,38 @@ module.exports = {
       branchesA.some((a) => a.branch !== 'test' && branchesB.some((b) => b.branch !== 'test' && a.node === b.node && a.branch !== b.branch))
 
     return {
+      // styled-componentsでのfieldset、legend要素の利用(styled.fieldset`...`、styled.fieldset.attrs(...)`...`)
+      'MemberExpression[object.name="styled"]': (node) => {
+        const tag = node.property.name
+
+        if (!node.computed && FIELDSET_TAGS_REGEX.test(tag)) {
+          context.report({ node, message: PROHIBIT_FIELDSET_TAG_MESSAGES[tag](`${tag}要素(styled.${tag})`) })
+        }
+      },
+      // styled-componentsでのfieldset、legend要素の利用(styled('fieldset')`...`)
+      'CallExpression[callee.name="styled"]': (node) => {
+        const tag = node.arguments[0]?.value
+
+        if (FIELDSET_TAGS_REGEX.test(tag)) {
+          context.report({ node, message: PROHIBIT_FIELDSET_TAG_MESSAGES[tag](`${tag}要素(styled('${tag}'))`) })
+        }
+      },
       JSXOpeningElement: (node) => {
         const nodeName = node.name.name || '';
+
+        // fieldset、legend要素の直接利用(as、forwardedAs属性での指定を含む)
+        if (FIELDSET_TAGS_REGEX.test(nodeName)) {
+          context.report({ node, message: PROHIBIT_FIELDSET_TAG_MESSAGES[nodeName](`${nodeName}要素`) })
+        } else {
+          const asFieldsetTag = node.attributes.find(findAsFieldsetTag)
+
+          if (asFieldsetTag) {
+            const tag = asFieldsetTag.value.value
+
+            context.report({ node, message: PROHIBIT_FIELDSET_TAG_MESSAGES[tag](`${tag}要素(<${nodeName} ${asFieldsetTag.name.name}="${tag}">)`) })
+          }
+        }
+
         const isFormControlInput = FORM_CONTROL_INPUTS_REGEX.test(nodeName)
         const isAdditionalMultiInput = checkAdditionalMultiInputComponents(nodeName)
         let conditionalExpressions = []
