@@ -18,6 +18,7 @@ type Props = ExtendElementPropsWithoutRef<
 // HINT: 読み上げ用の要素に反映したテキストを、空に戻すまでの時間
 // 読み上げ用の要素は、変化をスクリーンリーダーに通知するためだけに使う。通知した後もテキストを残すと、
 // 見えている内容と同じテキストが二重に読み上げられてしまうため、通知が済む十分な時間を置いてから空に戻す
+// 時間についての仕様上の定めは無いため、React Ariaの通知の仕組み(LiveAnnouncer)が通知を削除するまでの時間と同じ値にしている
 const LIVE_TEXT_CLEAR_DELAY = 7000
 
 export const LiveRegion: FC<Props> = ({
