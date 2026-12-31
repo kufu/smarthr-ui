@@ -512,8 +512,8 @@ importers:
         specifier: ^4.3.1
         version: 4.3.1
       react-draggable:
-        specifier: ^4.7.2
-        version: 4.7.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^5.0.0
+        version: 5.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-icons:
         specifier: ^5.7.0
         version: 5.7.0(react@19.3.1)
@@ -582,8 +582,8 @@ importers:
         specifier: ^10.7.1
         version: 10.7.1(postcss@8.5.35)
       chromatic:
-        specifier: ^18.19.1
-        version: 18.19.1
+        specifier: ^19.0.3
+        version: 19.0.3
       glob:
         specifier: 15.0.9
         version: 15.0.9
@@ -3412,8 +3412,8 @@ packages:
     resolution: {integrity: sha512-7VT13fmjotKpGipCW9JEQAusEPE+Ei8nl6/g4FBAmIm0GOOLMua9NDDo/DWp0ZAxCr3cPq5ZpBqmPAQgDda2Pw==}
     engines: {node: '>= 8.10.0'}
 
-  chromatic@18.19.1:
-    resolution: {integrity: sha512-ejQXqLqce09Wb1SagdT9/lKKD1nntX2g6Y8ZonBl9y8RftjOTgP22lYmQLHJU0dYssGLWt+PjymlQIM4khAIqw==}
+  chromatic@19.0.3:
+    resolution: {integrity: sha512-PgMMOw6+FG4QVIF6XJ4Wz02SVOJa+su+e0nGlu7Ue0CFuE2GZHchqN1IsKjcpaOgReozVj/kcfN9RV7GlNopdQ==}
     engines: {node: '>=22.0.0'}
     hasBin: true
     peerDependencies:
@@ -5208,11 +5208,15 @@ packages:
     peerDependencies:
       react: ^19.3.1
 
-  react-draggable@4.7.2:
-    resolution: {integrity: sha512-pmqDx72EqhMGoJe/x42ZO2wJ9TIz7qJ5OPnFu6lVWWznEuJumlSjR+J0V4tNyDFhUo6dVvv56FeiTqN+arTgnw==}
+  react-draggable@5.0.0:
+    resolution: {integrity: sha512-lP1enxAHwAPZZw7Lu/WhuPJKTbSTZAMW/CsR1o6d1d82OMyHodTTjdQQ8eYZFk5B1a0Gm4BlFXkTc21/gZZuXg==}
     peerDependencies:
+      '@types/react': '>= 16.3.0'
       react: '>= 16.3.0'
       react-dom: '>= 16.3.0'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   react-ga4@3.0.1:
     resolution: {integrity: sha512-GyCc01bSheWXjzGDyHsXMOqk/SP5Cf/JrcJTg4hcpKx4eeSwaJKpJUc+ipF4ffLTZkmabmf3ZGBv4OKHTXNXyA==}
@@ -8411,7 +8415,7 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
 
-  chromatic@18.19.1:
+  chromatic@19.0.3:
     dependencies:
       semver: 7.8.6
 
@@ -10430,12 +10434,12 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-draggable@4.7.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-draggable@5.0.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      clsx: 2.1.1
-      prop-types: 15.8.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
+    optionalDependencies:
+      '@types/react': 19.3.4
 
   react-ga4@3.0.1: {}
 
