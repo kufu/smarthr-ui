@@ -21,9 +21,11 @@ const isInteractiveElement = (openingElement) =>
 // TODO: Checkboxのchildrenにあるリンクは、「<TextLink>利用規約</TextLink>に同意する」のような書き方が
 // 一般的で、置き換え先が決まっていないため、対象外にしている
 // 対象に含めるかは https://github.com/kufu/smarthr-ui/issues/7901 で検討する
-// HINT: RadioButton・Switch・テーブルのセル用のチェックボックス(TdCheckbox・ThCheckbox)は、リンクを含める書き方が実用上無いため、対象のままにする
+// HINT: RadioButton・Switch・テーブルのセル用のチェックボックス(名前の末尾がTdCheckbox・ThCheckboxのコンポーネント)は、
+// リンクを含める書き方が実用上無いため、対象のままにする
 const LINK_NAME_REGEX = /(^a|Link(s)?|Anchor)$/
-const LINK_ALLOWED_INPUT_NAME_REGEX = /^(?!T[dh]Check).*Check(B|b)ox$/
+const LINK_ALLOWED_INPUT_NAME_REGEX = /Check(B|b)ox$/
+const TABLE_CELL_CHECKBOX_NAME_REGEX = /T[dh]Check(B|b)ox$/
 const isLinkElement = (openingElement) => openingElement.name.type === 'JSXIdentifier' && LINK_NAME_REGEX.test(openingElement.name.name)
 
 // childrenとして渡される値(文字列以外)
@@ -176,7 +178,7 @@ module.exports = {
             // HINT: 操作可能な要素自身と、属性を経由して辿り着いた場合(childrenではない)は対象外
             if (prev !== current.openingElement && prev !== node && LABELED_INPUT_NAME_REGEX.test(component)) {
               // HINT: Checkboxのchildrenにあるリンクは対象外(LINK_NAME_REGEXのTODOを参照)
-              const isLinkAllowed = LINK_ALLOWED_INPUT_NAME_REGEX.test(component)
+              const isLinkAllowed = LINK_ALLOWED_INPUT_NAME_REGEX.test(component) && !TABLE_CELL_CHECKBOX_NAME_REGEX.test(component)
 
               // HINT: リンクを許容する場合、リンクは報告しないため、リンクの中にある操作可能な要素は、入れ子として扱わずに報告する
               if ((isLinkAllowed && isLinkElement(node)) || (isLinkAllowed ? isNestedInNonLink : isNested) || isRouterSwitch(current)) {
