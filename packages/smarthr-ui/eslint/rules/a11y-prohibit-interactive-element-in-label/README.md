@@ -36,6 +36,7 @@ legend要素についても、smarthr-ui/Fieldset は、スクリーンリーダ
 - **`Switch` という名前の、入力要素ではないコンポーネント**: 名前の末尾が `Switch` の独自のコンポーネント（`XxxSwitch`）と、react-router の `Switch`（中に `Route`・`Redirect` を持つもの）は判定しません
 - **`Checkbox` のchildrenにあるリンク**: a要素と、名前の末尾が `Link`・`Anchor` のコンポーネント（`TextLink` など）は、「〇〇に同意する」のような書き方が一般的で、置き換え先が決まっていないため、対象外にしています。対象に含めるかは [#7901](https://github.com/kufu/smarthr-ui/issues/7901) で検討します
   - `RadioButton`・`Switch`・`TdCheckbox`・`ThCheckbox` のchildren、`FormControl` の `label`、`Fieldset` の `legend`、`RadioButtonPanel`・`CheckboxPanel` の `label` などにあるリンクは、エラーにします
+  - `AnchorButton` など、ボタンとして表示するリンク（名前の末尾が `Button` のコンポーネント）は、`Checkbox` のchildrenにある場合もエラーにします
 - **`Portal` の中にある要素**: 名前の末尾が `Portal` のコンポーネントの内容は、label要素の外（`document.body` など）に出力されるため、判定しません
 - **`Tooltip`**: 利用箇所が多く、置き換え先が揃っていないため、対象外にしています。対象に含めるかは [#7891](https://github.com/kufu/smarthr-ui/issues/7891) で検討します
   - `Tooltip` に `onXxxx`・`handleXxxx` といったハンドラ属性を指定している場合は、ハンドラ属性を持つ要素として検知します

@@ -115,7 +115,8 @@ ${COMMON_REASON}
  - 操作可能な要素は、${component}の外に配置してください${
     isLinkAllowed
       ? `
- - リンク(a要素・smarthr-ui/TextLinkなど)は、アクセシビリティの観点から推奨されませんが、現時点ではエラーにしていません`
+ - 文中のリンク(a要素・smarthr-ui/TextLinkなど)は、アクセシビリティの観点から推奨されませんが、現時点ではエラーにしていません
+   - smarthr-ui/AnchorButton など、ボタンとして表示するリンクは、エラーにします`
       : ''
   }`,
 }
