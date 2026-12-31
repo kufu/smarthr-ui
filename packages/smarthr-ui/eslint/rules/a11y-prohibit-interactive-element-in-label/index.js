@@ -18,10 +18,12 @@ const isInteractiveElement = (openingElement) =>
     openingElement.attributes.some((a) => HANDLER_ATTRIBUTE_REGEX.test(a.name?.name)))
 
 // リンクとして扱う要素(a要素、名前の末尾がLink・Anchorのコンポーネント)
-// TODO: Checkbox・RadioButton・Switchのchildrenにあるリンクは、「<TextLink>利用規約</TextLink>に同意する」のような書き方が
+// TODO: Checkboxのchildrenにあるリンクは、「<TextLink>利用規約</TextLink>に同意する」のような書き方が
 // 一般的で、置き換え先が決まっていないため、対象外にしている
 // 対象に含めるかは https://github.com/kufu/smarthr-ui/issues/7901 で検討する
+// HINT: RadioButton・Switch・テーブルのセル用のチェックボックス(TdCheckbox・ThCheckbox)は、リンクを含める書き方が実用上無いため、対象のままにする
 const LINK_NAME_REGEX = /(^a|Link(s)?|Anchor)$/
+const LINK_ALLOWED_INPUT_NAME_REGEX = /^(?!T[dh]Check).*Check(B|b)ox$/
 const isLinkElement = (openingElement) => openingElement.name.type === 'JSXIdentifier' && LINK_NAME_REGEX.test(openingElement.name.name)
 
 // childrenとして渡される値(文字列以外)
@@ -106,12 +108,16 @@ ${COMMON_REASON}
  - ${attribute}属性の値は、label要素の中に出力されます
 ${COMMON_REASON}
  - 操作可能な要素は、${component}の外に配置してください`,
-  labeledInput: (component, element) => `${component}のchildrenに、操作可能な要素(${element})を配置することはできません。
+  labeledInput: (component, element, isLinkAllowed) => `${component}のchildrenに、操作可能な要素(${element})を配置することはできません。
  - 詳細: ${DETAIL_URL}
  - ${component}のchildrenは、label要素の中に出力されます
 ${COMMON_REASON}
- - 操作可能な要素は、${component}の外に配置してください
- - リンク(a要素・smarthr-ui/TextLinkなど)は、アクセシビリティの観点から推奨されませんが、現時点ではエラーにしていません`,
+ - 操作可能な要素は、${component}の外に配置してください${
+    isLinkAllowed
+      ? `
+ - リンク(a要素・smarthr-ui/TextLinkなど)は、アクセシビリティの観点から推奨されませんが、現時点ではエラーにしていません`
+      : ''
+  }`,
 }
 
 const SCHEMA = []
@@ -168,9 +174,15 @@ module.exports = {
 
             // HINT: 操作可能な要素自身と、属性を経由して辿り着いた場合(childrenではない)は対象外
             if (prev !== current.openingElement && prev !== node && LABELED_INPUT_NAME_REGEX.test(component)) {
-              // HINT: childrenにあるリンクは対象外(LINK_NAME_REGEXのTODOを参照)
-              // リンクは報告しないため、リンクの中にある操作可能な要素は、リンクの入れ子として扱わずに報告する
-              return isLinkElement(node) || isNestedInNonLink || isRouterSwitch(current) ? null : { type: 'labeledInput', component }
+              // HINT: Checkboxのchildrenにあるリンクは対象外(LINK_NAME_REGEXのTODOを参照)
+              const isLinkAllowed = LINK_ALLOWED_INPUT_NAME_REGEX.test(component)
+
+              // HINT: リンクを許容する場合、リンクは報告しないため、リンクの中にある操作可能な要素は、入れ子として扱わずに報告する
+              if ((isLinkAllowed && isLinkElement(node)) || (isLinkAllowed ? isNestedInNonLink : isNested) || isRouterSwitch(current)) {
+                return null
+              }
+
+              return { type: 'labeledInput', component, isLinkAllowed }
             }
 
             // HINT: 操作可能な要素自身は除く
@@ -208,7 +220,7 @@ module.exports = {
           node,
           message:
             target.type === 'labeledInput'
-              ? MESSAGES.labeledInput(target.component, node.name.name)
+              ? MESSAGES.labeledInput(target.component, node.name.name, target.isLinkAllowed)
               : MESSAGES[target.type](target.component, target.attribute, node.name.name),
         })
       }

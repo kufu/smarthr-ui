@@ -33,12 +33,16 @@ ${DETAIL}
  - ${attribute}属性の値は、label要素の中に出力されます
 ${COMMON_REASON}
  - 操作可能な要素は、${component}の外に配置してください`
-const labeledInput = (component, element) => `${component}のchildrenに、操作可能な要素(${element})を配置することはできません。
+const labeledInput = (component, element, isLinkAllowed = /^(?!T[dh]Check).*Check(B|b)ox$/.test(component)) => `${component}のchildrenに、操作可能な要素(${element})を配置することはできません。
 ${DETAIL}
  - ${component}のchildrenは、label要素の中に出力されます
 ${COMMON_REASON}
- - 操作可能な要素は、${component}の外に配置してください
+ - 操作可能な要素は、${component}の外に配置してください${
+  isLinkAllowed
+    ? `
  - リンク(a要素・smarthr-ui/TextLinkなど)は、アクセシビリティの観点から推奨されませんが、現時点ではエラーにしていません`
+    : ''
+}`
 
 ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
   valid: [
@@ -83,11 +87,10 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     { code: '<Switch><><Route path="/" element={<LoginForm />} /></></Switch>' },
     { code: '<Switch>{isAdmin && <Route path="/" render={() => <Button>any</Button>} />}</Switch>' },
     { code: '<Switch>{isAdmin ? <Route path="/a" element={<AdminForm />} /> : <Redirect to="/" />}</Switch>' },
-    // TODO: Checkbox・RadioButton・Switchのchildrenにあるリンクは対象外(https://github.com/kufu/smarthr-ui/issues/7901)
+    // TODO: Checkboxのchildrenにあるリンクは対象外(https://github.com/kufu/smarthr-ui/issues/7901)
     { code: '<Checkbox name="any" onChange={handleChange}><TextLink href="/">any</TextLink>any</Checkbox>' },
-    { code: '<RadioButton>any<a href="/">any</a></RadioButton>' },
-    { code: '<Switch name="any" onChange={handleChange}>any<HelpLink href="/">any</HelpLink></Switch>' },
-    { code: '<TdCheckbox><a href="/" onClick={handleClick}>any</a></TdCheckbox>' },
+    { code: '<HogeCheckbox>any<a href="/" onClick={handleClick}>any</a></HogeCheckbox>' },
+    { code: '<Checkbox>any<HelpLink href="/">any</HelpLink></Checkbox>' },
     { code: `<Checkbox>{t('any', { link: <TextLink href="/">any</TextLink> })}</Checkbox>` },
     // TODO: パネルの説明(children)は対象外(https://github.com/kufu/smarthr-ui/issues/7892)
     { code: '<RadioButtonPanel label="any">any<TextLink href="/">any</TextLink></RadioButtonPanel>' },
@@ -121,7 +124,12 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     { code: '<Fieldset legend="any" statusLabels={<a href="/">any</a>}><Any /></Fieldset>', errors: [{ message: fieldset('Fieldset', 'statusLabels', 'a') }] },
     // Checkbox・RadioButton・Switchのchildren
     { code: '<Checkbox name="any" onChange={handleChange}>any<AnchorButton href="/">any</AnchorButton>any</Checkbox>', errors: [{ message: labeledInput('Checkbox', 'AnchorButton') }] },
-    // childrenにあるリンクは対象外だが、リンクの中にある操作可能な要素は検知する
+    // Checkbox以外(RadioButton・Switch・テーブルのセル用のチェックボックス)のchildrenにあるリンクは検知する
+    { code: '<RadioButton>any<a href="/">any</a></RadioButton>', errors: [{ message: labeledInput('RadioButton', 'a') }] },
+    { code: '<Switch name="any" onChange={handleChange}>any<TextLink href="/">any</TextLink></Switch>', errors: [{ message: labeledInput('Switch', 'TextLink') }] },
+    { code: '<TdCheckbox><a href="/">any</a></TdCheckbox>', errors: [{ message: labeledInput('TdCheckbox', 'a') }] },
+    { code: '<RadioButton><TextLink href="/"><Button>any</Button></TextLink></RadioButton>', errors: [{ message: labeledInput('RadioButton', 'TextLink') }] },
+    // Checkboxのchildrenにあるリンクは対象外だが、リンクの中にある操作可能な要素は検知する
     { code: '<Checkbox><TextLink href="/"><Button>any</Button></TextLink></Checkbox>', errors: [{ message: labeledInput('Checkbox', 'Button') }] },
     { code: '<RadioButton>{cond && <Button>any</Button>}</RadioButton>', errors: [{ message: labeledInput('RadioButton', 'Button') }] },
     { code: '<Switch><span onClick={handleClick}>any</span></Switch>', errors: [{ message: labeledInput('Switch', 'span') }] },

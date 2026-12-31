@@ -34,8 +34,8 @@ legend要素についても、smarthr-ui/Fieldset は、スクリーンリーダ
 - **変数や、別のコンポーネントの中にある要素**: 属性・childrenに直接記述した要素だけを判定します（`label={label}`、`label={<LabelWithButton />}` などは判定できません）
 - **名前空間つきのタグ**: `<UI.FormControl>`・`<UI.Button>` のように、名前空間つきで記述したタグは判定しません。ハンドラ属性を指定している場合も判定しません（smarthr-uiの他のルールと同じ判定方法に揃えています）
 - **`Switch` という名前の、入力要素ではないコンポーネント**: 名前の末尾が `Switch` の独自のコンポーネント（`XxxSwitch`）と、react-router の `Switch`（中に `Route`・`Redirect` を持つもの）は判定しません
-- **`Checkbox`・`RadioButton`・`Switch` のchildrenにあるリンク**: a要素と、名前の末尾が `Link`・`Anchor` のコンポーネント（`TextLink` など）は、「〇〇に同意する」のような書き方が一般的で、置き換え先が決まっていないため、対象外にしています。対象に含めるかは [#7901](https://github.com/kufu/smarthr-ui/issues/7901) で検討します
-  - `FormControl` の `label`、`Fieldset` の `legend`、`RadioButtonPanel`・`CheckboxPanel` の `label` などにあるリンクは、エラーにします
+- **`Checkbox` のchildrenにあるリンク**: a要素と、名前の末尾が `Link`・`Anchor` のコンポーネント（`TextLink` など）は、「〇〇に同意する」のような書き方が一般的で、置き換え先が決まっていないため、対象外にしています。対象に含めるかは [#7901](https://github.com/kufu/smarthr-ui/issues/7901) で検討します
+  - `RadioButton`・`Switch`・`TdCheckbox`・`ThCheckbox` のchildren、`FormControl` の `label`、`Fieldset` の `legend`、`RadioButtonPanel`・`CheckboxPanel` の `label` などにあるリンクは、エラーにします
 - **`Portal` の中にある要素**: 名前の末尾が `Portal` のコンポーネントの内容は、label要素の外（`document.body` など）に出力されるため、判定しません
 - **`Tooltip`**: 利用箇所が多く、置き換え先が揃っていないため、対象外にしています。対象に含めるかは [#7891](https://github.com/kufu/smarthr-ui/issues/7891) で検討します
   - `Tooltip` に `onXxxx`・`handleXxxx` といったハンドラ属性を指定している場合は、ハンドラ属性を持つ要素として検知します
@@ -143,7 +143,7 @@ legend要素についても、smarthr-ui/Fieldset は、スクリーンリーダ
 ```
 
 ```jsx
-// Checkbox・RadioButton・Switchのchildrenにあるリンクは、現時点ではエラーにしない
+// Checkboxのchildrenにあるリンクは、現時点ではエラーにしない
 <Checkbox name="agree">
   <TextLink href="/terms">利用規約</TextLink>に同意する
 </Checkbox>
