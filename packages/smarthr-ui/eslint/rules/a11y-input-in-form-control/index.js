@@ -16,7 +16,6 @@ const LAYOUT_COMPONENT_REGEX = /((C(ent|lust)er)|Reel|Stack)$/
 const AS_REGEX = /^(as|forwardedAs)$/
 const SUFFIX_S_REGEX = /s$/
 const az_REGEX = /[a-z]/
-const LABEL_TAG_REGEX = /^(label|legend)$/
 const NATIVE_INPUT_REGEX = /^(input|select|textarea)$/
 const SIDE_LABEL_MESSAGE_ATTRIBUTES_REGEX = /^(helpMessage|exampleMessage|errorMessages|supplementaryMessage)$/
 const DETAIL_URL = 'https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control'
@@ -25,8 +24,7 @@ const DETAIL_URL = 'https://github.com/kufu/smarthr-ui/tree/master/packages/smar
 const hiddenLabelGuide = (component) =>
   `${component}の${component === 'Fieldset' ? 'legend' : 'label'}属性に \`{ text: 'ラベル', unrecommendedHide: true }\` を指定して、ラベルを非表示にしてください(https://smarthr.design/products/components/form-control/)`
 
-const LABEL_MESSAGES = {
-  label: (target) => `${target}を直接利用せず、smarthr-ui/FormControlなど、label要素を内包するコンポーネントを利用してください。
+const prohibitLabelMessage = (target) => `${target}を直接利用せず、smarthr-ui/FormControlなど、label要素を内包するコンポーネントを利用してください。
  - 詳細: ${DETAIL_URL}
  - 入力要素のラベルは、入力要素を smarthr-ui/FormControl で囲み、label属性に指定してください
    - FormControlはラベル・ヘルプメッセージ・エラーメッセージを、入力要素と適切に紐づけます
@@ -37,17 +35,7 @@ const LABEL_MESSAGES = {
    - 枠線で囲んだ領域全体をクリックできるようにする場合は、smarthr-ui/CheckboxPanel、smarthr-ui/RadioButtonPanel を利用してください
    - テーブルの別のセルをクリックして選択できるようにする場合は、smarthr-ui/Td の checkableFor属性に、入力要素のid属性と同じ文字列を指定してください
  - label要素の中には、ボタンなどのクリックできる要素を設置できません。ラベルの横に設置する場合は、FormControlの subActionArea属性を利用してください
- - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`,
-  legend: (target) => `${target}を直接利用せず、smarthr-ui/Fieldsetを利用してください。
- - 詳細: ${DETAIL_URL}
- - 複数の入力要素をグループ化する場合は、smarthr-ui/Fieldset で囲み、グループの名前をlegend属性に指定してください
-   - Fieldsetはfieldset要素とlegend要素を内包し、ヘルプメッセージ・エラーメッセージも適切に紐づけます
-   - 画面上に表示するタイトルが存在しない場合は、legend属性に \`{ text: 'タイトル', unrecommendedHide: true }\` を指定して、タイトルを非表示にしてください
- - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`,
-}
-
-// as、forwardedAs属性でlabel、legendを指定している属性を探す
-const findAsLabel = (a) => AS_REGEX.test(a.name?.name) && LABEL_TAG_REGEX.test(a.value?.value)
+ - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`
 
 // FormControlのlabel属性で、htmlForを明示しているか(明示していない、と断定できない場合もtrueを返す)
 const hasExplicitHtmlFor = (openingElement) => {
@@ -82,6 +70,32 @@ const findLeftPositionLabel = (a) =>
     (prop) => prop.type === 'Property' && (prop.key?.name === 'position' || prop.key?.value === 'position') && prop.value?.value === 'left',
   )
 const findSideLabelMessageAttribute = (a) => SIDE_LABEL_MESSAGE_ATTRIBUTES_REGEX.test(a.name?.name)
+const FIELDSET_TAGS_REGEX = /^(fieldset|legend)$/
+
+const PROHIBIT_FIELDSET_TAG_MESSAGES = {
+  fieldset: (target) => `${target}を直接利用せず、smarthr-ui/Fieldsetを利用してください。
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 複数の入力要素をグループ化する場合は、smarthr-ui/Fieldset で囲み、グループの名前をlegend属性に指定してください
+   - Fieldsetはfieldset要素とlegend要素を内包し、ヘルプメッセージ・エラーメッセージも適切に紐づけます
+   - 画面上に表示するタイトルが存在しない場合は、legend属性に \`{ text: 'タイトル', unrecommendedHide: true }\` を指定して、タイトルを非表示にしてください
+ - 複数の入力要素をまとめて無効化する目的の場合も、Fieldsetのdisabled属性を利用し、何のグループであるかを伝えるため、legend属性を指定してください
+ - フォームを構成しない、項目名と値を並べるだけの表示などの場合は、smarthr-ui/DefinitionList など、内容に適したコンポーネントを利用してください
+ - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`,
+  legend: (target) => `${target}を直接利用せず、smarthr-ui/Fieldsetを利用してください。
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 入力要素のグループの名前は、smarthr-ui/Fieldset のlegend属性に指定してください
+   - Fieldsetはfieldset要素とlegend要素を内包し、legend要素を適切な位置に出力します
+   - 画面上に表示するタイトルが存在しない場合は、legend属性に \`{ text: 'タイトル', unrecommendedHide: true }\` を指定して、タイトルを非表示にしてください
+ - タイトルの横に表示する要素は、legend要素の中に設置せず、Fieldsetの statusLabels属性（必須などの状態）、subActionArea属性（ボタン・リンクなど）、legend属性の \`{ text: 'タイトル', icon: <XxxIcon /> }\`（アイコン）を利用してください
+ - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`,
+}
+
+// 直接利用を禁止する要素
+const PROHIBIT_TAGS_REGEX = /^(label|fieldset|legend)$/
+const PROHIBIT_TAG_MESSAGES = { ...PROHIBIT_FIELDSET_TAG_MESSAGES, label: prohibitLabelMessage }
+
+// as、forwardedAs属性でlabel、fieldset、legendを指定している属性を探す
+const findAsProhibitTag = (a) => AS_REGEX.test(a.name?.name) && PROHIBIT_TAGS_REGEX.test(a.value?.value)
 
 const IGNORE_INPUT_CHECK_PARENT_TYPE = /^(Program|ExportNamedDeclaration)$/
 
@@ -130,20 +144,35 @@ module.exports = {
       branchesA.some((a) => a.branch !== 'test' && branchesB.some((b) => b.branch !== 'test' && a.node === b.node && a.branch !== b.branch))
 
     return {
+      // styled-componentsでのfieldset、legend要素の利用(styled.fieldset`...`、styled.fieldset.attrs(...)`...`)
+      'MemberExpression[object.name="styled"]': (node) => {
+        const tag = node.property.name
+
+        if (!node.computed && FIELDSET_TAGS_REGEX.test(tag)) {
+          context.report({ node, message: PROHIBIT_FIELDSET_TAG_MESSAGES[tag](`${tag}要素(styled.${tag})`) })
+        }
+      },
+      // styled-componentsでのfieldset、legend要素の利用(styled('fieldset')`...`)
+      'CallExpression[callee.name="styled"]': (node) => {
+        const tag = node.arguments[0]?.value
+
+        if (FIELDSET_TAGS_REGEX.test(tag)) {
+          context.report({ node, message: PROHIBIT_FIELDSET_TAG_MESSAGES[tag](`${tag}要素(styled('${tag}'))`) })
+        }
+      },
       JSXOpeningElement: (node) => {
         const nodeName = node.name.name || '';
 
-        // label、legend要素の直接利用(as、forwardedAs属性での指定を含む)
-        if (LABEL_TAG_REGEX.test(nodeName)) {
-          context.report({ node, message: LABEL_MESSAGES[nodeName](`${nodeName}要素`) })
+        // label、fieldset、legend要素の直接利用(as、forwardedAs属性での指定を含む)
+        if (PROHIBIT_TAGS_REGEX.test(nodeName)) {
+          context.report({ node, message: PROHIBIT_TAG_MESSAGES[nodeName](`${nodeName}要素`) })
         } else {
-          const asLabel = node.attributes.find(findAsLabel)
+          const asProhibitTag = node.attributes.find(findAsProhibitTag)
 
-          if (asLabel) {
-            context.report({
-              node,
-              message: LABEL_MESSAGES[asLabel.value.value](`${asLabel.value.value}要素(<${nodeName} ${asLabel.name.name}="${asLabel.value.value}">)`),
-            })
+          if (asProhibitTag) {
+            const tag = asProhibitTag.value.value
+
+            context.report({ node, message: PROHIBIT_TAG_MESSAGES[tag](`${tag}要素(<${nodeName} ${asProhibitTag.name.name}="${tag}">)`) })
           }
         }
 

@@ -102,12 +102,6 @@ ${DETAIL}
    - テーブルの別のセルをクリックして選択できるようにする場合は、smarthr-ui/Td の checkableFor属性に、入力要素のid属性と同じ文字列を指定してください
  - label要素の中には、ボタンなどのクリックできる要素を設置できません。ラベルの横に設置する場合は、FormControlの subActionArea属性を利用してください
  - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`
-const prohibitLegend = (target) => `${target}を直接利用せず、smarthr-ui/Fieldsetを利用してください。
-${DETAIL}
- - 複数の入力要素をグループ化する場合は、smarthr-ui/Fieldset で囲み、グループの名前をlegend属性に指定してください
-   - Fieldsetはfieldset要素とlegend要素を内包し、ヘルプメッセージ・エラーメッセージも適切に紐づけます
-   - 画面上に表示するタイトルが存在しない場合は、legend属性に \`{ text: 'タイトル', unrecommendedHide: true }\` を指定して、タイトルを非表示にしてください
- - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`
 const unboundNativeInput = (formControl, name) => `${formControl} のラベルは、${name}要素と自動では紐づきません。以下の方法のいずれかで修正してください。
 ${DETAIL}
  - 方法1: ${name}要素を、smarthr-ui/Input、smarthr-ui/Select、smarthr-ui/Textarea など、smarthr-uiの入力要素に変更してください
@@ -120,6 +114,23 @@ ${DETAIL}
  - ラベルを入力要素の左に表示するレイアウトは、ラベルと入力要素だけを並べる用途を想定しており、ヘルプメッセージ・エラーメッセージなどの表示位置は調整されません
  - 方法1: label属性の \`position: 'left'\` を削除し、ラベルを入力要素の上に表示してください
  - 方法2: ラベルを入力要素の左に表示したまま、ヘルプメッセージ・エラーメッセージなどを表示する必要がある場合は、smarthr-uiの開発チームに相談してください`
+
+const prohibitFieldset = (target) => `${target}を直接利用せず、smarthr-ui/Fieldsetを利用してください。
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 複数の入力要素をグループ化する場合は、smarthr-ui/Fieldset で囲み、グループの名前をlegend属性に指定してください
+   - Fieldsetはfieldset要素とlegend要素を内包し、ヘルプメッセージ・エラーメッセージも適切に紐づけます
+   - 画面上に表示するタイトルが存在しない場合は、legend属性に \`{ text: 'タイトル', unrecommendedHide: true }\` を指定して、タイトルを非表示にしてください
+ - 複数の入力要素をまとめて無効化する目的の場合も、Fieldsetのdisabled属性を利用し、何のグループであるかを伝えるため、legend属性を指定してください
+ - フォームを構成しない、項目名と値を並べるだけの表示などの場合は、smarthr-ui/DefinitionList など、内容に適したコンポーネントを利用してください
+ - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`
+
+const prohibitLegend = (target) => `${target}を直接利用せず、smarthr-ui/Fieldsetを利用してください。
+ - 詳細: https://github.com/kufu/smarthr-ui/tree/master/packages/smarthr-ui/eslint/rules/a11y-input-in-form-control
+ - 入力要素のグループの名前は、smarthr-ui/Fieldset のlegend属性に指定してください
+   - Fieldsetはfieldset要素とlegend要素を内包し、legend要素を適切な位置に出力します
+   - 画面上に表示するタイトルが存在しない場合は、legend属性に \`{ text: 'タイトル', unrecommendedHide: true }\` を指定して、タイトルを非表示にしてください
+ - タイトルの横に表示する要素は、legend要素の中に設置せず、Fieldsetの statusLabels属性（必須などの状態）、subActionArea属性（ボタン・リンクなど）、legend属性の \`{ text: 'タイトル', icon: <XxxIcon /> }\`（アイコン）を利用してください
+ - 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください`
 
 ruleTester.run('a11y-input-in-form-control', rule, {
   valid: [
@@ -137,6 +148,16 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: '<HogeFormControl><Input type /></HogeFormControl>' },
     { code: '<HogeFormControl role><Input /></HogeFormControl>' },
     { code: '<HogeFormGroup />' },
+    // as、forwardedAs属性でfieldset以外を指定している場合、値を判定できない場合は対象外
+    { code: '<Stack as="div" />' },
+    // styled-componentsでfieldset、legend以外の要素を指定している場合、値を判定できない場合は対象外
+    { code: 'const Hoge = styled.div``' },
+    { code: 'const Hoge = styled(Stack)``' },
+    { code: 'const Hoge = styled(tag)``' },
+    { code: 'const Hoge = styled[tag]``' },
+    { code: 'const Hoge = other.fieldset' },
+    { code: '<Stack as={as} />' },
+    { code: '<StyledBase forwardedAs={as} />' },
     { code: '<HogeFormControl><DraggableArea><FugaFormControl><Input /></FugaFormControl></DraggableArea></HogeFormControl>' },
     { code: '<HogeFormControl><ActionDialog><FugaFormControl><Input /></FugaFormControl></ActionDialog></HogeFormControl>' },
     { code: '<HogeFormControl />' },
@@ -186,6 +207,20 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: '<Select aria-labelledby="hoge" />' },
   ],
   invalid: [
+    { code: '<fieldset><legend>any</legend></fieldset>', errors: [ { message: prohibitFieldset('fieldset要素') }, { message: prohibitLegend('legend要素') } ] },
+    { code: '<HogeFieldset><legend>any</legend></HogeFieldset>', errors: [ { message: prohibitLegend('legend要素') } ] },
+    { code: '<div><legend>any</legend></div>', errors: [ { message: prohibitLegend('legend要素') } ] },
+    { code: '<Text as="legend">any</Text>', errors: [ { message: prohibitLegend('legend要素(<Text as="legend">)') } ] },
+    { code: '<StyledText forwardedAs="legend">any</StyledText>', errors: [ { message: prohibitLegend('legend要素(<StyledText forwardedAs="legend">)') } ] },
+    { code: 'const Hoge = styled.fieldset``', errors: [ { message: prohibitFieldset('fieldset要素(styled.fieldset)') } ] },
+    { code: 'const Hoge = styled.fieldset.attrs({ disabled: true })``', errors: [ { message: prohibitFieldset('fieldset要素(styled.fieldset)') } ] },
+    { code: 'const Hoge = styled.legend``', errors: [ { message: prohibitLegend('legend要素(styled.legend)') } ] },
+    { code: `const Hoge = styled('fieldset')\`\``, errors: [ { message: prohibitFieldset(`fieldset要素(styled('fieldset'))`) } ] },
+    { code: `const Hoge = styled('legend')\`\``, errors: [ { message: prohibitLegend(`legend要素(styled('legend'))`) } ] },
+    { code: '<fieldset disabled><HogeFormControl /></fieldset>', errors: [ { message: prohibitFieldset('fieldset要素') } ] },
+    { code: '<fieldset aria-label="any"><HogeCheckbox /></fieldset>', errors: [ { message: prohibitFieldset('fieldset要素') } ] },
+    { code: '<Stack as="fieldset" />', errors: [ { message: prohibitFieldset('fieldset要素(<Stack as="fieldset">)') } ] },
+    { code: '<StyledBase forwardedAs="fieldset" disabled />', errors: [ { message: prohibitFieldset('fieldset要素(<StyledBase forwardedAs="fieldset">)') } ] },
     {
       code: `<HogeFormControl label={{ text: 'any', position: 'left' }} helpMessage="any"><HogeSelect /></HogeFormControl>`,
       errors: [ { message: sideLabelWithMessages('HogeFormControl', 'helpMessage') } ],
@@ -194,10 +229,9 @@ ruleTester.run('a11y-input-in-form-control', rule, {
       code: `<FormControl label={{ text: 'any', 'position': 'left' }} exampleMessage="any" errorMessages={any} supplementaryMessage="any"><HogeInput /></FormControl>`,
       errors: [ { message: sideLabelWithMessages('FormControl', 'exampleMessage、errorMessages、supplementaryMessage') } ],
     },
-    // label、legend要素の直接利用
+    // label要素の直接利用
     { code: '<label>any</label>', errors: [ { message: prohibitLabel('label要素') } ] },
     { code: '<label htmlFor="any">any</label>', errors: [ { message: prohibitLabel('label要素') } ] },
-    { code: '<fieldset><legend>any</legend></fieldset>', errors: [ { message: prohibitLegend('legend要素') } ] },
     { code: '<Text as="label">any</Text>', errors: [ { message: prohibitLabel('label要素(<Text as="label">)') } ] },
     { code: '<Cluster forwardedAs="label">any</Cluster>', errors: [ { message: prohibitLabel('label要素(<Cluster forwardedAs="label">)') } ] },
     { code: '<VisuallyHiddenText as="legend">any</VisuallyHiddenText>', errors: [ { message: prohibitLegend('legend要素(<VisuallyHiddenText as="legend">)') } ] },
@@ -241,7 +275,7 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: '<FugaSection><HogeRadioButton /></FugaSection>', errors: [ { message: useFormControlInsteadOfSectionInRadio('HogeRadioButton', 'FugaSection') } ] },
     { code: `const AnyHoge = () => <input />`, errors: [ { message: noLabeledInput('input') } ] },
     { code: '<HogeFieldset role="group"><HogeFormControl /><HogeRadioButton /></HogeFieldset>', errors: [ { message: invalidFieldsetHasRoleGroup('HogeFieldset', 'smarthr-ui/Fieldset') } ] },
-    { code: '<fieldset role="group"><HogeFormControl /><HogeRadioButton /></fieldset>', errors: [ { message: invalidFieldsetHasRoleGroup('fieldset', 'fieldset') } ] },
+    { code: '<fieldset role="group"><HogeFormControl /><HogeRadioButton /></fieldset>', errors: [ { message: prohibitFieldset('fieldset要素') }, { message: invalidFieldsetHasRoleGroup('fieldset', 'fieldset') } ] },
     { code: '<FormControl><HogeFieldset /></FormControl>', errors: [ { message: invalidChildreninFormControl('HogeFieldset') } ] },
     { code: '<FormControl><HogeFormControl /></FormControl>', errors: [ { message: invalidChildreninFormControl('HogeFormControl') } ] },
     { code: '<HogeFormControl role="group"><HogeInput /></HogeFormControl>', errors: [ { message: requireMultiInputInFormControlWithRoleGroup() } ] },

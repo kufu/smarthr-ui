@@ -133,9 +133,8 @@ ResponseMessageには成功・エラー・警告などの意味が含まれて�
   <Text icon={<FaCircleInfoIcon />}>Foo</Text>
 </label>
 
-<legend>
-  <Text icon={<FaCircleExclamationIcon />}>Bar</Text>
-</legend>
+// legend要素は直接利用せず、Fieldsetのlegend属性を利用する
+<Fieldset legend={{ text: 'Bar', icon: <FaCircleExclamationIcon /> }} />
 
 // ResponseMessageは結果表示に使用
 <div>
