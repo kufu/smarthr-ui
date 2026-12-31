@@ -156,6 +156,7 @@ ruleTester.run('a11y-input-in-form-control', rule, {
     { code: 'const Hoge = styled(tag)``' },
     { code: 'const Hoge = styled[tag]``' },
     { code: 'const Hoge = other.fieldset' },
+    { code: 'const Hoge = other.label' },
     { code: '<Stack as={as} />' },
     { code: '<StyledBase forwardedAs={as} />' },
     { code: '<HogeFormControl><DraggableArea><FugaFormControl><Input /></FugaFormControl></DraggableArea></HogeFormControl>' },
@@ -230,6 +231,9 @@ ruleTester.run('a11y-input-in-form-control', rule, {
       errors: [ { message: sideLabelWithMessages('FormControl', 'exampleMessage、errorMessages、supplementaryMessage') } ],
     },
     // label要素の直接利用
+    { code: 'const Hoge = styled.label``', errors: [ { message: prohibitLabel('label要素(styled.label)') } ] },
+    { code: 'const Hoge = styled.label.attrs({ htmlFor: id })``', errors: [ { message: prohibitLabel('label要素(styled.label)') } ] },
+    { code: `const Hoge = styled('label')\`\``, errors: [ { message: prohibitLabel(`label要素(styled('label'))`) } ] },
     { code: '<label>any</label>', errors: [ { message: prohibitLabel('label要素') } ] },
     { code: '<label htmlFor="any">any</label>', errors: [ { message: prohibitLabel('label要素') } ] },
     { code: '<Text as="label">any</Text>', errors: [ { message: prohibitLabel('label要素(<Text as="label">)') } ] },

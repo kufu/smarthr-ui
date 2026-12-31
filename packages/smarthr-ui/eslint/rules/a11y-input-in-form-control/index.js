@@ -70,7 +70,6 @@ const findLeftPositionLabel = (a) =>
     (prop) => prop.type === 'Property' && (prop.key?.name === 'position' || prop.key?.value === 'position') && prop.value?.value === 'left',
   )
 const findSideLabelMessageAttribute = (a) => SIDE_LABEL_MESSAGE_ATTRIBUTES_REGEX.test(a.name?.name)
-const FIELDSET_TAGS_REGEX = /^(fieldset|legend)$/
 
 const PROHIBIT_FIELDSET_TAG_MESSAGES = {
   fieldset: (target) => `${target}を直接利用せず、smarthr-ui/Fieldsetを利用してください。
@@ -94,7 +93,7 @@ const PROHIBIT_FIELDSET_TAG_MESSAGES = {
 const PROHIBIT_TAGS_REGEX = /^(label|fieldset|legend)$/
 const PROHIBIT_TAG_MESSAGES = { ...PROHIBIT_FIELDSET_TAG_MESSAGES, label: prohibitLabelMessage }
 
-// as、forwardedAs属性でlabel、fieldset、legendを指定している属性を探す
+// as、forwardedAs属性でlabel、fieldset、legendを指定している属性を探す(styled-componentsでの指定の判定にも、同じ正規表現を利用する)
 const findAsProhibitTag = (a) => AS_REGEX.test(a.name?.name) && PROHIBIT_TAGS_REGEX.test(a.value?.value)
 
 const IGNORE_INPUT_CHECK_PARENT_TYPE = /^(Program|ExportNamedDeclaration)$/
@@ -144,20 +143,20 @@ module.exports = {
       branchesA.some((a) => a.branch !== 'test' && branchesB.some((b) => b.branch !== 'test' && a.node === b.node && a.branch !== b.branch))
 
     return {
-      // styled-componentsでのfieldset、legend要素の利用(styled.fieldset`...`、styled.fieldset.attrs(...)`...`)
+      // styled-componentsでのlabel、fieldset、legend要素の利用(styled.fieldset`...`、styled.fieldset.attrs(...)`...`)
       'MemberExpression[object.name="styled"]': (node) => {
         const tag = node.property.name
 
-        if (!node.computed && FIELDSET_TAGS_REGEX.test(tag)) {
-          context.report({ node, message: PROHIBIT_FIELDSET_TAG_MESSAGES[tag](`${tag}要素(styled.${tag})`) })
+        if (!node.computed && PROHIBIT_TAGS_REGEX.test(tag)) {
+          context.report({ node, message: PROHIBIT_TAG_MESSAGES[tag](`${tag}要素(styled.${tag})`) })
         }
       },
-      // styled-componentsでのfieldset、legend要素の利用(styled('fieldset')`...`)
+      // styled-componentsでのlabel、fieldset、legend要素の利用(styled('fieldset')`...`)
       'CallExpression[callee.name="styled"]': (node) => {
         const tag = node.arguments[0]?.value
 
-        if (FIELDSET_TAGS_REGEX.test(tag)) {
-          context.report({ node, message: PROHIBIT_FIELDSET_TAG_MESSAGES[tag](`${tag}要素(styled('${tag}'))`) })
+        if (PROHIBIT_TAGS_REGEX.test(tag)) {
+          context.report({ node, message: PROHIBIT_TAG_MESSAGES[tag](`${tag}要素(styled('${tag}'))`) })
         }
       },
       JSXOpeningElement: (node) => {

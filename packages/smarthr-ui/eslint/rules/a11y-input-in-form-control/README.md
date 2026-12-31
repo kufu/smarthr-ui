@@ -85,7 +85,12 @@ fielset要素はmarkupとしては必須でinputを持つ必要性はないこ�
 - **label要素の中には、ボタンや別の入力要素を設置できない**: HTMLの仕様上、label要素の中には、そのlabel要素が指す入力要素以外の入力要素・ボタンを設置できません。FormControl・Fieldsetの `subActionArea` 属性などを利用すると、ラベルの外側に設置されます
 - **意匠が揃う**: ラベル・必須などのステータス・エラーメッセージの表示が統一されます
 
-`as` 属性・`forwardedAs` 属性に、文字列でlabel要素を指定した場合（`<Text as="label">` など）も、同じように検知します。変数など、値を判定できない指定（`<Text as={tag}>` など）は検知しません。
+次の指定も、同じように検知します。
+
+- `as` 属性・`forwardedAs` 属性に、文字列でlabel要素を指定した場合（`<Text as="label">` など）
+- styled-componentsで、label要素を指定した場合（``styled.label`...` ``・``styled('label')`...` `` など）
+
+変数など、値を判定できない指定（`<Text as={tag}>`・``styled(tag)`...` `` など）は検知しません。
 
 ### 置き換え先
 
@@ -194,6 +199,11 @@ const StyledLegend = styled('legend')``
 ```jsx
 // as属性・forwardedAs属性でlabel要素を指定しているためNG
 <Text as="label">氏名</Text>
+```
+
+```jsx
+// styled-componentsでlabel要素を指定しているためNG
+const StyledLabel = styled.label``
 ```
 
 ```jsx
