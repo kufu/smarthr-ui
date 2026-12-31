@@ -111,6 +111,8 @@ export const VRTComboboxScrollTracking: StoryObj<typeof DropdownMenuButton> = {
           <SingleCombobox
             name="combobox"
             selectedItem={null}
+            // HINT: 見た目を変えずに名前を設定するため、FormControlで囲まずにaria-labelを指定する
+            aria-label="VRT"
             onSelect={() => {}}
             onClearClick={() => {}}
             items={_comboboxItems}
