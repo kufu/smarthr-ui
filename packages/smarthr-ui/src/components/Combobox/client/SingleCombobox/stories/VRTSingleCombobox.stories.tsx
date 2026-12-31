@@ -235,7 +235,8 @@ const createPlayOnFirstOpen =
     }
 
     const body = canvasElement.ownerDocument.body
-    const listbox = await within(body).findByRole('listbox')
+    // HINT: 表示位置の検証の対象は、listboxを包むドロップダウン全体
+    const listbox = (await within(body).findByRole('listbox')).parentElement!
     const helpMessage = await within(body).findByText(
       '入力でフィルタリングできます。選択肢が見つからない場合は、管理者に問い合わせてください。',
     )
