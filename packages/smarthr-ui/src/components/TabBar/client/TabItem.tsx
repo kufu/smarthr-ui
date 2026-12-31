@@ -104,15 +104,16 @@ export const TabItem: FC<Props> = ({
 
   if (disabled && disabledReason.text) {
     return (
+      // HINT: tabのroleと状態は、Tooltipではなくボタンに設定する
+      // Tooltipはフォーカス可能な要素を含む場合にpresentation roleになるため、Tooltipに設定するとtabとして扱われない
       <Tooltip
-        {...tabAttrs}
         // HINT: TabBar の grow 指定時にボタンが Tooltip の幅・高さいっぱいに広がるよう flex にする
         className="shr-inline-flex focus-visible:shr-focus-indicator"
-        aria-disabled={disabled}
         message={disabledReason.text}
       >
         <TabButton
           {...rest}
+          {...tabAttrs}
           {...buttonAttrs}
           suffix={disabledReason.icon || <FaCircleInfoIcon color="TEXT_GREY" />}
         >
