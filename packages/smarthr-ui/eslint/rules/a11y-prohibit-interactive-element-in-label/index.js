@@ -22,6 +22,8 @@ const FIELDSET_NAME_REGEX = /Field(S|s)et$/
 const FIELDSET_ATTRIBUTE_REGEX = /^(legend|statusLabels)$/
 const PANEL_NAME_REGEX = /(RadioButton|Check(B|b)ox)Panel$/
 const PANEL_ATTRIBUTE = 'label'
+const TOOLTIP_NAME_REGEX = /Tooltip$/
+const TOOLTIP_MESSAGE_ATTRIBUTE = 'message'
 
 const SELECTORS = {
   // label属性・statusLabels属性の値は、label要素の中に出力される
@@ -89,6 +91,11 @@ module.exports = {
           case 'JSXAttribute': {
             const attribute = current.name.name
             const component = current.parent.name.name
+
+            // HINT: Tooltipのmessage属性の内容は、label要素の外(ツールチップの吹き出し)に出力されるため、対象外
+            if (attribute === TOOLTIP_MESSAGE_ATTRIBUTE && TOOLTIP_NAME_REGEX.test(component)) {
+              return null
+            }
 
             if (FORM_CONTROL_NAME_REGEX.test(component) && FORM_CONTROL_ATTRIBUTE_REGEX.test(attribute)) {
               return { type: 'formControl', component, attribute }

@@ -33,6 +33,7 @@ legend要素についても、smarthr-ui/Fieldset は、スクリーンリーダ
 - **名前空間つきのタグ**: `<UI.FormControl>`・`<UI.Button>` のように、名前空間つきで記述したタグは判定しません（smarthr-uiの他のルールと同じ判定方法に揃えています）
 - **`Tooltip`**: 利用箇所が多く、置き換え先が揃っていないため、対象外にしています。対象に含めるかは [#7891](https://github.com/kufu/smarthr-ui/issues/7891) で検討します
   - `Tooltip` に `onXxxx`・`handleXxxx` といったハンドラ属性を指定している場合は、ハンドラ属性を持つ要素として検知します
+  - `Tooltip` の `message` 属性の内容は、label要素の外（ツールチップの吹き出し）に出力されるため、判定しません。`Tooltip` のchildrenは判定します
 - **`RadioButtonPanel`・`CheckboxPanel` の説明（children）**: label要素の外に出力されるため、対象外にしています。扱いは [#7892](https://github.com/kufu/smarthr-ui/issues/7892) で検討します
 
 ## 置き換え先

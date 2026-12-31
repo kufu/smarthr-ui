@@ -62,6 +62,9 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     // TODO: Tooltipは対象外(https://github.com/kufu/smarthr-ui/issues/7891)
     { code: '<FormControl label={<Cluster>any<Tooltip message="any"><FaCircleInfoIcon /></Tooltip></Cluster>}><Input /></FormControl>' },
     { code: '<RadioButton>any<Tooltip message="any" triggerType="icon"><FaCircleInfoIcon /></Tooltip></RadioButton>' },
+    // Tooltipのmessage属性の内容は、label要素の外に出力されるため対象外
+    { code: '<FormControl label={<Tooltip message={<TextLink href="/">any</TextLink>}><FaCircleInfoIcon /></Tooltip>}><Input /></FormControl>' },
+    { code: '<Checkbox>any<HelpTooltip message={<>any<Button>any</Button></>}><FaCircleInfoIcon /></HelpTooltip></Checkbox>' },
     // TODO: パネルの説明(children)は対象外(https://github.com/kufu/smarthr-ui/issues/7892)
     { code: '<RadioButtonPanel label="any">any<TextLink href="/">any</TextLink></RadioButtonPanel>' },
     { code: '<CheckboxPanel label="any"><Button>any</Button></CheckboxPanel>' },
@@ -76,6 +79,13 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     { code: '<FormControl label={cond ? <RemoteDialogTrigger>any</RemoteDialogTrigger> : "any"}><Input /></FormControl>', errors: [{ message: formControl('FormControl', 'label', 'RemoteDialogTrigger') }] },
     // Tooltipは対象外だが、ハンドラ属性を指定している場合は検知する
     { code: '<FormControl label={<Tooltip message="any" onFocus={handleFocus}><FaCircleInfoIcon /></Tooltip>}><Input /></FormControl>', errors: [{ message: formControl('FormControl', 'label', 'Tooltip') }] },
+    // Tooltipのchildrenは、label要素の中に出力されるため検知する(message属性の内容だけが対象外)
+    {
+      code: '<FormControl label={<Tooltip message={<TextLink href="/">any</TextLink>}><Button>any</Button></Tooltip>}><Input /></FormControl>',
+      errors: [{ message: formControl('FormControl', 'label', 'Button') }],
+    },
+    // Tooltip以外のコンポーネントのmessage属性は、出力先を判定できないため検知する
+    { code: '<Checkbox><Any message={<Button>any</Button>} /></Checkbox>', errors: [{ message: labeledInput('Checkbox', 'Button') }] },
     // Fieldsetのlegend・statusLabels
     { code: '<Fieldset legend={<>any<Checkbox>any</Checkbox></>}><Any /></Fieldset>', errors: [{ message: fieldset('Fieldset', 'legend', 'Checkbox') }] },
     { code: `<HogeFieldset legend={{ text: <Cluster>any<Select /></Cluster> }}><Any /></HogeFieldset>`, errors: [{ message: fieldset('HogeFieldset', 'legend', 'Select') }] },
