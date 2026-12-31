@@ -78,8 +78,9 @@ export const Calendar: FC<Props> = ({
     }
   }, [className])
 
-  const yearPickerId = useId()
-  const yearMonthId = useId()
+  const baseId = useId()
+  const yearPickerId = `${baseId}-year-picker`
+  const yearMonthId = `${baseId}-year-month`
 
   const formattedFrom = useMemo(() => {
     const date = getFromDate(from)
