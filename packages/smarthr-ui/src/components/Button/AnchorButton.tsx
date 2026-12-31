@@ -50,9 +50,14 @@ export const AnchorButton = <T extends ElementType = 'a'>({
 
   const Component = elementAs || 'a'
 
+  const inactive = !href && Boolean(inactiveReason)
+
   const button = (
     <Component
       {...rest}
+      // HINT: 遷移できない理由がある場合、理由を伝えるために、hrefが無くてもフォーカスできるようにする
+      // (hrefの無いa要素はリンクとして扱われず、フォーカスもできないため、無効なリンクであることを明示する)
+      {...(inactive ? { role: 'link', 'aria-disabled': true, tabIndex: 0 } : undefined)}
       href={href}
       target={target}
       rel={rel === undefined && target === '_blank' ? 'noopener noreferrer' : rel}
@@ -66,7 +71,7 @@ export const AnchorButton = <T extends ElementType = 'a'>({
     </Component>
   )
 
-  if (!href && inactiveReason) {
+  if (inactive) {
     return <DisabledReason disabledReason={inactiveReason} button={button} />
   }
 

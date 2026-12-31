@@ -52,9 +52,12 @@ type Props = ExtendElementPropsWithRef<
 >
 
 const TABBABLE_SELECTOR = 'li button,li a,li [tabindex]:not([tabindex="-1"])'
-const DISABLED_SELECTOR = ':disabled,[aria-disabled="true"]'
-const isElementEnabled = (element: Element): boolean =>
-  !element.matches(DISABLED_SELECTOR) && !element.querySelector(DISABLED_SELECTOR)
+// HINT: aria-disabledで無効にしている項目はフォーカスできるため、移動の対象に含める
+// (無効な項目の存在と、無効な理由を、キーボード操作でも確認できるようにするため)
+// disabled属性で無効にしている要素はフォーカスできないため、対象から除く
+const UNFOCUSABLE_SELECTOR = ':disabled'
+const isElementFocusable = (element: Element): boolean =>
+  !element.matches(UNFOCUSABLE_SELECTOR) && !element.querySelector(UNFOCUSABLE_SELECTOR)
 const KEY_UP_REGEX = /^(Arrow)?(Up|Left)$/
 const KEY_DOWN_REGEX = /^(Arrow)?(Down|Right)$/
 
@@ -76,7 +79,7 @@ const moveFocus = (element: Element, direction: 1 | -1) => {
       hoveredItem = item
     }
 
-    if (isElementEnabled(item)) {
+    if (isElementFocusable(item)) {
       pushTabbaleItem(item)
     }
   })
@@ -116,7 +119,7 @@ const classNameGenerator = tv({
         /* unset した Button の右 padding 分 */
         '[&_.smarthr-ui-Button-disabledWrapper]:shr-pe-1',
         '[&_.smarthr-ui-Button-disabledWrapper]:shr-gap-x-0.5',
-        '[&_.smarthr-ui-Button-disabledWrapper_>_.smarthr-ui-Button]:shr-w-[unset] [&_.smarthr-ui-Button-disabledWrapper_>_.smarthr-ui-Button]:shr-bg-transparent [&_.smarthr-ui-Button-disabledWrapper_>_.smarthr-ui-Button]:shr-pe-[unset]',
+        '[&_.smarthr-ui-Button-disabledWrapper_.smarthr-ui-Button]:shr-w-[unset] [&_.smarthr-ui-Button-disabledWrapper_.smarthr-ui-Button]:shr-bg-transparent [&_.smarthr-ui-Button-disabledWrapper_.smarthr-ui-Button]:shr-pe-[unset]',
       ],
     ],
     actionListItemButton: [

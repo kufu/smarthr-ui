@@ -105,6 +105,25 @@ describe('Button', () => {
       expect(screen.getByText('ボタンが無効な理由')).toBeInTheDocument()
     })
 
+    it('無効な理由が、ボタン自身の説明として紐づくこと', () => {
+      render(
+        <IntlProvider locale="ja">
+          <Button disabled disabledReason="ボタンが無効な理由">
+            button
+          </Button>
+        </IntlProvider>,
+      )
+
+      const button = screen.getByRole('button', { name: 'button' })
+
+      expect(button).toHaveAccessibleDescription('ボタンが無効な理由')
+      // 無効なボタン自体にフォーカスできるため、理由のアイコンはフォーカスの対象にしない
+      expect(button).toHaveAttribute('aria-disabled', 'true')
+      expect(
+        button.closest('.smarthr-ui-Button-disabledWrapper')!.querySelector('[tabindex]'),
+      ).toBeNull()
+    })
+
     it('disabled でない場合、disabledReason を指定しても無効化ラッパーが描画されない', () => {
       const { container } = render(
         <IntlProvider locale="ja">

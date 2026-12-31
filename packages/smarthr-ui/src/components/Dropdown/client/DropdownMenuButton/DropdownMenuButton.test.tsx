@@ -80,6 +80,57 @@ describe('DropdownMenuButton', () => {
     })
   })
 
+  describe('無効なメニュー項目がある場合', () => {
+    const template = (
+      <IntlProvider locale="ja">
+        <DropdownMenuButton trigger="その他の操作">
+          <Button>操作1</Button>
+          <Button disabled disabledReason="操作できない理由">
+            操作2
+          </Button>
+          <Button disabled>操作3</Button>
+          <Button>操作4</Button>
+        </DropdownMenuButton>
+      </IntlProvider>
+    )
+
+    it('無効な理由が、メニュー項目自身の説明として紐づくこと', async () => {
+      const user = userEvent.setup()
+      render(template)
+
+      await user.click(screen.getByRole('button', { name: /その他の操作/ }))
+      await waitForAnimationFrame()
+
+      const item = screen.getByRole('menuitem', { name: '操作2' })
+
+      expect(item).toHaveAccessibleDescription('操作できない理由')
+      // menuの中に、menuitem以外のフォーカスできる要素を出力しない
+      expect(screen.getByRole('menu').querySelector('[tabindex]')).toBeNull()
+    })
+
+    it('矢印キーで、無効なメニュー項目にも移動できること', async () => {
+      const user = userEvent.setup()
+      render(template)
+
+      await user.click(screen.getByRole('button', { name: /その他の操作/ }))
+      await waitForAnimationFrame()
+
+      act(() => screen.getByRole('menuitem', { name: '操作1' }).focus())
+
+      await user.keyboard('{ArrowDown}')
+      expect(screen.getByRole('menuitem', { name: '操作2' })).toHaveFocus()
+
+      await user.keyboard('{ArrowDown}')
+      expect(screen.getByRole('menuitem', { name: '操作3' })).toHaveFocus()
+
+      await user.keyboard('{ArrowDown}')
+      expect(screen.getByRole('menuitem', { name: '操作4' })).toHaveFocus()
+
+      await user.keyboard('{ArrowUp}')
+      expect(screen.getByRole('menuitem', { name: '操作3' })).toHaveFocus()
+    })
+  })
+
   describe('trigger.onlyIcon を指定した場合', () => {
     it('クリックでメニューを開くと、トリガのツールチップが閉じる', async () => {
       const user = userEvent.setup()

@@ -1,4 +1,3 @@
-import { type FC, type FunctionComponent, type JSX, type ReactNode, memo } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { useObjectAttributes } from '../../hooks/useObjectAttributes'
@@ -6,6 +5,7 @@ import { FaCircleInfoIcon } from '../Icon'
 import { Tooltip } from '../Tooltip'
 
 import type { ObjectDisabledReasonType } from './types'
+import type { FC, JSX, ReactNode } from 'react'
 
 type Props = {
   button: JSX.Element
@@ -18,10 +18,15 @@ const disabledReasonObjectConverter = (text: ReactNode): ObjectDisabledReasonTyp
 
 const classNameGenerator = tv({
   slots: {
-    wrapper: ['smarthr-ui-Button-disabledWrapper', 'shr-inline-flex shr-items-center shr-gap-0.25'],
-    tooltip: [
-      'shr-overflow-y-visible',
-      /* Tooltip との距離を変えずに反応範囲を広げるために negative space を使う */
+    wrapper: [
+      'smarthr-ui-Button-disabledWrapper',
+      'shr-inline-flex shr-items-center shr-gap-0.25',
+      // HINT: Tooltipの既定のスタイルのうち、周囲のレイアウトに影響するものを打ち消す
+      'shr-max-w-none shr-align-baseline',
+    ],
+    icon: [
+      'shr-leading-[0]',
+      /* ボタンとの距離を変えずに反応範囲を広げるために negative space を使う */
       '[&_.smarthr-ui-Icon]:-shr-m-0.25',
       '[&_.smarthr-ui-Icon]:shr-box-content',
       '[&_.smarthr-ui-Icon]:shr-p-0.25',
@@ -31,11 +36,11 @@ const classNameGenerator = tv({
 })
 
 const CLASS_NAMES = (() => {
-  const { wrapper, tooltip } = classNameGenerator()
+  const { wrapper, icon } = classNameGenerator()
 
   return {
     wrapper: wrapper(),
-    tooltip: tooltip(),
+    icon: icon(),
   }
 })()
 
@@ -45,28 +50,17 @@ export const DisabledReason: FC<Props> = ({ button, disabledReason: orgDisabledR
     ObjectDisabledReasonType
   >(orgDisabledReason, disabledReasonObjectConverter)
 
+  const DisabledReasonIcon = disabledReason.icon ?? FaCircleInfoIcon
+
   return (
-    <div className={CLASS_NAMES.wrapper}>
+    // HINT: 無効な理由は、アイコンではなくボタン自身に紐づける(Tooltipは、最初の子がフォーカス可能な場合、その要素にaria-describedbyを設定する)
+    // 無効なボタンはaria-disabledで表現しておりフォーカスできるため、ボタンにフォーカスした時点で理由が読み上げられ、ツールチップも表示される
+    // そのため、ボタンは必ず最初の子にする
+    <Tooltip className={CLASS_NAMES.wrapper} message={disabledReason.text}>
       {button}
-      <TooltipIcon
-        className={CLASS_NAMES.tooltip}
-        icon={disabledReason.icon}
-        message={disabledReason.text}
-      />
-    </div>
-  )
-}
-
-const TooltipIcon = memo<{
-  icon?: FunctionComponent
-  message: ReactNode
-  className: string
-}>(({ icon, message, className }) => {
-  const DisabledReasonIcon = icon ?? FaCircleInfoIcon
-
-  return (
-    <Tooltip triggerType="icon" className={className} message={message}>
-      <DisabledReasonIcon />
+      <span className={CLASS_NAMES.icon}>
+        <DisabledReasonIcon />
+      </span>
     </Tooltip>
   )
-})
+}
