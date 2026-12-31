@@ -292,8 +292,8 @@ importers:
         specifier: ^10.7.1
         version: 10.7.1(postcss@8.5.35)
       glob:
-        specifier: 15.0.9
-        version: 15.0.9
+        specifier: 15.0.14
+        version: 15.0.14
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1
@@ -443,8 +443,8 @@ importers:
         specifier: ^10.7.1
         version: 10.7.1(postcss@8.5.35)
       glob:
-        specifier: 15.0.9
-        version: 15.0.9
+        specifier: 15.0.14
+        version: 15.0.14
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1
@@ -585,8 +585,8 @@ importers:
         specifier: ^19.0.3
         version: 19.0.3
       glob:
-        specifier: 15.0.9
-        version: 15.0.9
+        specifier: 15.0.14
+        version: 15.0.14
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1
@@ -4036,10 +4036,6 @@ packages:
     resolution: {integrity: sha512-JkjkvDiWnQ5FkEJrS8ttopgKak3MZMshiBVQBEEiisSdiw1bcE8rGmAz/WkfLXNU9XljJwpWyqvZQIlyg5YTgw==}
     engines: {node: 20 || >=22}
 
-  glob@15.0.9:
-    resolution: {integrity: sha512-EhPyXcDQZ2vj4bNPJp4+W69z70+i0WgA5CwgQhvGfJ7liP7r2hFHBC3n9W6eS/dxWqOgvWLHDw26W/PO7LVsAA==}
-    engines: {node: 20 || >=22}
-
   glob@7.2.3:
     resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
     deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
@@ -4935,10 +4931,6 @@ packages:
   path-root@0.1.1:
     resolution: {integrity: sha512-QLcPegTHF11axjfojBIoDygmS2E3Lf+8+jI6wOVmNVenrKSo3mFdSGiIgdSHenczw3wPtlVMQaFVwGmM7BJdtg==}
     engines: {node: '>=0.10.0'}
-
-  path-scurry@4.1.4:
-    resolution: {integrity: sha512-BbWFe6YCp4XxBVXBsoZwkQWr+hvVJnfVQNIQ8uE1OqLklAdM2WMRtY4qrMQZHyLT7bQPrkoA4HZB7grXy9vCRw==}
-    engines: {node: 20 || >=22}
 
   path-scurry@4.1.5:
     resolution: {integrity: sha512-yVN2n74Tx+DidAeKDI3u4qjpzNdlbCKQOYZD9pXJ1AD2FiT/ND3t6Mgvh+bMob/wmJMvY3W2dxHHA39EYmx0NA==}
@@ -9188,11 +9180,6 @@ snapshots:
       minimatch: 11.0.26
       path-scurry: 4.1.5
 
-  glob@15.0.9:
-    dependencies:
-      minimatch: 11.0.20
-      path-scurry: 4.1.4
-
   glob@7.2.3:
     dependencies:
       fs.realpath: 1.0.0
@@ -10203,8 +10190,6 @@ snapshots:
     dependencies:
       path-root-regex: 0.1.2
 
-  path-scurry@4.1.4: {}
-
   path-scurry@4.1.5: {}
 
   pathval@2.0.1: {}
@@ -10584,7 +10569,7 @@ snapshots:
 
   rimraf@6.1.6:
     dependencies:
-      glob: 15.0.9
+      glob: 15.0.14
       package-json-from-dist: 1.0.1
 
   rolldown@1.2.19:
