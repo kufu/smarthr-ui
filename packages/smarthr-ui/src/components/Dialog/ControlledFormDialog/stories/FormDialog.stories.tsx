@@ -2,7 +2,7 @@ import { type ComponentPropsWithRef, useActionState, useRef, useState } from 're
 import { action } from 'storybook/actions'
 
 import { Button } from '../../../Button'
-import { FormControl } from '../../../FormGroup'
+import { Fieldset, FormControl } from '../../../FormGroup'
 import { Input } from '../../../Input'
 import { Cluster } from '../../../Layout'
 import { RadioButton } from '../../../RadioButton'
@@ -158,29 +158,32 @@ export const ResponseStatus: StoryObj<typeof ControlledFormDialog> = {
           <FormControl label="名前">
             <Input name="name" />
           </FormControl>
-          <Cluster gap={1.25} className="shr-mt-2">
-            <RadioButton
-              name="responseStatus"
-              checked={responseStatus?.status === 'success'}
-              onChange={() => setResponseStatus({ status: 'success', text: '成功メッセージ' })}
-            >
-              success
-            </RadioButton>
-            <RadioButton
-              name="responseStatus"
-              checked={responseStatus?.status === 'error'}
-              onChange={() => setResponseStatus({ status: 'error', text: 'エラーメッセージ' })}
-            >
-              error
-            </RadioButton>
-            <RadioButton
-              name="responseStatus"
-              checked={responseStatus?.status === 'processing'}
-              onChange={() => setResponseStatus({ status: 'processing' })}
-            >
-              processing
-            </RadioButton>
-          </Cluster>
+          {/* HINT: ラジオボタンは、グループの名前を持つFieldsetの中で使う */}
+          <Fieldset className="shr-mt-2" legend="responseStatus">
+            <Cluster gap={1.25}>
+              <RadioButton
+                name="responseStatus"
+                checked={responseStatus?.status === 'success'}
+                onChange={() => setResponseStatus({ status: 'success', text: '成功メッセージ' })}
+              >
+                success
+              </RadioButton>
+              <RadioButton
+                name="responseStatus"
+                checked={responseStatus?.status === 'error'}
+                onChange={() => setResponseStatus({ status: 'error', text: 'エラーメッセージ' })}
+              >
+                error
+              </RadioButton>
+              <RadioButton
+                name="responseStatus"
+                checked={responseStatus?.status === 'processing'}
+                onChange={() => setResponseStatus({ status: 'processing' })}
+              >
+                processing
+              </RadioButton>
+            </Cluster>
+          </Fieldset>
         </ControlledFormDialog>
       </>
     )
