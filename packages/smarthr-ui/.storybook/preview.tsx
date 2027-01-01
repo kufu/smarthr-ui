@@ -42,8 +42,8 @@ if (isProduction) {
 const preview: Preview = {
   parameters: {
     // 描画したHTMLのアクセシビリティの検査(axe)の判定基準。WCAG 2.0・2.1 の A・AA に対応するルールだけを検査する。
-    // 違反は警告として扱う(テストは失敗しない)。
-    // TODO: 残っている違反(コントラスト比など)を解消できたら、test を 'error' に変更する
+    // 共通設定の既定は、違反をエラーとして扱う(test: 'error')。現時点では違反が残っているため、全体を警告にしている(テストは失敗しない)。
+    // TODO: test の指定を外して全体をエラーにし、違反が残っているストーリーだけを個別に警告(a11y: { test: 'todo' })にする
     a11y: createA11yParameters({ test: 'todo' }),
     options: {
       storySort: {
