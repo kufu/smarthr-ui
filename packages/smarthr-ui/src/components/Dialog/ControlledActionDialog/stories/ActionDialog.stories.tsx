@@ -1,9 +1,7 @@
-import { type ComponentPropsWithRef, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { action } from 'storybook/actions'
 
 import { Button } from '../../../Button'
-import { Cluster } from '../../../Layout'
-import { RadioButton } from '../../../RadioButton'
 import { ControlledActionDialog } from '../ControlledActionDialog'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
@@ -12,6 +10,13 @@ const _widthOptions = {
   string: '30em',
   number: 240,
 }
+
+const _responseStatusOptions = {
+  なし: undefined,
+  success: { status: 'success', text: '成功メッセージ' },
+  error: { status: 'error', text: 'エラーメッセージ' },
+  processing: { status: 'processing' },
+} as const
 
 export default {
   title: 'Components/Dialog/ControlledActionDialog',
@@ -125,46 +130,16 @@ export const OnPressEscape: StoryObj<typeof ControlledActionDialog> = {
 
 export const ResponseStatus: StoryObj<typeof ControlledActionDialog> = {
   name: 'responseStatus',
-  render: (args) => {
-    const [open, setOpen] = useState(false)
-    const [responseStatus, setResponseStatus] =
-      useState<ComponentPropsWithRef<typeof ControlledActionDialog>['responseStatus']>()
-
-    return (
-      <>
-        <Button onClick={() => setOpen(true)}>ダイアログを開く</Button>
-        <ControlledActionDialog
-          {...args}
-          responseStatus={responseStatus}
-          isOpen={open}
-          onClickClose={() => setOpen(false)}
-        >
-          <Cluster gap={1.25}>
-            <RadioButton
-              name="responseStatus"
-              checked={responseStatus?.status === 'success'}
-              onChange={() => setResponseStatus({ status: 'success', text: '成功メッセージ' })}
-            >
-              success
-            </RadioButton>
-            <RadioButton
-              name="responseStatus"
-              checked={responseStatus?.status === 'error'}
-              onChange={() => setResponseStatus({ status: 'error', text: 'エラーメッセージ' })}
-            >
-              error
-            </RadioButton>
-            <RadioButton
-              name="responseStatus"
-              checked={responseStatus?.status === 'processing'}
-              onChange={() => setResponseStatus({ status: 'processing' })}
-            >
-              processing
-            </RadioButton>
-          </Cluster>
-        </ControlledActionDialog>
-      </>
-    )
+  // HINT: ActionDialogは入力要素を含まないダイアログのため、状態の切り替えはダイアログの中ではなくControlsで行う
+  argTypes: {
+    responseStatus: {
+      control: 'radio',
+      options: Object.keys(_responseStatusOptions),
+      mapping: _responseStatusOptions,
+    },
+  },
+  args: {
+    responseStatus: _responseStatusOptions.success,
   },
 }
 

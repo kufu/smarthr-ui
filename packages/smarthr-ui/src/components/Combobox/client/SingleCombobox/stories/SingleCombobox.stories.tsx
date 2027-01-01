@@ -1,6 +1,7 @@
 import { useArgs } from 'storybook/preview-api'
 
 import { Button } from '../../../../Button'
+import { FormControl } from '../../../../FormGroup'
 import { FaCirclePlusIcon } from '../../../../Icon'
 import { Stack } from '../../../../Layout'
 import { SingleCombobox } from '../SingleCombobox'
@@ -77,18 +78,21 @@ export default {
     const [, setArgs] = useArgs()
     const { selectedItem } = args
 
+    // HINT: 入力要素は、ラベルを持つFormControlの中で使う
     return (
-      <SingleCombobox
-        {...args}
-        onClearClick={
-          selectedItem !== undefined ? () => setArgs({ selectedItem: null }) : undefined
-        }
-        onSelect={
-          selectedItem !== undefined
-            ? (item) => setArgs({ selectedItem: item.data?.option })
-            : undefined
-        }
-      />
+      <FormControl label="ラベル">
+        <SingleCombobox
+          {...args}
+          onClearClick={
+            selectedItem !== undefined ? () => setArgs({ selectedItem: null }) : undefined
+          }
+          onSelect={
+            selectedItem !== undefined
+              ? (item) => setArgs({ selectedItem: item.data?.option })
+              : undefined
+          }
+        />
+      </FormControl>
     )
   },
   args: {
@@ -151,8 +155,11 @@ export const Prefix: StoryObj<typeof SingleCombobox> = {
   name: 'prefix',
   render: (args) => (
     <Stack>
-      <SingleCombobox {...args} prefix={prefixes['なし']} />
-      <SingleCombobox {...args} prefix={prefixes['あり']} />
+      {(['なし', 'あり'] as const).map((key) => (
+        <FormControl key={key} label={`prefix: ${key}`}>
+          <SingleCombobox {...args} prefix={prefixes[key]} />
+        </FormControl>
+      ))}
     </Stack>
   ),
 }
@@ -248,11 +255,13 @@ export const FormReset: StoryObj<typeof SingleCombobox> = {
   render: () => (
     <form>
       <Stack>
-        <SingleCombobox
-          name="single_combobox_reset_demo"
-          defaultSelectedItem={defaultItems['option 2']}
-          items={Object.values(defaultItems)}
-        />
+        <FormControl label="ラベル">
+          <SingleCombobox
+            name="single_combobox_reset_demo"
+            defaultSelectedItem={defaultItems['option 2']}
+            items={Object.values(defaultItems)}
+          />
+        </FormControl>
         <Button type="reset">リセット</Button>
       </Stack>
     </form>
@@ -264,11 +273,13 @@ export const FormResetWithPreventDefault: StoryObj<typeof SingleCombobox> = {
   render: () => (
     <form onReset={(e) => e.preventDefault()}>
       <Stack>
-        <SingleCombobox
-          name="single_combobox_reset_cancel_demo"
-          defaultSelectedItem={defaultItems['option 2']}
-          items={Object.values(defaultItems)}
-        />
+        <FormControl label="ラベル">
+          <SingleCombobox
+            name="single_combobox_reset_cancel_demo"
+            defaultSelectedItem={defaultItems['option 2']}
+            items={Object.values(defaultItems)}
+          />
+        </FormControl>
         <Button type="reset">リセット(キャンセルされるはず)</Button>
       </Stack>
     </form>
