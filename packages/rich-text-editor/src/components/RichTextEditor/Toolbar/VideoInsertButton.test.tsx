@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createRef } from 'react'
 import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
@@ -42,6 +42,9 @@ const renderEditor = async ({
 
   return { ...result, ref }
 }
+
+// 状態の文は、見えている要素と読み上げ用の要素（遅れて写る）の両方に入る。見えている側だけを探す
+const VISIBLE = { ignore: 'script, style, [role="status"]' }
 
 const getTrigger = () => screen.getByRole('button', { name: '動画を挿入' })
 const queryPicker = () => screen.queryByRole('dialog', { name: '動画を挿入' })
@@ -98,14 +101,27 @@ describe('VideoInsertButton', () => {
     await renderEditor({ loadVideos })
 
     await user.click(getTrigger())
-    expect(await screen.findByText('読み込み中...')).toBeInTheDocument()
+    expect(await screen.findByText('読み込み中...', VISIBLE)).toBeInTheDocument()
+    // 読み上げ用の要素には、見えている文が遅れて写る
+    await waitFor(() =>
+      expect(within(queryPicker()!).getByRole('status')).toHaveTextContent('読み込み中...'),
+    )
 
     act(() => rejectFirst(new Error('network')))
-    expect(await screen.findByText('動画の一覧を読み込めませんでした。')).toBeInTheDocument()
+    expect(
+      await screen.findByText('動画の一覧を読み込めませんでした。', VISIBLE),
+    ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(within(queryPicker()!).getByRole('status')).toHaveTextContent(
+        '動画の一覧を読み込めませんでした。',
+      ),
+    )
 
     await user.click(screen.getByRole('button', { name: '再読み込み' }))
     expect(await findOption(/サンプル動画A/)).toBeInTheDocument()
-    expect(screen.queryByText('動画の一覧を読み込めませんでした。')).not.toBeInTheDocument()
+    expect(
+      screen.queryByText('動画の一覧を読み込めませんでした。', VISIBLE),
+    ).not.toBeInTheDocument()
     expect(loadVideos).toHaveBeenCalledTimes(2)
   })
 
@@ -132,7 +148,7 @@ describe('VideoInsertButton', () => {
     expect(retry).toHaveFocus()
     await user.keyboard('{Enter}')
 
-    expect(await screen.findByText('読み込み中...')).toBeInTheDocument()
+    expect(await screen.findByText('読み込み中...', VISIBLE)).toBeInTheDocument()
     expect(search).toHaveFocus()
 
     act(() => resolveRetry(VIDEOS))
@@ -146,14 +162,14 @@ describe('VideoInsertButton', () => {
     await renderEditor({ loadVideos })
 
     await user.click(getTrigger())
-    expect(await screen.findByText('動画がありません。')).toBeInTheDocument()
+    expect(await screen.findByText('動画がありません。', VISIBLE)).toBeInTheDocument()
 
     await user.click(getTrigger())
     await user.click(getTrigger())
     await findOption(/サンプル動画A/)
     await user.type(screen.getByRole('searchbox', { name: '動画を検索' }), 'xyz')
 
-    expect(screen.getByText('該当する動画がありません。')).toBeInTheDocument()
+    expect(screen.getByText('該当する動画がありません。', VISIBLE)).toBeInTheDocument()
     expect(optionNames()).toEqual([])
   })
 

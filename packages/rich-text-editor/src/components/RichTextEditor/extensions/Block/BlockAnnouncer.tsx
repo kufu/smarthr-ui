@@ -1,10 +1,10 @@
 'use client'
 
 import { type FC, memo, useEffect, useState } from 'react'
-import { VisuallyHiddenText } from 'smarthr-ui'
 
 import { useLatest } from '../../../../hooks/useLatest'
 import { type UseIntlReturn, useIntl } from '../../../../intl'
+import { LiveRegion } from '../../../LiveRegion/client/LiveRegion'
 import { BLOCK_CATALOG, describeSubject } from '../blockCatalog'
 
 import { BLOCK_ANNOUNCEMENT_META, type BlockAnnouncement } from './BlockActions'
@@ -15,6 +15,10 @@ import type { Editor } from '@tiptap/react'
 
 // 空にした直後に書き戻すと、支援技術が変化を拾わず、同じ文が続いたときに読まれないことがある
 const REANNOUNCE_DELAY = 100
+// LiveRegion は、変化を遅らせて読み上げ用の要素へ写し、写す時点で前回と同じ文なら何もしない。
+// REANNOUNCE_DELAY 以上遅らせると、空にした状態が写る前に同じ文へ戻り、同じ文が続いたときに読まれない。
+// マウント時は空で、文はあとから入るので、読み上げの取りこぼしを防ぐための遅延は要らない
+const LIVE_REGION_DELAY = 0
 
 const MOVE_LIMIT_LABELS = {
   first: { id: 'smarthr-ui/RichTextEditor/blockMoveLimitFirst', defaultText: '先頭のブロックです' },
@@ -107,8 +111,8 @@ export const BlockAnnouncer: FC<Props> = memo(({ editor }) => {
   }, [latest])
 
   return (
-    <VisuallyHiddenText as="div" role="status">
+    <LiveRegion visuallyHidden announceDelay={LIVE_REGION_DELAY}>
       {notice ? toSentence(notice, localize) : ''}
-    </VisuallyHiddenText>
+    </LiveRegion>
   )
 })

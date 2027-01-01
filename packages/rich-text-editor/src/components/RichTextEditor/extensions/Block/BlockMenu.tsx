@@ -102,7 +102,8 @@ const SHORTCUT_CLASS_NAME = 'shr-rte-ml-auto shr-rte-pl-1 shr-rte-text-sm shr-rt
 const GROUP_LABEL_CLASS_NAME =
   'shr-rte-px-1 shr-rte-py-0.25 shr-rte-text-sm shr-rte-font-bold shr-rte-text-grey'
 const CHECK_CLASS_NAME = 'shr-rte-shrink-0 shr-rte-text-main'
-const SEPARATOR_CLASS_NAME = 'shr-rte-border-t-shorthand shr-rte-my-0.25'
+// hr の既定の左右の余白（auto）は、flex の子では幅が縮む原因になるため 0 にする
+const SEPARATOR_CLASS_NAME = 'shr-rte-border-t-shorthand shr-rte-mx-0 shr-rte-my-0.25'
 
 type Props = { editor: Editor }
 
@@ -293,7 +294,7 @@ export const BlockMenu: FC<Props> = memo(({ editor }) => {
               </TableMenuItemButton>
             ))}
           </div>
-          <div role="separator" className={SEPARATOR_CLASS_NAME} />
+          <hr className={SEPARATOR_CLASS_NAME} />
         </>
       )}
       {range &&

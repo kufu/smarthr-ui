@@ -38,8 +38,12 @@ const classNameGenerator = tv({
   },
 })
 
+// HINT: AriaRoleは任意の文字列(string & {})を含むため、等価比較だけでは型が絞り込まれない
+const isLiveRole = (role: Props['role']): role is 'status' | 'alert' =>
+  role === 'status' || role === 'alert'
+
 export const Loader = memo<Props>(
-  ({ size = 'M', alt, text, type = 'primary', className, ...rest }) => {
+  ({ size = 'M', alt, text, type = 'primary', role, className, ...rest }) => {
     const classNames = (() => {
       // eslint-disable-next-line smarthr/best-practice-for-tailwind-variants -- 再レンダリングされる可能性はほぼないため
       const { wrapper, textSlot } = classNameGenerator({
@@ -52,11 +56,34 @@ export const Loader = memo<Props>(
       }
     })()
 
+    let body = <LoaderSpinner type={type} alt={alt} size={size} />
+
+    if (text) {
+      body = (
+        <>
+          {body}
+          <span className={classNames.text}>{text}</span>
+        </>
+      )
+    }
+
+    // HINT: 通知するのはroleが未指定・status・alertの場合のみ
+    // それ以外(Buttonが指定するpresentationなど)は通知しないため、LiveRegionを使わず、監視やタイマーを動かさない
+    // 代替テキストは、通知しない場合も支援技術に伝わる状態を保つ(ボタン内では「元の名前 + 処理中」と読み上げられる)
+    const liveRole = isLiveRole(role) ? role : undefined
+
+    if (!role || liveRole) {
+      return (
+        <LiveRegion {...rest} role={liveRole} className={classNames.wrapper}>
+          {body}
+        </LiveRegion>
+      )
+    }
+
     return (
-      <LiveRegion {...rest} className={classNames.wrapper}>
-        <LoaderSpinner type={type} alt={alt} size={size} />
-        {text && <span className={classNames.text}>{text}</span>}
-      </LiveRegion>
+      <span {...rest} role={role} className={classNames.wrapper}>
+        {body}
+      </span>
     )
   },
 )
