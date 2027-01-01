@@ -11,7 +11,7 @@ overrides:
   # braceExpandMax未適用)の脆弱性修正。minimatch@11はCJSのdefault exportを廃止しておりeslint-plugin-import
   # (minimatch@3系依存)が壊れるため、全体ではなくパス指定にし、minimatch@3系には影響しないようにする。
   # @storybook/react-viteが、globに依存しないバージョン(0.9.1以降)を使うようになったら削除できる
-  '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.9'
+  '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=15.0.12'
 minimumReleaseAgeExclude:
   # storybook-a11y-config-smarthr@0.1.1: Storybookのアクセシビリティ検査の共通設定(自社のパッケージ)。
   # 公開直後に導入するため、minimumReleaseAge(7日)の待機を一時解除する
