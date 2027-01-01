@@ -1,7 +1,7 @@
 import { type ElementType, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
-import { useSectionWrapper } from '../../SectioningContent'
+import { SectioningFragment, isSectioningContent } from '../../SectioningContent'
 
 import type { ExtendElementPropsWithRef, Gap } from '../../../types'
 
@@ -70,7 +70,6 @@ export const Center = <T extends ElementType = 'div'>({
     [padding, verticalCentering, className],
   )
 
-  const Wrapper = useSectionWrapper(Component)
   const body = (
     <Component
       {...rest}
@@ -85,9 +84,7 @@ export const Center = <T extends ElementType = 'div'>({
     </Component>
   )
 
-  if (Wrapper) {
-    return <Wrapper>{body}</Wrapper>
-  }
-
-  return body
+  // HINT: 見出しはchildrenとして渡されるため、このファイル内にHeadingが無くても問題ない
+  // eslint-disable-next-line smarthr-ui/a11y-heading-in-sectioning-content
+  return isSectioningContent(Component) ? <SectioningFragment>{body}</SectioningFragment> : body
 }

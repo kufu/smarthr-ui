@@ -2,7 +2,7 @@ import { type ElementType, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { Scroller } from '../../Scroller'
-import { useSectionWrapper } from '../../SectioningContent'
+import { SectioningFragment, isSectioningContent } from '../../SectioningContent'
 
 import type { ExtendElementPropsWithRef, PositiveGap } from '../../../types'
 
@@ -91,7 +91,6 @@ export const Reel = <T extends ElementType = 'div'>({
     [className, gap, padding],
   )
 
-  const Wrapper = useSectionWrapper(Component)
   const body = (
     <Scroller
       {...rest}
@@ -103,9 +102,7 @@ export const Reel = <T extends ElementType = 'div'>({
     </Scroller>
   )
 
-  if (Wrapper) {
-    return <Wrapper>{body}</Wrapper>
-  }
-
-  return body
+  // HINT: 見出しはchildrenとして渡されるため、このファイル内にHeadingが無くても問題ない
+  // eslint-disable-next-line smarthr-ui/a11y-heading-in-sectioning-content
+  return isSectioningContent(Component) ? <SectioningFragment>{body}</SectioningFragment> : body
 }
