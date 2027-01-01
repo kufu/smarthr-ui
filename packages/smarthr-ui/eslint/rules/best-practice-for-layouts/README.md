@@ -191,6 +191,7 @@ Checkbox, RadioButtonの子要素にLayoutsに属するコンポーネントを�
 // Checkbox, RadioButtonのchildrenにLayout系コンポーネントを設置する場合、as・forwardedAs属性にspanを指定していないければエラー
 <AnyRadioButton><Cluster><A /><B /></Cluster></AnyRadioButton>
 <RadioButtonPanel><AnyStack><A /><B /></AnyStack></RadioButtonPanel>
+<CheckboxPanel><AnyStack><A /><B /></AnyStack></CheckboxPanel>
 ```
 
 ## ✅ Correct
@@ -274,4 +275,5 @@ Checkbox, RadioButtonの子要素にLayoutsに属するコンポーネントを�
 // Checkbox, RadioButtonのchildrenにLayout系コンポーネントを設置する場合、as・forwardedAs属性にspanを指定する
 <AnyRadioButton><Cluster as="span"><A /><B /></Cluster></AnyRadioButton>
 <RadioButtonPanel><AnyStack forwardedAs="span"><A /><B /></AnyStack></RadioButtonPanel>
+<CheckboxPanel><AnyStack forwardedAs="span"><A /><B /></AnyStack></CheckboxPanel>
 ```

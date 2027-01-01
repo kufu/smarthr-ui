@@ -40,4 +40,27 @@ describe('RadioButtonPanel', () => {
     expect(radioA).not.toBeChecked()
     expect(radioB).toBeChecked()
   })
+
+  it('説明やパネルの余白をクリックした場合も、チェックされる', async () => {
+    const user = userEvent.setup()
+
+    const { container } = render(
+      <form>
+        <Fieldset legend="RadioButtonPanel">
+          <RadioButtonPanel name="radio" value="a" label="選択肢A">
+            説明のテキスト
+          </RadioButtonPanel>
+          <RadioButtonPanel name="radio" value="b" label="選択肢B" />
+        </Fieldset>
+      </form>,
+    )
+
+    await user.click(screen.getByText('説明のテキスト'))
+
+    expect(screen.getByRole('radio', { name: '選択肢A' })).toBeChecked()
+
+    await user.click(container.querySelectorAll('.smarthr-ui-RadioButtonPanel')[1])
+
+    expect(screen.getByRole('radio', { name: '選択肢B' })).toBeChecked()
+  })
 })

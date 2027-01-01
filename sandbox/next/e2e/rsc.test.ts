@@ -68,6 +68,7 @@ const CLIENT_COMPONENTS: string[] = [
   'Button',         // アイコンのみの場合のstyle調整のためのquerySelector & live region を使うためのcreatePortal
   'Center',         // 見出しレベルの自動生成のため
   'Checkbox',       // indeterminate 状態管理のためのuseRef
+  'CheckboxPanel',  // パネルをクリックしてもチェックボックスを選択できるようにするためのイベントハンドラ
   'Cluster',        // 見出しレベルの自動生成のため
   'CurrencyInput',  // フォーマット変換のためのuseEffect
   'Dialog',         // ダイアログ描画のためのcreatePortal

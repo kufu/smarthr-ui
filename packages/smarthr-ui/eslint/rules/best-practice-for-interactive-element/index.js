@@ -2,6 +2,7 @@ const INTERACTIVE_COMPONENT_NAMES = `(${[
   'RemoteDialogTrigger(s)?',
   '(B|b)utton(s)?',
   '(Check|Combo)(B|b)ox(es|s)?',
+  'CheckboxPanel(s)?',
   '(Date(timeLocal)?|Time|Month|Wareki)Picker(s)?',
   '(F|f)orm(Control|Dialog)?(s)?',
   '(I|i)nput(File)?(s)?',

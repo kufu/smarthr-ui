@@ -1,9 +1,8 @@
 import { type ElementType, type FC, type ReactNode, useId, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
+import { ClickablePanel } from '../Panel'
 import { RadioButton } from '../RadioButton'
-
-import { ClickablePanel } from './client'
 
 import type { ExtendElementPropsWithRef } from '../../types'
 

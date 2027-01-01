@@ -67,6 +67,7 @@ ruleTester.run('component-name', rule, {
     { code: `import { InputFile as HogeInputFile } from 'hoge'` },
     { code: `const HogeRadioButton = styled(RadioButton)` },
     { code: `import { HogeRadioButtonPanel } from 'hoge'` },
+    { code: `import { HogeCheckboxPanel } from 'hoge'` },
     { code: `const HogeCheckbox = styled(Checkbox)` },
     { code: `import { HogeCombobox as FugaCombobox } from 'hoge'` },
 
@@ -120,6 +121,7 @@ ruleTester.run('component-name', rule, {
 
     { code: 'const HogeRadioButton = styled(FugaRadioButton)``' },
     { code: 'const HogeRadioButtonPanel = styled(FugaRadioButtonPanel)``' },
+    { code: 'const HogeCheckboxPanel = styled(FugaCheckboxPanel)``' },
     { code: 'const HogeCheckbox = styled(FugaCheckBox)``' },
 
     { code: `import { HogeSearchInput as FugaSearchInput } from './hoge'` },
