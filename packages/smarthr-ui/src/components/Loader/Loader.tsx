@@ -1,4 +1,4 @@
-import { type ReactNode, memo } from 'react'
+import { type AriaRole, type ReactNode, memo } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { LiveRegion } from '../LiveRegion'
@@ -18,6 +18,11 @@ type Props = ExtendElementPropsWithoutRef<
     text?: ReactNode
     /** コンポーネントの色調 */
     type?: 'primary' | 'light'
+    /**
+     * `status`・`alert`・未指定の場合は、内容をスクリーンリーダーに通知する(未指定の場合は `status`)。
+     * それ以外を指定した場合は通知せず、もっとも外側の要素にその `role` を設定する。
+     */
+    role?: AriaRole
   }
 >
 

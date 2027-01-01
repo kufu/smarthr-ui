@@ -1,6 +1,6 @@
 'use client'
 
-import { type AriaRole, type FC, type ReactNode, useCallback, useState } from 'react'
+import { type FC, type ReactNode, useCallback, useState } from 'react'
 
 import { VisuallyHiddenText } from '../../VisuallyHiddenText'
 
@@ -25,9 +25,10 @@ type Props = ExtendElementPropsWithoutRef<
     visuallyHidden?: boolean
     /**
      * 読み上げ用の要素に設定する `role`。即座に伝える必要がある内容の場合は `alert` を指定する。
+     * 通知を行うためのコンポーネントのため、`status`・`alert` 以外は指定できない。
      * @default 'status'
      */
-    role?: AriaRole
+    role?: 'status' | 'alert'
     /**
      * 内容(`children`)を囲む要素に設定する `id`。読み上げ用の要素・もっとも外側の要素には設定されない。
      */
@@ -38,6 +39,9 @@ type Props = ExtendElementPropsWithoutRef<
 /**
  * 内容(`children`)の変化を、スクリーンリーダーに通知するコンポーネント。
  * 内容の文字列を、視覚的に隠した読み上げ用の要素(`role="status"`)に、遅延して反映する。
+ *
+ * 読み上げ用の要素の要素名(現在は `span`)は、将来変更する可能性がある。
+ * スタイルやテストで参照する場合は、要素名ではなく `role` を使うこと。
  *
  * 文字列の取得には `innerText` を使っている。jsdom は `innerText` を実装していないため、
  * jsdom 上のテスト(Vitest・Jest)では、読み上げ用の要素に文字列が反映されない。
