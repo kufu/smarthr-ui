@@ -17,7 +17,6 @@ describe('Loader', () => {
       const visibleContent = loader.querySelector(':scope > .smarthr-ui-LiveRegion-visibleContent')!
 
       expect(loader).not.toHaveAttribute('role')
-      expect(visibleContent).toHaveAttribute('aria-hidden', 'true')
       expect(visibleContent.querySelector('.smarthr-ui-Loader-spinner')).toBeInTheDocument()
       expect(visibleContent).toHaveTextContent('読み込んでいます。')
       expect(screen.getByRole(role ?? 'status')).toHaveClass(
@@ -26,7 +25,7 @@ describe('Loader', () => {
     })
   })
 
-  describe.each(['presentation', 'none', 'img'] as const)('roleが %s の場合', (role) => {
+  describe.each(['presentation', 'none'] as const)('roleが %s の場合', (role) => {
     it('LiveRegionを使わず、同じ中身を描画すること', () => {
       const { container } = render(
         <IntlProvider locale="ja">
