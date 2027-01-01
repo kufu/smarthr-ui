@@ -13,7 +13,11 @@ import type { Meta } from '@storybook/react-vite'
 export default {
   title: 'Components/InputFile/Test',
   component: InputFile,
-  render: (args) => <InputFile {...args} />,
+  render: (args) => (
+    <FormControl label="ラベル">
+      <InputFile {...args} />
+    </FormControl>
+  ),
   parameters: {
     chromatic: { disableSnapshot: true },
   },
