@@ -868,6 +868,8 @@ const BLOCK_BACKGROUND_SAMPLE: RichTextJSON = {
 export const BlockBackground: Story = {
   name: '幅全体の背景色（blockBackgroundColor）',
   parameters: {
+    // 利用者が任意に指定する文字色・背景色の見本のため、コントラスト比の検査の対象から外している
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
     docs: {
       source: {
         language: 'tsx',

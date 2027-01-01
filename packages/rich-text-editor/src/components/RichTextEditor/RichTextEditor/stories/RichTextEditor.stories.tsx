@@ -226,6 +226,10 @@ export const ImageEditing: Story = {
 
 export const ColorPickerWithExistingContent: Story = {
   name: 'カラーピッカー: 既存コンテンツの色読み込み',
+  parameters: {
+    // 任意の文字色を持つ既存の内容を読み込む動作の見本のため、コントラスト比の検査の対象から外している
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
+  },
   args: {
     defaultValue: {
       format: 'html',
