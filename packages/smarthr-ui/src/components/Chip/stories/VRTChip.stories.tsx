@@ -19,6 +19,8 @@ export default {
   },
   parameters: {
     chromatic: { disableSnapshot: false },
+    // 無効な状態(disabled)の表示を含む。無効な状態の表示は、コントラスト比の基準の対象外
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
   },
   tags: ['!autodocs'],
 } satisfies Meta<typeof Chip>
