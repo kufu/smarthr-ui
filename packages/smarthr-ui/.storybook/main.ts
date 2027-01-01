@@ -11,7 +11,12 @@ export default {
     '../../charts/src/**/*.stories.tsx',
     '../../rich-text-editor/src/**/*.stories.tsx',
   ],
-  addons: ['@storybook/addon-a11y', '@storybook/addon-docs', 'storybook-addon-pseudo-states'],
+  addons: [
+    '@storybook/addon-a11y',
+    '@storybook/addon-docs',
+    '@storybook/addon-vitest',
+    'storybook-addon-pseudo-states',
+  ],
   refs: {
     'smarthr-patterns': {
       title: 'SmartHR Patterns',

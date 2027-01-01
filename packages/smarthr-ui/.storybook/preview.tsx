@@ -43,8 +43,8 @@ const preview: Preview = {
   parameters: {
     // 描画したHTMLのアクセシビリティの検査(axe)の判定基準。WCAG 2.0・2.1 の A・AA に対応するルールだけを検査する。
     // 違反は警告として扱う(テストは失敗しない)。
-    // TODO: 残っている違反(コントラスト比など)を解消できたら、createA11yParameters({ test: 'error' }) に変更する
-    a11y: createA11yParameters(),
+    // TODO: 残っている違反(コントラスト比など)を解消できたら、test を 'error' に変更する
+    a11y: createA11yParameters({ test: 'todo' }),
     options: {
       storySort: {
         method: 'alphabetical',
