@@ -15,6 +15,31 @@ import type { OxlintConfig } from 'oxlint'
 // - ルール名の接頭辞は、ESLint と異なるものがある(@typescript-eslint/ → typescript/、react-hooks/ → react/)
 // - oxlint に無いルール(import/order・no-restricted-syntax など)は、ESLint だけが検査する
 
+const STATIC_ELEMENT_INTERACTION_HANDLERS = [
+  'onFocus',
+  'onBlur',
+  'onKeyDown',
+  'onKeyPress',
+  'onKeyUp',
+  'onClick',
+  'onContextMenu',
+  'onDoubleClick',
+  'onDrag',
+  'onDragEnd',
+  'onDragEnter',
+  'onDragLeave',
+  'onDragOver',
+  'onDragStart',
+  'onDrop',
+  'onMouseDown',
+  'onMouseEnter',
+  'onMouseLeave',
+  'onMouseMove',
+  'onMouseOut',
+  'onMouseOver',
+  'onMouseUp',
+]
+
 const STORIES = ['**/*.stories.tsx', 'packages/smarthr-ui/.storybook/**']
 
 const config: OxlintConfig = {
@@ -72,7 +97,12 @@ const config: OxlintConfig = {
       { img: ['onLoad', 'onError'], form: ['onKeyDown'] },
     ],
     'jsx-a11y/no-noninteractive-element-to-interactive-role': ['error', { menu: ['menu'] }],
-    'jsx-a11y/no-static-element-interactions': 'error',
+    // HINT: 対象のイベントを、ESLint(eslint-plugin-jsx-a11y)の既定と同じにしている
+    // - oxlint の既定は onClick・onMouseDown・onMouseUp・onKeyPress・onKeyDown・onKeyUp の6つだけで、onFocus などを付けた要素が検知されない
+    'jsx-a11y/no-static-element-interactions': [
+      'error',
+      { handlers: STATIC_ELEMENT_INTERACTION_HANDLERS },
+    ],
     'jsx-a11y/role-has-required-aria-props': 'error',
     'react/exhaustive-deps': ['error', { additionalHooks: 'useLayoutEffectRef' }],
     // HINT: td・th は操作要素として扱われるため、中身からラベルを探せるよう設定している
@@ -90,6 +120,18 @@ const config: OxlintConfig = {
       'error',
       { props: 'never', children: 'ignore', propElementValues: 'always' },
     ],
+    // HINT: ここから9つは、eslint-config-smarthr では有効(または error)だが、oxlint-config-smarthr では有効になっていない(または warn の)ルール
+    // - oxlint-config-smarthr 側で対応されたら、ここでの指定は削除する
+    // - dot-notation・no-return-await・import/no-useless-path-segments は oxlint に実装が無く、ESLint だけが検査している
+    'arrow-body-style': ['error', 'as-needed'],
+    'object-shorthand': ['error', 'properties'],
+    'prefer-arrow-callback': 'warn',
+    'prefer-regex-literals': 'error',
+    'no-implicit-globals': 'error',
+    'no-implied-eval': 'error',
+    'react/require-render-return': 'error',
+    'prefer-const': ['error', { destructuring: 'all', ignoreReadBeforeAssign: true }],
+    'prefer-spread': 'error',
     'no-implicit-coercion': 'error',
     'no-restricted-imports': [
       'error',

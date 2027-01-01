@@ -219,8 +219,8 @@ importers:
         specifier: ^1.99.0
         version: 1.99.0
       oxlint-config-smarthr:
-        specifier: ^0.1.37
-        version: 0.1.37(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(oxlint@1.99.0)
+        specifier: ^0.2.0
+        version: 0.2.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(oxlint@1.99.0)
       prettier:
         specifier: ^3.10.3
         version: 3.10.3
@@ -3555,11 +3555,6 @@ packages:
     peerDependencies:
       eslint: ^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7
 
-  eslint-plugin-smarthr@6.39.0:
-    resolution: {integrity: sha512-PL1qhjRujcz3VJVfVhAHyFo6ac9ZorAl8BKg7nO/kaUbAPzfZG7SkarbDNUzok2jyC3f01bDZr1SZEpigRzDsg==}
-    peerDependencies:
-      eslint: ^9
-
   eslint-plugin-smarthr@7.0.0:
     resolution: {integrity: sha512-519N0a3dEhSISjDxdqixWV0IrWmBFtcsQIip2jE7Zje4NX+M7xf5hhFf2FOJ0UryCQmjO9J2cJimd6G3b+i5pQ==}
     peerDependencies:
@@ -4515,8 +4510,8 @@ packages:
   oxc-resolver@11.24.2:
     resolution: {integrity: sha512-FY91FiDBj7ls5MsFS9jN3tjz2o0/zsdSsymlakySaBwVJZorHhkWyICLZMKxlu1R9vYo+sd3z1jwb4J8x7bNDw==}
 
-  oxlint-config-smarthr@0.1.37:
-    resolution: {integrity: sha512-4AFBYF5U0EBTMr2qWT3ZHECQ3/d8oGhtp2qUig8zLPCyIHqJcmWbjQcvdKNsb9NuzxHXwlQSMbCNs5L1Z8aCSA==}
+  oxlint-config-smarthr@0.2.0:
+    resolution: {integrity: sha512-na3GsrEciNNR1dhWFCVGpKDFgbI5OFfSW66G+Q7jz3Zgu/YgPWWztfD5jg7RB6z5/w4jZEkEDEiOEKDRfvwamg==}
     peerDependencies:
       oxlint: '>=1.0.0'
 
@@ -8111,11 +8106,6 @@ snapshots:
       string.prototype.matchall: 4.1.0
       string.prototype.repeat: 1.0.0
 
-  eslint-plugin-smarthr@6.39.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0)):
-    dependencies:
-      eslint: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      json5: 2.2.3
-
   eslint-plugin-smarthr@7.0.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0)):
     dependencies:
       eslint: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
@@ -9200,9 +9190,9 @@ snapshots:
       '@oxc-resolver/binding-win32-arm64-msvc': 11.24.2
       '@oxc-resolver/binding-win32-x64-msvc': 11.24.2
 
-  oxlint-config-smarthr@0.1.37(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(oxlint@1.99.0):
+  oxlint-config-smarthr@0.2.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(oxlint@1.99.0):
     dependencies:
-      eslint-plugin-smarthr: 6.39.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))
+      eslint-plugin-smarthr: 7.0.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))
       oxlint: 1.99.0
     transitivePeerDependencies:
       - eslint

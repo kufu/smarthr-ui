@@ -39,10 +39,8 @@ export default {
   component: SideNav,
   render: (args) => (
     <SideNav {...args}>
-      {/* oxlint-disable-next-line react/jsx-key -- keyは、commonAttrsに含めてスプレッドで渡している */}
       {_sideNavItems.map((item, index) => {
         const commonAttrs = {
-          key: item.id,
           id: item.id,
           current: item.current,
           prefix: item.prefix,
@@ -50,9 +48,9 @@ export default {
         }
 
         return index % 2 === 0 ? (
-          <SideNavItemButton {...commonAttrs} />
+          <SideNavItemButton {...commonAttrs} key={item.id} />
         ) : (
-          <SideNavItemAnchor {...commonAttrs} href={`#${index}`} />
+          <SideNavItemAnchor {...commonAttrs} key={item.id} href={`#${index}`} />
         )
       })}
     </SideNav>
@@ -137,10 +135,8 @@ export const OnClick: StoryObj<typeof SideNav> = {
   name: 'onClick',
   render: (args) => (
     <SideNav {...args}>
-      {/* oxlint-disable-next-line react/jsx-key -- keyは、commonAttrsに含めてスプレッドで渡している */}
       {_sideNavItems.map((item, index) => {
         const commonAttrs = {
-          key: item.id,
           id: item.id,
           current: item.current,
           prefix: item.prefix,
@@ -149,9 +145,9 @@ export const OnClick: StoryObj<typeof SideNav> = {
         }
 
         return index % 2 === 0 ? (
-          <SideNavItemButton {...commonAttrs} />
+          <SideNavItemButton {...commonAttrs} key={item.id} />
         ) : (
-          <SideNavItemAnchor {...commonAttrs} href={`#${index}`} />
+          <SideNavItemAnchor {...commonAttrs} key={item.id} href={`#${index}`} />
         )
       })}
     </SideNav>
