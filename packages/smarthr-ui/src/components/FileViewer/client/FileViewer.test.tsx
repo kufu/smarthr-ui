@@ -88,5 +88,19 @@ describe('FileViewer', () => {
 
       expect(queryLoader(container)).not.toBeInTheDocument()
     })
+
+    it('同じURLのまま画像の種類だけを変えても、読み込み中の表示に戻らない', () => {
+      const { container, rerender } = render(
+        renderImage({ url: 'a', contentType: 'image/png', alt: '画像A' }),
+      )
+
+      fireEvent.load(screen.getByAltText('画像A'))
+
+      // HINT: 表示用のコンポーネントもURLも変わらないため、画像は再読み込みされず、loadイベントも発生しない
+      rerender(renderImage({ url: 'a', contentType: 'image/jpeg', alt: '画像A' }))
+
+      expect(queryLoader(container)).not.toBeInTheDocument()
+      expect(screen.getByAltText('画像A').closest('.shr-invisible')).not.toBeInTheDocument()
+    })
   })
 })

@@ -74,6 +74,14 @@ type CommonViewerProps = {
   handleLoadError?: (error: unknown) => void
 }
 
+const getViewerType = (contentType: string) => {
+  if (contentType === 'application/pdf') {
+    return 'pdf'
+  }
+
+  return contentType.startsWith('image/') ? 'image' : 'unsupported'
+}
+
 export const FileViewer: FC<Props> = ({
   file,
   scaleStep,
@@ -86,8 +94,10 @@ export const FileViewer: FC<Props> = ({
   const [scale, setScale] = useState(1)
   // HINT: 読み込みが完了したファイルを保持し、表示中のファイルと一致するかどうかで読み込み済みかを判定する。
   // 真偽値で保持すると、別のファイルに切り替えたときに読み込み済みのままになり、読み込み中の表示に戻らない。
-  // URLが同じでも種類が変わると表示用のコンポーネントが作り直されて再度読み込むため、種類も含めて比較する
-  const fileKey = `${file.contentType}\n${file.url}`
+  // URLが同じでも、表示用のコンポーネント(PDF用・画像用)が変わると作り直されて再度読み込むため、その種類も含めて比較する。
+  // contentTypeそのものは含めない。画像形式どうしの変更(image/png → image/jpegなど)ではimg要素が再読み込みされず、
+  // 読み込み完了の通知が来ないため、読み込み中の表示のままになってしまう
+  const fileKey = `${getViewerType(file.contentType)}\n${file.url}`
   const [loadedFileKey, setLoadedFileKey] = useState<string | null>(null)
   const loaded = loadedFileKey === fileKey
   const [rotation, setRotation] = useState<number | undefined>(undefined)
