@@ -56,12 +56,16 @@ export const Loader = memo<Props>(
       }
     })()
 
-    const body = (
-      <>
-        <LoaderSpinner type={type} alt={alt} size={size} />
-        {text && <span className={classNames.text}>{text}</span>}
-      </>
-    )
+    let body = <LoaderSpinner type={type} alt={alt} size={size} />
+
+    if (text) {
+      body = (
+        <>
+          {body}
+          <span className={classNames.text}>{text}</span>
+        </>
+      )
+    }
 
     // HINT: 通知するのはroleが未指定・status・alertの場合のみ
     // それ以外(Buttonが指定するpresentationなど)は通知しないため、LiveRegionを使わず、監視やタイマーを動かさない
