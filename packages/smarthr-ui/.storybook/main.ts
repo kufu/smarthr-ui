@@ -12,6 +12,8 @@ export default {
     '../../rich-text-editor/src/**/*.stories.tsx',
   ],
   addons: ['@storybook/addon-a11y', '@storybook/addon-docs', 'storybook-addon-pseudo-states'],
+  // HINT: サイドバーの並び順。Storybook 11 以降は、preview の parameters.options.storySort ではなく、ここで指定する
+  storySorts: [{ method: 'alphabetical', order: ['Components', 'Editor', '*', 'Charts'] }],
   refs: {
     'smarthr-patterns': {
       title: 'SmartHR Patterns',

@@ -40,12 +40,6 @@ if (isProduction) {
 
 const preview: Preview = {
   parameters: {
-    options: {
-      storySort: {
-        method: 'alphabetical',
-        order: ['Components', 'Editor', '*', 'Charts'],
-      },
-    },
     viewport: {
       options: {
         ...INITIAL_VIEWPORTS,
@@ -101,7 +95,6 @@ const preview: Preview = {
   globalTypes: {
     locale: {
       description: 'Locale',
-      defaultValue: 'ja',
       toolbar: {
         icon: 'globe',
         dynamicTitle: true,
