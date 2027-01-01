@@ -1,10 +1,10 @@
 'use client'
 
 import { type FC, memo, useEffect, useState } from 'react'
+import { LiveRegion } from 'smarthr-ui'
 
 import { useLatest } from '../../../../hooks/useLatest'
 import { type UseIntlReturn, useIntl } from '../../../../intl'
-import { LiveRegion } from '../../../LiveRegion/client/LiveRegion'
 import { BLOCK_CATALOG, describeSubject } from '../blockCatalog'
 
 import { BLOCK_ANNOUNCEMENT_META, type BlockAnnouncement } from './BlockActions'
