@@ -40,6 +40,14 @@ const findHeadingAncestorName = (node) => {
   return null
 }
 
+// Array.from(x, mapFn) は x.map(mapFn) と同じく、複数の子要素を生成する
+const isArrayFromWithMapFn = (node) =>
+  node.callee.type === 'MemberExpression' &&
+  node.callee.object.type === 'Identifier' &&
+  node.callee.object.name === 'Array' &&
+  node.callee.property?.name === 'from' &&
+  node.arguments.length >= 2
+
 const searchChildren = (node) => {
   if (
     node.type === 'JSXFragment' ||
@@ -67,7 +75,7 @@ const searchChildren = (node) => {
     case 'ChainExpression':
       return searchChildren(node.expression)
     case 'CallExpression':
-      return !MAP_METHOD_REGEX.test(node.callee.property?.name)
+      return !(MAP_METHOD_REGEX.test(node.callee.property?.name) || isArrayFromWithMapFn(node))
     case 'ConditionalExpression':
       return searchChildren(node.consequent) && searchChildren(node.alternate)
     case 'LogicalExpression':
