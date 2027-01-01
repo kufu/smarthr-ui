@@ -80,12 +80,20 @@ ruleTester.run('prohibit-namespace-import-export', rule, {
     },
 
     // export * as
-    // HINT: espreeのASTでは ExportAllDeclaration になるため、exportAllとして検知される
+    // HINT: export * と同じ ExportAllDeclaration だが、export * とは別のメッセージで1件だけ検知する
     {
       code: `
         export * as foo from './foo'
       `,
-      errors: [{ messageId: 'exportAll', type: 'ExportAllDeclaration' }],
+      errors: [{ messageId: 'exportNamespace', type: 'ExportAllDeclaration' }],
+    },
+
+    // export * as に文字列の名前を指定
+    {
+      code: `
+        export * as 'foo-bar' from './foo'
+      `,
+      errors: [{ messageId: 'exportNamespace', type: 'ExportAllDeclaration' }],
     },
 
     // import * as
@@ -109,9 +117,14 @@ ruleTester.run('prohibit-namespace-import-export', rule, {
       code: `
         import * as foo from './foo'
         export * from './bar'
+        export * as qux from './qux'
         export { baz } from './baz'
       `,
-      errors: [{ messageId: 'importNamespace' }, { messageId: 'exportAll' }],
+      errors: [
+        { messageId: 'importNamespace' },
+        { messageId: 'exportAll' },
+        { messageId: 'exportNamespace' },
+      ],
     },
   ],
 })

@@ -3,16 +3,10 @@
  * @author SmartHR
  */
 
-// HINT: ESLintのno-restricted-syntaxで指定していた3つのセレクタを、そのまま移している
+// HINT: ESLintのno-restricted-syntaxで指定していた内容を移している
 // - oxlintにはno-restricted-syntaxが無いため、ESLintでもoxlintでも実行できる自前のルールにしている
-// - espree・typescript-eslintのASTでは、export * as ns from も ExportAllDeclaration になる。
-//   そのため、exportNamespaceのセレクタには一致せず、exportAllとして検知される
-const SELECTORS = {
-  exportAll: 'ExportAllDeclaration',
-  exportNamespace: 'ExportNamedDeclaration[specifiers.0.type="ExportNamespaceSpecifier"]',
-  importNamespace: 'ImportNamespaceSpecifier',
-}
-
+// - ESTree(espree・typescript-eslint)では、export * from も export * as ns from も ExportAllDeclaration になる。
+//   両者は exported の有無で区別する(export * as ns from の場合のみ、exported に ns が入る)
 module.exports = {
   meta: {
     type: 'suggestion',
@@ -31,14 +25,16 @@ module.exports = {
   },
 
   create(context) {
-    const handlers = {}
-
-    for (const [messageId, selector] of Object.entries(SELECTORS)) {
-      handlers[selector] = (node) => {
-        context.report({ node, messageId })
-      }
+    return {
+      ExportAllDeclaration(node) {
+        context.report({
+          node,
+          messageId: node.exported ? 'exportNamespace' : 'exportAll',
+        })
+      },
+      ImportNamespaceSpecifier(node) {
+        context.report({ node, messageId: 'importNamespace' })
+      },
     }
-
-    return handlers
   },
 }

@@ -39,9 +39,9 @@ AGENTS.md 側で各ルールがカバーしない設計判断（ルールでは�
 - `export * as ns from '...'` は使えません。個別に import してオブジェクトを構築してください（`exportNamespace`）
 - `import * as ns from '...'` は使えません。個別に import してください（`importNamespace`）
 
-以前は ESLint の `no-restricted-syntax` で指定していた内容で、セレクタとメッセージはそのまま移しています。oxlint には `no-restricted-syntax` が無いため、ESLint でも oxlint でも同じ検査を実行できるよう、自前のルールにしています。
+以前は ESLint の `no-restricted-syntax` で指定していた内容です。oxlint には `no-restricted-syntax` が無いため、ESLint でも oxlint でも同じ検査を実行できるよう、自前のルールにしています。
 
-- espree・typescript-eslint の AST では `export * as ns from '...'` も `ExportAllDeclaration` になるため、`exportAll` として検知されます（`no-restricted-syntax` で指定していたときと同じ挙動です）
+- `export * from '...'` と `export * as ns from '...'` は、AST ではどちらも `ExportAllDeclaration` です。`exported`（`as` の後ろの名前）の有無で区別し、1つの宣言につき1件だけ報告します
 - アイコンのように大量の対象をまとめて扱う必要がある場合は、理由を書いた上で `eslint-disable-next-line` してください
 
 ## require-client
