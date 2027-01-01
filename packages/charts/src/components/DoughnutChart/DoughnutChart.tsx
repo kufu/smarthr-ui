@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useRef, useState } from 'react'
 import { Doughnut } from 'react-chartjs-2'
-import { FaChartPieIcon, FaTableIcon, SegmentedControl, Text } from 'smarthr-ui'
+import { FaChartPieIcon, FaTableIcon, LiveRegion, SegmentedControl, Text } from 'smarthr-ui'
 
 import { createDoughnutChartOptions, registerChartComponents } from '../../config'
 import {
@@ -13,7 +13,6 @@ import {
 } from '../../helper'
 import { doughnutSegmentDividerPlugin } from '../../plugins'
 import { DoughnutCenterContent, useChartAreaTracker } from '../DoughnutCenterContent'
-import { LiveRegion } from '../internal/LiveRegion/LiveRegion'
 import { TableView } from '../internal/TableView/TableView'
 
 import type { ChartViewType } from '../../helper'

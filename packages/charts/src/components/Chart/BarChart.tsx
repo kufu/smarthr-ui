@@ -2,11 +2,17 @@
 
 import { useId, useMemo, useRef, useState } from 'react'
 import { Bar } from 'react-chartjs-2'
-import { FaChartBarIcon, FaChartColumnIcon, FaTableIcon, SegmentedControl, Text } from 'smarthr-ui'
+import {
+  FaChartBarIcon,
+  FaChartColumnIcon,
+  FaTableIcon,
+  LiveRegion,
+  SegmentedControl,
+  Text,
+} from 'smarthr-ui'
 
 import { createBarChartOptions, registerChartComponents } from '../../config'
 import { getChartColors } from '../../helper'
-import { LiveRegion } from '../internal/LiveRegion/LiveRegion'
 import { TableView } from '../internal/TableView/TableView'
 
 import type { ChartViewType, SingleToneLevel } from '../../helper'

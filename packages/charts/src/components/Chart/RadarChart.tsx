@@ -2,11 +2,10 @@
 
 import { useId, useMemo, useRef, useState } from 'react'
 import { Radar } from 'react-chartjs-2'
-import { FaCircleNodesIcon, FaTableIcon, SegmentedControl, Text } from 'smarthr-ui'
+import { FaCircleNodesIcon, FaTableIcon, LiveRegion, SegmentedControl, Text } from 'smarthr-ui'
 
 import { createRadarChartOptions, registerChartComponents } from '../../config'
 import { getRadarChartColors } from '../../helper'
-import { LiveRegion } from '../internal/LiveRegion/LiveRegion'
 import { TableView } from '../internal/TableView/TableView'
 
 import type { ChartViewType } from '../../helper'

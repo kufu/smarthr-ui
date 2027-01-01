@@ -2,11 +2,10 @@
 
 import { useId, useMemo, useRef, useState } from 'react'
 import { Line } from 'react-chartjs-2'
-import { FaChartLineIcon, FaTableIcon, SegmentedControl, Text } from 'smarthr-ui'
+import { FaChartLineIcon, FaTableIcon, LiveRegion, SegmentedControl, Text } from 'smarthr-ui'
 
 import { createLineChartOptions, registerChartComponents } from '../../config'
 import { getLineChartColors } from '../../helper'
-import { LiveRegion } from '../internal/LiveRegion/LiveRegion'
 import { TableView } from '../internal/TableView/TableView'
 
 import type { ChartViewType } from '../../helper'
