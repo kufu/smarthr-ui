@@ -10,6 +10,7 @@ const mixed = [true, false]
 const error = [true, false]
 const disabled = [true, false]
 const checked = [true, false]
+// HINT: 実際の使い方と同じく、ラベル(children)を持つ状態で検証する
 const Template = (
   <Cluster className="shr-p-1">
     {mixed.map((isMixed) =>
@@ -23,9 +24,9 @@ const Template = (
               checked={isChecked}
               mixed={isMixed}
               error={isError}
-              // HINT: 見た目を変えずに名前を設定するため、childrenを渡さずにaria-labelを指定する
-              aria-label="VRT"
-            />
+            >
+              チェックボックス
+            </Checkbox>
           )),
         ),
       ),
