@@ -1,8 +1,14 @@
+import { FormControl } from '../../FormGroup'
 import { Stack } from '../../Layout'
 import { Select } from '../Select'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ComponentPropsWithoutRef } from 'react'
+
+// HINT: 実際の使い方と同じく、入力要素をFormControlで囲んで検証する
+// ラベルを表示するとVRTの見た目が変わるため、VRTに限り、ラベルを視覚的に隠している
+// (unrecommendedHideは、通常のストーリーやプロダクトでは基本的に使わない)
+const HIDDEN_LABEL = { text: 'ラベル', unrecommendedHide: true }
 
 /**
  * pict select.pict
@@ -30,7 +36,9 @@ export default {
       {[undefined, 'hover', 'focus-visible'].map((id) => (
         <Stack key={id} id={id} align="flex-start">
           {_cases.map((props, i) => (
-            <Select {...args} {...props} key={i} />
+            <FormControl key={i} label={HIDDEN_LABEL}>
+              <Select {...args} {...props} />
+            </FormControl>
           ))}
         </Stack>
       ))}
@@ -38,8 +46,6 @@ export default {
   ),
   args: {
     options: [{ label: '選択肢1', value: '1' }],
-    // HINT: 見た目を変えずに名前を設定するため、FormControlで囲まずにaria-labelを指定する
-    'aria-label': 'VRT',
   },
   parameters: {
     chromatic: { disableSnapshot: false },

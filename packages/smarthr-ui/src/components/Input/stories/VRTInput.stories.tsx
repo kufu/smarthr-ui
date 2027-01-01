@@ -1,9 +1,15 @@
+import { FormControl } from '../../FormGroup'
 import { FaMagnifyingGlassIcon } from '../../Icon'
 import { Stack } from '../../Layout'
 import { Input } from '../client'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ComponentPropsWithRef } from 'react'
+
+// HINT: 実際の使い方と同じく、入力要素をFormControlで囲んで検証する
+// ラベルを表示するとVRTの見た目が変わるため、VRTに限り、ラベルを視覚的に隠している
+// (unrecommendedHideは、通常のストーリーやプロダクトでは基本的に使わない)
+const HIDDEN_LABEL = { text: 'ラベル', unrecommendedHide: true }
 
 /**
  * $ pict input.pict
@@ -129,16 +135,15 @@ const _cases: Array<ComponentPropsWithRef<typeof Input>> = [
 export default {
   title: 'Components/Input/VRT',
   render: (args) => (
-    <Stack align="flex-start">
+    // HINT: FormControlを内容の幅に縮めると、widthを指定したInputの幅の基準が変わるため、Stackのalignは指定しない
+    <Stack>
       {_cases.map((props, i) => (
-        <Input {...props} {...args} key={i} />
+        <FormControl key={i} label={HIDDEN_LABEL}>
+          <Input {...props} {...args} />
+        </FormControl>
       ))}
     </Stack>
   ),
-  args: {
-    // HINT: 見た目を変えずに名前を設定するため、FormControlで囲まずにaria-labelを指定する
-    'aria-label': 'VRT',
-  },
   parameters: {
     chromatic: { disableSnapshot: false },
   },
