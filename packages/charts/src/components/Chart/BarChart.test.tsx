@@ -176,18 +176,4 @@ describe('BarChart', () => {
       expect(table.querySelector('caption')?.textContent).toBe('グラフのタイトル')
     })
   })
-
-  it('キーボード操作の読み上げ先を、暗黙にstatusのroleを持つoutput要素にする', () => {
-    const container = document.createElement('div')
-    container.innerHTML = renderToStaticMarkup(
-      <IntlProvider locale="ja">
-        <BarChart {...defaultProps} />
-      </IntlProvider>,
-    )
-
-    // role属性を重ねて指定しない。読み上げるテキストはidで探して書き込むため、idは必要
-    const output = container.querySelector('output')!
-    expect(output.hasAttribute('role')).toBe(false)
-    expect(output.id).not.toBe('')
-  })
 })

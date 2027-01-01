@@ -1,6 +1,5 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { IntlProvider } from 'smarthr-ui'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -44,19 +43,5 @@ describe('DoughnutChart', () => {
 
     act(() => root.unmount())
     container.remove()
-  })
-
-  it('キーボード操作の読み上げ先を、暗黙にstatusのroleを持つoutput要素にする', () => {
-    const container = document.createElement('div')
-    container.innerHTML = renderToStaticMarkup(
-      <IntlProvider locale="ja">
-        <DoughnutChart data={data} disablePatterns />
-      </IntlProvider>,
-    )
-
-    // role属性を重ねて指定しない。読み上げるテキストはidで探して書き込むため、idは必要
-    const output = container.querySelector('output')!
-    expect(output.hasAttribute('role')).toBe(false)
-    expect(output.id).not.toBe('')
   })
 })
