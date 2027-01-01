@@ -71,6 +71,24 @@ const isGroupedStackData = ({ labels = [], datasets }: ChartData<'bar'>) => {
   )
 }
 
+// グループ形式のデータで、各データセットが積み上がるカテゴリの中で何番目か、そのカテゴリに何個積み上がるかを求める
+const getStackPositions = (datasets: ChartData<'bar'>['datasets']) => {
+  const stackIndexes = datasets.map(({ data }) =>
+    data.findIndex((value) => value !== null && value !== undefined),
+  )
+  const stackSizes = new Map<number, number>()
+  stackIndexes.forEach((stackIndex) => {
+    stackSizes.set(stackIndex, (stackSizes.get(stackIndex) ?? 0) + 1)
+  })
+
+  const counts = new Map<number, number>()
+  return stackIndexes.map((stackIndex) => {
+    const position = counts.get(stackIndex) ?? 0
+    counts.set(stackIndex, position + 1)
+    return { position, size: stackSizes.get(stackIndex)! }
+  })
+}
+
 export const BarChart: React.FC<Props> = ({
   data,
   title,
@@ -90,16 +108,33 @@ export const BarChart: React.FC<Props> = ({
   const hasSingleTone = Boolean(singleTone)
   const singleToneFrom = singleTone?.from
   const singleToneTo = singleTone?.to
-  const chartColors = useMemo(
-    () =>
-      getChartColors(data.datasets.length, {
-        disablePatterns,
-        singleTone: hasSingleTone,
-        toneFrom: singleToneFrom,
-        toneTo: singleToneTo,
-      }),
-    [data.datasets.length, disablePatterns, hasSingleTone, singleToneFrom, singleToneTo],
+  const grouped = isGroupedStackData(data)
+  const resetsPerStack = Boolean(stacked) && grouped
+  const stackPositions = useMemo(
+    () => (resetsPerStack ? getStackPositions(data.datasets) : null),
+    [data.datasets, resetsPerStack],
   )
+  const chartColors = useMemo(() => {
+    const colorOptions = {
+      disablePatterns,
+      singleTone: hasSingleTone,
+      toneFrom: singleToneFrom,
+      toneTo: singleToneTo,
+    }
+
+    if (!stackPositions) {
+      return getChartColors(data.datasets.length, colorOptions)
+    }
+
+    return stackPositions.map(({ position, size }) => getChartColors(size, colorOptions)[position])
+  }, [
+    data.datasets.length,
+    stackPositions,
+    disablePatterns,
+    hasSingleTone,
+    singleToneFrom,
+    singleToneTo,
+  ])
 
   const ariaLabel = useMemo(() => {
     const datasetCount = data.datasets.length
@@ -114,13 +149,13 @@ export const BarChart: React.FC<Props> = ({
       datasets: data.datasets.map((dataset, index) => ({
         ...dataset,
         ...chartColors[index],
-        ...(stacked && index > 0 ? { borderSkipped: false } : {}),
+        ...(stacked && (stackPositions?.[index].position ?? index) > 0
+          ? { borderSkipped: false }
+          : {}),
       })),
     }),
-    [data, chartColors, stacked],
+    [data, chartColors, stackPositions, stacked],
   )
-
-  const grouped = isGroupedStackData(data)
 
   const chartOptions: ChartOptions<'bar'> = useMemo(
     () =>

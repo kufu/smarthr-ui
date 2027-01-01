@@ -79,6 +79,38 @@ describe('BarChart', () => {
     ])
   })
 
+  describe('グループ形式の積み上げ', () => {
+    const data = {
+      labels: ['項目A', '項目B'],
+      datasets: [
+        { label: '項目Aの内訳1', data: [12, null] },
+        { label: '項目Aの内訳2', data: [19, null] },
+        { label: '項目Bの内訳1', data: [null, 8] },
+        { label: '項目Bの内訳2', data: [null, 5] },
+      ],
+    }
+
+    it('stackedなら、カテゴリごとに色をリセットする', () => {
+      const datasets = render({ data, stacked: true })
+      expect(datasets.map((dataset) => [dataset.label, dataset.borderColor])).toStrictEqual([
+        ['項目Aの内訳1', SINGLE_CHART_COLORS[0]],
+        ['項目Aの内訳2', SINGLE_CHART_COLORS[5]],
+        ['項目Bの内訳1', SINGLE_CHART_COLORS[0]],
+        ['項目Bの内訳2', SINGLE_CHART_COLORS[5]],
+      ])
+    })
+
+    it('stackedでなければ、データセット全体の順で色を決める', () => {
+      const datasets = render({ data })
+      expect(datasets.map((dataset) => dataset.borderColor)).toStrictEqual([
+        SINGLE_CHART_COLORS[0],
+        SINGLE_CHART_COLORS[2],
+        SINGLE_CHART_COLORS[3],
+        SINGLE_CHART_COLORS[5],
+      ])
+    })
+  })
+
   describe('テーブル表示', () => {
     const groupedStacksData = {
       labels: ['項目A', '項目B'],
