@@ -40,12 +40,6 @@ if (isProduction) {
 
 const preview: Preview = {
   parameters: {
-    options: {
-      storySort: {
-        method: 'alphabetical',
-        order: ['Components', 'Editor', '*', 'Charts'],
-      },
-    },
     viewport: {
       options: {
         ...INITIAL_VIEWPORTS,
@@ -95,11 +89,12 @@ const preview: Preview = {
   },
   initialGlobals: {
     backgrounds: { value: 'white' },
+    // HINT: 表示言語の既定値。Storybook 11 以降は globalTypes の defaultValue が globals に反映されないため、ここで指定する
+    locale: 'ja',
   },
   globalTypes: {
     locale: {
       description: 'Locale',
-      defaultValue: 'ja',
       toolbar: {
         icon: 'globe',
         dynamicTitle: true,
