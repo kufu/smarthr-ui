@@ -299,7 +299,6 @@ export default [
     rules: {
       'smarthr-ui/a11y-form-control-in-form': 'off',
       'smarthr-ui/a11y-heading-in-sectioning-content': 'off',
-      'smarthr-ui/a11y-input-in-form-control': 'off',
     },
   },
   {

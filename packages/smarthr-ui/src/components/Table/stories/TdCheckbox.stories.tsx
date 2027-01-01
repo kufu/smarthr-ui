@@ -4,11 +4,15 @@ import { TdCheckbox } from '../TdCheckbox'
 
 import type { Meta, StoryFn, StoryObj } from '@storybook/react-vite'
 
+// HINT: TdCheckboxは、同じ行のセルのテキストを、aria-labelledbyで名前として参照する
+const LABEL_ID = 'label-name'
+
 const Template: StoryFn<typeof TdCheckbox> = (args) => (
   <Table>
     <tbody>
       <tr>
-        <TdCheckbox {...args} />
+        <TdCheckbox {...args} aria-labelledby={LABEL_ID} />
+        <Td id={LABEL_ID}>ラベル名</Td>
       </tr>
     </tbody>
   </Table>
@@ -31,20 +35,16 @@ export const Playground: StoryObj<typeof TdCheckbox> = {}
 
 export const AriaLabelledBy: StoryObj<typeof TdCheckbox> = {
   name: 'aria-labelledby',
-  render: (args) => {
-    const ariaLabelledBy = 'label-name'
-
-    return (
-      <Table>
-        <tbody>
-          <tr>
-            <TdCheckbox {...args} vAlign="baseline" aria-labelledby={ariaLabelledBy} />
-            <Td id={ariaLabelledBy}>ラベル名</Td>
-          </tr>
-        </tbody>
-      </Table>
-    )
-  },
+  render: (args) => (
+    <Table>
+      <tbody>
+        <tr>
+          <TdCheckbox {...args} vAlign="baseline" aria-labelledby={LABEL_ID} />
+          <Td id={LABEL_ID}>ラベル名</Td>
+        </tr>
+      </tbody>
+    </Table>
+  ),
 }
 
 export const Checked: StoryObj<typeof TdCheckbox> = {
@@ -75,9 +75,10 @@ export const VAlign: StoryObj<typeof TdCheckbox> = {
     <Table>
       <tbody>
         <tr className="shr-h-[4em]">
-          <TdCheckbox {...args} />
-          <TdCheckbox {...args} vAlign="middle" />
-          <TdCheckbox {...args} vAlign="baseline" />
+          <TdCheckbox {...args} aria-labelledby={LABEL_ID} />
+          <TdCheckbox {...args} vAlign="middle" aria-labelledby={LABEL_ID} />
+          <TdCheckbox {...args} vAlign="baseline" aria-labelledby={LABEL_ID} />
+          <Td id={LABEL_ID}>ラベル名</Td>
         </tr>
       </tbody>
     </Table>

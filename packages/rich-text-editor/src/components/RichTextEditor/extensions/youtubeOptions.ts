@@ -23,6 +23,10 @@ export const YOUTUBE_EMBED_OPTIONS = {
  */
 export const YOUTUBE_IFRAME_ATTRIBUTES = {
   allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture',
+  // iframe には、支援技術が内容を判別するための名前が必要。
+  // HTML 出力はロケールを持たず、Editor・HTML 出力・Viewer で同じ値にする必要があるため、言語に依存しない固定の名前にしている。
+  // TODO: 動画ごとの名前(動画のタイトルなど)を指定できるようにする。固定の名前では、複数の動画を埋め込んだ場合に区別できない
+  title: 'YouTube',
 } as const
 
 /**

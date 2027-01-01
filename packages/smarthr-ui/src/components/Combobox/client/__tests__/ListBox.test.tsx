@@ -2,6 +2,7 @@ import { act, render, screen } from '@testing-library/react'
 import { useRef } from 'react'
 import { vi } from 'vitest'
 
+import { IntlProvider } from '../../../../intl'
 import { ListBox, useListbox } from '../useListbox'
 
 class MockIntersectionObserver {
@@ -50,7 +51,8 @@ describe('ListBox の表示位置', () => {
     const bottom = window.innerHeight - 160
     trigger.getBoundingClientRect = () => new DOMRect(50, bottom - 40, 240, 40)
 
-    const listbox = screen.getByRole('listbox', { hidden: true })
+    // HINT: 位置・高さの計算対象は、listboxを包むスクロール領域
+    const listbox = screen.getByRole('listbox', { hidden: true }).parentElement!
     listbox.style.maxHeight = '300px'
     Object.defineProperty(listbox, 'scrollHeight', {
       get: () => (listbox.style.width === '240px' ? 120 : 300),
@@ -59,6 +61,66 @@ describe('ListBox の表示位置', () => {
     rerender(<Fixture isExpanded />)
 
     expect(listbox.parentElement).toHaveStyle({ top: `${bottom - 2}px` })
+  })
+})
+
+describe('ListBox のlistbox', () => {
+  const renderListBox = (props: {
+    options: ReturnType<typeof buildOptions>
+    isLoading?: boolean
+  }) =>
+    render(
+      <IntlProvider locale="ja">
+        <ListBox
+          {...props}
+          listBoxRef={() => undefined}
+          activeOptionId={undefined}
+          listBoxId="listbox"
+          isExpanded
+          listBoxRect={{ top: 0, left: 0 }}
+          triggerWidth={100}
+          handleAdd={undefined}
+          handleHoverOption={() => {}}
+          handleSelect={() => {}}
+          dropdownHelpMessage="補足のメッセージ"
+        />
+      </IntlProvider>,
+    )
+
+  it('選択肢がある場合、listboxは選択肢だけを含むこと', () => {
+    renderListBox({ options: buildOptions(3) })
+
+    const listbox = screen.getByRole('listbox')
+
+    expect(listbox).toHaveAttribute('id', 'listbox')
+    expect(Array.from(listbox.children).map((child) => child.getAttribute('role'))).toEqual([
+      'option',
+      'option',
+      'option',
+    ])
+    expect(listbox).not.toHaveTextContent('補足のメッセージ')
+  })
+
+  it('一致する選択肢が無い場合、listboxは非表示になり、該当なしの表示はlistboxの外に出力されること', () => {
+    renderListBox({ options: [] })
+
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+
+    // HINT: 入力要素のaria-controlsが参照するため、要素自体は出力する
+    const listbox = document.getElementById('listbox')!
+
+    expect(listbox).toHaveAttribute('role', 'listbox')
+    expect(listbox).toBeEmptyDOMElement()
+    expect(screen.getByRole('status')).toBeInTheDocument()
+    expect(screen.getByRole('status').closest('[role="listbox"]')).toBeNull()
+  })
+
+  it('読み込み中の場合、listboxは非表示になり、ローダーはlistboxの外に出力されること', () => {
+    renderListBox({ options: buildOptions(3), isLoading: true })
+
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(document.getElementById('listbox')).toBeEmptyDOMElement()
+    expect(document.querySelector('.smarthr-ui-Loader')!.closest('[role="listbox"]')).toBeNull()
   })
 })
 

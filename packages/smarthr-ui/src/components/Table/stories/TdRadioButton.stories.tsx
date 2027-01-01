@@ -4,11 +4,15 @@ import { TdRadioButton } from '../TdRadioButton'
 
 import type { Meta, StoryFn, StoryObj } from '@storybook/react-vite'
 
+// HINT: TdRadioButtonは、同じ行のセルのテキストを、aria-labelledbyで名前として参照する
+const LABEL_ID = 'label-name'
+
 const Template: StoryFn<typeof TdRadioButton> = (args) => (
   <Table>
     <tbody>
       <tr>
-        <TdRadioButton {...args} />
+        <TdRadioButton {...args} aria-labelledby={LABEL_ID} />
+        <Td id={LABEL_ID}>ラベル名</Td>
       </tr>
     </tbody>
   </Table>
@@ -31,20 +35,16 @@ export const Playground: StoryObj<typeof TdRadioButton> = {}
 
 export const AriaLabelledBy: StoryObj<typeof TdRadioButton> = {
   name: 'aria-labelledby',
-  render: (args) => {
-    const ariaLabelledby = 'label-name'
-
-    return (
-      <Table>
-        <tbody>
-          <tr>
-            <TdRadioButton {...args} vAlign="baseline" aria-labelledby={ariaLabelledby} />
-            <Td id={ariaLabelledby}>ラベル名</Td>
-          </tr>
-        </tbody>
-      </Table>
-    )
-  },
+  render: (args) => (
+    <Table>
+      <tbody>
+        <tr>
+          <TdRadioButton {...args} vAlign="baseline" aria-labelledby={LABEL_ID} />
+          <Td id={LABEL_ID}>ラベル名</Td>
+        </tr>
+      </tbody>
+    </Table>
+  ),
 }
 
 export const Checked: StoryObj<typeof TdRadioButton> = {
@@ -60,9 +60,15 @@ export const VAlign: StoryObj<typeof TdRadioButton> = {
     <Table>
       <tbody>
         <tr className="shr-h-[4em]">
-          <TdRadioButton {...args} name="vAlign_group" />
-          <TdRadioButton {...args} name="vAlign_group" vAlign="middle" />
-          <TdRadioButton {...args} name="vAlign_group" vAlign="baseline" />
+          <TdRadioButton {...args} name="vAlign_group" aria-labelledby={LABEL_ID} />
+          <TdRadioButton {...args} name="vAlign_group" vAlign="middle" aria-labelledby={LABEL_ID} />
+          <TdRadioButton
+            {...args}
+            name="vAlign_group"
+            vAlign="baseline"
+            aria-labelledby={LABEL_ID}
+          />
+          <Td id={LABEL_ID}>ラベル名</Td>
         </tr>
       </tbody>
     </Table>

@@ -1,6 +1,7 @@
 import { useArgs } from 'storybook/preview-api'
 
 import { Button } from '../../../../Button'
+import { FormControl } from '../../../../FormGroup'
 import { Stack } from '../../../../Layout'
 import { MultiCombobox } from '../MultiCombobox'
 
@@ -62,28 +63,31 @@ export default {
     // args への反映は行わない(反映すると非制御のつもりが突然制御状態になってしまう)
     const { selectedItems } = args
 
+    // HINT: 入力要素は、ラベルを持つFormControlの中で使う
     return (
-      <MultiCombobox
-        {...args}
-        onDelete={
-          selectedItems
-            ? (item) =>
-                setArgs({
-                  selectedItems: selectedItems.filter(
-                    (selectedItem) => selectedItem.value !== item.value,
-                  ),
-                })
-            : undefined
-        }
-        onSelect={
-          selectedItems
-            ? (item) =>
-                setArgs({
-                  selectedItems: [...selectedItems, item],
-                })
-            : undefined
-        }
-      />
+      <FormControl label="ラベル">
+        <MultiCombobox
+          {...args}
+          onDelete={
+            selectedItems
+              ? (item) =>
+                  setArgs({
+                    selectedItems: selectedItems.filter(
+                      (selectedItem) => selectedItem.value !== item.value,
+                    ),
+                  })
+              : undefined
+          }
+          onSelect={
+            selectedItems
+              ? (item) =>
+                  setArgs({
+                    selectedItems: [...selectedItems, item],
+                  })
+              : undefined
+          }
+        />
+      </FormControl>
     )
   },
   args: {
@@ -212,11 +216,13 @@ export const FormReset: StoryObj<typeof MultiCombobox> = {
   render: () => (
     <form>
       <Stack>
-        <MultiCombobox
-          name="multi_combobox_reset_demo"
-          defaultSelectedItems={[defaultItems['option 1'], defaultItems['option 2']]}
-          items={Object.values(defaultItems)}
-        />
+        <FormControl label="ラベル">
+          <MultiCombobox
+            name="multi_combobox_reset_demo"
+            defaultSelectedItems={[defaultItems['option 1'], defaultItems['option 2']]}
+            items={Object.values(defaultItems)}
+          />
+        </FormControl>
         <Button type="reset">リセット</Button>
       </Stack>
     </form>
@@ -228,11 +234,13 @@ export const FormResetWithPreventDefault: StoryObj<typeof MultiCombobox> = {
   render: () => (
     <form onReset={(e) => e.preventDefault()}>
       <Stack>
-        <MultiCombobox
-          name="multi_combobox_reset_cancel_demo"
-          defaultSelectedItems={[defaultItems['option 1'], defaultItems['option 2']]}
-          items={Object.values(defaultItems)}
-        />
+        <FormControl label="ラベル">
+          <MultiCombobox
+            name="multi_combobox_reset_cancel_demo"
+            defaultSelectedItems={[defaultItems['option 1'], defaultItems['option 2']]}
+            items={Object.values(defaultItems)}
+          />
+        </FormControl>
         <Button type="reset">リセット(キャンセルされるはず)</Button>
       </Stack>
     </form>
