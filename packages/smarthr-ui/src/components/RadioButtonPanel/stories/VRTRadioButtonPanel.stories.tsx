@@ -50,6 +50,9 @@ export default {
   },
   parameters: {
     chromatic: { disableSnapshot: false },
+    // 無効な状態(disabled)の表示を含む。無効な入力要素の説明文は、コントラスト比の基準の対象外
+    // (ラベルはaxeが対象から外すが、説明文は外さないため、ルールごと外している)
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
   },
   tags: ['!autodocs'],
 } as Meta<typeof RadioButtonPanel>

@@ -53,4 +53,8 @@ export const Disabled: StoryObj<typeof Chip> = {
   args: {
     disabled: true,
   },
+  parameters: {
+    // 無効な状態の表示は、コントラスト比の基準の対象外
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
+  },
 }
