@@ -1,11 +1,17 @@
 import { expect, userEvent, within } from 'storybook/test'
 
+import { FormControl } from '../../../../FormGroup'
 import { Cluster, Stack } from '../../../../Layout'
 import { SingleCombobox } from '../SingleCombobox'
 
 import { defaultItems, prefixes } from './SingleCombobox.stories'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
+
+// HINT: 実際の使い方と同じく、入力要素をFormControlで囲んで検証する
+// ラベルを表示するとVRTの見た目が変わるため、VRTに限り、ラベルを視覚的に隠している
+// (unrecommendedHideは、通常のストーリーやプロダクトでは基本的に使わない)
+const HIDDEN_LABEL = { text: 'ラベル', unrecommendedHide: true }
 
 type SingleComboboxType = typeof SingleCombobox<{ option: string }>
 
@@ -128,23 +134,23 @@ export default {
     <Stack align="flex-start" gap={2} className="shr-h-screen">
       <Cluster>
         {_cases.map((props, i) => (
-          <SingleCombobox {...args} {...props} key={i} items={Object.values(defaultItems)} />
+          <FormControl key={i} label={HIDDEN_LABEL}>
+            <SingleCombobox {...args} {...props} items={Object.values(defaultItems)} />
+          </FormControl>
         ))}
       </Cluster>
-      <SingleCombobox
-        {...args}
-        name="default"
-        selectedItem={null}
-        items={Object.values(defaultItems)}
-        dropdownHelpMessage="入力でフィルタリングできます。"
-      />
+      <FormControl label={HIDDEN_LABEL}>
+        <SingleCombobox
+          {...args}
+          name="default"
+          selectedItem={null}
+          items={Object.values(defaultItems)}
+          dropdownHelpMessage="入力でフィルタリングできます。"
+        />
+      </FormControl>
     </Stack>
   ),
   play: playSingle,
-  args: {
-    // HINT: 見た目を変えずに名前を設定するため、FormControlで囲まずにaria-labelを指定する
-    'aria-label': 'VRT',
-  },
   parameters: {
     chromatic: { disableSnapshot: false },
   },
@@ -177,14 +183,16 @@ const playOnRightEdge = async ({ canvasElement }: { canvasElement: HTMLElement }
 export const VRTOnRightEdge: StoryObj<SingleComboboxType> = {
   render: (args) => (
     <div className="shr-flex shr-h-screen shr-justify-end">
-      <SingleCombobox
-        {...args}
-        name="onRightEdge"
-        selectedItem={null}
-        dropdownWidth="30rem"
-        items={Object.values(defaultItems)}
-        dropdownHelpMessage="入力でフィルタリングできます。"
-      />
+      <FormControl label={HIDDEN_LABEL}>
+        <SingleCombobox
+          {...args}
+          name="onRightEdge"
+          selectedItem={null}
+          dropdownWidth="30rem"
+          items={Object.values(defaultItems)}
+          dropdownHelpMessage="入力でフィルタリングできます。"
+        />
+      </FormControl>
     </div>
   ),
   play: playOnRightEdge,
@@ -208,13 +216,15 @@ const playNoResult = async ({ canvasElement }: { canvasElement: HTMLElement }) =
 export const VRTNoResult: StoryObj<SingleComboboxType> = {
   render: (args) => (
     <div className="shr-w-[10em]">
-      <SingleCombobox
-        {...args}
-        name="noResult"
-        selectedItem={null}
-        noResultText="一致する選択肢が見つかりませんでした。検索条件を変更してもう一度お試しください。"
-        items={Object.values(defaultItems)}
-      />
+      <FormControl label={HIDDEN_LABEL}>
+        <SingleCombobox
+          {...args}
+          name="noResult"
+          selectedItem={null}
+          noResultText="一致する選択肢が見つかりませんでした。検索条件を変更してもう一度お試しください。"
+          items={Object.values(defaultItems)}
+        />
+      </FormControl>
     </div>
   ),
   play: playNoResult,
@@ -264,14 +274,16 @@ const renderOnFirstOpen =
       className="shr-box-border shr-flex shr-h-screen shr-items-end"
       style={{ paddingBottom: bottomSpace }}
     >
-      <SingleCombobox
-        {...args}
-        name="firstOpen"
-        selectedItem={null}
-        width="25rem"
-        items={firstOpenItems}
-        dropdownHelpMessage="入力でフィルタリングできます。選択肢が見つからない場合は、管理者に問い合わせてください。"
-      />
+      <FormControl label={HIDDEN_LABEL}>
+        <SingleCombobox
+          {...args}
+          name="firstOpen"
+          selectedItem={null}
+          width="25rem"
+          items={firstOpenItems}
+          dropdownHelpMessage="入力でフィルタリングできます。選択肢が見つからない場合は、管理者に問い合わせてください。"
+        />
+      </FormControl>
     </div>
   )
 
