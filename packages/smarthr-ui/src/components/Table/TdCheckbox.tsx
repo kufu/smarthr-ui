@@ -55,6 +55,7 @@ export const TdCheckbox: FC<Props> = ({
       colSpan={colSpan}
       className={classNames.wrapper}
     >
+      {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- セル全体をクリックできるようにするため、label要素を直接利用する */}
       <label className={classNames.inner}>
         {/* eslint-disable-next-line smarthr-ui/a11y-prohibit-checkbox-or-radio-in-table-cell */}
         <Checkbox {...rest} className={classNames.checkbox} />

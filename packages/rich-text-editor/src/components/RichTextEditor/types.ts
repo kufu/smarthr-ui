@@ -125,8 +125,7 @@ type RichTextEditorBaseProps = {
   error?: boolean
   placeholder?: string
   /**
-   * 本文の id。FormControl を使わずに `<label htmlFor>` と紐付けるときに使う。
-   * 本文は label 要素で紐付けられないため、label にも id を付けること（その id を aria-labelledby で参照する）。
+   * 本文の id。
    *
    * FormControl の中では、label に htmlFor を指定していなければ FormControl のラベルがこの id を指す。
    * 描画後に値を変えても FormControl のラベルは追従しない（Input と同じ）

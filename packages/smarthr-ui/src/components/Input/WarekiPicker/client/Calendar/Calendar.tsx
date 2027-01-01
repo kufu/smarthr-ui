@@ -213,6 +213,7 @@ export const Calendar: FC<Props> = ({
         />
       </header>
       <div className={classNames.tableLayout}>
+        {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- カレンダー内で年を選ぶ内部コンポーネントで、入力要素ではない */}
         <YearPicker
           id={yearPickerId}
           selectedYear={value?.getFullYear()}
