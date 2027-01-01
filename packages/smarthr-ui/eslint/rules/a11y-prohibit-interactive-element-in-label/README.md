@@ -21,6 +21,7 @@ legend要素についても、smarthr-ui/Fieldset は、スクリーンリーダ
 | `Fieldset` | `legend`・`statusLabels` | legend要素 |
 | `Checkbox`・`RadioButton`（`TdCheckbox`・`ThCheckbox`・`TdRadioButton` を含む）、`Switch`（名前が完全に一致する場合のみ） | children | label要素 |
 | `RadioButtonPanel`・`CheckboxPanel` | `label` | label要素 |
+| `Td`（`checkableFor` 属性を指定している場合） | children | label要素 |
 
 上記の属性・childrenの中に、次のいずれかがある場合にエラーにします。
 
@@ -51,6 +52,7 @@ legend要素についても、smarthr-ui/Fieldset は、スクリーンリーダ
 | `FormControl` の `label`、`Fieldset` の `legend` の中の補足の説明 | `helpMessage` 属性に配置する |
 | `statusLabels` の中の操作可能な要素 | `statusLabels` 属性には `StatusLabel` だけを指定し、操作可能な要素は `subActionArea` 属性に配置する |
 | `Checkbox`・`RadioButton`・`Switch` の children、`RadioButtonPanel`・`CheckboxPanel` の `label` の中の操作可能な要素 | コンポーネントの外に配置する |
+| `checkableFor` 属性を指定した `Td` の children の中の操作可能な要素 | `checkableFor` 属性を指定していない別のセルに配置する |
 
 ## rules
 

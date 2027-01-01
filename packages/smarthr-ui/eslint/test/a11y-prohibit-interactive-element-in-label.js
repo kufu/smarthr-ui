@@ -33,6 +33,11 @@ ${DETAIL}
  - ${attribute}属性の値は、label要素の中に出力されます
 ${COMMON_REASON}
  - 操作可能な要素は、${component}の外に配置してください`
+const checkableTd = (component, element) => `${component}のchildrenに、操作可能な要素(${element})を配置することはできません。
+${DETAIL}
+ - checkableFor属性を指定した${component}のchildrenは、label要素の中に出力されます
+${COMMON_REASON}
+ - 操作可能な要素は、checkableFor属性を指定していない別のセルに配置してください`
 const labeledInput = (component, element, isLinkAllowed = /Check(B|b)ox$/.test(component) && !/T[dh]Check(B|b)ox$/.test(component)) => `${component}のchildrenに、操作可能な要素(${element})を配置することはできません。
 ${DETAIL}
  - ${component}のchildrenは、label要素の中に出力されます
@@ -95,6 +100,10 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     { code: '<TodoCheckbox>any<a href="/">any</a></TodoCheckbox>' },
     { code: '<Checkbox>any<HelpLink href="/">any</HelpLink></Checkbox>' },
     { code: `<Checkbox>{t('any', { link: <TextLink href="/">any</TextLink> })}</Checkbox>` },
+    // checkableFor属性を指定していないTdのchildrenは、label要素の中に出力されないため対象外
+    { code: '<Td><Button>any</Button></Td>' },
+    { code: '<Td checkableFor="any">any<Text>any</Text></Td>' },
+    { code: '<Td checkableFor="any" onClick={handleClick}>any</Td>' },
     // TODO: パネルの説明(children)は対象外(https://github.com/kufu/smarthr-ui/issues/7892)
     { code: '<RadioButtonPanel label="any">any<TextLink href="/">any</TextLink></RadioButtonPanel>' },
     { code: '<CheckboxPanel label="any"><Button>any</Button></CheckboxPanel>' },
@@ -121,6 +130,10 @@ ruleTester.run('a11y-prohibit-interactive-element-in-label', rule, {
     // Route・Redirectを含まないSwitchは、smarthr-ui/Switchとして検知する
     { code: '<Switch name="any" onChange={handleChange}>any<Button>any</Button></Switch>', errors: [{ message: labeledInput('Switch', 'Button') }] },
     { code: '<Switch>{items.map((item) => <Button key={item.id}>any</Button>)}</Switch>', errors: [{ message: labeledInput('Switch', 'Button') }] },
+    // checkableFor属性を指定したTdのchildren
+    { code: '<Td checkableFor="any">any<Button>any</Button></Td>', errors: [{ message: checkableTd('Td', 'Button') }] },
+    { code: '<HogeTd checkableFor={id}>{cond && <TextLink href="/">any</TextLink>}</HogeTd>', errors: [{ message: checkableTd('HogeTd', 'TextLink') }] },
+    { code: '<Td checkableFor="any"><FormControl label="any"><Input /></FormControl></Td>', errors: [{ message: checkableTd('Td', 'FormControl') }] },
     // Fieldsetのlegend・statusLabels
     { code: '<Fieldset legend={<>any<Checkbox>any</Checkbox></>}><Any /></Fieldset>', errors: [{ message: fieldset('Fieldset', 'legend', 'Checkbox') }] },
     { code: `<HogeFieldset legend={{ text: <Cluster>any<Select /></Cluster> }}><Any /></HogeFieldset>`, errors: [{ message: fieldset('HogeFieldset', 'legend', 'Select') }] },
