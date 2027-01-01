@@ -13,7 +13,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { Button, FaMagnifyingGlassIcon, Input, Scroller } from 'smarthr-ui'
+import { Button, FaMagnifyingGlassIcon, Input, LiveRegion, Scroller } from 'smarthr-ui'
 
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
 import { useLatest } from '../../../hooks/useLatest'
@@ -21,7 +21,6 @@ import { useIntl } from '../../../intl'
 import { findDelegateTarget } from '../../../libs/delegate'
 import { toSearchText } from '../../../libs/searchText'
 import { tv } from '../../../libs/tv'
-import { LiveRegion } from '../../LiveRegion/client/LiveRegion'
 import { useRichTextEditorContext } from '../context/RichTextEditorContext'
 import { VideoIcon } from '../extensions/Video/VideoIcon'
 import { useToolbarDropdown } from '../hooks/useToolbarDropdown'
