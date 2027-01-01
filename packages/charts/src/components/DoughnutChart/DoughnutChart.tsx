@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useRef, useState } from 'react'
 import { Doughnut } from 'react-chartjs-2'
-import { FaChartPieIcon, FaTableIcon, SegmentedControl, Text, VisuallyHiddenText } from 'smarthr-ui'
+import { FaChartPieIcon, FaTableIcon, SegmentedControl, Text } from 'smarthr-ui'
 
 import { createDoughnutChartOptions, registerChartComponents } from '../../config'
 import {
@@ -13,6 +13,7 @@ import {
 } from '../../helper'
 import { doughnutSegmentDividerPlugin } from '../../plugins'
 import { DoughnutCenterContent, useChartAreaTracker } from '../DoughnutCenterContent'
+import { LiveRegion } from '../internal/LiveRegion/LiveRegion'
 import { TableView } from '../internal/TableView/TableView'
 
 import type { ChartViewType } from '../../helper'
@@ -134,7 +135,7 @@ export const DoughnutChart: React.FC<Props> = ({
 
   return (
     <div className={`shr-flex shr-h-full shr-w-full shr-flex-col ${className ?? ''}`}>
-      <VisuallyHiddenText as="output" role="status" id={chartId}></VisuallyHiddenText>
+      <LiveRegion id={chartId} visuallyHidden />
       <div className="shr-grid shr-shrink-0 shr-grid-cols-[1fr_auto_1fr]">
         {title && (
           <Text styleType="blockTitle" className="shr-col-start-2 shr-self-center">

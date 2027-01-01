@@ -2,17 +2,11 @@
 
 import { useId, useMemo, useRef, useState } from 'react'
 import { Bar } from 'react-chartjs-2'
-import {
-  FaChartBarIcon,
-  FaChartColumnIcon,
-  FaTableIcon,
-  SegmentedControl,
-  Text,
-  VisuallyHiddenText,
-} from 'smarthr-ui'
+import { FaChartBarIcon, FaChartColumnIcon, FaTableIcon, SegmentedControl, Text } from 'smarthr-ui'
 
 import { createBarChartOptions, registerChartComponents } from '../../config'
 import { getChartColors } from '../../helper'
+import { LiveRegion } from '../internal/LiveRegion/LiveRegion'
 import { TableView } from '../internal/TableView/TableView'
 
 import type { ChartViewType, SingleToneLevel } from '../../helper'
@@ -175,7 +169,7 @@ export const BarChart: React.FC<Props> = ({
 
   return (
     <div className="shr-flex shr-h-full shr-w-full shr-flex-col">
-      <VisuallyHiddenText as="output" role="status" id={chartId}></VisuallyHiddenText>
+      <LiveRegion id={chartId} visuallyHidden />
       <div className="shr-grid shr-shrink-0 shr-grid-cols-[1fr_auto_1fr]">
         {title && (
           <Text styleType="blockTitle" className="shr-col-start-2 shr-self-center">
