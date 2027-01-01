@@ -809,6 +809,7 @@ describe('RichTextEditor', () => {
           <label id="own-label" htmlFor="own-editor">
             自前のラベル
           </label>
+          {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- FormControlを使わず、label要素と紐づけた場合の動作を確認する */}
           <RichTextEditor id="own-editor" />
         </>,
         { wrapper: Wrapper },
@@ -836,6 +837,7 @@ describe('RichTextEditor', () => {
           <label id="second-label" htmlFor="second-editor">
             ふたつめ
           </label>
+          {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- FormControlを使わず、label要素と紐づけた場合の動作を確認する */}
           <RichTextEditor id={editorId} />
         </>
       )
@@ -855,6 +857,7 @@ describe('RichTextEditor', () => {
     })
 
     it('id の指定をやめると、本文からも id を外す', async () => {
+      // eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- FormControlを使わず、idだけを指定した場合の動作を確認する
       const { rerender } = render(<RichTextEditor id="own-editor" />, { wrapper: Wrapper })
       await waitFor(() => expect(screen.getByRole('textbox')).toHaveAttribute('id', 'own-editor'))
 
