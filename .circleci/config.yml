@@ -66,7 +66,8 @@ commands:
   # ストーリーを実際のブラウザで描画し、playの実行とアクセシビリティの検査(axe)を行う
   run-storybook-test:
     steps:
-      - run: pnpm ui exec playwright install chromium-headless-shell
+      # HINT: pnpm ui exec は、ルート(同名のworkspace)でも実行されて失敗するため、ディレクトリを指定する
+      - run: pnpm --dir packages/smarthr-ui exec playwright install chromium-headless-shell
       - run: pnpm ui test:storybook
   # SCとしてつかえるかどうかのテストを行っているが、費用対効果が薄いためoffにしています
   # 良いテスト方法を発見した場合置き換えます 2026/02/05
