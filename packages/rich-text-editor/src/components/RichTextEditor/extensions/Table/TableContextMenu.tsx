@@ -3,8 +3,9 @@
 import {
   type CSSProperties,
   type KeyboardEvent,
-  type MutableRefObject,
+  type Ref,
   useEffect,
+  useImperativeHandle,
   useMemo,
   useRef,
   useState,
@@ -48,10 +49,14 @@ const LABEL_MESSAGES = {
   cell: { id: 'smarthr-ui/RichTextEditor/cellActions', defaultText: 'セルの操作' },
 } as const
 
+export type TableContextMenuHandle = {
+  open: (pos?: number) => void
+  dismissHidden: () => void
+}
+
 type Props = {
   features: readonly RichTextFeature[]
-  openMenuRef?: MutableRefObject<((pos?: number) => void) | null>
-  dismissMenuRef?: MutableRefObject<(() => void) | null>
+  ref?: Ref<TableContextMenuHandle>
   handleTargetLock: (scope: TableScope, pos: number | null) => void
   editor: Editor
   cellPos: number
@@ -68,8 +73,7 @@ export const TableContextMenu = ({
   scope,
   style,
   features,
-  openMenuRef,
-  dismissMenuRef,
+  ref,
   handleTargetLock,
 }: Props) => {
   const { localize } = useIntl()
@@ -95,8 +99,6 @@ export const TableContextMenu = ({
     cellPos,
     scope,
     showColors,
-    openMenuRef,
-    dismissMenuRef,
     handleTargetLock,
     setIsOpen,
     triggerRef,
@@ -280,16 +282,13 @@ export const TableContextMenu = ({
     }
   }, [latest])
 
-  useEffect(() => {
-    const { openMenuRef: menuOpener } = latest
+  useImperativeHandle(
+    ref,
+    () => ({ open: functions.open, dismissHidden: functions.dismissHidden }),
+    [functions],
+  )
 
-    if (menuOpener) menuOpener.current = functions.open
-
-    return () => {
-      functions.cancelFocus()
-      if (menuOpener) menuOpener.current = null
-    }
-  }, [functions, latest])
+  useEffect(() => functions.cancelFocus, [functions])
 
   useEffect(() => {
     if (!isOpen) return
@@ -307,12 +306,9 @@ export const TableContextMenu = ({
       }
       if (transaction.docChanged) functions.dismiss()
     }
-    const { dismissMenuRef: menuDismisser } = latest
-    if (menuDismisser) menuDismisser.current = functions.dismissHidden
     window.addEventListener('resize', handleResize)
     editor.on('transaction', mapTarget)
     return () => {
-      if (menuDismisser?.current === functions.dismissHidden) menuDismisser.current = null
       window.removeEventListener('resize', handleResize)
       editor.off('transaction', mapTarget)
       latest.handleTargetLock(latest.scope, null)
