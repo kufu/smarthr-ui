@@ -59,7 +59,7 @@ export const TableCellControls = ({ editor, containerRef, features }: Props) => 
     const container = latest.containerRef.current
     if (!container) return
     const menus = { cell: cellMenu, table: tableMenu, column: columnMenu, row: rowMenu }
-    // 開いているメニューだけが閉じる。閉じているメニューでは何も起きない
+    // 開いているメニューだけが反応する（閉じているメニューの dismissHidden は何もしない）
     const dismissMenus = () => {
       Object.values(menus).forEach((menu) => menu.current?.dismissHidden())
     }

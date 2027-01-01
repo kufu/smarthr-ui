@@ -99,6 +99,7 @@ export const TableContextMenu = ({
     cellPos,
     scope,
     showColors,
+    isOpen,
     handleTargetLock,
     setIsOpen,
     triggerRef,
@@ -173,7 +174,10 @@ export const TableContextMenu = ({
       dismiss,
       // キーボードで操作していないときは本文へ戻さない。タッチ端末ではソフトキーボードが出て、
       // セルの位置へスクロールし直されるため
-      dismissHidden: () => dismiss(latest.keyboardNavigation),
+      dismissHidden: () => {
+        // HINT: 親は4つのメニューすべてのハンドルを呼ぶため、開いているメニューだけが反応するようにする
+        if (latest.isOpen) dismiss(latest.keyboardNavigation)
+      },
       open: (requestedPos = latest.cellPos, last = false, fromTrigger = false, keyboard = true) => {
         // 文書が変わってから再描画されるまでの間に押されると、位置がセルの外や別のセルの中を指す
         const pos = getTableTarget(latest.editor, requestedPos)?.pos
