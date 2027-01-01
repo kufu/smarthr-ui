@@ -1,4 +1,4 @@
-import { type ChangeEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { type ChangeEvent, useCallback, useMemo, useRef, useState } from 'react'
 
 import { useAnimationFrame } from '../../../hooks/client/useAnimationFrame'
 
@@ -9,25 +9,10 @@ export const useAppLauncher = (baseFeatures: Array<Launcher['feature']>) => {
   const [mode, setMode] = useState<Launcher['mode']>('default')
   const [sortType, setSortType] = useState<Launcher['sortType']>('default')
   const [searchQuery, setSearchQuery] = useState('')
-  const [features, setFeatures] = useState<Array<Launcher['feature']>>(
-    sortFeatures(baseFeatures, {
-      page,
-      mode,
-      sortType,
-      searchQuery,
-    }),
+  const features = useMemo(
+    () => sortFeatures(baseFeatures, { page, sortType, mode, searchQuery }),
+    [baseFeatures, page, mode, sortType, searchQuery],
   )
-
-  useEffect(() => {
-    setFeatures(
-      sortFeatures(baseFeatures, {
-        page,
-        sortType,
-        mode,
-        searchQuery,
-      }),
-    )
-  }, [baseFeatures, page, mode, sortType, searchQuery])
 
   const changePage = useCallback((newPage: Launcher['page']) => {
     setPage(newPage)
