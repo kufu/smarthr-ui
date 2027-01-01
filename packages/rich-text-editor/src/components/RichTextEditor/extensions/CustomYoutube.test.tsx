@@ -50,6 +50,11 @@ const dragRightBy = (dx: number, finalWidth?: number) => {
 }
 
 describe('CustomYoutube NodeView', () => {
+  it('iframe に、支援技術が内容を判別するための名前を付ける', async () => {
+    await mount()
+    expect(iframe().title).toBe('YouTube')
+  })
+
   it('リサイズ用の枠に包まれ、動画は保存された幅で、iframe は縦横比を保つ', async () => {
     await mount()
     expect(container()).not.toBeNull()

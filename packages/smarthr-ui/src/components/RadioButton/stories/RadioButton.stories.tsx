@@ -1,3 +1,4 @@
+import { Fieldset } from '../../FormGroup'
 import { RadioButton } from '../RadioButton'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
@@ -5,7 +6,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 export default {
   title: 'Components/RadioButton',
   component: RadioButton,
-  render: (args) => <RadioButton {...args} />,
+  // HINT: ラジオボタンは、グループの名前を持つFieldsetの中で使う
+  render: (args) => (
+    <Fieldset legend="ラベル">
+      <RadioButton {...args} />
+    </Fieldset>
+  ),
   args: {
     children: 'ラジオボタン',
   },

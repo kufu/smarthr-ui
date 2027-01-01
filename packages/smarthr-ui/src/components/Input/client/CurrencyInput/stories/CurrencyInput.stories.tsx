@@ -1,3 +1,4 @@
+import { FormControl } from '../../../../FormGroup'
 import { FaMoneyCheckDollarIcon } from '../../../../Icon'
 import { CurrencyInput } from '../CurrencyInput'
 
@@ -18,7 +19,12 @@ const _suffixOptions = {
 export default {
   title: 'Components/Input/CurrencyInput',
   component: CurrencyInput,
-  render: (args) => <CurrencyInput {...args} />,
+  // HINT: 入力要素は、ラベルを持つFormControlの中で使う
+  render: (args) => (
+    <FormControl label="ラベル">
+      <CurrencyInput {...args} />
+    </FormControl>
+  ),
   argTypes: {
     prefix: {
       control: 'radio',

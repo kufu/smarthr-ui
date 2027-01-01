@@ -1,3 +1,4 @@
+import { Fieldset } from '../../FormGroup'
 import { RadioButtonPanel } from '../RadioButtonPanel'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
@@ -7,7 +8,12 @@ const _asOptions = { なし: undefined, '<span>': 'span', '<p>': 'p' }
 export default {
   title: 'Components/RadioButtonPanel',
   component: RadioButtonPanel,
-  render: (args) => <RadioButtonPanel {...args} />,
+  // HINT: ラジオボタンは、グループの名前を持つFieldsetの中で使う
+  render: (args) => (
+    <Fieldset legend="ラベル">
+      <RadioButtonPanel {...args} />
+    </Fieldset>
+  ),
   argTypes: {
     checked: {
       control: 'boolean',
