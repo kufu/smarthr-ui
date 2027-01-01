@@ -84,13 +84,18 @@ export const FileViewer: FC<Props> = ({
   searchable = true,
 }) => {
   const [scale, setScale] = useState(1)
-  const [loaded, setLoaded] = useState(false)
+  // HINT: 読み込みが完了したファイルを保持し、表示中のファイルと一致するかどうかで読み込み済みかを判定する。
+  // 真偽値で保持すると、別のファイルに切り替えたときに読み込み済みのままになり、読み込み中の表示に戻らない。
+  // URLが同じでも種類が変わると表示用のコンポーネントが作り直されて再度読み込むため、種類も含めて比較する
+  const fileKey = `${file.contentType}\n${file.url}`
+  const [loadedFileKey, setLoadedFileKey] = useState<string | null>(null)
+  const loaded = loadedFileKey === fileKey
   const [rotation, setRotation] = useState<number | undefined>(undefined)
   const [width, setWidth] = useState(fixedWidth ?? 0)
 
   const hasWidth = fixedWidth !== undefined
 
-  const latest = useLatest({ scaleStep, rotation, onLoadError, onPassword })
+  const latest = useLatest({ scaleStep, rotation, onLoadError, onPassword, fileKey })
   const hasOnLoadError = Boolean(onLoadError)
   const hasOnPassword = Boolean(onPassword)
 
@@ -116,7 +121,7 @@ export const FileViewer: FC<Props> = ({
         setRotation(currentRotation === 0 ? 270 : currentRotation - 90)
       },
       handleLoaded: () => {
-        setLoaded(true)
+        setLoadedFileKey(latest.fileKey)
       },
       handleLoadError: hasOnLoadError ? (error: unknown) => latest.onLoadError?.(error) : undefined,
       handlePassword: hasOnPassword
