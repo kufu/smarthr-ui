@@ -74,3 +74,16 @@ if (typeof Element !== 'undefined') {
     return originalMatches.call(this, selector)
   }
 }
+
+// jsdom は innerText を実装していない。LiveRegion は見えている文を innerText で読むため、textContent で代用する
+if (typeof HTMLElement !== 'undefined' && !('innerText' in HTMLElement.prototype)) {
+  Object.defineProperty(HTMLElement.prototype, 'innerText', {
+    configurable: true,
+    get() {
+      return this.textContent
+    },
+    set(value) {
+      this.textContent = value
+    },
+  })
+}

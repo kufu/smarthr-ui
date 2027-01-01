@@ -175,7 +175,7 @@ export const BarChart: React.FC<Props> = ({
 
   return (
     <div className="shr-flex shr-h-full shr-w-full shr-flex-col">
-      <VisuallyHiddenText as="output" id={chartId}></VisuallyHiddenText>
+      <VisuallyHiddenText as="output" role="status" id={chartId}></VisuallyHiddenText>
       <div className="shr-grid shr-shrink-0 shr-grid-cols-[1fr_auto_1fr]">
         {title && (
           <Text styleType="blockTitle" className="shr-col-start-2 shr-self-center">

@@ -294,16 +294,68 @@ describe('移動のキー', () => {
     await waitFor(() => expect(announcement()).toBe('最後のブロックです'))
   })
 
-  it('同じ知らせが続いても、一度空にしてから書き直す', async () => {
-    await renderEditor()
-    placeCaret('aa')
-    pressMove('ArrowUp')
-    await waitFor(() => expect(announcement()).toBe('先頭のブロックです'))
+  describe('読み上げ用の要素への反映', () => {
+    // 読み上げ用の要素（role="status"）には、見えない側の文が LiveRegion を通して写る。
+    // タイマーを進めたあとの再描画で LiveRegion のタイマーが予約されるため、進めたあとにもう一度流す
+    const advance = async (ms: number) => {
+      await act(() => vi.advanceTimersByTimeAsync(ms))
+      await act(() => vi.advanceTimersByTimeAsync(0))
+    }
 
-    pressMove('ArrowUp')
+    /** 読み上げ用の要素の文が変わるたびに、その文を記録する */
+    const recordAnnouncements = () => {
+      const status = screen.getByRole('status')
+      const texts: string[] = []
+      const observer = new MutationObserver(() => {
+        if (texts.at(-1) !== status.textContent) texts.push(status.textContent)
+      })
+      observer.observe(status, { childList: true, subtree: true, characterData: true })
 
-    expect(announcement()).toBe('')
-    await waitFor(() => expect(announcement()).toBe('先頭のブロックです'))
+      return texts
+    }
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('同じ知らせが続いても、一度空にしてから書き直す', async () => {
+      await renderEditor()
+      placeCaret('aa')
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+
+      pressMove('ArrowUp')
+      await advance(99)
+      expect(announcement()).toBe('')
+      await advance(1)
+      expect(announcement()).toBe('先頭のブロックです')
+
+      const texts = recordAnnouncements()
+      pressMove('ArrowUp')
+      await advance(0)
+      expect(announcement()).toBe('')
+      await advance(99)
+      expect(announcement()).toBe('')
+      await advance(1)
+      expect(announcement()).toBe('先頭のブロックです')
+      expect(texts).toEqual(['', '先頭のブロックです'])
+    })
+
+    it('違う知らせが続いたら、最後の知らせだけを読ませる', async () => {
+      await renderEditor()
+      placeCaret('aa')
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      const texts = recordAnnouncements()
+
+      pressMove('ArrowUp')
+      await advance(50)
+      pressMove('ArrowDown')
+      await advance(99)
+      expect(announcement()).toBe('')
+      await advance(1)
+
+      expect(announcement()).toBe('段落「aa」を3個中2番目に移動しました')
+      expect(texts).toEqual(['段落「aa」を3個中2番目に移動しました'])
+    })
   })
 
   it('features に blockActions が無ければ、キーを奪わず読み上げの場所も置かない', async () => {
