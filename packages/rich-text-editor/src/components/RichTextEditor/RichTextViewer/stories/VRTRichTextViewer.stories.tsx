@@ -126,6 +126,61 @@ const richContent = {
         },
       ],
     },
+    // HINT: 見出しセルは背景が濃く、リンクの文字色を切り替えているため、見出しセルの中のリンクも表示して検証する
+    {
+      type: 'table',
+      content: [
+        {
+          type: 'tableRow',
+          content: [
+            {
+              type: 'tableHeader',
+              content: [{ type: 'paragraph', content: [{ type: 'text', text: '列1' }] }],
+            },
+            {
+              type: 'tableHeader',
+              content: [
+                {
+                  type: 'paragraph',
+                  content: [
+                    { type: 'text', text: '列2 ' },
+                    {
+                      type: 'text',
+                      marks: [{ type: 'link', attrs: { href: 'https://example.com' } }],
+                      text: '見出しのリンク',
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          type: 'tableRow',
+          content: [
+            {
+              type: 'tableCell',
+              content: [{ type: 'paragraph', content: [{ type: 'text', text: 'セル1' }] }],
+            },
+            {
+              type: 'tableCell',
+              content: [
+                {
+                  type: 'paragraph',
+                  content: [
+                    {
+                      type: 'text',
+                      marks: [{ type: 'link', attrs: { href: 'https://example.com' } }],
+                      text: 'セルのリンク',
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
   ],
 }
 
