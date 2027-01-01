@@ -70,6 +70,8 @@ type Props = ExtendElementPropsWithRef<
       submitButton: ButtonType
       closeButton?: ButtonType
       backButton?: ButtonType
+      /** 最初に表示するステップ。ダイアログを開くたびに、このステップから始まる */
+      firstStep: StepItem
       onSubmit: StepFormDialogContentProps['handleSubmit']
       onClickClose: (e?: MouseEvent<HTMLButtonElement> | KeyboardEvent) => void
       onClickBack?: () => void
@@ -161,15 +163,21 @@ const useStepFormDialogButton = ({
   return actualButton
 }
 
-export const ControlledStepFormDialog: FC<Props> = ({ portalParent, id, firstStep, ...rest }) => (
+export const ControlledStepFormDialog: FC<Props> = ({
+  portalParent,
+  id,
+  firstStep,
+  isOpen,
+  ...rest
+}) => (
   <DialogPortal id={id} parent={portalParent}>
-    <StepFormDialogProvider firstStep={firstStep}>
-      <ActualControlledStepFormDialog {...rest} firstStep={firstStep} />
+    <StepFormDialogProvider firstStep={firstStep} isOpen={isOpen}>
+      <ActualControlledStepFormDialog {...rest} isOpen={isOpen} />
     </StepFormDialogProvider>
   </DialogPortal>
 )
 
-const ActualControlledStepFormDialog: FC<Omit<Props, 'portalParent'>> = ({
+const ActualControlledStepFormDialog: FC<Omit<Props, 'portalParent' | 'id' | 'firstStep'>> = ({
   children,
   heading: orgHeading,
   stepLength,
@@ -178,7 +186,6 @@ const ActualControlledStepFormDialog: FC<Omit<Props, 'portalParent'>> = ({
   submitButton: originalSubmitButton,
   closeButton: originalCloseButton,
   backButton: originalBackButton,
-  firstStep,
   onSubmit,
   onClickClose,
   onClickBack,
@@ -285,7 +292,6 @@ const ActualControlledStepFormDialog: FC<Omit<Props, 'portalParent'>> = ({
         activeStep={activeStep}
         contentBgColor={contentBgColor}
         contentPadding={contentPadding}
-        firstStep={firstStep}
         stepLength={stepLength}
         responseStatus={responseStatus}
         handleClickClose={functions.handleClickClose}

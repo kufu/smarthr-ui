@@ -54,7 +54,6 @@ type Props = ExtendElementPropsWithRef<
     closeButton: CommonButtonType
     /** 戻るボタン */
     backButton: CommonButtonType
-    firstStep: StepItem
     handleClickClose: (e?: MouseEvent<HTMLButtonElement>) => void
     responseStatus: ReturnType<typeof useResponseStatus>
     /** ステップの総数 */
@@ -89,40 +88,31 @@ export const StepFormDialogContent: FC<Props> = ({
   closeButton,
   backButton,
   stepLength,
-  firstStep,
   handleSubmit,
   handleClickClose,
   responseStatus,
   handleClickBack,
 }) => {
-  const { currentStep, stepQueueRef, setCurrentStep, scrollerRef } =
-    useContext(StepFormDialogContext)
+  const { currentStep, gotoStep, backStep, scrollerRef } = useContext(StepFormDialogContext)
 
   const latest = useLatest({
     handleClickClose,
     handleSubmit,
     handleClickBack,
     currentStep,
-    firstStep,
-    setCurrentStep,
-    stepQueueRef,
+    gotoStep,
+    backStep,
     scrollerRef,
   })
 
   const functions = useMemo(() => {
+    // HINT: ステップの状態(現在のステップ・履歴)は、次に開くときにStepFormDialogProviderが最初の状態へ戻す
     const handleCloseAction = (e?: MouseEvent<HTMLButtonElement>) => {
       latest.handleClickClose(e)
-      setTimeout(() => {
-        // HINT: ダイアログが閉じるtransitionが完了してから初期化をしている
-        latest.stepQueueRef.current = []
-        latest.setCurrentStep(latest.firstStep)
-      }, 300)
     }
 
-    const changeCurrentStep = (step: Parameters<typeof setCurrentStep>[0]) => {
-      latest.setCurrentStep(step)
-
-      // HINT: stepが切り替わるごとにbodyのscroll位置を先頭に戻す処理
+    // HINT: stepが切り替わるごとにbodyのscroll位置を先頭に戻す処理
+    const resetScroll = () => {
       latest.scrollerRef.current?.scroll(0, 0)
     }
 
@@ -136,8 +126,8 @@ export const StepFormDialogContent: FC<Props> = ({
 
         const helpers: StepFormHelpers = {
           goto: (nextStep: StepItem) => {
-            latest.stepQueueRef.current.push(latest.currentStep)
-            changeCurrentStep(nextStep)
+            latest.gotoStep(nextStep)
+            resetScroll()
           },
           close: handleCloseAction,
           currentStep: latest.currentStep,
@@ -148,7 +138,8 @@ export const StepFormDialogContent: FC<Props> = ({
       handleBackAction: () => {
         latest.handleClickBack?.()
 
-        changeCurrentStep(latest.stepQueueRef.current.pop() ?? latest.firstStep)
+        latest.backStep()
+        resetScroll()
       },
     }
   }, [latest])
