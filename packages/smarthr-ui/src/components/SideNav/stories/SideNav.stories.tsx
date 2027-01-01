@@ -39,6 +39,7 @@ export default {
   component: SideNav,
   render: (args) => (
     <SideNav {...args}>
+      {/* oxlint-disable-next-line react/jsx-key -- keyは、commonAttrsに含めてスプレッドで渡している */}
       {_sideNavItems.map((item, index) => {
         const commonAttrs = {
           key: item.id,
@@ -136,6 +137,7 @@ export const OnClick: StoryObj<typeof SideNav> = {
   name: 'onClick',
   render: (args) => (
     <SideNav {...args}>
+      {/* oxlint-disable-next-line react/jsx-key -- keyは、commonAttrsに含めてスプレッドで渡している */}
       {_sideNavItems.map((item, index) => {
         const commonAttrs = {
           key: item.id,

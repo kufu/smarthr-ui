@@ -386,6 +386,7 @@ export const SlashMenu: FC<Props> = memo(({ editor, features, headingLevels }) =
 
     if (!storage) return undefined
 
+    // oxlint-disable-next-line react/immutability -- tiptapのstorage(エディタごとの共有領域)に、拡張側から呼び出す関数を登録するための、意図した書き換え
     storage.handleKeyDown = functions.handleKeyDown
 
     return () => {
@@ -487,6 +488,7 @@ export const SlashMenu: FC<Props> = memo(({ editor, features, headingLevels }) =
       onMouseMove={functions.handleDelegateMouseMove}
     >
       <div
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 選択肢をボタンなどで表示し、見た目とキーボード操作を独自に実装しているリストのため、select・option要素では実現できない
         role="listbox"
         id={listboxId}
         className={CLASS_NAMES.listbox}
@@ -497,6 +499,7 @@ export const SlashMenu: FC<Props> = memo(({ editor, features, headingLevels }) =
       >
         {items.length === 0 && (
           <div
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 選択肢をボタンなどで表示し、見た目とキーボード操作を独自に実装しているリストのため、select・option要素では実現できない
             role="option"
             id={noMatchOptionId}
             className={CLASS_NAMES.empty}
@@ -513,6 +516,7 @@ export const SlashMenu: FC<Props> = memo(({ editor, features, headingLevels }) =
           const groupLabelId = `${idPrefix}-${id}`
 
           return (
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 意味上のまとまりを伝えるためのrole。置き換え先として挙がる要素(fieldset・detailsなど)は、用途や既定の見た目・挙動が異なるため
             <div key={id} role="group" aria-labelledby={groupLabelId}>
               <div id={groupLabelId} className={CLASS_NAMES.groupLabel}>
                 {label}
@@ -520,6 +524,7 @@ export const SlashMenu: FC<Props> = memo(({ editor, features, headingLevels }) =
               {sectionItems.map((item) => (
                 <div
                   key={item.optionId}
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 選択肢をボタンなどで表示し、見た目とキーボード操作を独自に実装しているリストのため、select・option要素では実現できない
                   role="option"
                   id={item.optionId}
                   className={CLASS_NAMES.option}

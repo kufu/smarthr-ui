@@ -98,8 +98,10 @@ const ContentBody = memo<
   )
 
   return (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 選択肢をボタンなどで表示し、見た目とキーボード操作を独自に実装しているリストのため、select・option要素では実現できない
     <div role="listbox" className={className}>
       <Button
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 選択肢をボタンなどで表示し、見た目とキーボード操作を独自に実装しているリストのため、select・option要素では実現できない
         role="option"
         value="favorite"
         className={buttonClassName}
@@ -113,6 +115,7 @@ const ContentBody = memo<
         />
       </Button>
       <Button
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 選択肢をボタンなどで表示し、見た目とキーボード操作を独自に実装しているリストのため、select・option要素では実現できない
         role="option"
         value="all"
         className={buttonClassName}

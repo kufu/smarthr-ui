@@ -153,6 +153,7 @@ export const ToolbarTooltip: FC<Props> = memo(
       if (!isActive || !el) return
 
       if (suppressed) {
+        // oxlint-disable-next-line react/set-state-in-effect -- 表示の抑止に合わせて、DOMから計算した位置のstateを消すための、意図したeffect
         setPosition(null)
 
         return

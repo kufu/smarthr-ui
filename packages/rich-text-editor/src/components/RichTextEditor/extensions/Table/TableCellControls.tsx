@@ -192,6 +192,7 @@ export const TableCellControls = ({ editor, containerRef, features }: Props) => 
         })
       })
     }
+    // oxlint-disable-next-line react/immutability -- tiptapのstorage(エディタごとの共有領域)に、拡張側から呼び出す関数を登録するための、意図した書き換え
     if (editor.storage.table) editor.storage.table.openActionsMenu = openActions
     editor.on('selectionUpdate', selected)
     editor.on('update', selected)

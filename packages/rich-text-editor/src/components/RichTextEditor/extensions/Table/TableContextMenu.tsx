@@ -382,6 +382,7 @@ export const TableContextMenu = ({
         // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
         <div
           ref={menuRef}
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- dialog要素は要素のAPI(show()・showModal())で開閉する前提で、開閉・配置・フォーカスの管理を独自に行うこの実装とは仕組みが異なるため
           role="dialog"
           className="shr-rte-group/table-menu shr-rte-flex shr-rte-flex-col shr-rte-py-0.5"
           style={{ minWidth: 280 }}

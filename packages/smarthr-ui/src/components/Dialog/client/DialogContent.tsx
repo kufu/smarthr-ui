@@ -170,6 +170,7 @@ export const DialogContent: FC<Props> = ({
         />
         <Scroller
           {...rest}
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- dialog要素は要素のAPI(show()・showModal())で開閉する前提で、開閉・配置・フォーカスの管理を独自に行うこの実装とは仕組みが異なるため
           role="dialog"
           className={classNames.inner}
           aria-label={ariaLabel}

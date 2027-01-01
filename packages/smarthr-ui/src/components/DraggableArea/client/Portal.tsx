@@ -21,6 +21,7 @@ export const Portal: FC<Props> = ({ parent, children }) => {
   // 不要になるため専用コンポーネントに切り出す)とは異なり、常時有効なeffectとして
   // 変化のたびに接続状態を再評価する必要があり、切り出す理由がない
   useLayoutEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- DOMの接続状態(isConnected)を読み取ってstateに反映するための、意図したeffect
     setIsMounted((parent || document.body).isConnected)
   }, [parent])
 

@@ -626,6 +626,7 @@ export const MultiCombobox = <T,>({
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       ref={triggerRef}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 意味上のまとまりを伝えるためのrole。置き換え先として挙がる要素(fieldset・detailsなど)は、用途や既定の見た目・挙動が異なるため
       role="group"
       className={classNames.wrapper}
       style={{

@@ -106,6 +106,7 @@ export const AppLauncherSortDropdown: FC<Props> = ({ sortType, handleSelectSortT
         <Localizer id="smarthr-ui/AppHeader/Launcher/sortDropdownLabel" defaultText="表示順" />
       </TriggerButton>
       <DropdownContent controllable>
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 選択肢をボタンなどで表示し、見た目とキーボード操作を独自に実装しているリストのため、select・option要素では実現できない */}
         <div role="listbox" className={CLASS_NAMES.contentBody}>
           {options.map(([value, children], i) => (
             <OptionButton
@@ -151,6 +152,7 @@ const OptionButton = memo<
   const theme = useTheme()
   return (
     <Button
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 選択肢をボタンなどで表示し、見た目とキーボード操作を独自に実装しているリストのため、select・option要素では実現できない
       role="option"
       value={value}
       className={className}

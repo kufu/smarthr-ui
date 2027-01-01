@@ -23,10 +23,12 @@ export const useOnce = <Args extends unknown[], Return>(callback: (...rest: Args
     executed: false,
     callback,
   })
+  /* oxlint-disable react/refs -- 最新の値をrefに保持するための基盤のフックで、レンダー中にrefを書き換えるのは意図した実装 */
   innerRef.current = {
     executed: innerRef.current.executed,
     callback,
   }
+  /* oxlint-enable react/refs */
 
   return useCallback((...rest: Args): Return | undefined => {
     if (innerRef.current.executed) {

@@ -105,9 +105,10 @@ const ActualUserInfo: FC<Pick<Props, 'accountUrl' | 'locale'> & { displayName: s
                   type="button"
                   handleClick={functions.dialogOpen}
                   prefix={<FaGlobeIcon />}
-                  // eslint-disable-next-line smarthr/require-i18n-text
                 >
+                  {/* eslint-disable smarthr/require-i18n-text */}
                   Language
+                  {/* eslint-enable smarthr/require-i18n-text */}
                 </CommonButton>
               )}
 

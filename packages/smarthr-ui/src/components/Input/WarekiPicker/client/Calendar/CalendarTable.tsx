@@ -153,6 +153,7 @@ const MemoizedThead = memo<{ thStyle: string; daysInWeek: string[] }>(({ thStyle
   </thead>
 ))
 
+// oxlint-disable-next-line jsx-a11y/control-has-associated-label -- 日付の無い位置を埋めるための空のセルで、操作の対象ではないため
 const NullTd = memo<{ className: string }>(({ className }) => <td className={className} />)
 
 const SelectTdButton = memo<{

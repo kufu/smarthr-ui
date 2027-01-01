@@ -86,6 +86,7 @@ export const AlignedYoutube = Youtube.extend({
   },
 
   renderHTML(props) {
+    // oxlint-disable-next-line no-unsafe-optional-chaining -- 継承元のYoutube拡張がrenderHTMLを定義しているため、this.parentは常に存在する(型の上でだけ省略可能)
     const [tag, attributes, iframe] = this.parent?.(props) as [
       string,
       Record<string, unknown>,

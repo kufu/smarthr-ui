@@ -86,6 +86,7 @@ export const Switch: FC<Props> = ({
         {children}
       </MemoizedLabel>
       <span className={classNames.wrapper}>
+        {/* oxlint-disable-next-line jsx-a11y/role-has-required-aria-props -- type="checkbox"のinput要素は、チェックの状態がそのまま支援技術に伝わるため、aria-checkedは不要 */}
         <input {...rest} role="switch" type="checkbox" id={inputId} className={classNames.input} />
         <MemoizedSuffixIcon classNames={classNames} />
       </span>

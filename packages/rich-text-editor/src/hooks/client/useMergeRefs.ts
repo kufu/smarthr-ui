@@ -31,7 +31,7 @@ export const useMergeRefs = <T>(...refs: Array<MergeableRefType<T>>) =>
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    refs,
+    refs, // oxlint-disable-line react/use-memo -- 引数で受け取ったrefの配列そのものを依存配列にする、意図した実装(refの数が可変のため、配列リテラルでは書けない)
   )
 
 const setRef = <T>(ref: MergeableRefType<T>, value: T | null) => {

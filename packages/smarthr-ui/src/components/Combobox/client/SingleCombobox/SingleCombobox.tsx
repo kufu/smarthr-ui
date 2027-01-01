@@ -530,6 +530,7 @@ export const SingleCombobox = <T,>({
   return (
     <div
       ref={triggerRef}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 意味上のまとまりを伝えるためのrole。置き換え先として挙がる要素(fieldset・detailsなど)は、用途や既定の見た目・挙動が異なるため
       role="group"
       className={classNames.wrapper}
       style={{
@@ -551,6 +552,7 @@ export const SingleCombobox = <T,>({
       <Input
         {...rest}
         ref={mergedRef}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 既にinput要素(Inputコンポーネント)で、ポップアップを開く入力欄であることを伝えるためにroleが必要なため
         role="combobox"
         type="text"
         form={form}

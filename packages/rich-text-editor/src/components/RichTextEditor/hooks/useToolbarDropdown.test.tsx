@@ -51,7 +51,9 @@ const Harness: FC<HarnessProps> = ({
         </button>
       )}
       {renderDropdown(
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 実際のドロップダウン(ToolbarListboxDropdown)と同じ構造を再現するためのテスト用のマークアップ
         <div role="listbox">
+          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 実際のドロップダウン(ToolbarListboxDropdown)と同じ構造を再現するためのテスト用のマークアップ */}
           <button role="option" type="button" aria-selected="false">
             項目
           </button>

@@ -194,6 +194,7 @@ export const MediaPopoverForm: FC<Props> = ({
         {label}
       </button>
       {renderDropdown(
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- dialog要素は要素のAPI(show()・showModal())で開閉する前提で、開閉・配置・フォーカスの管理を独自に行うこの実装とは仕組みが異なるため
         <div ref={dialogRef} role="dialog" className="shr-rte-p-1" aria-label={label}>
           <form
             noValidate

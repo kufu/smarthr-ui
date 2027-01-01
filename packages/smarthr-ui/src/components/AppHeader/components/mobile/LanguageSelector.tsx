@@ -3,8 +3,7 @@
 import { type MouseEvent, memo, useCallback, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
-import { useAvailableLocales, useIntl } from '../../../../intl'
-import { type Locale, localeMap } from '../../../../intl'
+import { type Locale, localeMap, useAvailableLocales, useIntl } from '../../../../intl'
 import { Button } from '../../../Button'
 import { Heading } from '../../../Heading'
 import { FaCheckIcon, FaXmarkIcon } from '../../../Icon'
