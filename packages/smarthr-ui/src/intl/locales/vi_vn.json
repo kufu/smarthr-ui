@@ -54,6 +54,7 @@
   "smarthr-ui/FileViewer/scaleUpAlt": "Phóng to",
   "smarthr-ui/FileViewer/searchInputTooltipMessage": "Tìm văn bản trong file PDF",
   "smarthr-ui/FileViewer/unsupportedFileText": "Định dạng tệp không được hỗ trợ.",
+  "smarthr-ui/FileViewer/videoLoadErrorText": "",
   "smarthr-ui/FilterDropdown/applyText": "Áp dụng",
   "smarthr-ui/FilterDropdown/cancelText": "Hủy",
   "smarthr-ui/FilterDropdown/resetText": "Hủy điều kiện lọc",
