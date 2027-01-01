@@ -12,6 +12,9 @@ import { FormControl } from '../client'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
+// HINT: FormControlのchildrenに渡す入力要素の選択肢。meta の render で必ずFormControlの中に描画されるが、
+// ルールはJSX上でFormControlに囲まれているかしか判定できないため、この定義では無効にする
+/* eslint-disable smarthr-ui/a11y-input-in-form-control */
 const _childrenOptions = {
   '<Input />': <Input name="formcontrol_input" />,
   '<WarekiPicker />': <WarekiPicker name="formcontrol_datepicker" />,
@@ -27,6 +30,7 @@ const _childrenOptions = {
   '<InputFile />': <InputFile name="formcontrol_inputfile" label="ファイルを選択" />,
   '<DropZone />': <DropZone name="formcontrol_dropzone" onSelectFiles={() => null} />,
 }
+/* eslint-enable smarthr-ui/a11y-input-in-form-control */
 const _errorMessages = {
   単一: 'エラーメッセージ',
   複数: ['エラーメッセージ1', 'エラーメッセージ2'],
@@ -52,6 +56,7 @@ export default {
   },
   args: {
     label: 'フォームコントロール',
+    // eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- FormControlのchildrenとして、render でFormControlの中に描画される
     children: <Input name="formcontrol_input" />,
   },
   parameters: {

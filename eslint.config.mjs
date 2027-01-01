@@ -299,6 +299,14 @@ export default [
     rules: {
       'smarthr-ui/a11y-form-control-in-form': 'off',
       'smarthr-ui/a11y-heading-in-sectioning-content': 'off',
+    },
+  },
+  {
+    // HINT: VRT(視覚回帰テスト)のstoriesは、見た目を変えずに全パターンを並べる目的上、
+    // 入力要素をFormControl・Fieldsetで囲まず、aria-labelなどで名前を設定しているため対象外にする
+    // 通常のstoriesは、実際の使い方を示すため、入力要素をFormControl・Fieldsetで囲む
+    files: ['**/VRT*.stories.tsx'],
+    rules: {
       'smarthr-ui/a11y-input-in-form-control': 'off',
     },
   },

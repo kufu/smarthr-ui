@@ -9,12 +9,16 @@ import { Fieldset, FormControl } from '../client'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 export const _childrenOptions = {
+  // HINT: Fieldsetのchildrenに渡す選択肢。meta の render で必ずFieldsetの中に描画されるが、
+  // ルールはJSX上でFieldsetに囲まれているかしか判定できないため、この定義では無効にする
+  /* eslint-disable smarthr-ui/a11y-input-in-form-control */
   radio: (
     <Cluster gap={1.25}>
       <RadioButton name="radio">あり</RadioButton>
       <RadioButton name="radio">なし</RadioButton>
     </Cluster>
   ),
+  /* eslint-enable smarthr-ui/a11y-input-in-form-control */
   form: (
     <Cluster gap={1}>
       <FormControl
