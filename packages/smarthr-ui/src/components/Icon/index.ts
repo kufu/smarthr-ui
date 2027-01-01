@@ -1,4 +1,4 @@
-// eslint-disable-next-line no-restricted-syntax -- FaIconから202個のアイコンをexport
+// eslint-disable-next-line local-rules/prohibit-namespace-import-export -- FaIconから202個のアイコンをexport
 export * from './FaIcon'
 // HINT: smarthr-uiは型を公開APIとして提供しない方針のため、Props型はexportしない。
 // アイコンに渡せるpropsの型が必要な場合はComponentPropsWithRef<ReturnType<typeof generateIcon>>で導出する
