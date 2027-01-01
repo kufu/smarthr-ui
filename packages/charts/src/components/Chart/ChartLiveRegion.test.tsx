@@ -164,4 +164,40 @@ describe('グラフのキーボード操作時の読み上げ', () => {
     expect(getStatus().textContent).toBe('系列1 項目A 1')
     expect(console.warn).not.toHaveBeenCalled()
   })
+
+  it('位置を読み上げたあとで表に切り替えると内容を空にし、グラフに戻して同じ位置を選ぶと再び写す', async () => {
+    render(<BarChart data={data} disablePatterns />)
+
+    press('ArrowRight')
+    await advance(100)
+    expect(getStatus().textContent).toBe('系列1 項目A 1')
+
+    clickButton('テーブル')
+    await advance(100)
+    expect(getStatus().textContent).toBe('')
+
+    clickButton('グラフ')
+    press('ArrowRight')
+    await advance(100)
+    expect(getStatus().textContent).toBe('系列1 項目A 1')
+    expect(console.warn).not.toHaveBeenCalled()
+  })
+
+  it('位置を写す前に表に切り替えた場合は、切り替えたあとに古い位置を写さない', async () => {
+    render(<BarChart data={data} disablePatterns />)
+
+    const status = getStatus()
+    const observed = vi.fn()
+    const observer = new MutationObserver(observed)
+    observer.observe(status, { childList: true, subtree: true, characterData: true })
+
+    press('ArrowRight')
+    await advance(50)
+    clickButton('テーブル')
+    await advance(200)
+
+    expect(status.textContent).toBe('')
+    expect(observed).not.toHaveBeenCalled()
+    observer.disconnect()
+  })
 })
