@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { RichTextEditor } from '../RichTextEditor/RichTextEditor'
@@ -100,12 +100,22 @@ const MobileWrapper = ({ children }: { children: ReactNode }) => (
 )
 
 const renderEditor = async () => {
-  render(<RichTextEditor features={ALL_FEATURES} />, { wrapper: Wrapper })
+  render(
+    <FormControl label="エディタのラベル">
+      <RichTextEditor features={ALL_FEATURES} />
+    </FormControl>,
+    { wrapper: Wrapper },
+  )
   await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 }
 
 const renderMobileEditor = async () => {
-  render(<RichTextEditor features={ALL_FEATURES} />, { wrapper: MobileWrapper })
+  render(
+    <FormControl label="エディタのラベル">
+      <RichTextEditor features={ALL_FEATURES} />
+    </FormControl>,
+    { wrapper: MobileWrapper },
+  )
   await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 }
 
@@ -138,21 +148,23 @@ const heightClassNamesOf = (el: HTMLElement) =>
 describe('RichTextEditorToolbar', () => {
   it('書式の状態が変わっても、変わったボタンだけを描画し直す', async () => {
     render(
-      <RichTextEditor
-        defaultValue={{
-          type: 'doc',
-          content: [
-            {
-              type: 'paragraph',
-              content: [
-                { type: 'text', text: '太字', marks: [{ type: 'bold' }] },
-                { type: 'text', text: '標準' },
-              ],
-            },
-          ],
-        }}
-        features={['bold', 'italic', 'underline']}
-      />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor
+          defaultValue={{
+            type: 'doc',
+            content: [
+              {
+                type: 'paragraph',
+                content: [
+                  { type: 'text', text: '太字', marks: [{ type: 'bold' }] },
+                  { type: 'text', text: '標準' },
+                ],
+              },
+            ],
+          }}
+          features={['bold', 'italic', 'underline']}
+        />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByRole('toolbar')).toBeInTheDocument())
@@ -309,13 +321,15 @@ describe('RichTextEditorToolbar', () => {
     // ツールバー本体が描画し直されない変化でも、項目自身の大きさの変化で測り直す
     it('カーソルの移動でラベルだけが変わって幅が増えても、溢れていればトグルを出す', async () => {
       render(
-        <RichTextEditor
-          defaultValue={{
-            format: 'html',
-            content: '<p>標準</p><p><span style="font-size: 2rem">大きい</span></p>',
-          }}
-          features={['bold', 'fontSize']}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            defaultValue={{
+              format: 'html',
+              content: '<p>標準</p><p><span style="font-size: 2rem">大きい</span></p>',
+            }}
+            features={['bold', 'fontSize']}
+          />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() => expect(screen.getByRole('toolbar')).toBeInTheDocument())
@@ -337,10 +351,19 @@ describe('RichTextEditorToolbar', () => {
     })
 
     it('後から足した項目の幅の変化も測り直す', async () => {
-      const { rerender } = render(<RichTextEditor features={['bold']} />, { wrapper: Wrapper })
+      const { rerender } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={['bold']} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => expect(screen.getByRole('toolbar')).toBeInTheDocument())
 
-      rerender(<RichTextEditor features={['bold', 'italic']} />)
+      rerender(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={['bold', 'italic']} />
+        </FormControl>,
+      )
       const italic = await screen.findByRole('button', { name: '斜体' })
       // 子要素の増減は MutationObserver が非同期に拾う
       await waitFor(() =>
@@ -380,7 +403,12 @@ describe('RichTextEditorToolbar', () => {
   })
 
   it('disabled のときトグルも disabled になる', async () => {
-    render(<RichTextEditor disabled features={ALL_FEATURES} />, { wrapper: Wrapper })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor disabled features={ALL_FEATURES} />
+      </FormControl>,
+      { wrapper: Wrapper },
+    )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
     setRowOverflowing(true)
@@ -433,10 +461,12 @@ describe('RichTextEditorToolbar', () => {
   describe('キーボード操作', () => {
     const renderSmallEditor = async () => {
       render(
-        <RichTextEditor
-          defaultValue={{ format: 'html', content: '<p>本文</p>' }}
-          features={['heading', 'bold', 'italic']}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            defaultValue={{ format: 'html', content: '<p>本文</p>' }}
+            features={['heading', 'bold', 'italic']}
+          />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() => expect(screen.getByRole('toolbar')).toBeInTheDocument())

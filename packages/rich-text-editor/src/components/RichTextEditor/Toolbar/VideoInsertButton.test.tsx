@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createRef } from 'react'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { RichTextEditor } from '../RichTextEditor/RichTextEditor'
@@ -30,9 +30,14 @@ const renderEditor = async ({
   loadVideos?: LoadVideos
 }) => {
   const ref = createRef<RichTextEditorController>()
-  const result = render(<RichTextEditor ref={ref} features={features} loadVideos={loadVideos} />, {
-    wrapper: Wrapper,
-  })
+  const result = render(
+    <FormControl label="エディタのラベル">
+      <RichTextEditor ref={ref} features={features} loadVideos={loadVideos} />
+    </FormControl>,
+    {
+      wrapper: Wrapper,
+    },
+  )
   await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
   return { ...result, ref }
@@ -277,7 +282,11 @@ describe('VideoInsertButton', () => {
 
     await user.click(getTrigger())
     await findOption(/サンプル動画A/)
-    rerender(<RichTextEditor features={['video']} loadVideos={second} />)
+    rerender(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['video']} loadVideos={second} />
+      </FormControl>,
+    )
 
     expect(await findOption(/サンプル動画A/)).toBeInTheDocument()
     expect(first).toHaveBeenCalledTimes(1)
@@ -291,7 +300,11 @@ describe('VideoInsertButton', () => {
 
     await user.click(getTrigger())
     await findOption(/サンプル動画A/)
-    rerender(<RichTextEditor features={['video', 'bold']} loadVideos={loadVideos} />)
+    rerender(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['video', 'bold']} loadVideos={loadVideos} />
+      </FormControl>,
+    )
 
     expect(await findOption(/サンプル動画A/)).toBeInTheDocument()
     expect(loadVideos).toHaveBeenCalledTimes(1)

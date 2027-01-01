@@ -1,4 +1,4 @@
-import { useCallback, useId, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import {
   Button,
   FaAlignLeftIcon,
@@ -17,7 +17,6 @@ import {
   FaTableIcon,
   FaUnderlineIcon,
   FormControl,
-  Heading,
   Stack,
   Text,
 } from 'smarthr-ui'
@@ -675,43 +674,6 @@ export const BasicUsage: Story = {
             <pre style={{ fontSize: 12 }}>{JSON.stringify(value, null, 2)}</pre>
           </details>
         )}
-      </Stack>
-    )
-  },
-}
-
-export const WithoutFormControl: Story = {
-  name: 'FormControl を使わない場合（aria-label / aria-labelledby）',
-  parameters: {
-    docs: {
-      source: {
-        language: 'tsx',
-        code: `// 見えるラベルを置けない場合
-<RichTextEditor aria-label="本文" />
-
-// 画面上の見出しなどを名前にする場合
-<Heading type="blockTitle" id={headingId}>コメント</Heading>
-<RichTextEditor aria-labelledby={headingId} />`,
-      },
-    },
-  },
-  render: () => {
-    const headingId = useId()
-
-    return (
-      <Stack gap={1.5}>
-        <Text color="TEXT_GREY">
-          原則は FormControl で包んでください。表のセルの中など FormControl
-          を置けない場所では、aria-label・aria-labelledby で本文に名前を付けられます。説明文は
-          aria-describedby で紐付けます。
-        </Text>
-        <RichTextEditor placeholder="aria-label で名前を付けた例" aria-label="本文" />
-        <Stack gap={0.5}>
-          <Heading type="blockTitle" id={headingId}>
-            コメント
-          </Heading>
-          <RichTextEditor placeholder="見出しを名前にした例" aria-labelledby={headingId} />
-        </Stack>
       </Stack>
     )
   },

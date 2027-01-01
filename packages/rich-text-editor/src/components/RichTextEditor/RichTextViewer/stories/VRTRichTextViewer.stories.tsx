@@ -1,9 +1,14 @@
-import { Stack } from 'smarthr-ui'
+import { FormControl, Stack } from 'smarthr-ui'
 
 import { RichTextEditor } from '../../RichTextEditor/RichTextEditor'
 import { RichTextViewer } from '../RichTextViewer'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
+
+// HINT: 実際の使い方と同じく、エディタをFormControlで囲んで検証する
+// ラベルを表示するとVRTの見た目が変わるため、VRTに限り、ラベルを視覚的に隠している
+// (unrecommendedHideは、通常のストーリーやプロダクトでは基本的に使わない)
+const HIDDEN_LABEL = { text: 'ラベル', unrecommendedHide: true }
 
 const richContent = {
   type: 'doc' as const,
@@ -315,7 +320,9 @@ export const SameAsEditor: Story = {
   },
   render: ({ content }) => (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
-      <RichTextEditor defaultValue={content} hideToolbar />
+      <FormControl label={HIDDEN_LABEL}>
+        <RichTextEditor defaultValue={content} hideToolbar />
+      </FormControl>
       <RichTextViewer content={content} />
     </div>
   ),
@@ -362,7 +369,9 @@ export const BlockBackground: Story = {
   render: ({ content }) => (
     <Stack gap={2}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
-        <RichTextEditor defaultValue={content} hideToolbar />
+        <FormControl label={HIDDEN_LABEL}>
+          <RichTextEditor defaultValue={content} hideToolbar />
+        </FormControl>
         <RichTextViewer content={content} />
       </div>
       <RichTextViewer content={content} gap={1} />

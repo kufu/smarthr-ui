@@ -302,6 +302,14 @@ export default [
     },
   },
   {
+    // HINT: rich-text-editorのテストは、エディタ単体の挙動を検証するため、FormControlをform要素で囲まない
+    // (form要素で囲むと、Enterキーでの送信など、検証の対象ではない挙動が加わるため)
+    files: ['packages/rich-text-editor/**/*.test.tsx'],
+    rules: {
+      'smarthr-ui/a11y-form-control-in-form': 'off',
+    },
+  },
+  {
     // HINT: VRT(視覚回帰テスト)のstories・テストファイルは全パターンを網羅して
     // 検証する目的上、通常は冗長になる記法(デフォルト値と同じ値の明示、単一キーのみの
     // object指定等)をあえて使う必要があるため、記法チェック系ルールのみ対象外にする

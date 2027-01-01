@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { RichTextEditor } from '../../RichTextEditor/RichTextEditor'
@@ -57,7 +57,12 @@ const tableDoc: RichTextJSON = {
 const getEditor = () => (screen.getByRole('textbox') as TiptapEditorHTMLElement).editor!
 
 const renderTable = async () => {
-  render(<RichTextEditor defaultValue={tableDoc} features={['table']} />, { wrapper: Wrapper })
+  render(
+    <FormControl label="エディタのラベル">
+      <RichTextEditor defaultValue={tableDoc} features={['table']} />
+    </FormControl>,
+    { wrapper: Wrapper },
+  )
   await waitFor(() => expect(screen.getByText('A1')).toBeInTheDocument())
 }
 
@@ -183,9 +188,14 @@ describe('表の行・列の追加ボタン', () => {
       content: [{ type: 'text', text }],
     })
     const renderDoc = async (content: RichTextJSON['content'], lastText: string) => {
-      render(<RichTextEditor defaultValue={{ type: 'doc', content }} features={['table']} />, {
-        wrapper: Wrapper,
-      })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor defaultValue={{ type: 'doc', content }} features={['table']} />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
       await waitFor(() => expect(screen.getByText(lastText)).toBeInTheDocument())
     }
     const rowCounts = () =>

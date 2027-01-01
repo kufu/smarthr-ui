@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { describe, expect, it } from 'vitest'
 
 import { RichTextEditor } from '../RichTextEditor/RichTextEditor'
@@ -16,8 +16,15 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 const INVALID_MESSAGE = 'URLの形式が正しくありません。'
 
 const openUrlPopover = async (user: ReturnType<typeof userEvent.setup>) => {
-  render(<RichTextEditor features={['image']} />, { wrapper: Wrapper })
-  await waitFor(() => expect(screen.getByRole('textbox', { name: '' })).toBeInTheDocument())
+  render(
+    <FormControl label="エディタのラベル">
+      <RichTextEditor features={['image']} />
+    </FormControl>,
+    { wrapper: Wrapper },
+  )
+  await waitFor(() =>
+    expect(screen.getByRole('textbox', { name: 'エディタのラベル' })).toBeInTheDocument(),
+  )
   await user.click(screen.getByRole('button', { name: '画像を挿入' }))
   await user.click(screen.getByRole('menuitem', { name: 'URLから挿入' }))
   // 入力欄は次のフレームでフォーカスを取る。待たずに操作すると、後から届いたフォーカスに奪われる

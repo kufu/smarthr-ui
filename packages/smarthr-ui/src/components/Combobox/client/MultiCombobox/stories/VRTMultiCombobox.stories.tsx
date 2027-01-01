@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { userEvent, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 
 import { FormControl } from '../../../../FormGroup'
 import { Stack } from '../../../../Layout'
@@ -155,9 +155,13 @@ const playNoResult = async ({ canvasElement }: { canvasElement: HTMLElement }) =
   textbox.focus()
   await userEvent.type(textbox, '絶対に一致しない検索文字列')
 
+  // HINT: メッセージはLiveRegionが表示し、同じ文言を読み上げ用の要素(role="status")へ遅れて複製する。
+  // 文言だけで探すと、複製の前後で一致する要素の数が変わるため、複製まで済んだ状態を待つ
   const body = canvasElement.ownerDocument.body
-  await within(body).findByText(
-    '一致する選択肢が見つかりませんでした。検索条件を変更してもう一度お試しください。',
+  await waitFor(() =>
+    expect(within(body).getByRole('status')).toHaveTextContent(
+      '一致する選択肢が見つかりませんでした。検索条件を変更してもう一度お試しください。',
+    ),
   )
 }
 

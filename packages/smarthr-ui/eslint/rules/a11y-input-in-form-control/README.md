@@ -133,6 +133,20 @@ FormControlの `label` 属性に `{ text: 'ラベル', position: 'left' }` を�
 
 以前は、入力要素に `id` 属性が指定されている場合、別途label要素と紐づけているものとみなして、エラーにしていませんでした。label要素の直接利用を禁止したため、現在は `id` 属性が指定されているだけでは、ラベルが設定されているとは判断しません。
 
+## 入力要素として扱うコンポーネント
+
+コンポーネント名の末尾が次のいずれかの場合、入力要素として扱います。
+
+- `Input`・`InputFile`・`SearchInput`
+- `Textarea`
+- `Select`
+- `Combobox`
+- `Picker`(`WarekiPicker` など)
+- `RichTextEditor`(`@smarthr-ui/rich-text-editor` の `RichTextEditor` など)
+- `RadioButton`・`RadioButtonPanel`・`Checkbox`(`Fieldset` で囲む対象です)
+
+上記以外の名前のコンポーネントを入力要素として扱いたい場合は、オプションの `additionalInputComponents`・`additionalMultiInputComponents` を指定してください。
+
 ## rules
 
 ```js

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { describe, expect, it, vi } from 'vitest'
 
 import { RichTextEditor } from '../../RichTextEditor/RichTextEditor'
@@ -43,11 +43,13 @@ const uploadResult = async (result: unknown) => {
   const onImageUpload = vi.fn().mockResolvedValue(result)
   const onImageUploadError = vi.fn()
   render(
-    <RichTextEditor
-      features={['image']}
-      onImageUpload={onImageUpload}
-      onImageUploadError={onImageUploadError}
-    />,
+    <FormControl label="エディタのラベル">
+      <RichTextEditor
+        features={['image']}
+        onImageUpload={onImageUpload}
+        onImageUploadError={onImageUploadError}
+      />
+    </FormControl>,
     { wrapper: Wrapper },
   )
   await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
@@ -63,7 +65,12 @@ const uploadResult = async (result: unknown) => {
 const upload = async (src: string) => uploadResult({ src })
 
 const pasteHTML = async (html: string) => {
-  render(<RichTextEditor features={['image']} />, { wrapper: Wrapper })
+  render(
+    <FormControl label="エディタのラベル">
+      <RichTextEditor features={['image']} />
+    </FormControl>,
+    { wrapper: Wrapper },
+  )
   await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
   fireEvent.paste(screen.getByRole('textbox'), {

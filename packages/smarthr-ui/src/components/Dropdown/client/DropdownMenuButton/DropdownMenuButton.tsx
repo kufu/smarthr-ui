@@ -51,7 +51,9 @@ type Props = ExtendElementPropsWithRef<
   }
 >
 
-const TABBABLE_SELECTOR = 'li button,li a,li [tabindex]:not([tabindex="-1"])'
+// HINT: hrefを持たないa要素はフォーカスできないため、移動の対象に含めない
+// (含めると、その要素へfocus()しても移動できず、矢印キーでの移動がそこで止まってしまう)
+const TABBABLE_SELECTOR = 'li button,li a[href],li [tabindex]:not([tabindex="-1"])'
 const DISABLED_SELECTOR = ':disabled,[aria-disabled="true"]'
 const isElementEnabled = (element: Element): boolean =>
   !element.matches(DISABLED_SELECTOR) && !element.querySelector(DISABLED_SELECTOR)

@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { describe, expect, it, vi } from 'vitest'
 
 import { RichTextEditor } from '../RichTextEditor/RichTextEditor'
@@ -29,14 +29,16 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 
 // 利用者がインラインで配列や関数を書き、親の都合で再レンダーした状況
 const renderEditor = () => (
-  <RichTextEditor
-    features={['bold', 'heading', 'image', 'video']}
-    headingLevels={[1, 2]}
-    acceptedMimeTypes={['image/png']}
-    loadVideos={async () => []}
-    onImageUpload={async () => ({ src: 'https://example.com/a.png' })}
-    onImageUploadError={() => {}}
-  />
+  <FormControl label="エディタのラベル">
+    <RichTextEditor
+      features={['bold', 'heading', 'image', 'video']}
+      headingLevels={[1, 2]}
+      acceptedMimeTypes={['image/png']}
+      loadVideos={async () => []}
+      onImageUpload={async () => ({ src: 'https://example.com/a.png' })}
+      onImageUploadError={() => {}}
+    />
+  </FormControl>
 )
 
 describe('RichTextEditorProvider', () => {
@@ -51,10 +53,19 @@ describe('RichTextEditorProvider', () => {
   })
 
   it('features が変わったらツールバーに反映する', async () => {
-    const { rerender } = render(<RichTextEditor features={['bold']} />, { wrapper: Wrapper })
+    const { rerender } = render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['bold']} />
+      </FormControl>,
+      { wrapper: Wrapper },
+    )
     await waitFor(() => expect(screen.getByRole('toolbar')).toBeInTheDocument())
 
-    rerender(<RichTextEditor features={['bold', 'italic']} />)
+    rerender(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['bold', 'italic']} />
+      </FormControl>,
+    )
 
     expect(await screen.findByRole('button', { name: '斜体' })).toBeInTheDocument()
   })
@@ -62,12 +73,21 @@ describe('RichTextEditorProvider', () => {
   it('差し替えた onImageUpload を使う', async () => {
     const first = vi.fn(async () => ({ src: 'https://example.com/first.png' }))
     const second = vi.fn(async () => ({ src: 'https://example.com/second.png' }))
-    const { rerender } = render(<RichTextEditor features={['image']} onImageUpload={first} />, {
-      wrapper: Wrapper,
-    })
+    const { rerender } = render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['image']} onImageUpload={first} />
+      </FormControl>,
+      {
+        wrapper: Wrapper,
+      },
+    )
     await waitFor(() => expect(screen.getByRole('toolbar')).toBeInTheDocument())
 
-    rerender(<RichTextEditor features={['image']} onImageUpload={second} />)
+    rerender(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['image']} onImageUpload={second} />
+      </FormControl>,
+    )
     const fileInput = document.querySelector<HTMLInputElement>('input[name="imageFile"]')!
     const file = new File(['x'], 'a.png', { type: 'image/png' })
     Object.defineProperty(fileInput, 'files', { value: [file], configurable: true })
@@ -90,11 +110,13 @@ describe('RichTextEditorProvider', () => {
         })
       const first = vi.fn()
       const { rerender } = render(
-        <RichTextEditor
-          features={['image']}
-          onImageUpload={onImageUpload}
-          onImageUploadError={first}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            features={['image']}
+            onImageUpload={onImageUpload}
+            onImageUploadError={first}
+          />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() => expect(screen.getByRole('toolbar')).toBeInTheDocument())
@@ -105,11 +127,13 @@ describe('RichTextEditorProvider', () => {
       fileInput.dispatchEvent(new Event('change', { bubbles: true }))
 
       rerender(
-        <RichTextEditor
-          features={['image']}
-          onImageUpload={onImageUpload}
-          onImageUploadError={next}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            features={['image']}
+            onImageUpload={onImageUpload}
+            onImageUploadError={next}
+          />
+        </FormControl>,
       )
       reject(new Error('failed'))
 

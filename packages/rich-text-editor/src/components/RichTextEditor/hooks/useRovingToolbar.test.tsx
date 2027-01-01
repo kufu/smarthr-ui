@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createElement, memo } from 'react'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { describe, expect, it, vi } from 'vitest'
 
 import { RichTextEditor } from '../RichTextEditor/RichTextEditor'
@@ -61,19 +61,21 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 
 const renderEditor = async () => {
   render(
-    <RichTextEditor
-      defaultValue={{ format: 'html', content: '<p>普通 <strong>太字</strong></p>' }}
-      features={[
-        'bold',
-        'italic',
-        'strike',
-        'underline',
-        'bulletList',
-        'heading',
-        'fontSize',
-        'color',
-      ]}
-    />,
+    <FormControl label="エディタのラベル">
+      <RichTextEditor
+        defaultValue={{ format: 'html', content: '<p>普通 <strong>太字</strong></p>' }}
+        features={[
+          'bold',
+          'italic',
+          'strike',
+          'underline',
+          'bulletList',
+          'heading',
+          'fontSize',
+          'color',
+        ]}
+      />
+    </FormControl>,
     { wrapper: Wrapper },
   )
   await waitFor(() => expect(screen.getByRole('toolbar')).toBeInTheDocument())

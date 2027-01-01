@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Editor } from '@tiptap/core'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { describe, expect, it, onTestFinished } from 'vitest'
 
 import { RichTextEditor } from '../../RichTextEditor/RichTextEditor'
@@ -49,7 +49,12 @@ const renderSelectedVideo = () => {
 
 describe('VideoFloatingUI', () => {
   it('動画を選んでいなければ操作バーを出さない', async () => {
-    render(<RichTextEditor defaultValue={videoDoc} features={['video']} />, { wrapper: Wrapper })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor defaultValue={videoDoc} features={['video']} />
+      </FormControl>,
+      { wrapper: Wrapper },
+    )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
     expect(screen.queryByRole('toolbar', { name: '動画の操作' })).not.toBeInTheDocument()
