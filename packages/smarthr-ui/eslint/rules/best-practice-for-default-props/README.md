@@ -70,6 +70,10 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 **InformationPanel**
 - `type="info"`
 
+**LiveRegion**
+- `announceDelay={100}`
+- `role="status"`
+
 **Loader**
 - `size="M"`
 - `type="primary"`
@@ -265,6 +269,7 @@ smarthr-uiコンポーネントで、デフォルト値と同じ値が指定さ�
 - [DropZone.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/DropZone/DropZone.tsx) / [ActualDropZone.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/DropZone/client/ActualDropZone.tsx)
 - [Heading.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Heading/client/Heading.tsx)
 - [InformationPanel.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/InformationPanel/client/InformationPanel.tsx)
+- [LiveRegion.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/LiveRegion/client/LiveRegion.tsx)
 - [Loader.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Loader/Loader.tsx)
 - [DraggableArea.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/DraggableArea/client/DraggableArea.tsx)（`ModelessDialog`は`DraggableArea`のalias）
 - [MultiCombobox.tsx](https://github.com/kufu/smarthr-ui/blob/master/packages/smarthr-ui/src/components/Combobox/client/MultiCombobox/MultiCombobox.tsx)
