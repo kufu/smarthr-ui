@@ -3,7 +3,7 @@ import { userEvent } from '@testing-library/user-event'
 import { act } from 'react'
 
 import { IntlProvider } from '../../../../intl'
-import { Button } from '../../../Button'
+import { AnchorButton, Button } from '../../../Button'
 import { MessageDialog, RemoteDialogTrigger } from '../../../Dialog'
 
 import { DropdownMenuButton } from './DropdownMenuButton'
@@ -77,6 +77,35 @@ describe('DropdownMenuButton', () => {
         'aria-expanded',
         'false',
       )
+    })
+  })
+
+  describe('hrefを持たないAnchorButtonがある場合', () => {
+    it('矢印キーでの移動が、フォーカスできないAnchorButtonで止まらないこと', async () => {
+      const user = userEvent.setup()
+      render(
+        <IntlProvider locale="ja">
+          <DropdownMenuButton trigger="その他の操作">
+            <Button>操作1</Button>
+            <AnchorButton>操作2</AnchorButton>
+            <Button>操作3</Button>
+          </DropdownMenuButton>
+        </IntlProvider>,
+      )
+
+      await user.click(screen.getByRole('button', { name: /その他の操作/ }))
+      await waitForAnimationFrame()
+
+      act(() => screen.getByRole('menuitem', { name: '操作1' }).focus())
+
+      await user.keyboard('{ArrowDown}')
+      expect(screen.getByRole('menuitem', { name: '操作3' })).toHaveFocus()
+
+      await user.keyboard('{ArrowDown}')
+      expect(screen.getByRole('menuitem', { name: '操作1' })).toHaveFocus()
+
+      await user.keyboard('{ArrowUp}')
+      expect(screen.getByRole('menuitem', { name: '操作3' })).toHaveFocus()
     })
   })
 
