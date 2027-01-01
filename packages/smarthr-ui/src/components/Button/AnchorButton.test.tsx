@@ -93,6 +93,20 @@ describe('AnchorButton', () => {
       expect(link).not.toHaveAttribute('role')
     })
 
+    it('href が空文字列の場合、有効なリンクとして出力されるため、無効なリンクとして扱わない', () => {
+      render(
+        <IntlProvider locale="ja">
+          <AnchorButton href="">リンク</AnchorButton>
+        </IntlProvider>,
+      )
+
+      const link = screen.getByText('リンク').closest('a')!
+
+      expect(link).toHaveAttribute('href', '')
+      expect(link).not.toHaveAttribute('aria-disabled')
+      expect(link).not.toHaveAttribute('role')
+    })
+
     it('elementAs を指定している場合、href が無くても無効なリンクとして扱わない', () => {
       // HINT: 遷移先をhref以外の属性(to など)で受け取るコンポーネントを想定
       const CustomLink = ({

@@ -52,8 +52,11 @@ export const AnchorButton = <T extends ElementType = 'a'>({
     target === '_blank' && !prefix && suffix === undefined ? <OpenInNewTabIcon /> : suffix
 
   const Component = elementAs || 'a'
-  // HINT: elementAsを指定した場合、遷移先をhref以外の属性で受け取るコンポーネントがありうるため、a要素の場合に限る
-  const inactiveAttributes = !href && Component === 'a' ? INACTIVE_ATTRIBUTES : undefined
+  // HINT: 出力されるa要素がhref属性を持たない場合に限る。空文字列はhref属性として出力され、有効なリンクになるため対象にしない
+  // elementAsを指定した場合、遷移先をhref以外の属性で受け取るコンポーネントがありうるため、a要素の場合に限る
+  const hasHrefAttribute = href !== undefined && href !== null
+  const inactiveAttributes =
+    !hasHrefAttribute && Component === 'a' ? INACTIVE_ATTRIBUTES : undefined
 
   const button = (
     <Component
