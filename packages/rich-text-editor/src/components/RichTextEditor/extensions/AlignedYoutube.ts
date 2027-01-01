@@ -86,7 +86,9 @@ export const AlignedYoutube = Youtube.extend({
   },
 
   renderHTML(props) {
-    const [tag, attributes, iframe] = this.parent?.(props) as [
+    // this.parent は継承元(Youtube)の renderHTML を指す。継承元が renderHTML を定義しているため、必ず存在する
+    // (型の上でだけ省略可能)。?. で呼ぶと、存在しない場合に undefined を分割代入して例外になる書き方になってしまう
+    const [tag, attributes, iframe] = this.parent!(props) as [
       string,
       Record<string, unknown>,
       [string, Record<string, unknown>],
