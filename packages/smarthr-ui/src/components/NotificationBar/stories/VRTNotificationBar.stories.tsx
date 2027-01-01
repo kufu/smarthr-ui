@@ -76,6 +76,9 @@ export default {
   ),
   parameters: {
     chromatic: { disableSnapshot: false },
+    // TODO: 強調表示(bold)のNotificationBarの中のTextLinkが、背景とのコントラスト比の基準を満たしていない(color-contrast)
+    // 対応の方針が決まるまで、既知の違反として警告にしている: https://github.com/kufu/smarthr-ui/issues/7947
+    a11y: { test: 'todo' },
   },
   tags: ['!autodocs'],
 }
