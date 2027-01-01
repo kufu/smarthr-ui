@@ -37,7 +37,7 @@ const classNameGenerator = tv({
     picker:
       'shr-rte-flex shr-rte-min-h-0 shr-rte-w-[22rem] shr-rte-max-w-full shr-rte-flex-col shr-rte-gap-0.75 shr-rte-p-1',
     body: 'shr-rte-flex shr-rte-min-h-0 shr-rte-flex-col shr-rte-gap-0.5',
-    status: 'shr-rte-m-0 shr-rte-py-0.5 shr-rte-text-sm shr-rte-text-grey empty:shr-rte-p-0',
+    status: 'shr-rte-py-0.5 shr-rte-text-sm shr-rte-text-grey empty:shr-rte-p-0',
     list: 'shr-rte-m-0 shr-rte-max-h-[18rem] shr-rte-list-none shr-rte-p-0',
     option: [
       'shr-rte-grid shr-rte-w-full shr-rte-cursor-pointer shr-rte-grid-cols-[auto_1fr] shr-rte-items-center shr-rte-gap-x-0.75',
@@ -287,9 +287,7 @@ const VideoPickerPanel: FC<PickerPanelProps> = ({ label, handleDismiss, handleIn
         prefix={SEARCH_ICON}
       />
       <div className={CLASS_NAMES.body}>
-        <p role="status" className={CLASS_NAMES.status}>
-          {statusText}
-        </p>
+        <output className={CLASS_NAMES.status}>{statusText}</output>
         {load.status === 'error' && (
           <Button size="S" onClick={functions.handleRetry}>
             {localize({ id: 'smarthr-ui/RichTextEditor/videoReload', defaultText: '再読み込み' })}

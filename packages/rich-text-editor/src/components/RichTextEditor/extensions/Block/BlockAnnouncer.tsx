@@ -107,7 +107,7 @@ export const BlockAnnouncer: FC<Props> = memo(({ editor }) => {
   }, [latest])
 
   return (
-    <VisuallyHiddenText as="div" role="status">
+    <VisuallyHiddenText as="output">
       {notice ? toSentence(notice, localize) : ''}
     </VisuallyHiddenText>
   )

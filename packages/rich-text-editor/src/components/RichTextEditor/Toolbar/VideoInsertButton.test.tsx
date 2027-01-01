@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createRef } from 'react'
 import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
@@ -99,9 +99,13 @@ describe('VideoInsertButton', () => {
 
     await user.click(getTrigger())
     expect(await screen.findByText('読み込み中...')).toBeInTheDocument()
+    expect(within(queryPicker()!).getByRole('status')).toHaveTextContent('読み込み中...')
 
     act(() => rejectFirst(new Error('network')))
     expect(await screen.findByText('動画の一覧を読み込めませんでした。')).toBeInTheDocument()
+    expect(within(queryPicker()!).getByRole('status')).toHaveTextContent(
+      '動画の一覧を読み込めませんでした。',
+    )
 
     await user.click(screen.getByRole('button', { name: '再読み込み' }))
     expect(await findOption(/サンプル動画A/)).toBeInTheDocument()
