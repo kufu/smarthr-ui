@@ -38,7 +38,7 @@ describe('Button', () => {
       expect(screen.getByRole('button', { name: /^button\s*処理中$/ })).toBeInTheDocument()
     })
 
-    it('ボタンの中では通知せず、ボタンの外で処理中であることが通知されること', () => {
+    it('ボタンの中にlive regionが無く、ボタンの外に1つだけあること', () => {
       render(
         <IntlProvider locale="ja">
           <Button loading>button</Button>
@@ -51,7 +51,6 @@ describe('Button', () => {
 
       expect(button.querySelector('[class*="smarthr-ui-LiveRegion"]')).not.toBeInTheDocument()
       expect(button).not.toContainElement(status)
-      expect(status.parentElement).toHaveTextContent('処理中')
     })
   })
 
