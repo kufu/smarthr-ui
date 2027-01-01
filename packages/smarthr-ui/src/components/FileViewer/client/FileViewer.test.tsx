@@ -102,6 +102,24 @@ describe('FileViewer', () => {
       expect(queryLoader(container)).not.toBeInTheDocument()
       expect(screen.getByAltText('画像A').closest('.shr-invisible')).not.toBeInTheDocument()
     })
+
+    it('読み込みが終わる前に元のファイルへ戻した場合も、読み込みが終わるまで読み込み中の表示に戻る', () => {
+      const { container, rerender } = render(
+        renderImage({ url: 'a.png', contentType: 'image/png', alt: '画像A' }),
+      )
+
+      fireEvent.load(screen.getByAltText('画像A'))
+
+      rerender(renderImage({ url: 'b.png', contentType: 'image/png', alt: '画像B' }))
+      // HINT: 画像Bの読み込みが終わる前に、画像Aへ戻す。画像Aは読み込み直しになる
+      rerender(renderImage({ url: 'a.png', contentType: 'image/png', alt: '画像A' }))
+
+      expect(queryLoader(container)).toBeInTheDocument()
+      expect(screen.getByAltText('画像A').closest('.shr-invisible')).toBeInTheDocument()
+
+      fireEvent.load(screen.getByAltText('画像A'))
+      expect(queryLoader(container)).not.toBeInTheDocument()
+    })
   })
 
   describe('読み込みの失敗', () => {

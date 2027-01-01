@@ -92,14 +92,23 @@ export const FileViewer: FC<Props> = ({
   searchable = true,
 }) => {
   const [scale, setScale] = useState(1)
-  // HINT: 読み込みを終えた(完了した、または失敗した)ファイルを保持し、表示中のファイルと一致するかどうかで読み込み済みかを判定する。
-  // 真偽値で保持すると、別のファイルに切り替えたときに読み込み済みのままになり、読み込み中の表示に戻らない。
+  // HINT: 読み込みの状態は、どのファイルについてのものかと合わせて保持する。
+  // 真偽値だけで保持すると、別のファイルに切り替えたときに読み込み済みのままになり、読み込み中の表示に戻らない。
   // URLが同じでも、表示用のコンポーネント(PDF用・画像用)が変わると作り直されて再度読み込むため、その種類も含めて比較する。
   // contentTypeそのものは含めない。画像形式どうしの変更(image/png → image/jpegなど)ではimg要素が再読み込みされず、
   // 読み込み完了の通知が来ないため、読み込み中の表示のままになってしまう
   const fileKey = `${getViewerType(file.contentType)}\n${file.url}`
-  const [loadedFileKey, setLoadedFileKey] = useState<string | null>(null)
-  const loaded = loadedFileKey === fileKey
+  const [loadState, setLoadState] = useState({ fileKey, finished: false })
+
+  // HINT: ファイルが切り替わった時点で、読み込みの状態を取り消す(effectを使わず、レンダー中にstateを調整する)。
+  // 取り消さずに「最後に読み込みを終えたファイル」と比較するだけだと、A → B(読み込み中) → A と戻したときに、
+  // 読み込み直しているAを読み込み済みと判定してしまう
+  if (loadState.fileKey !== fileKey) {
+    setLoadState({ fileKey, finished: false })
+  }
+
+  // HINT: 読み込みを終えた(完了した、または失敗した)かどうか
+  const loaded = loadState.fileKey === fileKey && loadState.finished
   const [rotation, setRotation] = useState<number | undefined>(undefined)
   const [width, setWidth] = useState(fixedWidth ?? 0)
 
@@ -130,12 +139,12 @@ export const FileViewer: FC<Props> = ({
         setRotation(currentRotation === 0 ? 270 : currentRotation - 90)
       },
       handleLoaded: () => {
-        setLoadedFileKey(latest.fileKey)
+        setLoadState({ fileKey: latest.fileKey, finished: true })
       },
       handleLoadError: (error: unknown) => {
         // HINT: 読み込みに失敗した場合も、読み込みを終えたものとして扱う。
         // 読み込み中のままにすると、ローダーが表示され続け、エラーの表示(PDFのエラーメッセージ、画像の代替テキスト)も隠れたままになる
-        setLoadedFileKey(latest.fileKey)
+        setLoadState({ fileKey: latest.fileKey, finished: true })
         latest.onLoadError?.(error)
       },
       handlePassword: hasOnPassword
