@@ -228,7 +228,7 @@ importers:
         specifier: ^4.23.16
         version: 4.23.16
       typescript:
-        specifier: ^6.0.3
+        specifier: ~6.0.3
         version: 6.0.3
 
   packages/charts:
@@ -334,7 +334,7 @@ importers:
         specifier: ^3.4.19
         version: 3.4.19(tsx@4.23.16)(yaml@2.9.1)
       typescript:
-        specifier: ^6.0.3
+        specifier: ~6.0.3
         version: 6.0.3
       vite:
         specifier: 8.3.8
@@ -482,7 +482,7 @@ importers:
         specifier: ^3.4.19
         version: 3.4.19(tsx@4.23.16)(yaml@2.9.1)
       typescript:
-        specifier: ^6.0.3
+        specifier: ~6.0.3
         version: 6.0.3
       vitest:
         specifier: ^5.1.2
