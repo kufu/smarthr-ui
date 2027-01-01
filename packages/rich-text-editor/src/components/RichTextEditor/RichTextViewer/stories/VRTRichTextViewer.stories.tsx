@@ -365,6 +365,10 @@ const blockBackgroundContent = {
 
 export const BlockBackground: Story = {
   name: '幅全体の背景色（上: 左がエディタ、右が表示、下: gap を指定した表示）',
+  parameters: {
+    // 利用者が任意に指定する文字色・背景色の見本のため、コントラスト比の検査の対象から外している
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
+  },
   args: { content: blockBackgroundContent },
   render: ({ content }) => (
     <Stack gap={2}>
