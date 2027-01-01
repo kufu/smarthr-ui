@@ -302,15 +302,6 @@ export default [
     },
   },
   {
-    // HINT: VRT(視覚回帰テスト)のstoriesは、見た目を変えずに全パターンを並べる目的上、
-    // 入力要素をFormControl・Fieldsetで囲まず、aria-labelなどで名前を設定しているため対象外にする
-    // 通常のstoriesは、実際の使い方を示すため、入力要素をFormControl・Fieldsetで囲む
-    files: ['**/VRT*.stories.tsx'],
-    rules: {
-      'smarthr-ui/a11y-input-in-form-control': 'off',
-    },
-  },
-  {
     // HINT: VRT(視覚回帰テスト)のstories・テストファイルは全パターンを網羅して
     // 検証する目的上、通常は冗長になる記法(デフォルト値と同じ値の明示、単一キーのみの
     // object指定等)をあえて使う必要があるため、記法チェック系ルールのみ対象外にする

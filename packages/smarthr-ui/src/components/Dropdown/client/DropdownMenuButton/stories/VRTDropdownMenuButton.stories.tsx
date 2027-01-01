@@ -3,6 +3,7 @@ import { userEvent, within } from 'storybook/test'
 import { AnchorButton, Button } from '../../../../Button'
 import { SingleCombobox } from '../../../../Combobox'
 import { RemoteDialogTrigger } from '../../../../Dialog'
+import { FormControl } from '../../../../FormGroup'
 import { FaGearIcon } from '../../../../Icon'
 import { Cluster, Stack } from '../../../../Layout'
 import { DropdownMenuGroup } from '../../../DropdownMenuGroup'
@@ -13,6 +14,11 @@ import { DropdownMenuButton } from '../DropdownMenuButton'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ComponentPropsWithoutRef } from 'react'
+
+// HINT: 実際の使い方と同じく、入力要素をFormControlで囲んで検証する
+// ラベルを表示するとVRTの見た目が変わるため、VRTに限り、ラベルを視覚的に隠している
+// (unrecommendedHideは、通常のストーリーやプロダクトでは基本的に使わない)
+const HIDDEN_LABEL = { text: 'ラベル', unrecommendedHide: true }
 
 /**
  * $ pict dropdown-menu-button.pict
@@ -108,15 +114,15 @@ export const VRTComboboxScrollTracking: StoryObj<typeof DropdownMenuButton> = {
           <Button>操作6</Button>
           <Button>操作7</Button>
           <Button>操作8</Button>
-          <SingleCombobox
-            name="combobox"
-            selectedItem={null}
-            // HINT: 見た目を変えずに名前を設定するため、FormControlで囲まずにaria-labelを指定する
-            aria-label="VRT"
-            onSelect={() => {}}
-            onClearClick={() => {}}
-            items={_comboboxItems}
-          />
+          <FormControl label={HIDDEN_LABEL}>
+            <SingleCombobox
+              name="combobox"
+              selectedItem={null}
+              onSelect={() => {}}
+              onClearClick={() => {}}
+              items={_comboboxItems}
+            />
+          </FormControl>
           <Button>操作9</Button>
           <Button>操作10</Button>
           <Button>操作11</Button>
