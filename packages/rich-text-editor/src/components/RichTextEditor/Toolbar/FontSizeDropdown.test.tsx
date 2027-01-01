@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { describe, expect, it, vi } from 'vitest'
 
 import { RichTextEditor } from '../RichTextEditor/RichTextEditor'
@@ -15,10 +15,12 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 
 const renderEditor = async (html: string) => {
   render(
-    <RichTextEditor
-      defaultValue={{ format: 'html', content: html }}
-      features={['fontSize', 'color']}
-    />,
+    <FormControl label="エディタのラベル">
+      <RichTextEditor
+        defaultValue={{ format: 'html', content: html }}
+        features={['fontSize', 'color']}
+      />
+    </FormControl>,
     {
       wrapper: Wrapper,
     },
@@ -98,9 +100,14 @@ describe('FontSizeDropdown', () => {
 
   it('Google ドキュメントから貼り付けた pt 指定の文字サイズは rem で保存される', async () => {
     const onChange = vi.fn()
-    render(<RichTextEditor features={['fontSize', 'color']} onChange={onChange} />, {
-      wrapper: Wrapper,
-    })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['fontSize', 'color']} onChange={onChange} />
+      </FormControl>,
+      {
+        wrapper: Wrapper,
+      },
+    )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
     // Google ドキュメントがクリップボードに載せる形
@@ -124,7 +131,9 @@ describe('FontSizeDropdown', () => {
   it('見出しの中の em 指定を貼り付けても、見出し・文字・他の装飾は残り文字サイズだけ落ちる', async () => {
     const onChange = vi.fn()
     render(
-      <RichTextEditor features={['heading', 'bold', 'fontSize', 'color']} onChange={onChange} />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['heading', 'bold', 'fontSize', 'color']} onChange={onChange} />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())

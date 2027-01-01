@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Editor } from '@tiptap/core'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { RichTextEditor } from './RichTextEditor/RichTextEditor'
@@ -32,7 +32,9 @@ const renderInParentForm = (children: ReactNode) => {
 }
 
 const waitForEditor = () =>
-  waitFor(() => expect(screen.getByRole('textbox', { name: '' })).toBeInTheDocument())
+  waitFor(() =>
+    expect(screen.getByRole('textbox', { name: 'エディタのラベル' })).toBeInTheDocument(),
+  )
 
 const editors: Editor[] = []
 afterEach(() => {
@@ -58,7 +60,9 @@ describe('ポップオーバーのフォーム送信', () => {
     const openPopover = async (user: ReturnType<typeof userEvent.setup>) => {
       const onChange = vi.fn()
       const onParentSubmit = renderInParentForm(
-        <RichTextEditor features={['link']} onChange={onChange} />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={['link']} onChange={onChange} />
+        </FormControl>,
       )
       await waitForEditor()
       await user.click(screen.getByRole('button', { name: 'リンク' }))
@@ -116,7 +120,11 @@ describe('ポップオーバーのフォーム送信', () => {
 
   describe('YouTube', () => {
     const openPopover = async (user: ReturnType<typeof userEvent.setup>) => {
-      const onParentSubmit = renderInParentForm(<RichTextEditor features={['youtube']} />)
+      const onParentSubmit = renderInParentForm(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={['youtube']} />
+        </FormControl>,
+      )
       await waitForEditor()
       await user.click(screen.getByRole('button', { name: 'YouTube動画を埋め込む' }))
 
@@ -159,7 +167,11 @@ describe('ポップオーバーのフォーム送信', () => {
 
   describe('表の挿入', () => {
     const openPopover = async (user: ReturnType<typeof userEvent.setup>) => {
-      const onParentSubmit = renderInParentForm(<RichTextEditor features={['table']} />)
+      const onParentSubmit = renderInParentForm(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={['table']} />
+        </FormControl>,
+      )
       await waitForEditor()
       await user.click(screen.getByRole('button', { name: '表を挿入' }))
 
@@ -202,7 +214,11 @@ describe('ポップオーバーのフォーム送信', () => {
 
   describe('画像URLの挿入', () => {
     const openPopover = async (user: ReturnType<typeof userEvent.setup>) => {
-      const onParentSubmit = renderInParentForm(<RichTextEditor features={['image']} />)
+      const onParentSubmit = renderInParentForm(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={['image']} />
+        </FormControl>,
+      )
       await waitForEditor()
       await user.click(screen.getByRole('button', { name: '画像を挿入' }))
       await user.click(screen.getByRole('menuitem', { name: 'URLから挿入' }))

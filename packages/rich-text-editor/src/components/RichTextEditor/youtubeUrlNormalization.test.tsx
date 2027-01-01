@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Editor } from '@tiptap/core'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { RichTextEditor } from './RichTextEditor/RichTextEditor'
@@ -68,7 +68,12 @@ describe('YouTube URL の入力時の正規化', () => {
   it.each(VARIANT_URLS)('ツールバーから %s を埋め込むと正規の URL で保存される', async (_, url) => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<RichTextEditor features={['youtube']} onChange={onChange} />, { wrapper: Wrapper })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['youtube']} onChange={onChange} />
+      </FormControl>,
+      { wrapper: Wrapper },
+    )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
     await user.click(screen.getByRole('button', { name: 'YouTube動画を埋め込む' }))
@@ -142,7 +147,12 @@ describe('YouTube URL の入力時の正規化', () => {
     it('ツールバーから埋め込んでも開始位置を引き継ぐ', async () => {
       const user = userEvent.setup()
       const onChange = vi.fn()
-      render(<RichTextEditor features={['youtube']} onChange={onChange} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={['youtube']} onChange={onChange} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
       await user.click(screen.getByRole('button', { name: 'YouTube動画を埋め込む' }))
@@ -234,7 +244,12 @@ describe('YouTube URL の入力時の正規化', () => {
     it('ツールバーから埋め込んでも開始位置を引き継ぐ', async () => {
       const user = userEvent.setup()
       const onChange = vi.fn()
-      render(<RichTextEditor features={['youtube']} onChange={onChange} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={['youtube']} onChange={onChange} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
       await user.click(screen.getByRole('button', { name: 'YouTube動画を埋め込む' }))

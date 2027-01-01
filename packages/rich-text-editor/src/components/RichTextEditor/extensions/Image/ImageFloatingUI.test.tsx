@@ -2,7 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Editor } from '@tiptap/core'
 import { createRef } from 'react'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { RichTextEditor } from '../../RichTextEditor/RichTextEditor'
@@ -29,15 +29,25 @@ const imageDoc: RichTextJSON = {
 
 describe('ImageFloatingUI', () => {
   it('画像未選択ではツールバー(画像の操作)は出ない', async () => {
-    render(<RichTextEditor defaultValue={imageDoc} features={['image']} />, { wrapper: Wrapper })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor defaultValue={imageDoc} features={['image']} />
+      </FormControl>,
+      { wrapper: Wrapper },
+    )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
     expect(screen.queryByRole('toolbar', { name: '画像の操作' })).not.toBeInTheDocument()
   })
 
   it('readOnly では画像選択UIが出ない', async () => {
-    render(<RichTextEditor readOnly defaultValue={imageDoc} features={['image']} />, {
-      wrapper: Wrapper,
-    })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor readOnly defaultValue={imageDoc} features={['image']} />
+      </FormControl>,
+      {
+        wrapper: Wrapper,
+      },
+    )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
     expect(screen.queryByRole('toolbar', { name: '画像の操作' })).not.toBeInTheDocument()
   })
