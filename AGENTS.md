@@ -36,6 +36,9 @@ pnpm ui test -- --run src/components/Button/Button.test.tsx
 # パターンに一致するテストの実行
 pnpm ui test -- --run -t "Button"
 
+# リポジトリ専用のESLintルール（eslint-local-rules/）のテスト実行
+pnpm test:eslint-local-rules
+
 # Lint（eslint, knip, prettier, tsc を並列実行）
 pnpm ui lint
 

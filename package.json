@@ -23,6 +23,7 @@
     "ui": "pnpm -F smarthr-ui",
     "charts": "pnpm -F @smarthr/smarthr-ui-charts",
     "rte": "pnpm -F @smarthr-ui/rich-text-editor",
+    "test:eslint-local-rules": "node --test 'eslint-local-rules/*.test.js'",
     "commitmsg": "commitlint -e $GIT_PARAMS",
     "prepare": "husky"
   },
