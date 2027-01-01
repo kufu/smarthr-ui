@@ -90,7 +90,7 @@ const callbackRef = (node: HTMLElement | null) => {
 }
 
 type Props = CommonProps & {
-  legend: ReactNode | Omit<ObjectLabelType, 'htmlFor'>
+  legend: ReactNode | Omit<ObjectLabelType, 'htmlFor' | 'position'>
   /** `true` のとき、文字色を `TEXT_DISABLED` にする */
   disabled?: boolean
 }

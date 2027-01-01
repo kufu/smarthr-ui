@@ -116,6 +116,20 @@ export const UnrecommendedTitleHidden: StoryObj<typeof FormControl> = {
   },
 }
 
+export const LabelPosition: StoryObj<typeof FormControl> = {
+  name: 'label.position',
+  render: (args) => (
+    <Stack gap={1.5}>
+      <FormControl {...args} label={{ text: 'top（デフォルト）', position: 'top' }} />
+      <FormControl {...args} label={{ text: 'left', position: 'left' }} />
+      <Cluster gap={1.5}>
+        <FormControl {...args} label={{ text: '対象年月', position: 'left' }} />
+        <FormControl {...args} label={{ text: '部署', position: 'left' }} />
+      </Cluster>
+    </Stack>
+  ),
+}
+
 export const HtmlFor: StoryObj<typeof FormControl> = {
   name: 'label.htmlFor',
   args: {

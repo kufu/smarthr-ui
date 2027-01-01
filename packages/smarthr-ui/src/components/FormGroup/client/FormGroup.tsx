@@ -175,6 +175,7 @@ export const FormGroup: FC<Props> = ({
         unrecommendedHideLabel={label.unrecommendedHide}
         labelType={label.styleType}
         labelIcon={label.icon}
+        labelPosition={label.position}
         statusLabels={actualStatusLabels}
         label={label.text}
         subActionArea={subActionArea}
