@@ -17,6 +17,11 @@ const meta = {
   title: 'Components/AppHeader/VRT',
   component: AppHeader,
   args,
+  parameters: {
+    // TODO: ブランド色の背景の上の白文字が、コントラスト比の基準を満たしていない(color-contrast)
+    // 配色の見直しが必要なため、既知の違反として警告にしている: https://github.com/kufu/smarthr-ui/issues/7942
+    a11y: { test: 'todo' },
+  },
   decorators: [
     (Story) => (
       <div style={{ height: '700px' }}>

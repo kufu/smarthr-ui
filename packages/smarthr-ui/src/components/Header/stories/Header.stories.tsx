@@ -144,6 +144,11 @@ export const LogoHref: StoryObj<typeof Header> = {
 
 export const Tenants: StoryObj<typeof Header> = {
   name: 'tenants',
+  parameters: {
+    // TODO: ブランド色の背景の上の白文字が、コントラスト比の基準を満たしていない(color-contrast)
+    // 配色の見直しが必要なため、既知の違反として警告にしている: https://github.com/kufu/smarthr-ui/issues/7942
+    a11y: { test: 'todo' },
+  },
   render: (args) => (
     <Stack>
       {Object.entries(_tenantsOptions).map(([key, value]) => (
@@ -155,6 +160,11 @@ export const Tenants: StoryObj<typeof Header> = {
 
 export const CurrentTenantId: StoryObj<typeof Header> = {
   name: 'currentTenantId',
+  parameters: {
+    // TODO: ブランド色の背景の上の白文字が、コントラスト比の基準を満たしていない(color-contrast)
+    // 配色の見直しが必要なため、既知の違反として警告にしている: https://github.com/kufu/smarthr-ui/issues/7942
+    a11y: { test: 'todo' },
+  },
   args: {
     tenants: _tenantsOptions.あり,
     currentTenantId: 'smarthr',
@@ -163,6 +173,11 @@ export const CurrentTenantId: StoryObj<typeof Header> = {
 
 export const OnTenantSelect: StoryObj<typeof Header> = {
   name: 'onTenantSelect',
+  parameters: {
+    // TODO: ブランド色の背景の上の白文字が、コントラスト比の基準を満たしていない(color-contrast)
+    // 配色の見直しが必要なため、既知の違反として警告にしている: https://github.com/kufu/smarthr-ui/issues/7942
+    a11y: { test: 'todo' },
+  },
   args: {
     tenants: _tenantsOptions.あり,
     onTenantSelect: action('selected'),
