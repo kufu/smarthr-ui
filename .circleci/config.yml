@@ -40,7 +40,7 @@ commands:
           paths:
             - node_modules
           key: dependencies-test-{{ checksum "package.json" }}-{{ checksum "pnpm-lock.yaml" }}
-  # rich-text-editor の lint:tsc とテストは smarthr-ui のビルド成果物を参照するため、
+  # charts・rich-text-editor の lint:tsc とテストは smarthr-ui のビルド成果物を参照するため、
   # 先に本体をビルドしておく必要がある
   build-smarthr-ui:
     steps:
@@ -48,6 +48,7 @@ commands:
   check-source:
     steps:
       - run: pnpm ui lint
+      - run: pnpm charts lint
       - run: pnpm rte lint
   # moduleResolution: nodenext の利用側から、公開する型定義が正しく解決できることを確認する。
   # 各パッケージのビルド成果物を参照するため、先にビルドが必要（smarthr-ui は build-smarthr-ui でビルド済み）
@@ -64,6 +65,7 @@ commands:
     steps:
       - run: pnpm ui test
       - run: pnpm ui test:eslint-rules
+      - run: pnpm charts test
       - run: pnpm rte test
   # SCとしてつかえるかどうかのテストを行っているが、費用対効果が薄いためoffにしています
   # 良いテスト方法を発見した場合置き換えます 2026/02/05
