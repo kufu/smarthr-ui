@@ -9,6 +9,7 @@
     "src/**/__stories__"
   ],
   "compilerOptions": {
+    "rootDir": "./src",
     "declaration": true,
     "types": ["node", "react"],
     "skipLibCheck": true
