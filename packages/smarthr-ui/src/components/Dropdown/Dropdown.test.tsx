@@ -350,7 +350,7 @@ describe('Dropdown', () => {
         'true',
       )
 
-      await user.click(screen.getByRole('textbox'))
+      await user.click(screen.getByRole('combobox'))
       await waitForAnimationFrame()
       await user.click(screen.getByRole('button', { name: '4' }))
 

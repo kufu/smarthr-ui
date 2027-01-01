@@ -7,6 +7,14 @@ export default {
   title: 'Components/DefinitionList/DefinitionListItem',
   component: DefinitionListItem,
   render: (args) => <DefinitionListItem {...args} />,
+  // HINT: DefinitionListItem(dt要素・dd要素)は、DefinitionList(dl要素)の中で使う
+  decorators: [
+    (Story) => (
+      <DefinitionList>
+        <Story />
+      </DefinitionList>
+    ),
+  ],
   argTypes: {
     term: { control: 'text' },
     children: { control: 'text' },
@@ -52,21 +60,21 @@ export const Children: StoryObj<typeof DefinitionListItem> = {
 export const MaxColumns: StoryObj<typeof DefinitionListItem> = {
   name: 'maxColumns',
   render: (args) => (
-    <DefinitionList>
+    <>
       <DefinitionListItem {...args} maxColumns={1} term="定義リストアイテム1" />
       <DefinitionListItem {...args} maxColumns={2} term="定義リストアイテム2" />
       <DefinitionListItem {...args} maxColumns={2} term="定義リストアイテム3" />
       <DefinitionListItem {...args} maxColumns={3} term="定義リストアイテム4" />
       <DefinitionListItem {...args} maxColumns={3} term="定義リストアイテム5" />
       <DefinitionListItem {...args} maxColumns={3} term="定義リストアイテム6" />
-    </DefinitionList>
+    </>
   ),
 }
 
 export const FullWidth: StoryObj<typeof DefinitionListItem> = {
   name: 'fullWidth',
   render: (args) => (
-    <DefinitionList>
+    <>
       <DefinitionListItem {...args} maxColumns={1} term="定義リストアイテム1" />
       <DefinitionListItem {...args} maxColumns={2} term="定義リストアイテム2" />
       <DefinitionListItem
@@ -78,6 +86,6 @@ export const FullWidth: StoryObj<typeof DefinitionListItem> = {
       <DefinitionListItem {...args} maxColumns={3} term="定義リストアイテム4" />
       <DefinitionListItem {...args} maxColumns={3} term="定義リストアイテム5" />
       <DefinitionListItem {...args} maxColumns={3} term="定義リストアイテム6" />
-    </DefinitionList>
+    </>
   ),
 }

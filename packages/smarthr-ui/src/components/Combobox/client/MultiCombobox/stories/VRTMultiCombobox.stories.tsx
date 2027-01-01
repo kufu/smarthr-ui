@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { userEvent, within } from 'storybook/test'
 
+import { FormControl } from '../../../../FormGroup'
 import { Stack } from '../../../../Layout'
 import { MultiCombobox } from '../MultiCombobox'
 
@@ -8,6 +9,11 @@ import { defaultItems } from './MultiCombobox.stories'
 
 import type { ComboboxItem } from '../../types'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+
+// HINT: 実際の使い方と同じく、入力要素をFormControlで囲んで検証する
+// ラベルを表示するとVRTの見た目が変わるため、VRTに限り、ラベルを視覚的に隠している
+// (unrecommendedHideは、通常のストーリーやプロダクトでは基本的に使わない)
+const HIDDEN_LABEL = { text: 'ラベル', unrecommendedHide: true }
 
 /*
  * pict multiCombobox.pict
@@ -79,16 +85,20 @@ export default {
     return (
       <Stack align="flex-start" gap={2} className="shr-h-screen">
         {_cases.map((props, i) => (
-          <MultiCombobox {...args} {...props} key={i} items={items} />
+          <FormControl key={i} label={HIDDEN_LABEL}>
+            <MultiCombobox {...args} {...props} items={items} />
+          </FormControl>
         ))}
-        <MultiCombobox
-          {...args}
-          name="default"
-          selectedItems={selectedItems}
-          onChangeSelected={(its) => setSelectedItems(its)}
-          items={items}
-          dropdownHelpMessage="入力でフィルタリングできます。"
-        />
+        <FormControl label={HIDDEN_LABEL}>
+          <MultiCombobox
+            {...args}
+            name="default"
+            selectedItems={selectedItems}
+            onChangeSelected={(its) => setSelectedItems(its)}
+            items={items}
+            dropdownHelpMessage="入力でフィルタリングできます。"
+          />
+        </FormControl>
       </Stack>
     )
   },
@@ -123,14 +133,16 @@ const playOnRightEdge = async ({ canvasElement }: { canvasElement: HTMLElement }
 export const VRTOnRightEdge: StoryObj<typeof MultiCombobox> = {
   render: (args) => (
     <div className="shr-flex shr-h-screen shr-justify-end">
-      <MultiCombobox
-        {...args}
-        name="onRightEdge"
-        selectedItems={[]}
-        dropdownWidth="30rem"
-        items={Object.values(defaultItems)}
-        dropdownHelpMessage="入力でフィルタリングできます。"
-      />
+      <FormControl label={HIDDEN_LABEL}>
+        <MultiCombobox
+          {...args}
+          name="onRightEdge"
+          selectedItems={[]}
+          dropdownWidth="30rem"
+          items={Object.values(defaultItems)}
+          dropdownHelpMessage="入力でフィルタリングできます。"
+        />
+      </FormControl>
     </div>
   ),
   play: playOnRightEdge,
@@ -154,13 +166,15 @@ const playNoResult = async ({ canvasElement }: { canvasElement: HTMLElement }) =
 export const VRTNoResult: StoryObj<typeof MultiCombobox> = {
   render: (args) => (
     <div className="shr-w-[10em]">
-      <MultiCombobox
-        {...args}
-        name="noResult"
-        selectedItems={[]}
-        noResultText="一致する選択肢が見つかりませんでした。検索条件を変更してもう一度お試しください。"
-        items={Object.values(defaultItems)}
-      />
+      <FormControl label={HIDDEN_LABEL}>
+        <MultiCombobox
+          {...args}
+          name="noResult"
+          selectedItems={[]}
+          noResultText="一致する選択肢が見つかりませんでした。検索条件を変更してもう一度お試しください。"
+          items={Object.values(defaultItems)}
+        />
+      </FormControl>
     </div>
   ),
   play: playNoResult,
