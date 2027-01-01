@@ -46,6 +46,9 @@ const classNameGenerator = tv({
     wrapper: [
       'smarthr-ui-AppNavi',
       'shr-flex shr-min-w-max shr-items-center shr-bg-white shr-px-1.5 shr-shadow-layer-1',
+      // HINT: 強制カラーモードでは box-shadow が除去され境界が消えるため、下線の border で代替する。
+      // border 分の高さ増加は負の margin-bottom で相殺し、周囲のレイアウトに影響させない
+      'forced-colors:shr-border-b-shorthand forced-colors:shr-relative forced-colors:-shr-mb-px',
     ],
     statusLabel: ['smarthr-ui-AppNavi-label', 'shr-me-1 shr-shrink-0'],
     buttonsEl: [
