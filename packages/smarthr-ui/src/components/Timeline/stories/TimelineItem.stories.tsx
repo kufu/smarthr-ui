@@ -1,4 +1,4 @@
-import { Stack } from '../../Layout'
+import { Timeline } from '../Timeline'
 import { TimelineItem } from '../TimelineItem'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
@@ -7,6 +7,14 @@ export default {
   title: 'Components/Timeline/TimelineItem',
   component: TimelineItem,
   render: (args) => <TimelineItem {...args} />,
+  // HINT: TimelineItem(li要素)は、Timeline(ol要素)の直下で使う
+  decorators: [
+    (Story) => (
+      <Timeline>
+        <Story />
+      </Timeline>
+    ),
+  ],
   argTypes: {
     children: {
       control: false,
@@ -32,13 +40,15 @@ export const DateLabel: StoryObj<typeof TimelineItem> = {
 export const TimeFormat: StoryObj<typeof TimelineItem> = {
   name: 'timeFormat',
   render: (args) => (
-    <Stack>
+    <>
       {[undefined, 'HH:mm:ss', 'HH:mm', 'none'].map((timeFormat) => (
-        <div key={timeFormat}>
-          <TimelineItem {...args} timeFormat={timeFormat as 'HH:mm:ss' | 'HH:mm' | 'none'} />
-        </div>
+        <TimelineItem
+          {...args}
+          key={timeFormat}
+          timeFormat={timeFormat as 'HH:mm:ss' | 'HH:mm' | 'none'}
+        />
       ))}
-    </Stack>
+    </>
   ),
 }
 
@@ -49,13 +59,11 @@ export const TimeZone: StoryObj<typeof TimelineItem> = {
     datetime: '2024-06-15T23:30:00.000Z',
   },
   render: (args) => (
-    <Stack>
+    <>
       {[undefined, 'UTC', 'Asia/Tokyo', 'America/New_York'].map((timeZone) => (
-        <div key={timeZone ?? 'undefined'}>
-          <TimelineItem {...args} timeZone={timeZone} />
-        </div>
+        <TimelineItem {...args} key={timeZone ?? 'undefined'} timeZone={timeZone} />
       ))}
-    </Stack>
+    </>
   ),
 }
 

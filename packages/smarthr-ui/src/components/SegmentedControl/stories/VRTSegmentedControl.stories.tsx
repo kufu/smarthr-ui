@@ -20,9 +20,10 @@ const textOptions = (disabled: boolean): Option[] => [
 ]
 
 const iconOptions = (disabled: boolean): Option[] => [
-  { value: '1', content: chartBarIcon, disabled },
-  { value: '2', content: chartAreaIcon, disabled },
-  { value: '3', content: chartLineIcon, disabled },
+  // HINT: アイコンのみの選択肢には、ariaLabelで名前を付ける
+  { value: '1', content: chartBarIcon, ariaLabel: '棒グラフ', disabled },
+  { value: '2', content: chartAreaIcon, ariaLabel: '面グラフ', disabled },
+  { value: '3', content: chartLineIcon, ariaLabel: '折れ線グラフ', disabled },
 ]
 
 export default {

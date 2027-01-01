@@ -1,5 +1,7 @@
 'use client'
 
+import { VisuallyHiddenText } from '../../VisuallyHiddenText'
+
 import { useSquareDetection } from './useSquareDetection'
 
 import type { ExtendElementPropsWithRef } from '../../../types'
@@ -37,6 +39,7 @@ export const ActualButton: FC<Props> = ({
   const { square, callbackRef, dataOnlyBodyAttr } = useSquareDetection({ prefix, suffix })
 
   let actualChildren = children
+  let hiddenChildren: ReactNode = null
   let actualPrefix = prefix
   let actualSuffix = suffix
 
@@ -47,7 +50,11 @@ export const ActualButton: FC<Props> = ({
     // nullの場合にactualSuffixにloaderを突っ込んでしまうとsquareの計算が狂ってしまう
     switch (square) {
       case true:
+        // HINT: アイコンのみのボタンは、表示上はアイコンをloaderに差し替える
+        // 元のchildrenを取り除くと、アイコンの代替テキスト(ボタンの名前)と、childrenに含まれる処理中の通知が失われるため、
+        // 視覚的に隠したうえで残す
         actualChildren = loader
+        hiddenChildren = children
         break
       case false:
         actualSuffix = loader
@@ -65,6 +72,9 @@ export const ActualButton: FC<Props> = ({
       onClick={disabled ? EVENT_CANCELLER : onClick}
     >
       {actualPrefix}
+      {/* HINT: 「元の名前 + 処理中」の順で読み上げられるよう、loaderを表示するinnerより前に配置する
+          innerの中に配置すると、innerの子要素の数が変わり、アイコンのみかどうかの判定(useSquareDetection)が変わってしまう */}
+      {hiddenChildren && <VisuallyHiddenText>{hiddenChildren}</VisuallyHiddenText>}
       <span
         ref={callbackRef}
         className={classNames.inner}

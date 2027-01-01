@@ -1,11 +1,17 @@
 import { userEvent } from 'storybook/test'
 
+import { FormControl } from '../../FormGroup'
 import { Cluster, Stack } from '../../Layout'
 import { Groupbox } from '../../Panel'
 import { InputFile } from '../InputFile'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ComponentPropsWithoutRef } from 'react'
+
+// HINT: 実際の使い方と同じく、入力要素をFormControlで囲んで検証する
+// ラベルを表示するとVRTの見た目が変わるため、VRTに限り、ラベルを視覚的に隠している
+// (unrecommendedHideは、通常のストーリーやプロダクトでは基本的に使わない)
+const HIDDEN_LABEL = { text: 'ラベル', unrecommendedHide: true }
 
 type Variant = ComponentPropsWithoutRef<typeof InputFile>['variant']
 
@@ -18,13 +24,9 @@ export default {
           {[undefined, 'M', 'S'].map((size) =>
             [false, true].map((disabled) =>
               [false, true].map((error) => (
-                <InputFile
-                  {...args}
-                  key={`${size}-${disabled}-${error}`}
-                  disabled={disabled}
-                  error={error}
-                  size={size as any}
-                />
+                <FormControl key={`${size}-${disabled}-${error}`} label={HIDDEN_LABEL}>
+                  <InputFile {...args} disabled={disabled} error={error} size={size as any} />
+                </FormControl>
               )),
             ),
           )}
@@ -67,13 +69,9 @@ export const VRTVariant: StoryObj<typeof InputFile> = {
               <Cluster align="center">
                 {[false, true].map((disabled) =>
                   [false, true].map((error) => (
-                    <InputFile
-                      {...args}
-                      key={`${disabled}-${error}`}
-                      disabled={disabled}
-                      error={error}
-                      variant={variant}
-                    />
+                    <FormControl key={`${disabled}-${error}`} label={HIDDEN_LABEL}>
+                      <InputFile {...args} disabled={disabled} error={error} variant={variant} />
+                    </FormControl>
                   )),
                 )}
               </Cluster>
@@ -108,8 +106,17 @@ const previewablePlay = async ({ canvasElement }: { canvasElement: HTMLElement }
 export const VRTPreviewable: StoryObj<typeof InputFile> = {
   render: () => (
     <Stack>
-      <InputFile name="previewablefalse" multiple previewable={false} label="previewable: false" />
-      <InputFile name="previewabletrue" multiple previewable label="previewable: true" />
+      <FormControl label={HIDDEN_LABEL}>
+        <InputFile
+          name="previewablefalse"
+          multiple
+          previewable={false}
+          label="previewable: false"
+        />
+      </FormControl>
+      <FormControl label={HIDDEN_LABEL}>
+        <InputFile name="previewabletrue" multiple previewable label="previewable: true" />
+      </FormControl>
     </Stack>
   ),
   play: previewablePlay,
@@ -138,11 +145,13 @@ const previewableSearchablePlay = async ({ canvasElement }: { canvasElement: HTM
 
 export const VRTPreviewableSearchable: StoryObj<typeof InputFile> = {
   render: () => (
-    <InputFile
-      name="previewablesearchable"
-      previewable={{ searchable: false }}
-      label="previewable: { searchable: false }"
-    />
+    <FormControl label={HIDDEN_LABEL}>
+      <InputFile
+        name="previewablesearchable"
+        previewable={{ searchable: false }}
+        label="previewable: { searchable: false }"
+      />
+    </FormControl>
   ),
   play: previewableSearchablePlay,
 }
