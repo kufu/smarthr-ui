@@ -1,7 +1,13 @@
+import { Fieldset } from '../../FormGroup'
 import { Cluster, Stack } from '../../Layout'
 import { RadioButtonPanel } from '../RadioButtonPanel'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
+
+// HINT: 実際の使い方と同じく、ラジオボタンをFieldsetで囲んで検証する
+// グループの名前を表示するとVRTの見た目が変わるため、VRTに限り、グループの名前を視覚的に隠している
+// (unrecommendedHideは、通常のストーリーやプロダクトでは基本的に使わない)
+const HIDDEN_LEGEND = { text: 'ラベル', unrecommendedHide: true }
 
 export default {
   title: 'Components/RadioButtonPanel/VRT',
@@ -9,30 +15,32 @@ export default {
     <Stack>
       {[undefined, 'hover', 'focus-visible'].map((id) =>
         [false, true].map((checked) => (
-          <Cluster key={id} id={id} gap={2}>
-            {[false, true].map((disabled) => (
-              <>
-                <div>
-                  <RadioButtonPanel
-                    {...args}
-                    key={`${id}-${checked}-${disabled}`}
-                    disabled={disabled}
-                    checked={checked}
-                  />
-                </div>
-                <div>
-                  <RadioButtonPanel
-                    {...args}
-                    key={`${id}-${checked}-${disabled}`}
-                    disabled={disabled}
-                    checked={checked}
-                  >
-                    説明テキスト
-                  </RadioButtonPanel>
-                </div>
-              </>
-            ))}
-          </Cluster>
+          <Fieldset key={id} legend={HIDDEN_LEGEND}>
+            <Cluster id={id} gap={2}>
+              {[false, true].map((disabled) => (
+                <>
+                  <div>
+                    <RadioButtonPanel
+                      {...args}
+                      key={`${id}-${checked}-${disabled}`}
+                      disabled={disabled}
+                      checked={checked}
+                    />
+                  </div>
+                  <div>
+                    <RadioButtonPanel
+                      {...args}
+                      key={`${id}-${checked}-${disabled}`}
+                      disabled={disabled}
+                      checked={checked}
+                    >
+                      説明テキスト
+                    </RadioButtonPanel>
+                  </div>
+                </>
+              ))}
+            </Cluster>
+          </Fieldset>
         )),
       )}
     </Stack>
