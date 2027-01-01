@@ -34,7 +34,8 @@ export const editorContentClasses = [
   // horizontal rule
   '[&_.ProseMirror_hr]:shr-rte-my-1 [&_.ProseMirror_hr]:shr-rte-border-t-shorthand',
   // link
-  '[&_.ProseMirror_a]:shr-rte-text-link [&_.ProseMirror_a]:shr-rte-underline',
+  // 表の見出しセルは背景が濃いため、smarthr-ui の TextLink と同じく、濃いリンク色にする（コントラスト比を保つため）
+  '[&_.ProseMirror_a]:shr-rte-text-link [&_.ProseMirror_a]:shr-rte-underline [&_.ProseMirror_th_a]:shr-rte-text-link-darken',
   // image
   // inline のままだと下にディセンダ分の隙間ができ、リサイズハンドル（wrapper の下端基準）が
   // 画像の下端よりずれる。RichTextViewer 側も block で揃えている
@@ -159,7 +160,8 @@ export const staticContentClasses = [
   // horizontal rule
   '[&_hr]:shr-rte-border-t-shorthand',
   // link
-  '[&_a]:shr-rte-text-link [&_a]:shr-rte-underline',
+  // 表の見出しセルは背景が濃いため、smarthr-ui の TextLink と同じく、濃いリンク色にする（コントラスト比を保つため）
+  '[&_a]:shr-rte-text-link [&_a]:shr-rte-underline [&_th_a]:shr-rte-text-link-darken',
   // image
   '[&_img]:shr-rte-block [&_img]:shr-rte-max-w-full',
   // youtube iframe

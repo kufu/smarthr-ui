@@ -89,7 +89,11 @@ const classNameGenerator = tv({
       true: {
         wrapper: 'shr-rte-pointer-events-none shr-rte-border-default/50 shr-rte-bg-white-darken',
         toolbarWrapper: 'shr-rte-bg-white-darken',
-        content: '[&_.ProseMirror]:shr-rte-text-disabled',
+        content: [
+          '[&_.ProseMirror]:shr-rte-text-disabled',
+          // 本文中のリンクも、smarthr-ui の TextLink の無効な表示（無効の文字色・下線なし）に揃える
+          '[&_.ProseMirror_a]:shr-rte-text-disabled [&_.ProseMirror_a]:shr-rte-no-underline [&_.ProseMirror_th_a]:shr-rte-text-disabled',
+        ],
       },
     },
     readOnly: {
