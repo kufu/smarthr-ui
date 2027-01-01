@@ -65,6 +65,8 @@ commands:
     steps:
       - run: pnpm ui test
       - run: pnpm ui test:eslint-rules
+      # リポジトリ専用のESLintルール（eslint-local-rules/）のテスト。ルート直下にあるため、ルートのスクリプトで実行する
+      - run: pnpm test:eslint-local-rules
       - run: pnpm charts test
       - run: pnpm rte test
   # SCとしてつかえるかどうかのテストを行っているが、費用対効果が薄いためoffにしています

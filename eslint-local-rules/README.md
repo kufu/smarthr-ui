@@ -4,6 +4,14 @@
 
 AGENTS.md 側で各ルールがカバーしない設計判断（ルールでは検知できない「どちらが良いコードか」の基準）を解説している箇所からは、該当セクションへのリンクを置いています。
 
+## テスト
+
+各ルールのテスト（`<rule-name>.test.js`）は `node:test` で実行します。リポジトリのルートで次のコマンドを実行してください（CIでも実行されます）。
+
+```sh
+pnpm test:eslint-local-rules
+```
+
 ## best-practice-for-use-latest
 
 `useLatest`（`src/hooks/useLatest.ts`）の安全な使用方法を強制します。
