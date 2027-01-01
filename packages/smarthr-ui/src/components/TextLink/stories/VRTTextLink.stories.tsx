@@ -88,8 +88,9 @@ export default {
 export const VRT: StoryObj<typeof TextLink> = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    const { length, [length - 1]: last } = canvas.getAllByRole('link')
-    last.focus()
+    // HINT: hrefを持たないリンクは無効で、フォーカスできないため、hrefを持つリンクに限定する
+    const links = canvas.getAllByRole('link').filter((link) => link.hasAttribute('href'))
+    links[links.length - 1].focus()
   },
 }
 

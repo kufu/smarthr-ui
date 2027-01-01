@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createRef } from 'react'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { describe, expect, it, vi } from 'vitest'
 
 import { RichTextEditor } from '../../RichTextEditor/RichTextEditor'
@@ -71,13 +71,19 @@ describe('画像アップロード', () => {
   it('ファイルを選ぶまでに disabled になっていたらアップロードしない', async () => {
     const onImageUpload = vi.fn().mockResolvedValue({ src: 'https://example.com/a.png' })
     const { rerender } = render(
-      <RichTextEditor features={['image']} onImageUpload={onImageUpload} />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['image']} onImageUpload={onImageUpload} />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
     // OS のファイル選択ダイアログを開いている間に親が disabled にした状況
-    rerender(<RichTextEditor disabled features={['image']} onImageUpload={onImageUpload} />)
+    rerender(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor disabled features={['image']} onImageUpload={onImageUpload} />
+      </FormControl>,
+    )
     fireEvent.change(getFileInput(), { target: { files: [pngFile()] } })
     await flush()
 
@@ -87,9 +93,14 @@ describe('画像アップロード', () => {
 
   it('成功時に画像がエディタへ挿入される', async () => {
     const onImageUpload = vi.fn().mockResolvedValue({ src: 'https://example.com/a.png' })
-    render(<RichTextEditor features={['image']} onImageUpload={onImageUpload} />, {
-      wrapper: Wrapper,
-    })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['image']} onImageUpload={onImageUpload} />
+      </FormControl>,
+      {
+        wrapper: Wrapper,
+      },
+    )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
     const file = new File(['x'], 'a.png', { type: 'image/png' })
@@ -111,11 +122,13 @@ describe('画像アップロード', () => {
     const onImageUpload = vi.fn().mockRejectedValue(error)
     const onImageUploadError = vi.fn()
     render(
-      <RichTextEditor
-        features={['image']}
-        onImageUpload={onImageUpload}
-        onImageUploadError={onImageUploadError}
-      />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor
+          features={['image']}
+          onImageUpload={onImageUpload}
+          onImageUploadError={onImageUploadError}
+        />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
@@ -133,11 +146,13 @@ describe('画像アップロード', () => {
   it('acceptedMimeTypes に一致しないファイルはファイル選択からも受け付けない', async () => {
     const onImageUpload = vi.fn().mockResolvedValue({ src: 'https://example.com/a.png' })
     render(
-      <RichTextEditor
-        features={['image']}
-        acceptedMimeTypes={['image/*']}
-        onImageUpload={onImageUpload}
-      />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor
+          features={['image']}
+          acceptedMimeTypes={['image/*']}
+          onImageUpload={onImageUpload}
+        />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
@@ -155,11 +170,13 @@ describe('画像アップロード', () => {
   it('acceptedMimeTypes のワイルドカードが貼り付けにも効く', async () => {
     const onImageUpload = vi.fn().mockResolvedValue({ src: 'https://example.com/pasted.png' })
     render(
-      <RichTextEditor
-        features={['image']}
-        acceptedMimeTypes={['image/*']}
-        onImageUpload={onImageUpload}
-      />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor
+          features={['image']}
+          acceptedMimeTypes={['image/*']}
+          onImageUpload={onImageUpload}
+        />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
@@ -174,11 +191,13 @@ describe('画像アップロード', () => {
   it('acceptedMimeTypes に一致しないファイルの貼り付けは無視される', async () => {
     const onImageUpload = vi.fn().mockResolvedValue({ src: 'https://example.com/pasted.png' })
     render(
-      <RichTextEditor
-        features={['image']}
-        acceptedMimeTypes={['image/*']}
-        onImageUpload={onImageUpload}
-      />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor
+          features={['image']}
+          acceptedMimeTypes={['image/*']}
+          onImageUpload={onImageUpload}
+        />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
@@ -196,9 +215,14 @@ describe('アップロード中の表示', () => {
   it('アップロード中だけプレースホルダが表示される', async () => {
     const deferred = createDeferred()
     const onImageUpload = vi.fn(() => deferred.promise)
-    render(<RichTextEditor features={['image']} onImageUpload={onImageUpload} />, {
-      wrapper: Wrapper,
-    })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['image']} onImageUpload={onImageUpload} />
+      </FormControl>,
+      {
+        wrapper: Wrapper,
+      },
+    )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
     fireEvent.change(getFileInput(), { target: { files: [pngFile()] } })
@@ -219,9 +243,14 @@ describe('アップロード中の文書差し替え', () => {
     const deferred = createDeferred()
     const onImageUpload = vi.fn(() => deferred.promise)
     const ref = createRef<RichTextEditorController>()
-    render(<RichTextEditor ref={ref} features={['image']} onImageUpload={onImageUpload} />, {
-      wrapper: Wrapper,
-    })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor ref={ref} features={['image']} onImageUpload={onImageUpload} />
+      </FormControl>,
+      {
+        wrapper: Wrapper,
+      },
+    )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
     fireEvent.change(getFileInput(), { target: { files: [pngFile()] } })
@@ -239,16 +268,18 @@ describe('アップロード中の文書差し替え', () => {
     const onChange = vi.fn()
     const ref = createRef<RichTextEditorController>()
     render(
-      <RichTextEditor
-        ref={ref}
-        defaultValue={{
-          type: 'doc',
-          content: [{ type: 'paragraph', content: [{ type: 'text', text: '本文' }] }],
-        }}
-        features={['image']}
-        onImageUpload={onImageUpload}
-        onChange={onChange}
-      />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor
+          ref={ref}
+          defaultValue={{
+            type: 'doc',
+            content: [{ type: 'paragraph', content: [{ type: 'text', text: '本文' }] }],
+          }}
+          features={['image']}
+          onImageUpload={onImageUpload}
+          onChange={onChange}
+        />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByText('本文')).toBeInTheDocument())
@@ -274,7 +305,9 @@ describe('アップロード中の文書差し替え', () => {
       content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
     })
     const { rerender } = render(
-      <RichTextEditor value={doc('before')} features={['image']} onImageUpload={onImageUpload} />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor value={doc('before')} features={['image']} onImageUpload={onImageUpload} />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
@@ -283,7 +316,9 @@ describe('アップロード中の文書差し替え', () => {
     await waitFor(() => expect(onImageUpload).toHaveBeenCalledTimes(1))
 
     rerender(
-      <RichTextEditor value={doc('after')} features={['image']} onImageUpload={onImageUpload} />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor value={doc('after')} features={['image']} onImageUpload={onImageUpload} />
+      </FormControl>,
     )
     deferred.resolve({ src: 'https://example.com/a.png' })
     await flush()
@@ -297,11 +332,13 @@ describe('アップロード中の文書差し替え', () => {
     const onImageUpload = vi.fn(() => deferred.promise)
     const onImageUploadError = vi.fn()
     const { unmount } = render(
-      <RichTextEditor
-        features={['image']}
-        onImageUpload={onImageUpload}
-        onImageUploadError={onImageUploadError}
-      />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor
+          features={['image']}
+          onImageUpload={onImageUpload}
+          onImageUploadError={onImageUploadError}
+        />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
@@ -327,7 +364,12 @@ describe('画像ファイルの貼り付け', () => {
   }
 
   const renderEditor = async (props: EditorProps = {}) => {
-    render(<RichTextEditor {...props} features={['image']} />, { wrapper: Wrapper })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor {...props} features={['image']} />
+      </FormControl>,
+      { wrapper: Wrapper },
+    )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
   }
 
@@ -381,9 +423,14 @@ describe('画像ファイルの貼り付け', () => {
 
   it('features に image が無ければ通常の貼り付けになる', async () => {
     const onImageUpload = vi.fn().mockResolvedValue({ src: 'https://example.com/uploaded.png' })
-    render(<RichTextEditor features={['bold']} onImageUpload={onImageUpload} />, {
-      wrapper: Wrapper,
-    })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['bold']} onImageUpload={onImageUpload} />
+      </FormControl>,
+      {
+        wrapper: Wrapper,
+      },
+    )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
     paste({ files: [pngFile()], html: '<p>pasted text</p>', text: 'pasted text' })
@@ -433,12 +480,14 @@ describe('画像ファイルのドロップ', () => {
     features: readonly RichTextFeature[] = ['image'],
   ) => {
     render(
-      <RichTextEditor
-        defaultValue={twoParagraphs}
-        features={features}
-        acceptedMimeTypes={['image/png']}
-        onImageUpload={onImageUpload}
-      />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor
+          defaultValue={twoParagraphs}
+          features={features}
+          acceptedMimeTypes={['image/png']}
+          onImageUpload={onImageUpload}
+        />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByText('後')).toBeInTheDocument())

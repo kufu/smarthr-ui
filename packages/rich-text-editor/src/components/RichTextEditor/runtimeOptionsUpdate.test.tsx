@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createRef, useState } from 'react'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { describe, expect, it, vi } from 'vitest'
 
 import { RichTextEditor } from './RichTextEditor/RichTextEditor'
@@ -71,7 +71,9 @@ describe('マウント後の props 更新', () => {
           <button type="button" onClick={() => setPlaceholder('')}>
             空に
           </button>
-          <RichTextEditor placeholder={placeholder} />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor placeholder={placeholder} />
+          </FormControl>
         </>
       )
     }
@@ -104,7 +106,9 @@ describe('マウント後の props 更新', () => {
           <button type="button" onClick={() => setUseSecond(true)}>
             差し替え
           </button>
-          <RichTextEditor features={['image']} onImageUpload={useSecond ? second : first} />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor features={['image']} onImageUpload={useSecond ? second : first} />
+          </FormControl>
         </>
       )
     }
@@ -135,11 +139,13 @@ describe('マウント後の props 更新', () => {
           <button type="button" onClick={() => setTypes(['image/jpeg'])}>
             jpegへ
           </button>
-          <RichTextEditor
-            acceptedMimeTypes={types}
-            features={['image']}
-            onImageUpload={onImageUpload}
-          />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor
+              acceptedMimeTypes={types}
+              features={['image']}
+              onImageUpload={onImageUpload}
+            />
+          </FormControl>
         </>
       )
     }
@@ -170,15 +176,17 @@ describe('マウント後の props 更新', () => {
           <button type="button" onClick={() => setPlaceholder('後')}>
             変更
           </button>
-          <RichTextEditor
-            defaultValue={{
-              type: 'doc',
-              content: [{ type: 'paragraph', content: [{ type: 'text', text: '入力した本文' }] }],
-            }}
-            features={['image']}
-            placeholder={placeholder}
-            onImageUpload={async () => ({ src: 'x.png' })}
-          />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor
+              defaultValue={{
+                type: 'doc',
+                content: [{ type: 'paragraph', content: [{ type: 'text', text: '入力した本文' }] }],
+              }}
+              features={['image']}
+              placeholder={placeholder}
+              onImageUpload={async () => ({ src: 'x.png' })}
+            />
+          </FormControl>
         </>
       )
     }
@@ -213,14 +221,16 @@ describe('マウント後の props 更新', () => {
           <button type="button" onClick={() => setFeatures(['bold'])}>
             戻す
           </button>
-          <RichTextEditor
-            ref={ref}
-            defaultValue={{
-              type: 'doc',
-              content: [{ type: 'paragraph', content: [{ type: 'text', text: 'あいう' }] }],
-            }}
-            features={features}
-          />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor
+              ref={ref}
+              defaultValue={{
+                type: 'doc',
+                content: [{ type: 'paragraph', content: [{ type: 'text', text: 'あいう' }] }],
+              }}
+              features={features}
+            />
+          </FormControl>
         </>
       )
     }
@@ -253,9 +263,18 @@ describe('マウント後の props 更新', () => {
   })
 
   it('features の変更が貼り付けの絞り込みへ反映される', async () => {
-    const { rerender } = render(<RichTextEditor features={['bold']} />, { wrapper: Wrapper })
+    const { rerender } = render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['bold']} />
+      </FormControl>,
+      { wrapper: Wrapper },
+    )
     await waitFor(() => expect(getEditorDom()).toBeInTheDocument())
-    rerender(<RichTextEditor features={['bold', 'italic']} />)
+    rerender(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['bold', 'italic']} />
+      </FormControl>,
+    )
 
     fireEvent.paste(getEditorDom(), {
       clipboardData: {
@@ -278,7 +297,9 @@ describe('マウント後の props 更新', () => {
             再描画
           </button>
           {/* 毎レンダー別の配列になるが内容は同じ */}
-          <RichTextEditor features={['bold', 'italic']} />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor features={['bold', 'italic']} />
+          </FormControl>
         </>
       )
     }
@@ -302,7 +323,12 @@ describe('マウント後の props 更新', () => {
           <button type="button" onClick={() => setN((v) => v + 1)}>
             差し替え
           </button>
-          <RichTextEditor features={['image']} onImageUpload={async () => ({ src: `${n}.png` })} />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor
+              features={['image']}
+              onImageUpload={async () => ({ src: `${n}.png` })}
+            />
+          </FormControl>
         </>
       )
     }
@@ -326,7 +352,9 @@ describe('マウント後の props 更新', () => {
           <button type="button" onClick={() => setFeatures(['bold', 'italic'])}>
             追加
           </button>
-          <RichTextEditor features={features} />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor features={features} />
+          </FormControl>
         </>
       )
     }
@@ -353,7 +381,9 @@ describe('マウント後の props 更新', () => {
           <button type="button" onClick={() => setFeatures((prev) => [...prev, 'strike'])}>
             もう1つ追加
           </button>
-          <RichTextEditor features={features} />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor features={features} />
+          </FormControl>
         </>
       )
     }

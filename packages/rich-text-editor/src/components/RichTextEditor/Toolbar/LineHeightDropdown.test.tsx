@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { describe, expect, it } from 'vitest'
 
 import { RichTextEditor } from '../RichTextEditor/RichTextEditor'
@@ -21,26 +21,33 @@ const openDropdown = async (user: ReturnType<typeof userEvent.setup>) => {
 
 describe('LineHeightDropdown', () => {
   it('トリガーの aria-label に現在値（デフォルトは標準）が含まれる', async () => {
-    render(<RichTextEditor features={['lineHeight']} />, { wrapper: Wrapper })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['lineHeight']} />
+      </FormControl>,
+      { wrapper: Wrapper },
+    )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
     expect(screen.getByRole('button', { name: '行送り: 1.75（標準）' })).toBeInTheDocument()
   })
 
   it('現在値ありのとき aria-label に値が反映される', async () => {
     render(
-      <RichTextEditor
-        defaultValue={{
-          type: 'doc',
-          content: [
-            {
-              type: 'paragraph',
-              attrs: { lineHeight: '2' },
-              content: [{ type: 'text', text: 'a' }],
-            },
-          ],
-        }}
-        features={['lineHeight']}
-      />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor
+          defaultValue={{
+            type: 'doc',
+            content: [
+              {
+                type: 'paragraph',
+                attrs: { lineHeight: '2' },
+                content: [{ type: 'text', text: 'a' }],
+              },
+            ],
+          }}
+          features={['lineHeight']}
+        />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
@@ -50,19 +57,21 @@ describe('LineHeightDropdown', () => {
   it('lineHeight=1.75（CSSデフォルト同値）は標準として選択表示される', async () => {
     const user = userEvent.setup()
     render(
-      <RichTextEditor
-        defaultValue={{
-          type: 'doc',
-          content: [
-            {
-              type: 'paragraph',
-              attrs: { lineHeight: '1.75' },
-              content: [{ type: 'text', text: 'a' }],
-            },
-          ],
-        }}
-        features={['lineHeight']}
-      />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor
+          defaultValue={{
+            type: 'doc',
+            content: [
+              {
+                type: 'paragraph',
+                attrs: { lineHeight: '1.75' },
+                content: [{ type: 'text', text: 'a' }],
+              },
+            ],
+          }}
+          features={['lineHeight']}
+        />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
@@ -76,7 +85,12 @@ describe('LineHeightDropdown', () => {
 
   it('開くと 5 つの選択肢が出る（標準サフィックス付き含む）', async () => {
     const user = userEvent.setup()
-    render(<RichTextEditor features={['lineHeight']} />, { wrapper: Wrapper })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['lineHeight']} />
+      </FormControl>,
+      { wrapper: Wrapper },
+    )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
     await openDropdown(user)
     const options = screen.getAllByRole('option')
@@ -87,13 +101,15 @@ describe('LineHeightDropdown', () => {
   it('値を選ぶと本文段落に line-height が適用される', async () => {
     const user = userEvent.setup()
     render(
-      <RichTextEditor
-        defaultValue={{
-          type: 'doc',
-          content: [{ type: 'paragraph', content: [{ type: 'text', text: 'abc' }] }],
-        }}
-        features={['lineHeight']}
-      />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor
+          defaultValue={{
+            type: 'doc',
+            content: [{ type: 'paragraph', content: [{ type: 'text', text: 'abc' }] }],
+          }}
+          features={['lineHeight']}
+        />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
@@ -108,19 +124,21 @@ describe('LineHeightDropdown', () => {
   it('1.75（標準）を選ぶと line-height 属性が消える', async () => {
     const user = userEvent.setup()
     render(
-      <RichTextEditor
-        defaultValue={{
-          type: 'doc',
-          content: [
-            {
-              type: 'paragraph',
-              attrs: { lineHeight: '2' },
-              content: [{ type: 'text', text: 'abc' }],
-            },
-          ],
-        }}
-        features={['lineHeight']}
-      />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor
+          defaultValue={{
+            type: 'doc',
+            content: [
+              {
+                type: 'paragraph',
+                attrs: { lineHeight: '2' },
+                content: [{ type: 'text', text: 'abc' }],
+              },
+            ],
+          }}
+          features={['lineHeight']}
+        />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())

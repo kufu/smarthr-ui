@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Editor } from '@tiptap/core'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { RichTextEditor } from '../../RichTextEditor/RichTextEditor'
@@ -28,9 +28,14 @@ const youtubeDoc: RichTextJSON = {
 
 describe('YoutubeFloatingUI', () => {
   it('YouTube 未選択では操作バーを出さない', async () => {
-    render(<RichTextEditor defaultValue={youtubeDoc} features={['youtube']} />, {
-      wrapper: Wrapper,
-    })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor defaultValue={youtubeDoc} features={['youtube']} />
+      </FormControl>,
+      {
+        wrapper: Wrapper,
+      },
+    )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
     expect(screen.queryByRole('toolbar', { name: 'YouTube動画の操作' })).not.toBeInTheDocument()
   })

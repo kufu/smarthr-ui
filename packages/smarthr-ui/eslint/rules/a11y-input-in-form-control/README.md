@@ -76,6 +76,20 @@ fielset要素はmarkupとしては必須でinputを持つ必要性はないこ�
 
 上記の方法で対応できない場合は、smarthr-uiの開発チームに相談してください。
 
+## 入力要素として扱うコンポーネント
+
+コンポーネント名の末尾が次のいずれかの場合、入力要素として扱います。
+
+- `Input`・`InputFile`・`SearchInput`
+- `Textarea`
+- `Select`
+- `Combobox`
+- `Picker`(`WarekiPicker` など)
+- `RichTextEditor`(`@smarthr-ui/rich-text-editor` の `RichTextEditor` など)
+- `RadioButton`・`RadioButtonPanel`・`Checkbox`(`Fieldset` で囲む対象です)
+
+上記以外の名前のコンポーネントを入力要素として扱いたい場合は、オプションの `additionalInputComponents`・`additionalMultiInputComponents` を指定してください。
+
 ## rules
 
 ```js
