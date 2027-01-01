@@ -7,6 +7,8 @@ import { FaCircleInfoIcon } from '../Icon'
 
 import { TextLink } from './TextLink'
 
+import type { ComponentPropsWithoutRef } from 'react'
+
 describe('TextLink', () => {
   describe('無効化時の見た目', () => {
     it('href未指定時に無効化色・カーソルのクラスが付与される', () => {
@@ -49,6 +51,80 @@ describe('TextLink', () => {
         </IntlProvider>,
       )
       expect(screen.getByRole('link', { name: 'リンク' })).toHaveAttribute('href', '/path')
+    })
+  })
+
+  describe('href を指定していない場合', () => {
+    it('無効なリンクとして支援技術に伝わる', () => {
+      render(
+        <IntlProvider locale="ja">
+          <TextLink>リンク</TextLink>
+        </IntlProvider>,
+      )
+
+      const link = screen.getByRole('link', { name: 'リンク' })
+      expect(link).toHaveAttribute('aria-disabled', 'true')
+      expect(link).not.toHaveAttribute('tabindex')
+    })
+
+    it('onClick を指定している場合、無効なリンクとして扱わない', () => {
+      render(
+        <IntlProvider locale="ja">
+          <TextLink onClick={() => {}}>リンク</TextLink>
+        </IntlProvider>,
+      )
+
+      const anchor = screen.getByText('リンク').closest('a')
+      expect(anchor).toHaveAttribute('href', '')
+      expect(anchor).not.toHaveAttribute('aria-disabled')
+      expect(anchor).not.toHaveAttribute('role')
+    })
+
+    it('href を指定している場合、無効なリンクとして扱わない', () => {
+      render(
+        <IntlProvider locale="ja">
+          <TextLink href="/path">リンク</TextLink>
+        </IntlProvider>,
+      )
+
+      const link = screen.getByRole('link', { name: 'リンク' })
+      expect(link).not.toHaveAttribute('aria-disabled')
+      expect(link).not.toHaveAttribute('role')
+    })
+
+    it('elementAs を指定している場合、href が無くても無効なリンクとして扱わない', () => {
+      // HINT: 遷移先をhref以外の属性(to など)で受け取るコンポーネントを想定
+      const CustomLink = ({
+        to,
+        children,
+        ...rest
+      }: ComponentPropsWithoutRef<'a'> & { to: string }) => (
+        <a {...rest} href={to}>
+          {children}
+        </a>
+      )
+
+      render(
+        <IntlProvider locale="ja">
+          <TextLink elementAs={CustomLink} to="/path">
+            リンク
+          </TextLink>
+        </IntlProvider>,
+      )
+
+      const link = screen.getByRole('link', { name: 'リンク' })
+      expect(link).toHaveAttribute('href', '/path')
+      expect(link).not.toHaveAttribute('aria-disabled')
+    })
+
+    it('aria-disabled を明示的に指定した場合、指定した値を優先する', () => {
+      render(
+        <IntlProvider locale="ja">
+          <TextLink aria-disabled={false}>リンク</TextLink>
+        </IntlProvider>,
+      )
+
+      expect(screen.getByRole('link', { name: 'リンク' })).toHaveAttribute('aria-disabled', 'false')
     })
   })
 })
