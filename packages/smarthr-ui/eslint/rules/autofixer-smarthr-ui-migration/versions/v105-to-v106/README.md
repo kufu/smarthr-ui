@@ -218,6 +218,55 @@ CSS・SCSSなど、ESLintの対象にならないファイルは検出されま�
 
 テンプレートリテラルの埋め込みや文字列の連結で、className を名前の途中から組み立てている場合（例: `` `smarthr-ui-Base${suffix}` ``）も、埋め込みの手前までを className として置き換えます。組み立てた結果が別の名前（`smarthr-ui-BaseColumn` のような独自の className など）になる場合は、自動修正の結果を確認してください。
 
+### 6. `TextLink`・`HelpLink`・`UpwardLink` の `href` に指定した空文字列を、`href` 属性として出力
+
+`href` に空文字列を指定した場合の扱いが変わりました。
+
+| | 変更前 | 変更後 |
+|---|---|---|
+| `href=""`（`onClick` なし） | `href` 属性を出力しない（無効なリンクとして表示） | `href=""` を出力する（有効なリンク。クリックすると現在のURLへ遷移する） |
+| `href=""`（`onClick` あり） | `href=""` を出力し、クリック時の遷移を止める | `href=""` を出力し、クリック時の遷移を止めない |
+
+`href` を指定しない場合（`undefined`）の扱いは変わりません。`onClick` が無ければ無効なリンクとして表示し、`onClick` があればクリック時の遷移を止めます。
+
+変更前は、空文字列の `href` は「指定していない」場合と同じ扱いでした。そのため、空文字列の `href` を取り除くと、変更前と同じ動作になります。
+
+```tsx
+// Before
+<TextLink href="">リンク</TextLink>
+<TextLink href="" onClick={handleClick}>リンク</TextLink>
+
+// After
+<TextLink>リンク</TextLink>
+<TextLink onClick={handleClick}>リンク</TextLink>
+```
+
+**自動修正:** ✅ 可能（`href=""`・`href={''}`・`` href={``} `` のように、空文字列を直接指定している場合に、`href` を取り除きます）
+
+`href` より前にスプレッドがある場合は、取り除くとスプレッドに含まれる `href` が有効になるため、`href={undefined}` に置き換えます。
+
+```tsx
+// Before
+<TextLink {...props} href="">リンク</TextLink>
+
+// After
+<TextLink {...props} href={undefined}>リンク</TextLink>
+```
+
+**検出されないケース:** 変数や式で指定している場合は、空文字列になるかを判定できないため、検出されません。空文字列になりうる場合は、`undefined` になるよう手動で修正してください。
+
+```tsx
+// Before: url が無い場合に、空文字列で無効なリンクにしている
+<TextLink href={url || ''}>リンク</TextLink>
+
+// After
+<TextLink href={url || undefined}>リンク</TextLink>
+```
+
+`AnchorButton` は、以前から空文字列を `href` 属性として出力しているため、対象外です。
+
+なお、クリック時に遷移しない処理のきっかけとして使っている場合（`href` が無く `onClick` だけを指定している場合）は、リンクではなく `Button` などのボタンを使うことを検討してください。
+
 ## 対象外の変更（このルールでは対応しません）
 
 ### `SingleCombobox`・`MultiCombobox` の検索用テキストボックスから `name` を削除
@@ -250,6 +299,7 @@ CSS・SCSSなど、ESLintの対象にならないファイルは検出されま�
 
 - `import * as UI from 'smarthr-ui'` のように名前空間としてimportし、`<UI.FaPenIcon />` のように使用している場合
 - CSS・SCSSなどのファイル内の className
+- `TextLink`・`HelpLink`・`UpwardLink` の `href` に、変数や式で空文字列を指定している場合（例: `href={url || ''}`）。`TextLink` を内部で使っている独自のコンポーネントに、空文字列の `href` を渡している場合も検出されません
 - 文字列の中で、エスケープした改行・タブ（`\n`・`\t` など）の直後に書かれている className（例: `'.a {}\n.smarthr-ui-Base {}'`）。`smarthr-ui-AccordionPanel`・`smarthr-ui-Base` を検索して確認してください
 - smarthr-uiを独自のパスからre-exportしていて、`smarthrUiAlias` オプションを指定していない場合（[smarthr-ui の alias を使用している場合](../../README.md#smarthr-ui-の-alias-を使用している場合)を参照）
 

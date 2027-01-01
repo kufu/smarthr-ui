@@ -25,6 +25,11 @@ const classNameError = (oldName = 'smarthr-ui-AccordionPanel', newName = 'smarth
   data: { oldName, newName, to: 'v106', readmeUrl: README_URL },
 })
 
+const emptyHrefError = (name = 'TextLink') => ({
+  messageId: 'emptyHref',
+  data: { name, to: 'v106', readmeUrl: README_URL },
+})
+
 const COMPONENT_RENAMES = [
   ['Base', 'Panel'],
   ['BaseColumn', 'Groupbox'],
@@ -50,6 +55,24 @@ const REPLACEMENTS = [
 // ============================================================
 
 const valid = [
+  // hrefの空文字列: 空文字列以外・未指定は対象外
+  { code: `import { TextLink } from 'smarthr-ui'; const a = <TextLink href="/path">a</TextLink>`, options },
+  { code: `import { TextLink } from 'smarthr-ui'; const a = <TextLink>a</TextLink>`, options },
+  { code: `import { TextLink } from 'smarthr-ui'; const a = <TextLink href={undefined}>a</TextLink>`, options },
+  // hrefの空文字列: 空文字列になるかを静的に判定できない値は対象外
+  { code: `import { TextLink } from 'smarthr-ui'; const a = <TextLink href={url || ''}>a</TextLink>`, options },
+  { code: `import { TextLink } from 'smarthr-ui'; const a = <TextLink href={url}>a</TextLink>`, options },
+  { code: 'import { TextLink } from "smarthr-ui"; const a = <TextLink href={`${url}`}>a</TextLink>', options },
+  // hrefの空文字列: AnchorButtonは以前から空文字列をhref属性として出力しているため対象外
+  { code: `import { AnchorButton } from 'smarthr-ui'; const a = <AnchorButton href="">a</AnchorButton>`, options },
+  // hrefの空文字列: smarthr-ui以外からimportしているもの・同名の別の変数は対象外
+  { code: `import { TextLink } from './TextLink'; const a = <TextLink href="">a</TextLink>`, options },
+  {
+    code: `import { TextLink } from 'smarthr-ui'; const f = (TextLink) => <TextLink href="">a</TextLink>`,
+    options,
+  },
+  // hrefの空文字列: href以外の属性は対象外
+  { code: `import { TextLink } from 'smarthr-ui'; const a = <TextLink className="">a</TextLink>`, options },
   // 移行後の書き方
   ...[...new Set(REPLACEMENTS.map(([, newName]) => newName))].map((newName) => ({
     code: `import { ${newName} } from 'smarthr-ui'; const a = <${newName} />`,
@@ -91,6 +114,101 @@ const valid = [
 // ============================================================
 
 const invalid = [
+  // hrefの空文字列: 属性を取り除く
+  ...['TextLink', 'HelpLink', 'UpwardLink'].map((name) => ({
+    code: `import { ${name} } from 'smarthr-ui'; const a = <${name} href="">a</${name}>`,
+    output: `import { ${name} } from 'smarthr-ui'; const a = <${name}>a</${name}>`,
+    options,
+    errors: [emptyHrefError(name)],
+  })),
+  {
+    code: `import { TextLink } from 'smarthr-ui'; const a = <TextLink href={''}>a</TextLink>`,
+    output: `import { TextLink } from 'smarthr-ui'; const a = <TextLink>a</TextLink>`,
+    options,
+    errors: [emptyHrefError()],
+  },
+  {
+    code: `import { TextLink } from 'smarthr-ui'; const a = <TextLink href={""}>a</TextLink>`,
+    output: `import { TextLink } from 'smarthr-ui'; const a = <TextLink>a</TextLink>`,
+    options,
+    errors: [emptyHrefError()],
+  },
+  {
+    code: 'import { TextLink } from "smarthr-ui"; const a = <TextLink href={``}>a</TextLink>',
+    output: 'import { TextLink } from "smarthr-ui"; const a = <TextLink>a</TextLink>',
+    options,
+    errors: [emptyHrefError()],
+  },
+  // hrefの空文字列: 他の属性・onClickは残す
+  {
+    code: `import { TextLink } from 'smarthr-ui'; const a = <TextLink size="S" href="" onClick={handleClick}>a</TextLink>`,
+    output: `import { TextLink } from 'smarthr-ui'; const a = <TextLink size="S" onClick={handleClick}>a</TextLink>`,
+    options,
+    errors: [emptyHrefError()],
+  },
+  {
+    code: `import { TextLink } from 'smarthr-ui'; const a = <TextLink href="" />`,
+    output: `import { TextLink } from 'smarthr-ui'; const a = <TextLink />`,
+    options,
+    errors: [emptyHrefError()],
+  },
+  // hrefの空文字列: 複数行の属性
+  {
+    code: `import { TextLink } from 'smarthr-ui'
+const a = (
+  <TextLink
+    size="S"
+    href=""
+  >
+    a
+  </TextLink>
+)`,
+    output: `import { TextLink } from 'smarthr-ui'
+const a = (
+  <TextLink
+    size="S"
+  >
+    a
+  </TextLink>
+)`,
+    options,
+    errors: [emptyHrefError()],
+  },
+  // hrefの空文字列: 後ろのスプレッドは、これまでもhrefを上書きしていたため、取り除いても結果は変わらない
+  {
+    code: `import { TextLink } from 'smarthr-ui'; const a = <TextLink href="" {...props}>a</TextLink>`,
+    output: `import { TextLink } from 'smarthr-ui'; const a = <TextLink {...props}>a</TextLink>`,
+    options,
+    errors: [emptyHrefError()],
+  },
+  // hrefの空文字列: 前にスプレッドがある場合、取り除くとスプレッド内のhrefが有効になるため、undefinedを指定する
+  {
+    code: `import { TextLink } from 'smarthr-ui'; const a = <TextLink {...props} href="">a</TextLink>`,
+    output: `import { TextLink } from 'smarthr-ui'; const a = <TextLink {...props} href={undefined}>a</TextLink>`,
+    options,
+    errors: [emptyHrefError()],
+  },
+  // hrefの空文字列: 別名でimportしている場合
+  {
+    code: `import { TextLink as Link } from 'smarthr-ui'; const a = <Link href="">a</Link>`,
+    output: `import { TextLink as Link } from 'smarthr-ui'; const a = <Link>a</Link>`,
+    options,
+    errors: [emptyHrefError()],
+  },
+  // hrefの空文字列: 同じファイルの複数箇所
+  {
+    code: `import { TextLink } from 'smarthr-ui'; const a = <><TextLink href="">a</TextLink><TextLink href="/b">b</TextLink><TextLink href="">c</TextLink></>`,
+    output: `import { TextLink } from 'smarthr-ui'; const a = <><TextLink>a</TextLink><TextLink href="/b">b</TextLink><TextLink>c</TextLink></>`,
+    options,
+    errors: [emptyHrefError(), emptyHrefError()],
+  },
+  // hrefの空文字列: smarthrUiAlias
+  {
+    code: `import { TextLink } from '@/components/parts/smarthr-ui'; const a = <TextLink href="">a</TextLink>`,
+    output: `import { TextLink } from '@/components/parts/smarthr-ui'; const a = <TextLink>a</TextLink>`,
+    options: aliasOptions,
+    errors: [emptyHrefError()],
+  },
   // 代替のあるアイコン
   ...REPLACEMENTS.map(([oldName, newName]) => ({
     code: `import { Button, ${oldName} } from 'smarthr-ui'; const a = <Button prefix={<${oldName} alt="a" />} />`,

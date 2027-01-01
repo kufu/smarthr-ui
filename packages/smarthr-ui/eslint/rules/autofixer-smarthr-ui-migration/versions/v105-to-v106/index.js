@@ -9,6 +9,7 @@
  * 3. AccordionPanel系コンポーネントのリネーム: 新しい名前に置き換えます（COMPONENT_RENAMES を参照）
  * 4. Base・BaseColumn の削除: Panel・Groupbox に置き換えます（COMPONENT_RENAMES を参照）
  * 5. 上記に伴うescape hatch用classNameの変更: 文字列内のclassNameを置き換えます（CLASS_NAME_RENAMES を参照）
+ * 6. TextLink系コンポーネントのhrefに指定した空文字列の扱いの変更: 空文字列のhrefを取り除きます（EMPTY_HREF_COMPONENTS を参照）
  *
  * 参考: https://github.com/kufu/smarthr-ui/releases/tag/smarthr-ui-v106.0.0
  */
@@ -50,6 +51,10 @@ const COMPONENT_RENAMES = new Map([
   ['AccordionPanelContent', 'AccordionContent'],
 ])
 
+// hrefに指定した空文字列を、href属性として出力するようになったコンポーネント
+// HINT: AnchorButtonは、以前から空文字列をhref属性として出力しているため対象外
+const EMPTY_HREF_COMPONENTS = new Set(['TextLink', 'HelpLink', 'UpwardLink'])
+
 // 別の名前に置き換えるexport（削除されたアイコン・リネームされたコンポーネント）
 const getReplacement = (name) => ICON_REPLACEMENTS.get(name) ?? COMPONENT_RENAMES.get(name)
 
@@ -88,6 +93,28 @@ function findVariable(sourceCode, node, name) {
  * import・exportされている名前を取得する
  */
 const getName = (node) => node.name ?? node.value
+
+/**
+ * JSXの属性の値が、空文字列のリテラルかどうかを返す
+ * 例: `href=""`、`href={''}`、`href={\`\`}`
+ * HINT: 変数や式（`href={url || ''}` など）は、空文字列になるかを静的に判定できないため対象にしない
+ */
+function isEmptyStringLiteral(value) {
+  if (!value) {
+    return false
+  }
+
+  const node = value.type === 'JSXExpressionContainer' ? value.expression : value
+
+  switch (node.type) {
+    case 'Literal':
+      return node.value === ''
+    case 'TemplateLiteral':
+      return node.expressions.length === 0 && node.quasis[0].value.cooked === ''
+    default:
+      return false
+  }
+}
 
 const isTypeImport = (specifier) => specifier.importKind === 'type' || specifier.parent.importKind === 'type'
 
@@ -163,6 +190,8 @@ module.exports = {
       'smarthr-ui {{to}} では className "{{oldName}}" が "{{newName}}" に変更されました。詳細: {{readmeUrl}}',
     removedIcon:
       'smarthr-ui {{to}} では {{oldName}} が削除されました。代替のアイコンは無いため、別のアイコンを使用するか、アイコンを使わない表現に変更してください。詳細: {{readmeUrl}}',
+    emptyHref:
+      'smarthr-ui {{to}} では {{name}} のhrefに指定した空文字列が、href属性として出力されるようになりました（有効なリンクとして扱われます）。これまでと同じく無効なリンクとして扱う場合は、hrefを指定しないでください。詳細: {{readmeUrl}}',
   },
 
   createCheckers(context, sourceCode, options) {
@@ -302,6 +331,53 @@ module.exports = {
       if (node.name.type === 'JSXIdentifier') {
         jsxNames.push(node.name)
       }
+    }
+
+    /**
+     * TextLink系コンポーネントの、空文字列のリテラルを指定したhrefを取り除く
+     */
+    const checkEmptyHref = (specifier) => {
+      const [variable] = sourceCode.getDeclaredVariables(specifier)
+      const localName = specifier.local.name
+
+      jsxNames.forEach((jsxName) => {
+        const element = jsxName.parent
+
+        if (
+          element.type !== 'JSXOpeningElement' ||
+          jsxName.name !== localName ||
+          findVariable(sourceCode, jsxName, localName) !== variable
+        ) {
+          return
+        }
+
+        element.attributes.forEach((attribute, index) => {
+          if (
+            attribute.type !== 'JSXAttribute' ||
+            attribute.name.name !== 'href' ||
+            !isEmptyStringLiteral(attribute.value)
+          ) {
+            return
+          }
+
+          // HINT: hrefより前にスプレッドがある場合、hrefを取り除くとスプレッド内のhrefが有効になってしまう。
+          // 空文字列で上書きしていた（無効なリンクにしていた）状態を保つため、undefinedを指定する
+          const hasPrecedingSpread = element.attributes
+            .slice(0, index)
+            .some(({ type }) => type === 'JSXSpreadAttribute')
+
+          context.report({
+            node: attribute,
+            messageId: 'emptyHref',
+            data: { name: getName(specifier.imported), to: TARGET_VERSION, readmeUrl: README_URL },
+            fix: (fixer) =>
+              hasPrecedingSpread
+                ? fixer.replaceText(attribute.value, '{undefined}')
+                : // 属性の手前の空白ごと取り除く
+                  fixer.removeRange([sourceCode.getTokenBefore(attribute).range[1], attribute.range[1]]),
+          })
+        })
+      })
     }
 
     /**
@@ -477,6 +553,10 @@ module.exports = {
 
           if (getReplacement(oldName) || REMOVED_ICONS.has(oldName)) {
             report(specifier, oldName, createFix(specifier))
+          }
+
+          if (EMPTY_HREF_COMPONENTS.has(oldName) && !isTypeImport(specifier)) {
+            checkEmptyHref(specifier)
           }
         })
       },
