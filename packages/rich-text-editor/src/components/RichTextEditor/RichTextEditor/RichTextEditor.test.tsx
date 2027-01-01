@@ -853,6 +853,8 @@ describe('RichTextEditor', () => {
       const { rerender } = render(<RichTextEditor id="own-editor" />, { wrapper: Wrapper })
       await waitFor(() => expect(screen.getByRole('textbox')).toHaveAttribute('id', 'own-editor'))
 
+      // HINT: idを持たない状態を検証するため、FormControlで囲まない(囲むとFormControlがidを与える)
+      // eslint-disable-next-line smarthr-ui/a11y-input-in-form-control
       rerender(<RichTextEditor />)
 
       await waitFor(() => expect(screen.getByRole('textbox')).not.toHaveAttribute('id'))
