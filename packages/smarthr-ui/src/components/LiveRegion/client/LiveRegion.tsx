@@ -1,6 +1,6 @@
 'use client'
 
-import { type FC, type ReactNode, useCallback, useState } from 'react'
+import { type FC, useCallback, useState } from 'react'
 
 import { VisuallyHiddenText } from '../../VisuallyHiddenText'
 
@@ -15,6 +15,12 @@ type Props = ExtendElementPropsWithoutRef<
   }
 >
 
+// HINT: 読み上げ用の要素に反映したテキストを、空に戻すまでの時間
+// 読み上げ用の要素は、変化をスクリーンリーダーに通知するためだけに使う。通知した後もテキストを残すと、
+// 見えている内容と同じテキストが二重に読み上げられてしまうため、通知が済む十分な時間を置いてから空に戻す
+// 時間についての仕様上の定めは無いため、React Ariaの通知の仕組み(LiveAnnouncer)が通知を削除するまでの時間と同じ値にしている
+const LIVE_TEXT_CLEAR_DELAY = 7000
+
 export const LiveRegion: FC<Props> = ({
   announceDelay = 100,
   skipInitialAnnounce,
@@ -24,9 +30,8 @@ export const LiveRegion: FC<Props> = ({
   children,
   ...rest
 }) => {
-  // HINT: skipInitialAnnounce時のみ、見た目と同じ内容で初期化する。
-  // それ以外の場合は空の状態でマウントしてから遅延してテキストを設定する必要があるため('' のままにする)
-  const [liveText, setLiveText] = useState<ReactNode>(() => (skipInitialAnnounce ? children : ''))
+  // HINT: 空の状態でマウントしてから、遅延してテキストを設定する(下のtimeoutActionを参照)
+  const [liveText, setLiveText] = useState('')
 
   const callbackRef = useCallback(
     (node: HTMLElement | null) => {
@@ -42,6 +47,13 @@ export const LiveRegion: FC<Props> = ({
         return
       }
 
+      let clearLiveTextTimeoutId: ReturnType<typeof setTimeout> | null = null
+      const clearLiveTextTimeoutAction = () => {
+        if (clearLiveTextTimeoutId !== null) {
+          clearTimeout(clearLiveTextTimeoutId)
+        }
+      }
+
       let beforeVisibleText = ''
       const action = () => {
         const visibleText = visibleTextElm.innerText
@@ -49,6 +61,9 @@ export const LiveRegion: FC<Props> = ({
         if (beforeVisibleText !== visibleText) {
           beforeVisibleText = visibleText
           setLiveText(visibleText)
+
+          clearLiveTextTimeoutAction()
+          clearLiveTextTimeoutId = setTimeout(() => setLiveText(''), LIVE_TEXT_CLEAR_DELAY)
         }
       }
 
@@ -78,6 +93,7 @@ export const LiveRegion: FC<Props> = ({
 
       return () => {
         clearTimeoutAction()
+        clearLiveTextTimeoutAction()
         observer.disconnect()
       }
 
@@ -108,7 +124,10 @@ export const LiveRegion: FC<Props> = ({
       <VisibleContent
         id={id}
         className="smarthr-ui-LiveRegion-visibleContent shr-contents"
-        aria-hidden={true}
+        // HINT: 見えている内容は、支援技術からもそのまま利用できるようにする
+        // (aria-hiddenにすると、内容に含まれるリンクなどの操作可能な要素を、支援技術から利用できなくなる)
+        // visuallyHiddenの場合は、見える内容自体が存在せず、通知だけが目的のため、支援技術からも隠す
+        aria-hidden={visuallyHidden || undefined}
       >
         {children}
       </VisibleContent>
