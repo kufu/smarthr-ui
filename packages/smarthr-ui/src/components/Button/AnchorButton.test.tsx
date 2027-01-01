@@ -5,6 +5,8 @@ import { FaCircleInfoIcon } from '../Icon'
 
 import { AnchorButton } from './AnchorButton'
 
+import type { ComponentPropsWithoutRef } from 'react'
+
 describe('AnchorButton', () => {
   test('target="_blank"を指定した場合にアイコンを表示する', () => {
     render(
@@ -62,6 +64,71 @@ describe('AnchorButton', () => {
 
       expect(container.querySelector('.smarthr-ui-Button-disabledWrapper')).not.toBeInTheDocument()
       expect(screen.queryByText('遷移できない理由')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('href を指定していない場合', () => {
+    it('無効なリンクとして支援技術に伝わる', () => {
+      render(
+        <IntlProvider locale="ja">
+          <AnchorButton>新規作成</AnchorButton>
+        </IntlProvider>,
+      )
+
+      const link = screen.getByRole('link', { name: '新規作成' })
+      expect(link).toHaveAttribute('aria-disabled', 'true')
+      // HINT: 無効な理由が無い場合、伝える内容が無いため、フォーカスはできないままにする
+      expect(link).not.toHaveAttribute('tabindex')
+    })
+
+    it('href を指定している場合、無効なリンクとして扱わない', () => {
+      render(
+        <IntlProvider locale="ja">
+          <AnchorButton href="/">新規作成</AnchorButton>
+        </IntlProvider>,
+      )
+
+      const link = screen.getByRole('link', { name: '新規作成' })
+      expect(link).not.toHaveAttribute('aria-disabled')
+      expect(link).not.toHaveAttribute('role')
+    })
+
+    it('elementAs を指定している場合、href が無くても無効なリンクとして扱わない', () => {
+      // HINT: 遷移先をhref以外の属性(to など)で受け取るコンポーネントを想定
+      const CustomLink = ({
+        to,
+        children,
+        ...rest
+      }: ComponentPropsWithoutRef<'a'> & { to: string }) => (
+        <a {...rest} href={to}>
+          {children}
+        </a>
+      )
+
+      render(
+        <IntlProvider locale="ja">
+          <AnchorButton elementAs={CustomLink} to="/path">
+            新規作成
+          </AnchorButton>
+        </IntlProvider>,
+      )
+
+      const link = screen.getByRole('link', { name: '新規作成' })
+      expect(link).toHaveAttribute('href', '/path')
+      expect(link).not.toHaveAttribute('aria-disabled')
+    })
+
+    it('aria-disabled を明示的に指定した場合、指定した値を優先する', () => {
+      render(
+        <IntlProvider locale="ja">
+          <AnchorButton aria-disabled={false}>新規作成</AnchorButton>
+        </IntlProvider>,
+      )
+
+      expect(screen.getByRole('link', { name: '新規作成' })).toHaveAttribute(
+        'aria-disabled',
+        'false',
+      )
     })
   })
 })

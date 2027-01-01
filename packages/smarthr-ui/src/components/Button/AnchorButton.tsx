@@ -20,6 +20,9 @@ type Props<T extends ElementType> = ExtendElementPropsWithRef<
   }
 >
 
+// HINT: hrefの無いa要素はリンクとして扱われないため、無効なリンクであることを支援技術に伝える
+const INACTIVE_ATTRIBUTES = { role: 'link', 'aria-disabled': true } as const
+
 export const AnchorButton = <T extends ElementType = 'a'>({
   size = 'M',
   prefix,
@@ -49,9 +52,12 @@ export const AnchorButton = <T extends ElementType = 'a'>({
     target === '_blank' && !prefix && suffix === undefined ? <OpenInNewTabIcon /> : suffix
 
   const Component = elementAs || 'a'
+  // HINT: elementAsを指定した場合、遷移先をhref以外の属性で受け取るコンポーネントがありうるため、a要素の場合に限る
+  const inactiveAttributes = !href && Component === 'a' ? INACTIVE_ATTRIBUTES : undefined
 
   const button = (
     <Component
+      {...inactiveAttributes}
       {...rest}
       href={href}
       target={target}

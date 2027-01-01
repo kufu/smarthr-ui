@@ -54,6 +54,9 @@ const classNameGenerator = tv({
     } satisfies Record<NonNullable<Props<ElementType>['size']>, { anchor: string }>,
   },
 })
+// HINT: hrefの無いa要素はリンクとして扱われないため、無効なリンクであることを支援技術に伝える
+const INACTIVE_ATTRIBUTES = { role: 'link', 'aria-disabled': true } as const
+
 const ActualTextLink = <T extends ElementType = 'a'>({
   elementAs,
   href,
@@ -80,13 +83,19 @@ const ActualTextLink = <T extends ElementType = 'a'>({
     }
   }, [size, className])
 
+  // HINT: a要素でhrefが存在しない === button[disabled]のように無効化されていることを表す
+  // そのためhrefが存在せず、かつonClickが設定されている場合、hrefを擬似的に設定することで
+  // disabledではない状態にする
+  const actualHref = href ? href : onClick ? '' : undefined
+  // HINT: elementAsを指定した場合、遷移先をhref以外の属性で受け取るコンポーネントがありうるため、a要素の場合に限る
+  const inactiveAttributes =
+    actualHref === undefined && Anchor === 'a' ? INACTIVE_ATTRIBUTES : undefined
+
   return (
     <Anchor
+      {...inactiveAttributes}
       {...rest}
-      // HINT: a要素でhrefが存在しない === button[disabled]のように無効化されていることを表す
-      // そのためhrefが存在せず、かつonClickが設定されている場合、hrefを擬似的に設定することで
-      // disabledではない状態にする
-      href={href ? href : onClick ? '' : undefined}
+      href={actualHref}
       target={target}
       rel={rel === undefined && target === '_blank' ? 'noopener noreferrer' : rel}
       className={classNames.anchor}
