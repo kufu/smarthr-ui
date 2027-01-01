@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { describe, expect, it } from 'vitest'
 
 import { RichTextEditor } from '../RichTextEditor/RichTextEditor'
@@ -20,7 +20,12 @@ const H1_DOC: RichTextJSON = {
 }
 
 const renderAllLevels = async () => {
-  render(<RichTextEditor features={['heading']} />, { wrapper: Wrapper })
+  render(
+    <FormControl label="エディタのラベル">
+      <RichTextEditor features={['heading']} />
+    </FormControl>,
+    { wrapper: Wrapper },
+  )
   await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 }
 
@@ -33,9 +38,14 @@ const selectOption = async (user: ReturnType<typeof userEvent.setup>, name: stri
 }
 
 const renderEditor = async () => {
-  render(<RichTextEditor defaultValue={H1_DOC} features={['heading']} headingLevels={[2, 3]} />, {
-    wrapper: Wrapper,
-  })
+  render(
+    <FormControl label="エディタのラベル">
+      <RichTextEditor defaultValue={H1_DOC} features={['heading']} headingLevels={[2, 3]} />
+    </FormControl>,
+    {
+      wrapper: Wrapper,
+    },
+  )
   await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 }
 

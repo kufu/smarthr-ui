@@ -1,5 +1,5 @@
 import { act, render, waitFor } from '@testing-library/react'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { RichTextEditor } from './RichTextEditor'
@@ -21,7 +21,9 @@ afterEach(() => {
  */
 const renderResizable = async (initialHeight: number, minHeight = '0px', height?: number) => {
   const { container, rerender } = render(
-    <RichTextEditor features={['bold']} resizable height={height} />,
+    <FormControl label="エディタのラベル">
+      <RichTextEditor features={['bold']} resizable height={height} />
+    </FormControl>,
     { wrapper: Wrapper },
   )
   await waitFor(() => expect(container.querySelector('.ProseMirror')).not.toBeNull())
@@ -49,7 +51,11 @@ const renderResizable = async (initialHeight: number, minHeight = '0px', height?
     editorHeight,
     down: (clientY: number, button = 0) => pointer(handle, 'pointerdown', clientY, button),
     setReadOnly: () =>
-      rerender(<RichTextEditor readOnly features={['bold']} resizable height={height} />),
+      rerender(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor readOnly features={['bold']} resizable height={height} />
+        </FormControl>,
+      ),
     move: (clientY: number) => pointer(window, 'pointermove', clientY),
     up: () => pointer(window, 'pointerup'),
   }
@@ -150,7 +156,12 @@ describe('高さのドラッグ', () => {
 
   it('リサイズできないエディタはポインタの移動を購読しない', async () => {
     const addEventListener = vi.spyOn(window, 'addEventListener')
-    const { container } = render(<RichTextEditor features={['bold']} />, { wrapper: Wrapper })
+    const { container } = render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['bold']} />
+      </FormControl>,
+      { wrapper: Wrapper },
+    )
     await waitFor(() => expect(container.querySelector('.ProseMirror')).not.toBeNull())
 
     expect(addEventListener.mock.calls.map(([type]) => type)).not.toContain('pointermove')

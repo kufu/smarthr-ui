@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { describe, expect, it, vi } from 'vitest'
 
 import { RichTextEditor } from './RichTextEditor/RichTextEditor'
@@ -15,9 +15,14 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 )
 
 const renderEditor = async () => {
-  render(<RichTextEditor features={[...ALL_FEATURES]} onImageUpload={vi.fn()} />, {
-    wrapper: Wrapper,
-  })
+  render(
+    <FormControl label="エディタのラベル">
+      <RichTextEditor features={[...ALL_FEATURES]} onImageUpload={vi.fn()} />
+    </FormControl>,
+    {
+      wrapper: Wrapper,
+    },
+  )
   await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 }
 
@@ -71,13 +76,19 @@ describe('ツールバーのドロップダウンを閉じる操作', () => {
   it.each(DISTINCT_TRIGGERS)('%s: 開いたまま disabled になると閉じる', async (name) => {
     const user = userEvent.setup()
     const { rerender } = render(
-      <RichTextEditor features={[...ALL_FEATURES]} onImageUpload={vi.fn()} />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={[...ALL_FEATURES]} onImageUpload={vi.fn()} />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
     await openByClick(user, name)
-    rerender(<RichTextEditor disabled features={[...ALL_FEATURES]} onImageUpload={vi.fn()} />)
+    rerender(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor disabled features={[...ALL_FEATURES]} onImageUpload={vi.fn()} />
+      </FormControl>,
+    )
 
     expect(getTrigger(name)).toHaveAttribute('aria-expanded', 'false')
   })
@@ -85,18 +96,28 @@ describe('ツールバーのドロップダウンを閉じる操作', () => {
   it('disabled になると入力途中のリンクを適用できなくなり、有効に戻しても入力値は残らない', async () => {
     const user = userEvent.setup()
     const { rerender } = render(
-      <RichTextEditor features={[...ALL_FEATURES]} onImageUpload={vi.fn()} />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={[...ALL_FEATURES]} onImageUpload={vi.fn()} />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
     await openByClick(user, /^リンク/)
     await user.type(screen.getByRole('textbox', { name: /^URL/ }), 'https://example.com')
-    rerender(<RichTextEditor disabled features={[...ALL_FEATURES]} onImageUpload={vi.fn()} />)
+    rerender(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor disabled features={[...ALL_FEATURES]} onImageUpload={vi.fn()} />
+      </FormControl>,
+    )
 
     expect(screen.queryByRole('button', { name: '適用' })).not.toBeInTheDocument()
 
-    rerender(<RichTextEditor features={[...ALL_FEATURES]} onImageUpload={vi.fn()} />)
+    rerender(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={[...ALL_FEATURES]} onImageUpload={vi.fn()} />
+      </FormControl>,
+    )
     await user.click(getTrigger(/^リンク/))
 
     expect(screen.getByRole('textbox', { name: /^URL/ })).toHaveValue('')

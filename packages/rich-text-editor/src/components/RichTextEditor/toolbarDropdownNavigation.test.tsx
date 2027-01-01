@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { describe, expect, it, vi } from 'vitest'
 
 import { RichTextEditor } from './RichTextEditor/RichTextEditor'
@@ -15,9 +15,14 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 )
 
 const renderEditor = async () => {
-  render(<RichTextEditor features={[...ALL_FEATURES]} onImageUpload={vi.fn()} />, {
-    wrapper: Wrapper,
-  })
+  render(
+    <FormControl label="エディタのラベル">
+      <RichTextEditor features={[...ALL_FEATURES]} onImageUpload={vi.fn()} />
+    </FormControl>,
+    {
+      wrapper: Wrapper,
+    },
+  )
   await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 }
 

@@ -64,7 +64,12 @@ const ALL_FEATURES = [
 
 describe('RichTextEditor', () => {
   it('renders toolbar buttons based on features', async () => {
-    render(<RichTextEditor features={['bold', 'italic']} />, { wrapper: Wrapper })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['bold', 'italic']} />
+      </FormControl>,
+      { wrapper: Wrapper },
+    )
     await waitFor(() => {
       expect(screen.getByRole('toolbar')).toBeInTheDocument()
     })
@@ -77,7 +82,12 @@ describe('RichTextEditor', () => {
   // onChangeの動作テストはStorybookのインタラクションテストで行う
 
   it('has aria-pressed on toggle buttons', async () => {
-    render(<RichTextEditor features={['bold']} />, { wrapper: Wrapper })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['bold']} />
+      </FormControl>,
+      { wrapper: Wrapper },
+    )
     await waitFor(() => {
       expect(screen.getByRole('toolbar')).toBeInTheDocument()
     })
@@ -88,9 +98,14 @@ describe('RichTextEditor', () => {
   })
 
   it('切り替えないボタンには aria-pressed を付けない', async () => {
-    render(<RichTextEditor features={['horizontalRule', 'table', 'image', 'youtube']} />, {
-      wrapper: Wrapper,
-    })
+    render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor features={['horizontalRule', 'table', 'image', 'youtube']} />
+      </FormControl>,
+      {
+        wrapper: Wrapper,
+      },
+    )
     await waitFor(() => {
       expect(screen.getByRole('toolbar')).toBeInTheDocument()
     })
@@ -104,10 +119,12 @@ describe('RichTextEditor', () => {
 
   it('選択中の書式が適用されている切り替えボタンは押下状態になる', async () => {
     render(
-      <RichTextEditor
-        defaultValue={{ format: 'html', content: '<p><strong>bold</strong></p>' }}
-        features={['bold']}
-      />,
+      <FormControl label="エディタのラベル">
+        <RichTextEditor
+          defaultValue={{ format: 'html', content: '<p><strong>bold</strong></p>' }}
+          features={['bold']}
+        />
+      </FormControl>,
       { wrapper: Wrapper },
     )
     await waitFor(() => {
@@ -130,7 +147,12 @@ describe('RichTextEditor', () => {
       screen.getByRole('toolbar').querySelectorAll(SEPARATOR_SELECTOR).length
 
     it('機能グループの順に項目が並ぶ', async () => {
-      render(<RichTextEditor features={ALL_FEATURES} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={ALL_FEATURES} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => {
         expect(screen.getByRole('toolbar')).toBeInTheDocument()
       })
@@ -166,7 +188,12 @@ describe('RichTextEditor', () => {
     })
 
     it('グループ間に区切り線を描画する', async () => {
-      render(<RichTextEditor features={ALL_FEATURES} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={ALL_FEATURES} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => {
         expect(screen.getByRole('toolbar')).toBeInTheDocument()
       })
@@ -179,7 +206,12 @@ describe('RichTextEditor', () => {
       const withoutInsertion = ALL_FEATURES.filter(
         (feature) => !['horizontalRule', 'table', 'image', 'youtube'].includes(feature),
       )
-      render(<RichTextEditor features={withoutInsertion} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={withoutInsertion} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => {
         expect(screen.getByRole('toolbar')).toBeInTheDocument()
       })
@@ -189,7 +221,12 @@ describe('RichTextEditor', () => {
     })
 
     it('区切り線は支援技術から隠す', async () => {
-      render(<RichTextEditor features={ALL_FEATURES} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={ALL_FEATURES} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => {
         expect(screen.getByRole('toolbar')).toBeInTheDocument()
       })
@@ -201,7 +238,12 @@ describe('RichTextEditor', () => {
     })
 
     it('左右矢印キーは区切り線を飛ばして次のグループの先頭へ移動する', async () => {
-      render(<RichTextEditor features={ALL_FEATURES} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={ALL_FEATURES} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => {
         expect(screen.getByRole('toolbar')).toBeInTheDocument()
       })
@@ -216,7 +258,12 @@ describe('RichTextEditor', () => {
 
   describe('disabled', () => {
     it('ツールバーは表示したまま、すべてのボタンを無効化する', async () => {
-      render(<RichTextEditor disabled features={ALL_FEATURES} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor disabled features={ALL_FEATURES} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => {
         expect(screen.getByRole('toolbar')).toBeInTheDocument()
       })
@@ -232,16 +279,18 @@ describe('RichTextEditor', () => {
       const ref = createRef<RichTextEditorController>()
       const onChange = vi.fn()
       render(
-        <RichTextEditor
-          ref={ref}
-          disabled
-          defaultValue={{
-            type: 'doc',
-            content: [{ type: 'paragraph', content: [{ type: 'text', text: 'hello' }] }],
-          }}
-          features={['horizontalRule', 'bold']}
-          onChange={onChange}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            ref={ref}
+            disabled
+            defaultValue={{
+              type: 'doc',
+              content: [{ type: 'paragraph', content: [{ type: 'text', text: 'hello' }] }],
+            }}
+            features={['horizontalRule', 'bold']}
+            onChange={onChange}
+          />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() => {
@@ -267,29 +316,58 @@ describe('RichTextEditor', () => {
     }
 
     it('通常時は aria-disabled も aria-readonly も付かない', async () => {
-      render(<RichTextEditor />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       const textbox = await findTextbox()
       expect(textbox).not.toHaveAttribute('aria-disabled')
       expect(textbox).not.toHaveAttribute('aria-readonly')
     })
 
     it('disabled のとき aria-disabled が付く', async () => {
-      render(<RichTextEditor disabled />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor disabled />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       const textbox = await findTextbox()
       await waitFor(() => expect(textbox).toHaveAttribute('aria-disabled', 'true'))
       expect(textbox).not.toHaveAttribute('aria-readonly')
     })
 
     it('readOnly のとき aria-readonly が付く', async () => {
-      render(<RichTextEditor readOnly />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor readOnly />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       const textbox = await findTextbox()
       await waitFor(() => expect(textbox).toHaveAttribute('aria-readonly', 'true'))
       expect(textbox).not.toHaveAttribute('aria-disabled')
     })
 
     it.each([
-      ['disabled', (on: boolean) => <RichTextEditor disabled={on} onChange={onChangeSpy} />],
-      ['readOnly', (on: boolean) => <RichTextEditor readOnly={on} onChange={onChangeSpy} />],
+      [
+        'disabled',
+        (on: boolean) => (
+          <FormControl label="エディタのラベル">
+            <RichTextEditor disabled={on} onChange={onChangeSpy} />
+          </FormControl>
+        ),
+      ],
+      [
+        'readOnly',
+        (on: boolean) => (
+          <FormControl label="エディタのラベル">
+            <RichTextEditor readOnly={on} onChange={onChangeSpy} />
+          </FormControl>
+        ),
+      ],
     ])('%s の切り替えでは onChange を発火させない', async (_name, renderWith) => {
       onChangeSpy.mockClear()
       const { rerender } = render(renderWith(false), { wrapper: Wrapper })
@@ -305,13 +383,22 @@ describe('RichTextEditor', () => {
     })
 
     it('disabled を解除すると aria-disabled が外れる', async () => {
-      const { rerender } = render(<RichTextEditor disabled />, { wrapper: Wrapper })
+      const { rerender } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor disabled />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       const textbox = await findTextbox()
       await waitFor(() => expect(textbox).toHaveAttribute('aria-disabled', 'true'))
 
       // rerenderはrender時のwrapperを自動で再適用するため、ここでWrapperを重ねない
       // （重ねると要素の型が変わってRichTextEditorが再マウントされ、別のDOMを見ることになる）
-      rerender(<RichTextEditor />)
+      rerender(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor />
+        </FormControl>,
+      )
       await waitFor(() => expect(textbox).not.toHaveAttribute('aria-disabled'))
     })
   })
@@ -329,7 +416,11 @@ describe('RichTextEditor', () => {
 
     it('readOnly でも Tab で本文に移れる', async () => {
       const user = userEvent.setup()
-      renderBetweenButtons(<RichTextEditor readOnly />)
+      renderBetweenButtons(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor readOnly />
+        </FormControl>,
+      )
       const textbox = await waitFor(() => screen.getByRole('textbox'))
       await waitFor(() => expect(textbox).toHaveAttribute('contenteditable', 'false'))
 
@@ -356,7 +447,11 @@ describe('RichTextEditor', () => {
         ],
       }
       const ref = createRef<RichTextEditorController>()
-      renderBetweenButtons(<RichTextEditor ref={ref} readOnly defaultValue={value} />)
+      renderBetweenButtons(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor ref={ref} readOnly defaultValue={value} />
+        </FormControl>,
+      )
       const textbox = await waitFor(() => screen.getByRole('textbox'))
       await waitFor(() => expect(textbox).toHaveAttribute('aria-readonly', 'true'))
 
@@ -368,8 +463,18 @@ describe('RichTextEditor', () => {
     })
 
     it.each([
-      ['disabled', <RichTextEditor key="d" disabled />],
-      ['disabled と readOnly の両方', <RichTextEditor key="dr" disabled readOnly />],
+      [
+        'disabled',
+        <FormControl key="d" label="エディタのラベル">
+          <RichTextEditor disabled />
+        </FormControl>,
+      ],
+      [
+        'disabled と readOnly の両方',
+        <FormControl key="dr" label="エディタのラベル">
+          <RichTextEditor disabled readOnly />
+        </FormControl>,
+      ],
     ])('%s のときは Tab で本文を飛ばす', async (_name, editor) => {
       const user = userEvent.setup()
       renderBetweenButtons(editor)
@@ -384,14 +489,20 @@ describe('RichTextEditor', () => {
 
     it('readOnly から disabled に切り替えると Tab で本文を飛ばす', async () => {
       const user = userEvent.setup()
-      const { rerender } = renderBetweenButtons(<RichTextEditor readOnly />)
+      const { rerender } = renderBetweenButtons(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor readOnly />
+        </FormControl>,
+      )
       const textbox = await waitFor(() => screen.getByRole('textbox'))
       await waitFor(() => expect(textbox).toHaveAttribute('aria-readonly', 'true'))
 
       rerender(
         <>
           <button type="button">前</button>
-          <RichTextEditor disabled />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor disabled />
+          </FormControl>
           <button type="button">後</button>
         </>,
       )
@@ -405,7 +516,11 @@ describe('RichTextEditor', () => {
 
     it('readOnly の本文にフォーカスしたまま disabled に切り替えると、フォーカスが外れる', async () => {
       const user = userEvent.setup()
-      const { rerender } = renderBetweenButtons(<RichTextEditor readOnly />)
+      const { rerender } = renderBetweenButtons(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor readOnly />
+        </FormControl>,
+      )
       const textbox = await waitFor(() => screen.getByRole('textbox'))
       await waitFor(() => expect(textbox).toHaveAttribute('aria-readonly', 'true'))
 
@@ -416,7 +531,9 @@ describe('RichTextEditor', () => {
       rerender(
         <>
           <button type="button">前</button>
-          <RichTextEditor disabled />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor disabled />
+          </FormControl>
           <button type="button">後</button>
         </>,
       )
@@ -429,7 +546,6 @@ describe('RichTextEditor', () => {
     it('ラベルをクリックすると本文にフォーカスする', async () => {
       const user = userEvent.setup()
       render(
-        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label="ラベル">
           <RichTextEditor />
         </FormControl>,
@@ -447,11 +563,9 @@ describe('RichTextEditor', () => {
       const user = userEvent.setup()
       render(
         <>
-          {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
           <FormControl label="ひとつめ">
             <RichTextEditor />
           </FormControl>
-          {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
           <FormControl label="ふたつめ">
             <RichTextEditor />
           </FormControl>
@@ -469,7 +583,6 @@ describe('RichTextEditor', () => {
     it('無効なときはフォーカスしない', async () => {
       const user = userEvent.setup()
       render(
-        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label="ラベル">
           <RichTextEditor disabled />
         </FormControl>,
@@ -485,7 +598,6 @@ describe('RichTextEditor', () => {
     it('readOnly のときもフォーカスする', async () => {
       const user = userEvent.setup()
       render(
-        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label="ラベル">
           <RichTextEditor readOnly />
         </FormControl>,
@@ -503,7 +615,6 @@ describe('RichTextEditor', () => {
     it('ラベル内のリンクはリンクの操作を優先する', async () => {
       const user = userEvent.setup()
       render(
-        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl
           label={
             <span>
@@ -528,7 +639,6 @@ describe('RichTextEditor', () => {
       const user = userEvent.setup()
       render(
         <>
-          {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
           <FormControl label="ラベル">
             <RichTextEditor />
           </FormControl>
@@ -550,7 +660,6 @@ describe('RichTextEditor', () => {
   describe('FormControl のラベルとの紐付け', () => {
     it('ラベルの id が後から変わっても、ラベルの文言を名前として読み上げる', async () => {
       const { rerender } = render(
-        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label={{ text: 'ラベル', id: 'first-label' }}>
           <RichTextEditor />
         </FormControl>,
@@ -561,7 +670,6 @@ describe('RichTextEditor', () => {
       )
 
       rerender(
-        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label={{ text: 'ラベル', id: 'second-label' }}>
           <RichTextEditor />
         </FormControl>,
@@ -576,7 +684,6 @@ describe('RichTextEditor', () => {
     it('ラベルが別の要素を指すと名前にせず、指し直すと名前に戻す', async () => {
       const { rerender } = render(
         <>
-          {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
           <FormControl label={{ text: 'ラベル', htmlFor: 'editor' }}>
             <RichTextEditor />
           </FormControl>
@@ -590,7 +697,6 @@ describe('RichTextEditor', () => {
 
       rerender(
         <>
-          {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
           <FormControl label={{ text: 'ラベル', htmlFor: 'other' }}>
             <RichTextEditor />
           </FormControl>
@@ -604,7 +710,6 @@ describe('RichTextEditor', () => {
 
       rerender(
         <>
-          {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
           <FormControl label={{ text: 'ラベル', htmlFor: 'editor' }}>
             <RichTextEditor />
           </FormControl>
@@ -630,7 +735,6 @@ describe('RichTextEditor', () => {
 
       try {
         const { rerender } = render(
-          // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
           <FormControl label={{ text: 'ラベル', id: 'shadow-label' }}>
             <RichTextEditor />
           </FormControl>,
@@ -646,7 +750,6 @@ describe('RichTextEditor', () => {
         await waitFor(() => expect(shadowRoot.activeElement).toBe(textbox))
 
         rerender(
-          // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
           <FormControl label={{ text: 'ラベル', id: 'shadow-label' }}>
             <RichTextEditor disabled />
           </FormControl>,
@@ -661,7 +764,6 @@ describe('RichTextEditor', () => {
 
     it('入力欄の id に引用符が含まれていても、ラベルと紐付く', async () => {
       render(
-        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label={{ text: 'ラベル', htmlFor: 'editor"1' }}>
           <RichTextEditor />
         </FormControl>,
@@ -774,7 +876,11 @@ describe('RichTextEditor', () => {
       const { rerender } = render(<RichTextEditor aria-label="本文" />, { wrapper: Wrapper })
       await waitFor(() => expect(screen.getByRole('textbox', { name: '本文' })).toBeInTheDocument())
 
-      rerender(<RichTextEditor />)
+      rerender(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor />
+        </FormControl>,
+      )
 
       await waitFor(() => expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-label'))
     })
@@ -782,7 +888,6 @@ describe('RichTextEditor', () => {
     describe('FormControl と併用したとき', () => {
       it('aria-label を指定すると、FormControl のラベルより優先する', async () => {
         render(
-          // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
           <FormControl label="ラベル">
             <RichTextEditor aria-label="本文" />
           </FormControl>,
@@ -798,7 +903,6 @@ describe('RichTextEditor', () => {
         const renderWith = (labelledBy?: string) => (
           <>
             <span id={EXTERNAL_NAME_ID}>外部の見出し</span>
-            {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
             <FormControl label="ラベル">
               <RichTextEditor aria-labelledby={labelledBy} />
             </FormControl>
@@ -818,7 +922,6 @@ describe('RichTextEditor', () => {
 
       it('aria-describedby に FormControl の補足と同じ id を渡しても、重ねて読ませない', async () => {
         const renderWith = (describedBy?: string) => (
-          // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
           <FormControl label="ラベル" helpMessage="FormControl の補足">
             <RichTextEditor aria-describedby={describedBy} />
           </FormControl>
@@ -839,7 +942,6 @@ describe('RichTextEditor', () => {
 
       it('指定した id を使い、FormControl のラベルと紐付く', async () => {
         render(
-          // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
           <FormControl label="ラベル">
             <RichTextEditor id="own-editor" />
           </FormControl>,
@@ -858,7 +960,6 @@ describe('RichTextEditor', () => {
         render(
           <>
             <span id={EXTERNAL_NAME_ID}>外部の見出し</span>
-            {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
             <FormControl label="ラベル">
               <RichTextEditor aria-labelledby={EXTERNAL_NAME_ID} />
             </FormControl>
@@ -875,7 +976,6 @@ describe('RichTextEditor', () => {
         render(
           <>
             <p id="external-description">外部の補足</p>
-            {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
             <FormControl label="ラベル" helpMessage="FormControl の補足">
               <RichTextEditor aria-describedby="external-description" />
             </FormControl>
@@ -895,7 +995,6 @@ describe('RichTextEditor', () => {
           <>
             <p id="first-description">補足A</p>
             <p id="second-description">補足B</p>
-            {/* eslint-disable-next-line smarthr-ui/a11y-form-control-in-form */}
             <FormControl label="ラベル" helpMessage="FormControl の補足">
               <RichTextEditor aria-describedby={describedBy} />
             </FormControl>
@@ -922,7 +1021,6 @@ describe('RichTextEditor', () => {
   describe('エラー状態', () => {
     const renderInFormControl = (props: { error?: boolean }, errorMessages?: string) =>
       render(
-        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl errorMessages={errorMessages} label="ラベル">
           <RichTextEditor {...props} />
         </FormControl>,
@@ -956,7 +1054,6 @@ describe('RichTextEditor', () => {
       await waitFor(() => expect(textbox).toHaveAttribute('aria-invalid', 'true'))
 
       rerender(
-        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label="ラベル">
           <RichTextEditor error />
         </FormControl>,
@@ -972,7 +1069,6 @@ describe('RichTextEditor', () => {
       await waitFor(() => expect(textbox).toHaveAttribute('aria-invalid', 'true'))
 
       rerender(
-        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl errorMessages="必須です" label="ラベル">
           <RichTextEditor />
         </FormControl>,
@@ -987,7 +1083,6 @@ describe('RichTextEditor', () => {
       const textbox = await waitFor(() => screen.getByRole('textbox'))
 
       rerender(
-        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label="ラベル">
           <RichTextEditor error />
         </FormControl>,
@@ -1003,7 +1098,6 @@ describe('RichTextEditor', () => {
       await waitFor(() => expect(textbox).toHaveAttribute('aria-invalid', 'true'))
 
       rerender(
-        // eslint-disable-next-line smarthr-ui/a11y-form-control-in-form
         <FormControl label="ラベル" helpMessage="補足">
           <RichTextEditor error />
         </FormControl>,
@@ -1036,7 +1130,12 @@ describe('RichTextEditor', () => {
     }
 
     it('defaultValue の features 外の書式を保持する', async () => {
-      render(<RichTextEditor defaultValue={RICH_VALUE} features={['bold']} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor defaultValue={RICH_VALUE} features={['bold']} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => {
         expect(screen.getByText('見出し')).toBeInTheDocument()
       })
@@ -1045,7 +1144,12 @@ describe('RichTextEditor', () => {
     })
 
     it('value（controlled）の features 外の書式を保持する', async () => {
-      render(<RichTextEditor value={RICH_VALUE} features={['bold']} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={RICH_VALUE} features={['bold']} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => {
         expect(screen.getByText('見出し')).toBeInTheDocument()
       })
@@ -1055,13 +1159,17 @@ describe('RichTextEditor', () => {
     it('value の差し替えでは onChange を発火させない', async () => {
       const onChange = vi.fn()
       const { rerender } = render(
-        <RichTextEditor value={paragraphDoc('before')} features={['bold']} onChange={onChange} />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={paragraphDoc('before')} features={['bold']} onChange={onChange} />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() => expect(screen.getByText('before')).toBeInTheDocument())
 
       rerender(
-        <RichTextEditor value={paragraphDoc('after')} features={['bold']} onChange={onChange} />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={paragraphDoc('after')} features={['bold']} onChange={onChange} />
+        </FormControl>,
       )
 
       await waitFor(() => expect(screen.getByText('after')).toBeInTheDocument())
@@ -1073,12 +1181,14 @@ describe('RichTextEditor', () => {
       const onChange = vi.fn()
       const ref = createRef<RichTextEditorController>()
       render(
-        <RichTextEditor
-          ref={ref}
-          defaultValue={{ type: 'doc', content: [{ type: 'paragraph' }, { type: 'paragraph' }] }}
-          features={ALL_FEATURES}
-          onChange={onChange}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            ref={ref}
+            defaultValue={{ type: 'doc', content: [{ type: 'paragraph' }, { type: 'paragraph' }] }}
+            features={ALL_FEATURES}
+            onChange={onChange}
+          />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
@@ -1098,7 +1208,12 @@ describe('RichTextEditor', () => {
         value.content = [{ type: 'paragraph', content: [{ type: 'text', text: '書き換え' }] }]
         html = meta.html
       })
-      render(<RichTextEditor onChange={onChange} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor onChange={onChange} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
       act(() => {
@@ -1112,13 +1227,15 @@ describe('RichTextEditor', () => {
 
     it('HTML で渡した初期値の features 外の書式を保持する', async () => {
       render(
-        <RichTextEditor
-          defaultValue={{
-            format: 'html',
-            content: '<h2>見出し</h2><p><em>斜体</em></p><p>無関係な段落</p>',
-          }}
-          features={['bold']}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            defaultValue={{
+              format: 'html',
+              content: '<h2>見出し</h2><p><em>斜体</em></p><p>無関係な段落</p>',
+            }}
+            features={['bold']}
+          />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() => {
@@ -1130,9 +1247,14 @@ describe('RichTextEditor', () => {
 
     it('features 外の書式を保持したままHTMLを出力する', async () => {
       const ref = createRef<RichTextEditorController>()
-      render(<RichTextEditor ref={ref} defaultValue={RICH_VALUE} features={['bold']} />, {
-        wrapper: Wrapper,
-      })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor ref={ref} defaultValue={RICH_VALUE} features={['bold']} />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
       await waitFor(() => {
         expect(screen.getByText('見出し')).toBeInTheDocument()
       })
@@ -1210,7 +1332,9 @@ describe('RichTextEditor', () => {
       const onChange = vi.fn()
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
       const result = render(
-        <RichTextEditor {...(props as { defaultValue?: RichTextJSON })} onChange={onChange} />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor {...(props as { defaultValue?: RichTextJSON })} onChange={onChange} />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() => expect(document.querySelector('.ProseMirror')).toBeInTheDocument())
@@ -1240,7 +1364,11 @@ describe('RichTextEditor', () => {
       })
       expect(editorText()).toBe('差し替え前')
 
-      rerender(<RichTextEditor value={BROKEN[0][1] as RichTextJSON} />)
+      rerender(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={BROKEN[0][1] as RichTextJSON} />
+        </FormControl>,
+      )
 
       await waitFor(() => expect(editorText()).toBe('前中後'))
     })
@@ -1265,14 +1393,27 @@ describe('RichTextEditor', () => {
   })
 
   it('値を渡し直して描画し直しても、エディタの設定を組み直さない', async () => {
-    const { rerender } = render(<RichTextEditor value={paragraphDoc('本文')} />, {
-      wrapper: Wrapper,
-    })
+    const { rerender } = render(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor value={paragraphDoc('本文')} />
+      </FormControl>,
+      {
+        wrapper: Wrapper,
+      },
+    )
     await waitFor(() => expect(screen.getByText('本文')).toBeInTheDocument())
     const setOptions = vi.spyOn(getEditor(), 'setOptions')
 
-    rerender(<RichTextEditor value={paragraphDoc('本文')} />)
-    rerender(<RichTextEditor value={paragraphDoc('差し替えた本文')} />)
+    rerender(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor value={paragraphDoc('本文')} />
+      </FormControl>,
+    )
+    rerender(
+      <FormControl label="エディタのラベル">
+        <RichTextEditor value={paragraphDoc('差し替えた本文')} />
+      </FormControl>,
+    )
 
     await waitFor(() => expect(screen.getByText('差し替えた本文')).toBeInTheDocument())
     expect(setOptions).not.toHaveBeenCalled()
@@ -1280,7 +1421,12 @@ describe('RichTextEditor', () => {
 
   describe('showCharacterCount', () => {
     it('does not show character count by default', async () => {
-      render(<RichTextEditor />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => {
         expect(screen.getByRole('textbox')).toBeInTheDocument()
       })
@@ -1288,7 +1434,12 @@ describe('RichTextEditor', () => {
     })
 
     it('does not show character count when readOnly', async () => {
-      render(<RichTextEditor readOnly showCharacterCount />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor readOnly showCharacterCount />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => {
         expect(screen.getByRole('textbox')).toBeInTheDocument()
       })
@@ -1296,9 +1447,14 @@ describe('RichTextEditor', () => {
     })
 
     it('キャレットを動かすだけでは文字数を数え直さない', async () => {
-      render(<RichTextEditor defaultValue={paragraphDoc('abc')} showCharacterCount />, {
-        wrapper: Wrapper,
-      })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor defaultValue={paragraphDoc('abc')} showCharacterCount />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
       await waitFor(() => expect(screen.getByText('文字数：3')).toBeInTheDocument())
       vi.mocked(getPlainText).mockClear()
 
@@ -1312,11 +1468,13 @@ describe('RichTextEditor', () => {
     it('1回の入力で、表示と onChange の文字数を1回だけ数える', async () => {
       const onChange = vi.fn()
       render(
-        <RichTextEditor
-          defaultValue={paragraphDoc('abc')}
-          showCharacterCount
-          onChange={onChange}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            defaultValue={paragraphDoc('abc')}
+            showCharacterCount
+            onChange={onChange}
+          />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() => expect(screen.getByText('文字数：3')).toBeInTheDocument())
@@ -1337,7 +1495,12 @@ describe('RichTextEditor', () => {
   describe('ref.setHeading()', () => {
     it('同じレベルを2回設定しても解除されない', async () => {
       const ref = createRef<RichTextEditorController>()
-      render(<RichTextEditor ref={ref} features={['heading']} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor ref={ref} features={['heading']} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
       ref.current!.setHeading(1)
@@ -1353,12 +1516,14 @@ describe('RichTextEditor', () => {
       const ref = createRef<RichTextEditorController>()
       const onChange = vi.fn()
       render(
-        <RichTextEditor
-          ref={ref}
-          value={paragraphDoc('リンク')}
-          features={['link']}
-          onChange={onChange}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            ref={ref}
+            value={paragraphDoc('リンク')}
+            features={['link']}
+            onChange={onChange}
+          />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
@@ -1423,11 +1588,13 @@ describe('RichTextEditor', () => {
 
     const renderListEnd = async (onChange = vi.fn()) => {
       render(
-        <RichTextEditor
-          defaultValue={LIST_END_DOC}
-          features={[...ALL_FEATURES]}
-          onChange={onChange}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            defaultValue={LIST_END_DOC}
+            features={[...ALL_FEATURES]}
+            onChange={onChange}
+          />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() => expect(screen.getByText('項目')).toBeInTheDocument())
@@ -1448,9 +1615,14 @@ describe('RichTextEditor', () => {
     })
 
     it('末尾に表などを挿入して段落が足されたときは、取り消すと挿入前に戻る', async () => {
-      render(<RichTextEditor defaultValue={paragraphDoc('本文')} features={[...ALL_FEATURES]} />, {
-        wrapper: Wrapper,
-      })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor defaultValue={paragraphDoc('本文')} features={[...ALL_FEATURES]} />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
       await waitFor(() => expect(screen.getByText('本文')).toBeInTheDocument())
       const before = getEditor().getJSON()
 
@@ -1492,16 +1664,22 @@ describe('RichTextEditor', () => {
     it('level 5 の見出しは表示・出力とも level 4 にそろう', async () => {
       const ref = createRef<RichTextEditorController>()
       render(
-        <RichTextEditor
-          ref={ref}
-          defaultValue={{
-            type: 'doc',
-            content: [
-              { type: 'heading', attrs: { level: 5 }, content: [{ type: 'text', text: '見出し' }] },
-            ],
-          }}
-          features={['heading']}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            ref={ref}
+            defaultValue={{
+              type: 'doc',
+              content: [
+                {
+                  type: 'heading',
+                  attrs: { level: 5 },
+                  content: [{ type: 'text', text: '見出し' }],
+                },
+              ],
+            }}
+            features={['heading']}
+          />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() => expect(screen.getByText('見出し')).toBeInTheDocument())
@@ -1516,9 +1694,14 @@ describe('RichTextEditor', () => {
 
     const renderWithRef = async (props: { defaultValue?: RichTextValue }) => {
       const ref = createRef<RichTextEditorController>()
-      render(<RichTextEditor {...props} ref={ref} features={IMPERATIVE_FEATURES} />, {
-        wrapper: Wrapper,
-      })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor {...props} ref={ref} features={IMPERATIVE_FEATURES} />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
       await waitFor(() => {
         expect(screen.getByRole('textbox')).toBeInTheDocument()
       })
@@ -1614,9 +1797,14 @@ describe('RichTextEditor', () => {
 
   describe('サイズ指定', () => {
     it('height を渡すとエディタ領域の高さを表す CSS 変数が設定される', () => {
-      const { container } = render(<RichTextEditor features={ALL_FEATURES} height={200} />, {
-        wrapper: Wrapper,
-      })
+      const { container } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={ALL_FEATURES} height={200} />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
 
       const content = container.querySelector<HTMLElement>('[data-smarthr-ui-input="true"]')
 
@@ -1624,9 +1812,14 @@ describe('RichTextEditor', () => {
     })
 
     it('height に文字列を渡すとそのまま CSS 変数に反映される', () => {
-      const { container } = render(<RichTextEditor features={ALL_FEATURES} height="50vh" />, {
-        wrapper: Wrapper,
-      })
+      const { container } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={ALL_FEATURES} height="50vh" />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
 
       const content = container.querySelector<HTMLElement>('[data-smarthr-ui-input="true"]')
 
@@ -1634,7 +1827,12 @@ describe('RichTextEditor', () => {
     })
 
     it('height 未指定のとき CSS 変数は設定されない', () => {
-      const { container } = render(<RichTextEditor features={ALL_FEATURES} />, { wrapper: Wrapper })
+      const { container } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={ALL_FEATURES} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
 
       const content = container.querySelector<HTMLElement>('[data-smarthr-ui-input="true"]')
 
@@ -1649,7 +1847,12 @@ describe('RichTextEditor', () => {
     const BOX_BORDER_CLASS = '[&_.ProseMirror]:shr-rte-box-border'
 
     it('height 未指定のとき .ProseMirror を border-box にしない', () => {
-      const { container } = render(<RichTextEditor features={ALL_FEATURES} />, { wrapper: Wrapper })
+      const { container } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={ALL_FEATURES} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
 
       const content = container.querySelector<HTMLElement>('[data-smarthr-ui-input="true"]')
 
@@ -1657,9 +1860,14 @@ describe('RichTextEditor', () => {
     })
 
     it('height 指定時は .ProseMirror を border-box にする', () => {
-      const { container } = render(<RichTextEditor features={ALL_FEATURES} height={200} />, {
-        wrapper: Wrapper,
-      })
+      const { container } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={ALL_FEATURES} height={200} />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
 
       const content = container.querySelector<HTMLElement>('[data-smarthr-ui-input="true"]')
 
@@ -1667,9 +1875,14 @@ describe('RichTextEditor', () => {
     })
 
     it('width を渡すとコンポーネント全体の幅に反映される', () => {
-      const { container } = render(<RichTextEditor features={ALL_FEATURES} width={400} />, {
-        wrapper: Wrapper,
-      })
+      const { container } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={ALL_FEATURES} width={400} />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
 
       expect(container.querySelector('.smarthr-ui-RichTextEditor')).toHaveStyle({ width: '400px' })
     })
@@ -1677,7 +1890,12 @@ describe('RichTextEditor', () => {
     const HANDLE_SELECTOR = '.smarthr-ui-RichTextEditor-resizeHandle'
 
     it('resizable 未指定のときリサイズハンドルは描画されない', async () => {
-      const { container } = render(<RichTextEditor features={ALL_FEATURES} />, { wrapper: Wrapper })
+      const { container } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={ALL_FEATURES} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
 
       await waitFor(() => expect(screen.getByRole('toolbar')).toBeInTheDocument())
 
@@ -1685,9 +1903,14 @@ describe('RichTextEditor', () => {
     })
 
     it('readOnly のときリサイズハンドルは描画されない', async () => {
-      const { container } = render(<RichTextEditor readOnly features={ALL_FEATURES} resizable />, {
-        wrapper: Wrapper,
-      })
+      const { container } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor readOnly features={ALL_FEATURES} resizable />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
 
       await waitFor(() =>
         expect(container.querySelector('[data-smarthr-ui-input="true"]')).toBeInTheDocument(),
@@ -1697,9 +1920,14 @@ describe('RichTextEditor', () => {
     })
 
     it('disabled のときリサイズハンドルは描画されない', async () => {
-      const { container } = render(<RichTextEditor disabled features={ALL_FEATURES} resizable />, {
-        wrapper: Wrapper,
-      })
+      const { container } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor disabled features={ALL_FEATURES} resizable />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
 
       await waitFor(() =>
         expect(container.querySelector('[data-smarthr-ui-input="true"]')).toBeInTheDocument(),
@@ -1709,9 +1937,14 @@ describe('RichTextEditor', () => {
     })
 
     it('リサイズハンドルはアクセシビリティツリーに露出しない', async () => {
-      const { container } = render(<RichTextEditor features={ALL_FEATURES} resizable />, {
-        wrapper: Wrapper,
-      })
+      const { container } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={ALL_FEATURES} resizable />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
 
       await waitFor(() => expect(container.querySelector(HANDLE_SELECTOR)).toBeInTheDocument())
 
@@ -1720,7 +1953,9 @@ describe('RichTextEditor', () => {
 
     it('文字数カウントの有無でリサイズハンドルの位置が変わらない', async () => {
       const withCount = render(
-        <RichTextEditor features={ALL_FEATURES} resizable showCharacterCount />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={ALL_FEATURES} resizable showCharacterCount />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() =>
@@ -1729,9 +1964,14 @@ describe('RichTextEditor', () => {
       const withCountParent =
         withCount.container.querySelector(HANDLE_SELECTOR)!.parentElement!.className
 
-      const withoutCount = render(<RichTextEditor features={ALL_FEATURES} resizable />, {
-        wrapper: Wrapper,
-      })
+      const withoutCount = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={ALL_FEATURES} resizable />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
       await waitFor(() =>
         expect(withoutCount.container.querySelector(HANDLE_SELECTOR)).toBeInTheDocument(),
       )
@@ -1746,7 +1986,12 @@ describe('RichTextEditor', () => {
   describe('outputFormat', () => {
     it("'html' のとき onChange の第1引数は meta.html と同じ文字列になる", async () => {
       const onChange = vi.fn()
-      render(<RichTextEditor outputFormat="html" onChange={onChange} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor outputFormat="html" onChange={onChange} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
       act(() => {
@@ -1761,7 +2006,12 @@ describe('RichTextEditor', () => {
 
     it('既定では onChange の第1引数は JSON になる', async () => {
       const onChange = vi.fn()
-      render(<RichTextEditor onChange={onChange} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor onChange={onChange} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
       act(() => {
@@ -1779,7 +2029,12 @@ describe('RichTextEditor', () => {
       ['format: json', { format: 'json', content: paragraphDoc('初期値') }],
       ['format: html', { format: 'html', content: '<p>初期値</p>' }],
     ])('defaultValue に %s を渡すと初期表示する', async (_, defaultValue) => {
-      render(<RichTextEditor defaultValue={defaultValue} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor defaultValue={defaultValue} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
 
       expect(await screen.findByText('初期値')).toBeInTheDocument()
     })
@@ -1787,10 +2042,12 @@ describe('RichTextEditor', () => {
     it('HTML で読み込み、outputFormat が既定のときは onChange が JSON を返す', async () => {
       const onChange = vi.fn()
       render(
-        <RichTextEditor
-          defaultValue={{ format: 'html', content: '<p>移行</p>' }}
-          onChange={onChange}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            defaultValue={{ format: 'html', content: '<p>移行</p>' }}
+            onChange={onChange}
+          />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await screen.findByText('移行')
@@ -1807,9 +2064,14 @@ describe('RichTextEditor', () => {
     })
 
     it('解決できない値は空の文書として表示し、例外を投げない', async () => {
-      render(<RichTextEditor defaultValue={{ format: 'markdown' } as unknown as RichTextValue} />, {
-        wrapper: Wrapper,
-      })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor defaultValue={{ format: 'markdown' } as unknown as RichTextValue} />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
       await waitFor(() => expect(getEditor()).toBeDefined())
 
       expect(getEditor().isEmpty).toBe(true)
@@ -1817,9 +2079,14 @@ describe('RichTextEditor', () => {
 
     it('空の段落に付けた配置は、onChange の JSON に残る', async () => {
       const onChange = vi.fn()
-      render(<RichTextEditor defaultValue={{ format: 'empty' }} onChange={onChange} />, {
-        wrapper: Wrapper,
-      })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor defaultValue={{ format: 'empty' }} onChange={onChange} />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
       await waitFor(() => expect(getEditor()).toBeDefined())
 
       act(() => {
@@ -1835,12 +2102,21 @@ describe('RichTextEditor', () => {
       ['文字列', '<p>本文</p>'],
     ])('value に %s が渡されても例外を投げず、空として扱う', async (_, value) => {
       vi.spyOn(console, 'warn').mockImplementation(() => {})
-      const { rerender } = render(<RichTextEditor value={value as RichTextValue} />, {
-        wrapper: Wrapper,
-      })
+      const { rerender } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={value as RichTextValue} />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
       await waitFor(() => expect(getEditor()).toBeDefined())
 
-      rerender(<RichTextEditor value={value as RichTextValue} />)
+      rerender(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={value as RichTextValue} />
+        </FormControl>,
+      )
 
       expect(getEditor().isEmpty).toBe(true)
       vi.restoreAllMocks()
@@ -1861,7 +2137,11 @@ describe('RichTextEditor', () => {
           rerenderParent = () => setTick((tick) => tick + 1)
 
           // 保存してから値を戻す親のように、onChange を受けてもすぐには value を更新しない
-          return <RichTextEditor value={toValue('保存前')} onChange={() => {}} />
+          return (
+            <FormControl label="エディタのラベル">
+              <RichTextEditor value={toValue('保存前')} onChange={() => {}} />
+            </FormControl>
+          )
         }
         render(<Parent />, { wrapper: Wrapper })
         await screen.findByText('保存前')
@@ -1886,13 +2166,20 @@ describe('RichTextEditor', () => {
       ],
     ])('value の %s と、例外を投げずに空として扱う', async (_, before, afterContent) => {
       vi.spyOn(console, 'warn').mockImplementation(() => {})
-      const { rerender } = render(<RichTextEditor value={before} />, { wrapper: Wrapper })
+      const { rerender } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={before} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => expect(getEditor().isEmpty).toBe(false))
 
       rerender(
-        <RichTextEditor
-          value={{ format: 'html', content: afterContent } as unknown as RichTextValue}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            value={{ format: 'html', content: afterContent } as unknown as RichTextValue}
+          />
+        </FormControl>,
       )
 
       expect(getEditor().isEmpty).toBe(true)
@@ -1907,10 +2194,12 @@ describe('RichTextEditor', () => {
         const [value, setValue] = useState<RichTextValue>(paragraphDoc('x'))
 
         return (
-          <RichTextEditor
-            value={value}
-            onChange={(json, meta) => setValue(meta.isEmpty ? toEmpty() : json)}
-          />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor
+              value={value}
+              onChange={(json, meta) => setValue(meta.isEmpty ? toEmpty() : json)}
+            />
+          </FormControl>
         )
       }
       render(<Parent />, { wrapper: Wrapper })
@@ -1933,7 +2222,11 @@ describe('RichTextEditor', () => {
         const [value, setValue] = useState<RichTextValue>({ format: 'empty' })
         reset = () => setValue({ format: 'empty' })
 
-        return <RichTextEditor value={value} onChange={setValue} />
+        return (
+          <FormControl label="エディタのラベル">
+            <RichTextEditor value={value} onChange={setValue} />
+          </FormControl>
+        )
       }
       render(<Form />, { wrapper: Wrapper })
       await waitFor(() => expect(getEditor()).toBeDefined())
@@ -2000,12 +2293,21 @@ describe('RichTextEditor', () => {
         ],
       ])('%s', async (_, before, after, assert) => {
         vi.spyOn(console, 'warn').mockImplementation(() => {})
-        const { rerender } = render(<RichTextEditor value={before} features={['table']} />, {
-          wrapper: Wrapper,
-        })
+        const { rerender } = render(
+          <FormControl label="エディタのラベル">
+            <RichTextEditor value={before} features={['table']} />
+          </FormControl>,
+          {
+            wrapper: Wrapper,
+          },
+        )
         await waitFor(() => expect(getEditor()).toBeDefined())
 
-        rerender(<RichTextEditor value={after} features={['table']} />)
+        rerender(
+          <FormControl label="エディタのラベル">
+            <RichTextEditor value={after} features={['table']} />
+          </FormControl>,
+        )
 
         assert(getEditor())
         vi.restoreAllMocks()
@@ -2023,14 +2325,16 @@ describe('RichTextEditor', () => {
         setFromOutside = setHtml
 
         return (
-          <RichTextEditor
-            value={{ format: 'html', content: html }}
-            outputFormat="html"
-            onChange={(next) => {
-              emitted = next
-              setHtml(next)
-            }}
-          />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor
+              value={{ format: 'html', content: html }}
+              outputFormat="html"
+              onChange={(next) => {
+                emitted = next
+                setHtml(next)
+              }}
+            />
+          </FormControl>
         )
       }
 
@@ -2055,11 +2359,13 @@ describe('RichTextEditor', () => {
           const [html, setHtml] = useState(COLORED_HTML)
 
           return (
-            <RichTextEditor
-              value={{ format: 'html', content: html }}
-              outputFormat="html"
-              onChange={(next) => setHtml(`\n${next}\n`)}
-            />
+            <FormControl label="エディタのラベル">
+              <RichTextEditor
+                value={{ format: 'html', content: html }}
+                outputFormat="html"
+                onChange={(next) => setHtml(`\n${next}\n`)}
+              />
+            </FormControl>
           )
         }
         render(<Formatting />, { wrapper: Wrapper })
@@ -2082,13 +2388,15 @@ describe('RichTextEditor', () => {
           const [html, setHtml] = useState('<p>ab</p>')
 
           return (
-            <RichTextEditor
-              value={{ format: 'html', content: html }}
-              onChange={(json) => {
-                json.content![0].content![0].text = 'ABC'
-                setHtml('<p>ABC</p>')
-              }}
-            />
+            <FormControl label="エディタのラベル">
+              <RichTextEditor
+                value={{ format: 'html', content: html }}
+                onChange={(json) => {
+                  json.content![0].content![0].text = 'ABC'
+                  setHtml('<p>ABC</p>')
+                }}
+              />
+            </FormControl>
           )
         }
         render(<Uppercase />, { wrapper: Wrapper })
@@ -2106,12 +2414,14 @@ describe('RichTextEditor', () => {
           const [html, setHtml] = useState('<h2>abc</h2>')
 
           return (
-            <RichTextEditor
-              value={{ format: 'html', content: html }}
-              outputFormat="html"
-              features={['heading']}
-              onChange={(next, meta) => setHtml(meta.isEmpty ? '' : next)}
-            />
+            <FormControl label="エディタのラベル">
+              <RichTextEditor
+                value={{ format: 'html', content: html }}
+                outputFormat="html"
+                features={['heading']}
+                onChange={(next, meta) => setHtml(meta.isEmpty ? '' : next)}
+              />
+            </FormControl>
           )
         }
         render(<EmptyAsBlank />, { wrapper: Wrapper })
@@ -2156,7 +2466,11 @@ describe('RichTextEditor', () => {
     const Controlled = ({ initial }: { initial: RichTextJSON }) => {
       const [value, setValue] = useState(initial)
 
-      return <RichTextEditor value={value} onChange={(next) => setValue(dropNullAttrs(next))} />
+      return (
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={value} onChange={(next) => setValue(dropNullAttrs(next))} />
+        </FormControl>
+      )
     }
 
     it('既定値の属性が落ちた値を戻されても、キャレットの位置と編集履歴を保つ', async () => {
@@ -2192,15 +2506,17 @@ describe('RichTextEditor', () => {
         const [value, setValue] = useState(paragraphDoc('a'))
 
         return (
-          <RichTextEditor
-            value={value}
-            onChange={(next) => {
-              next.content?.[0].content?.forEach((node) => {
-                if (node.text) node.text = node.text.toUpperCase()
-              })
-              setValue(next)
-            }}
-          />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor
+              value={value}
+              onChange={(next) => {
+                next.content?.[0].content?.forEach((node) => {
+                  if (node.text) node.text = node.text.toUpperCase()
+                })
+                setValue(next)
+              }}
+            />
+          </FormControl>
         )
       }
       render(<Uppercase />, { wrapper: Wrapper })
@@ -2250,7 +2566,12 @@ describe('RichTextEditor', () => {
         }),
       ],
     ])('%sでも、同じ内容の別オブジェクトなら本文を作り直さない', async (_, createValue) => {
-      const { rerender } = render(<RichTextEditor value={createValue()} />, { wrapper: Wrapper })
+      const { rerender } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={createValue()} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
       const editor = getEditor()
       act(() => {
@@ -2258,7 +2579,11 @@ describe('RichTextEditor', () => {
       })
       const { doc } = editor.state
 
-      rerender(<RichTextEditor value={createValue()} />)
+      rerender(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={createValue()} />
+        </FormControl>,
+      )
 
       expect(editor.state.doc).toBe(doc)
     })
@@ -2268,13 +2593,15 @@ describe('RichTextEditor', () => {
         const [value, setValue] = useState(paragraphDoc('a'))
 
         return (
-          <RichTextEditor
-            value={value}
-            onChange={(next) => {
-              next.content![0].attrs!.textAlign = 'center'
-              setValue(next)
-            }}
-          />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor
+              value={value}
+              onChange={(next) => {
+                next.content![0].attrs!.textAlign = 'center'
+                setValue(next)
+              }}
+            />
+          </FormControl>
         )
       }
       render(<Centered />, { wrapper: Wrapper })
@@ -2291,7 +2618,11 @@ describe('RichTextEditor', () => {
       const Echo = () => {
         const [value, setValue] = useState(paragraphDoc('ac'))
 
-        return <RichTextEditor value={value} onChange={setValue} />
+        return (
+          <FormControl label="エディタのラベル">
+            <RichTextEditor value={value} onChange={setValue} />
+          </FormControl>
+        )
       }
       render(<Echo />, { wrapper: Wrapper })
       await waitFor(() => expect(screen.getByText('ac')).toBeInTheDocument())
@@ -2310,21 +2641,32 @@ describe('RichTextEditor', () => {
 
     it('末尾の空段落を消した value に戻すと、空段落が消える', async () => {
       const { rerender } = render(
-        <RichTextEditor
-          value={{ type: 'doc', content: [...paragraphDoc('a').content!, { type: 'paragraph' }] }}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            value={{ type: 'doc', content: [...paragraphDoc('a').content!, { type: 'paragraph' }] }}
+          />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() => expect(screen.getByText('a')).toBeInTheDocument())
 
-      rerender(<RichTextEditor value={paragraphDoc('a')} />)
+      rerender(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={paragraphDoc('a')} />
+        </FormControl>,
+      )
 
       expect(getEditor().state.doc.childCount).toBe(1)
     })
 
     it('ref.getJSON() の戻り値を書き換えても本文は変わらない', async () => {
       const ref = createRef<RichTextEditorController>()
-      render(<RichTextEditor ref={ref} defaultValue={paragraphDoc('a')} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor ref={ref} defaultValue={paragraphDoc('a')} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => expect(screen.getByText('a')).toBeInTheDocument())
 
       ref.current!.getJSON().content![0].attrs!.textAlign = 'center'
@@ -2333,9 +2675,14 @@ describe('RichTextEditor', () => {
     })
 
     it('同じ内容の別オブジェクトを渡しても本文を作り直さない', async () => {
-      const { rerender } = render(<RichTextEditor value={paragraphDoc('abc')} />, {
-        wrapper: Wrapper,
-      })
+      const { rerender } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={paragraphDoc('abc')} />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
       await waitFor(() => expect(screen.getByText('abc')).toBeInTheDocument())
       const editor = getEditor()
       act(() => {
@@ -2343,7 +2690,11 @@ describe('RichTextEditor', () => {
       })
       const { doc } = editor.state
 
-      rerender(<RichTextEditor value={paragraphDoc('abc')} />)
+      rerender(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={paragraphDoc('abc')} />
+        </FormControl>,
+      )
 
       expect(editor.state.doc).toBe(doc)
       expect(editor.state.selection.from).toBe(2)
@@ -2352,7 +2703,9 @@ describe('RichTextEditor', () => {
     it('onChange で受け取った値へ戻すと、その間に差し替えた内容から戻る', async () => {
       const onChange = vi.fn()
       const { rerender } = render(
-        <RichTextEditor value={paragraphDoc('a')} onChange={onChange} />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={paragraphDoc('a')} onChange={onChange} />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() => expect(screen.getByText('a')).toBeInTheDocument())
@@ -2361,21 +2714,35 @@ describe('RichTextEditor', () => {
       })
       await waitFor(() => expect(onChange).toHaveBeenCalled())
       const emitted = onChange.mock.calls.at(-1)![0]
-      rerender(<RichTextEditor value={emitted} onChange={onChange} />)
+      rerender(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={emitted} onChange={onChange} />
+        </FormControl>,
+      )
 
-      rerender(<RichTextEditor value={paragraphDoc('外から差し替え')} onChange={onChange} />)
+      rerender(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={paragraphDoc('外から差し替え')} onChange={onChange} />
+        </FormControl>,
+      )
       await waitFor(() => expect(screen.getByText('外から差し替え')).toBeInTheDocument())
 
-      rerender(<RichTextEditor value={emitted} onChange={onChange} />)
+      rerender(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor value={emitted} onChange={onChange} />
+        </FormControl>,
+      )
       await waitFor(() => expect(screen.getByText('ab')).toBeInTheDocument())
     })
 
     it('value と defaultValue を同時に渡すと value を表示する', async () => {
       render(
-        <RichTextEditor
-          value={paragraphDoc('value')}
-          defaultValue={{ format: 'html', content: '<p>defaultValue</p>' }}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            value={paragraphDoc('value')}
+            defaultValue={{ format: 'html', content: '<p>defaultValue</p>' }}
+          />
+        </FormControl>,
         { wrapper: Wrapper },
       )
 
@@ -2402,9 +2769,14 @@ describe('RichTextEditor', () => {
 
     it('末尾が段落でない内容を読み込んだだけでは onChange を呼ばず履歴も積まない', async () => {
       const onChange = vi.fn()
-      render(<RichTextEditor defaultValue={listDoc} placeholder="本文" onChange={onChange} />, {
-        wrapper: Wrapper,
-      })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor defaultValue={listDoc} placeholder="本文" onChange={onChange} />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
       await waitFor(() => expect(screen.getByText('項目')).toBeInTheDocument())
 
       expect(onChange).not.toHaveBeenCalled()
@@ -2414,12 +2786,18 @@ describe('RichTextEditor', () => {
     it('placeholder を変えたことでは onChange を呼ばず履歴も積まない', async () => {
       const onChange = vi.fn()
       const { rerender } = render(
-        <RichTextEditor defaultValue={listDoc} placeholder="本文" onChange={onChange} />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor defaultValue={listDoc} placeholder="本文" onChange={onChange} />
+        </FormControl>,
         { wrapper: Wrapper },
       )
       await waitFor(() => expect(screen.getByText('項目')).toBeInTheDocument())
 
-      rerender(<RichTextEditor defaultValue={listDoc} placeholder="別の文言" onChange={onChange} />)
+      rerender(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor defaultValue={listDoc} placeholder="別の文言" onChange={onChange} />
+        </FormControl>,
+      )
 
       expect(onChange).not.toHaveBeenCalled()
       expect(getEditor().can().undo()).toBe(false)
@@ -2433,7 +2811,9 @@ describe('RichTextEditor', () => {
       const onBlur = vi.fn()
       render(
         <>
-          <RichTextEditor hideToolbar onFocus={onFocus} onBlur={onBlur} />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor hideToolbar onFocus={onFocus} onBlur={onBlur} />
+          </FormControl>
           <button type="button">外</button>
         </>,
         { wrapper: Wrapper },
@@ -2454,7 +2834,12 @@ describe('RichTextEditor', () => {
   describe('ref', () => {
     it('focus() で本文にフォーカスする', async () => {
       const ref = createRef<RichTextEditorController>()
-      render(<RichTextEditor ref={ref} />, { wrapper: Wrapper })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor ref={ref} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => expect(screen.getByRole('textbox')).toBeInTheDocument())
 
       act(() => ref.current?.focus())
@@ -2477,9 +2862,14 @@ describe('RichTextEditor', () => {
           }
         }
       }
-      render(<RichTextEditor ref={captureFirst} defaultValue={paragraphDoc('本文')} />, {
-        wrapper: Wrapper,
-      })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor ref={captureFirst} defaultValue={paragraphDoc('本文')} />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
 
       await waitFor(() => expect(screen.getByText('本文')).toBeInTheDocument())
       expect(beforeReady).toEqual({
@@ -2531,13 +2921,15 @@ describe('RichTextEditor', () => {
       render(
         <>
           <button type="button">外部のボタン</button>
-          <RichTextEditor
-            ref={ref}
-            defaultValue={defaultValue}
-            features={features}
-            headingLevels={headingLevels}
-            onChange={onChange}
-          />
+          <FormControl label="エディタのラベル">
+            <RichTextEditor
+              ref={ref}
+              defaultValue={defaultValue}
+              features={features}
+              headingLevels={headingLevels}
+              onChange={onChange}
+            />
+          </FormControl>
         </>,
         { wrapper: Wrapper },
       )
@@ -2607,14 +2999,16 @@ describe('RichTextEditor', () => {
         const ref = createRef<RichTextEditorController>()
         const onChange = vi.fn()
         render(
-          <RichTextEditor
-            ref={ref}
-            disabled={state === 'disabled'}
-            readOnly={state === 'readOnly'}
-            defaultValue={LINKED_DOC}
-            features={[...ALL_FEATURES]}
-            onChange={onChange}
-          />,
+          <FormControl label="エディタのラベル">
+            <RichTextEditor
+              ref={ref}
+              disabled={state === 'disabled'}
+              readOnly={state === 'readOnly'}
+              defaultValue={LINKED_DOC}
+              features={[...ALL_FEATURES]}
+              onChange={onChange}
+            />
+          </FormControl>,
           { wrapper: Wrapper },
         )
         await waitFor(() => expect(screen.getByText('本文')).toBeInTheDocument())
@@ -2632,12 +3026,14 @@ describe('RichTextEditor', () => {
       it('clear() はプログラムからのリセットとして効く', async () => {
         const ref = createRef<RichTextEditorController>()
         render(
-          <RichTextEditor
-            ref={ref}
-            disabled={state === 'disabled'}
-            readOnly={state === 'readOnly'}
-            defaultValue={paragraphDoc('本文')}
-          />,
+          <FormControl label="エディタのラベル">
+            <RichTextEditor
+              ref={ref}
+              disabled={state === 'disabled'}
+              readOnly={state === 'readOnly'}
+              defaultValue={paragraphDoc('本文')}
+            />
+          </FormControl>,
           { wrapper: Wrapper },
         )
         await waitFor(() => expect(screen.getByText('本文')).toBeInTheDocument())
@@ -2651,9 +3047,14 @@ describe('RichTextEditor', () => {
 
   describe('編集後の表示の更新', () => {
     it('文字数の表示が編集に追従する', async () => {
-      render(<RichTextEditor defaultValue={paragraphDoc('abc')} showCharacterCount />, {
-        wrapper: Wrapper,
-      })
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor defaultValue={paragraphDoc('abc')} showCharacterCount />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
       await waitFor(() => expect(screen.getByText('文字数：3')).toBeInTheDocument())
 
       act(() => {
@@ -2664,13 +3065,26 @@ describe('RichTextEditor', () => {
     })
 
     it('readOnly の切り替えでツールバーが出入りする', async () => {
-      const { rerender } = render(<RichTextEditor />, { wrapper: Wrapper })
+      const { rerender } = render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
       await waitFor(() => expect(screen.getByRole('toolbar')).toBeInTheDocument())
 
-      rerender(<RichTextEditor readOnly />)
+      rerender(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor readOnly />
+        </FormControl>,
+      )
       await waitFor(() => expect(screen.queryByRole('toolbar')).not.toBeInTheDocument())
 
-      rerender(<RichTextEditor />)
+      rerender(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor />
+        </FormControl>,
+      )
       await waitFor(() => expect(screen.getByRole('toolbar')).toBeInTheDocument())
     })
   })

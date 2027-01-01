@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 import { render, screen, waitFor } from '@testing-library/react'
 import postcss from 'postcss'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import tailwindcss from 'tailwindcss'
 import { beforeAll, describe, expect, it } from 'vitest'
 
@@ -63,10 +63,12 @@ const renderEditor = async () => {
   render(
     <IntlProvider locale="ja">
       <EnvironmentProvider>
-        <RichTextEditor
-          defaultValue={CONTENT}
-          features={['heading', 'bulletList', 'backgroundColor', 'blockBackgroundColor']}
-        />
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            defaultValue={CONTENT}
+            features={['heading', 'bulletList', 'backgroundColor', 'blockBackgroundColor']}
+          />
+        </FormControl>
       </EnvironmentProvider>
     </IntlProvider>,
   )

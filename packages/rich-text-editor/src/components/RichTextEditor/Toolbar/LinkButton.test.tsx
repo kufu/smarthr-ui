@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { EnvironmentProvider, IntlProvider } from 'smarthr-ui'
+import { EnvironmentProvider, FormControl, IntlProvider } from 'smarthr-ui'
 import { describe, expect, it } from 'vitest'
 
 import { RichTextEditor } from '../RichTextEditor/RichTextEditor'
@@ -18,8 +18,15 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 const INVALID_MESSAGE = 'URLの形式が正しくありません。'
 
 const applyLink = async (user: ReturnType<typeof userEvent.setup>, url: string) => {
-  render(<RichTextEditor features={['link']} />, { wrapper: Wrapper })
-  await waitFor(() => expect(screen.getByRole('textbox', { name: '' })).toBeInTheDocument())
+  render(
+    <FormControl label="エディタのラベル">
+      <RichTextEditor features={['link']} />
+    </FormControl>,
+    { wrapper: Wrapper },
+  )
+  await waitFor(() =>
+    expect(screen.getByRole('textbox', { name: 'エディタのラベル' })).toBeInTheDocument(),
+  )
   await user.click(screen.getByRole('button', { name: 'リンク' }))
 
   // ポップアップは開いた直後に requestAnimationFrame でURL入力へフォーカスを移すため、
@@ -69,15 +76,22 @@ describe('LinkButton', () => {
 
   describe('開いたときの初期値と適用', () => {
     const getEditor = () =>
-      (screen.getByRole('textbox', { name: '' }) as TiptapEditorHTMLElement).editor!
+      (screen.getByRole('textbox', { name: 'エディタのラベル' }) as TiptapEditorHTMLElement).editor!
     const textInput = () => screen.getByRole('textbox', { name: 'テキスト' })
     const urlInput = () => screen.getByRole('textbox', { name: /^URL/ })
 
     const renderWith = async (defaultValue: RichTextJSON) => {
-      render(<RichTextEditor defaultValue={defaultValue} features={['link']} />, {
-        wrapper: Wrapper,
-      })
-      await waitFor(() => expect(screen.getByRole('textbox', { name: '' })).toBeInTheDocument())
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor defaultValue={defaultValue} features={['link']} />
+        </FormControl>,
+        {
+          wrapper: Wrapper,
+        },
+      )
+      await waitFor(() =>
+        expect(screen.getByRole('textbox', { name: 'エディタのラベル' })).toBeInTheDocument(),
+      )
     }
 
     const openPopup = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -185,11 +199,21 @@ describe('LinkButton', () => {
 
   describe('Mod-K', () => {
     const pressModK = () =>
-      fireEvent.keyDown(screen.getByRole('textbox', { name: '' }), { key: 'k', ctrlKey: true })
+      fireEvent.keyDown(screen.getByRole('textbox', { name: 'エディタのラベル' }), {
+        key: 'k',
+        ctrlKey: true,
+      })
 
     it('リンクのポップオーバーを開く', async () => {
-      render(<RichTextEditor features={['link']} />, { wrapper: Wrapper })
-      await waitFor(() => expect(screen.getByRole('textbox', { name: '' })).toBeInTheDocument())
+      render(
+        <FormControl label="エディタのラベル">
+          <RichTextEditor features={['link']} />
+        </FormControl>,
+        { wrapper: Wrapper },
+      )
+      await waitFor(() =>
+        expect(screen.getByRole('textbox', { name: 'エディタのラベル' })).toBeInTheDocument(),
+      )
 
       pressModK()
 
@@ -198,17 +222,23 @@ describe('LinkButton', () => {
 
     it('水平線を選んでいてボタンが無効な間は開かず、水平線も置き換えない', async () => {
       render(
-        <RichTextEditor
-          defaultValue={{
-            type: 'doc',
-            content: [{ type: 'horizontalRule' }, { type: 'paragraph' }],
-          }}
-          features={['link', 'horizontalRule']}
-        />,
+        <FormControl label="エディタのラベル">
+          <RichTextEditor
+            defaultValue={{
+              type: 'doc',
+              content: [{ type: 'horizontalRule' }, { type: 'paragraph' }],
+            }}
+            features={['link', 'horizontalRule']}
+          />
+        </FormControl>,
         { wrapper: Wrapper },
       )
-      await waitFor(() => expect(screen.getByRole('textbox', { name: '' })).toBeInTheDocument())
-      const editor = (screen.getByRole('textbox', { name: '' }) as TiptapEditorHTMLElement).editor!
+      await waitFor(() =>
+        expect(screen.getByRole('textbox', { name: 'エディタのラベル' })).toBeInTheDocument(),
+      )
+      const editor = (
+        screen.getByRole('textbox', { name: 'エディタのラベル' }) as TiptapEditorHTMLElement
+      ).editor!
       act(() => {
         editor.commands.setNodeSelection(0)
       })
