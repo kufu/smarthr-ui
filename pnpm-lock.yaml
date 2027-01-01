@@ -182,7 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=15.0.10'
+  '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=15.0.12'
 
 importers:
 
