@@ -103,4 +103,58 @@ describe('FileViewer', () => {
       expect(screen.getByAltText('画像A').closest('.shr-invisible')).not.toBeInTheDocument()
     })
   })
+
+  describe('読み込みの失敗', () => {
+    const queryLoader = (container: HTMLElement) => container.querySelector('.smarthr-ui-Loader')
+    const renderImage = (
+      props: Pick<ComponentPropsWithoutRef<typeof FileViewer>, 'file' | 'onLoadError'>,
+    ) => (
+      <IntlProvider locale="ja">
+        <EnvironmentProvider>
+          <FileViewer {...props} width={500} />
+        </EnvironmentProvider>
+      </IntlProvider>
+    )
+
+    it('読み込みに失敗した場合、読み込み中の表示を終えて、onLoadErrorを呼ぶ', () => {
+      const onLoadError = vi.fn()
+      const { container } = render(
+        renderImage({
+          file: { url: 'a.png', contentType: 'image/png', alt: '画像A' },
+          onLoadError,
+        }),
+      )
+
+      expect(queryLoader(container)).toBeInTheDocument()
+      fireEvent.error(screen.getByAltText('画像A'))
+
+      // HINT: 読み込み中のままにすると、代替テキストなどのエラーの表示が隠れたままになる
+      expect(queryLoader(container)).not.toBeInTheDocument()
+      expect(screen.getByAltText('画像A').closest('.shr-invisible')).not.toBeInTheDocument()
+      expect(onLoadError).toHaveBeenCalledTimes(1)
+    })
+
+    it('onLoadErrorを指定していない場合も、読み込みに失敗したら読み込み中の表示を終える', () => {
+      const { container } = render(
+        renderImage({ file: { url: 'a.png', contentType: 'image/png', alt: '画像A' } }),
+      )
+
+      fireEvent.error(screen.getByAltText('画像A'))
+
+      expect(queryLoader(container)).not.toBeInTheDocument()
+    })
+
+    it('切り替えた先のファイルの読み込みに失敗した場合も、読み込み中の表示を終える', () => {
+      const { container, rerender } = render(
+        renderImage({ file: { url: 'a.png', contentType: 'image/png', alt: '画像A' } }),
+      )
+
+      fireEvent.load(screen.getByAltText('画像A'))
+      rerender(renderImage({ file: { url: 'b.png', contentType: 'image/png', alt: '画像B' } }))
+      expect(queryLoader(container)).toBeInTheDocument()
+
+      fireEvent.error(screen.getByAltText('画像B'))
+      expect(queryLoader(container)).not.toBeInTheDocument()
+    })
+  })
 })

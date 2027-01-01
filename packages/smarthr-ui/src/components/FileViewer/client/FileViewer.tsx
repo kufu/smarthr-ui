@@ -92,7 +92,7 @@ export const FileViewer: FC<Props> = ({
   searchable = true,
 }) => {
   const [scale, setScale] = useState(1)
-  // HINT: 読み込みが完了したファイルを保持し、表示中のファイルと一致するかどうかで読み込み済みかを判定する。
+  // HINT: 読み込みを終えた(完了した、または失敗した)ファイルを保持し、表示中のファイルと一致するかどうかで読み込み済みかを判定する。
   // 真偽値で保持すると、別のファイルに切り替えたときに読み込み済みのままになり、読み込み中の表示に戻らない。
   // URLが同じでも、表示用のコンポーネント(PDF用・画像用)が変わると作り直されて再度読み込むため、その種類も含めて比較する。
   // contentTypeそのものは含めない。画像形式どうしの変更(image/png → image/jpegなど)ではimg要素が再読み込みされず、
@@ -106,7 +106,6 @@ export const FileViewer: FC<Props> = ({
   const hasWidth = fixedWidth !== undefined
 
   const latest = useLatest({ scaleStep, rotation, onLoadError, onPassword, fileKey })
-  const hasOnLoadError = Boolean(onLoadError)
   const hasOnPassword = Boolean(onPassword)
 
   const functions = useMemo(() => {
@@ -133,12 +132,17 @@ export const FileViewer: FC<Props> = ({
       handleLoaded: () => {
         setLoadedFileKey(latest.fileKey)
       },
-      handleLoadError: hasOnLoadError ? (error: unknown) => latest.onLoadError?.(error) : undefined,
+      handleLoadError: (error: unknown) => {
+        // HINT: 読み込みに失敗した場合も、読み込みを終えたものとして扱う。
+        // 読み込み中のままにすると、ローダーが表示され続け、エラーの表示(PDFのエラーメッセージ、画像の代替テキスト)も隠れたままになる
+        setLoadedFileKey(latest.fileKey)
+        latest.onLoadError?.(error)
+      },
       handlePassword: hasOnPassword
         ? (...rest: Parameters<NonNullable<typeof onPassword>>) => latest.onPassword?.(...rest)
         : undefined,
     }
-  }, [hasOnLoadError, hasOnPassword, latest])
+  }, [hasOnPassword, latest])
 
   const commonAttrs = {
     file,
