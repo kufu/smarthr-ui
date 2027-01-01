@@ -9,9 +9,12 @@ import { CheckboxTh } from './client'
 
 import type { ExtendElementPropsWithRef } from '../../types'
 
+// HINT: チェックボックスの名前は「すべての項目を選択/解除」で固定のため、childrenは受け取らない
+// childrenを渡せると、Checkboxのlabel要素が、ThCheckboxのlabel要素の中に出力されてしまう
 type Props = ExtendElementPropsWithRef<
   typeof Checkbox,
-  Pick<ComponentPropsWithRef<typeof CheckboxTh>, 'vAlign' | 'fixed' | 'rowSpan' | 'colSpan'>
+  Pick<ComponentPropsWithRef<typeof CheckboxTh>, 'vAlign' | 'fixed' | 'rowSpan' | 'colSpan'>,
+  { omit: 'children' }
 >
 
 const classNameGenerator = tv({
