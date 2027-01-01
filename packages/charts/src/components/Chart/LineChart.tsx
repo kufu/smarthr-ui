@@ -2,13 +2,7 @@
 
 import { useId, useMemo, useRef, useState } from 'react'
 import { Line } from 'react-chartjs-2'
-import {
-  FaChartLineIcon,
-  FaTableIcon,
-  SegmentedControl,
-  Text,
-  VisuallyHiddenText,
-} from 'smarthr-ui'
+import { FaChartLineIcon, FaTableIcon, LiveRegion, SegmentedControl, Text } from 'smarthr-ui'
 
 import { createLineChartOptions, registerChartComponents } from '../../config'
 import { getLineChartColors } from '../../helper'
@@ -99,7 +93,7 @@ export const LineChart: React.FC<Props> = ({
 
   return (
     <div className="shr-flex shr-h-full shr-w-full shr-flex-col">
-      <VisuallyHiddenText as="output" role="status" id={chartId}></VisuallyHiddenText>
+      <LiveRegion id={chartId} visuallyHidden />
       <div className="shr-grid shr-shrink-0 shr-grid-cols-[1fr_auto_1fr]">
         {title && (
           <Text styleType="blockTitle" className="shr-col-start-2 shr-self-center">

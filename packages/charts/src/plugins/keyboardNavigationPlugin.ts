@@ -10,6 +10,7 @@ export type KeyboardNavigationOptions = {
 
 type ChartWithKeyboardHandler = {
   _keyboardNavigationHandler?: (event: KeyboardEvent) => void
+  _keyboardNavigationLiveRegion?: HTMLElement | null
 } & Chart
 
 export const keyboardNavigationPlugin = {
@@ -214,12 +215,20 @@ export const keyboardNavigationPlugin = {
     canvas.addEventListener('keydown', handleKeyDown)
 
     chart._keyboardNavigationHandler = handleKeyDown
+    chart._keyboardNavigationLiveRegion = liveRegionElement
   },
 
   beforeDestroy: (chart: ChartWithKeyboardHandler) => {
     const { canvas } = chart
     if (chart._keyboardNavigationHandler && canvas) {
       canvas.removeEventListener('keydown', chart._keyboardNavigationHandler)
+    }
+
+    // グラフを破棄したあとに読み上げの内容が残らないようにする。
+    // 残っていると、作り直したグラフ(表からグラフに戻した場合など)で同じ位置を選んだときに、
+    // 内容が変化しないため読み上げられない
+    if (chart._keyboardNavigationLiveRegion) {
+      chart._keyboardNavigationLiveRegion.textContent = ''
     }
   },
 }
