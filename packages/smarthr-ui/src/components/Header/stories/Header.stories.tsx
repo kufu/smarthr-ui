@@ -10,12 +10,15 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 const _logoOptions = {
   default: undefined,
   custom: (
+    // HINT: ロゴはリンクの中に出力されるため、リンクの名前になる代替テキストを設定する
     <svg
+      role="img"
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       width="24"
       height="24"
       className="shr-p-0.75 shr-align-bottom"
+      aria-label="SmartHR"
     >
       <path
         fill="#ffffff"

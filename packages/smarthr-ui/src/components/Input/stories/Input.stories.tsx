@@ -1,6 +1,7 @@
 import { action } from 'storybook/actions'
 
 import { UnstyledButton } from '../../Button'
+import { FormControl } from '../../FormGroup'
 import { FaCircleXmarkIcon, FaMagnifyingGlassIcon } from '../../Icon'
 import { Stack } from '../../Layout'
 import { SearchInput } from '../SearchInput'
@@ -17,7 +18,12 @@ export default {
   title: 'Components/Input',
   component: Input,
   subcomponents: { CurrencyInput, SearchInput },
-  render: (args) => <Input {...args} />,
+  // HINT: 入力要素は、ラベルを持つFormControlの中で使う
+  render: (args) => (
+    <FormControl label="ラベル">
+      <Input {...args} />
+    </FormControl>
+  ),
   argTypes: {
     prefix: {
       control: 'radio',
@@ -47,10 +53,9 @@ export const Type: StoryObj<typeof Input> = {
     <Stack>
       {[undefined, 'text', 'number', 'password', 'date', 'datetime-local', 'time', 'month'].map(
         (type) => (
-          <label key={type}>
-            {`${type ?? '未指定'}： `}
-            <Input {...args} key={type} type={type} />
-          </label>
+          <FormControl key={type} label={`type: ${type}`}>
+            <Input {...args} type={type} />
+          </FormControl>
         ),
       )}
     </Stack>
@@ -112,7 +117,10 @@ export const BgColor: StoryObj<typeof Input> = {
           'ACTION_BACKGROUND',
         ] as const
       ).map((bgColor) => (
-        <Input {...args} key={bgColor} bgColor={bgColor} />
+        <FormControl key={bgColor} label={`bgColor: ${bgColor}`}>
+          {/* HINT: 背景色を確認しやすいよう、幅いっぱいに表示する */}
+          <Input {...args} bgColor={bgColor} width="100%" />
+        </FormControl>
       ))}
     </Stack>
   ),
@@ -128,9 +136,11 @@ export const Placeholder: StoryObj<typeof Input> = {
 export const Width: StoryObj<typeof Input> = {
   name: 'width',
   render: (args) => (
-    <Stack align="flex-start">
+    <Stack>
       {['15em', '50%', 500].map((width) => (
-        <Input {...args} key={width} width={width} />
+        <FormControl key={width} label={`width: ${width}`}>
+          <Input {...args} width={width} />
+        </FormControl>
       ))}
     </Stack>
   ),
@@ -146,5 +156,9 @@ export const ReadOnly: StoryObj<typeof Input> = {
 
 export const Handlers: StoryObj<typeof Input> = {
   name: 'handlers',
-  render: (args) => <Input {...args} onChange={action('onChange')} onBlur={action('onBlur')} />,
+  render: (args) => (
+    <FormControl label="ラベル">
+      <Input {...args} onChange={action('onChange')} onBlur={action('onBlur')} />
+    </FormControl>
+  ),
 }

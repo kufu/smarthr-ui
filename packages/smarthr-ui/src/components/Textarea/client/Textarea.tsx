@@ -64,6 +64,9 @@ const getStringLength = (value: TextareaValue) => {
 const classNameGenerator = tv({
   base: [
     'smarthr-ui-Textarea-textarea',
+    // HINT: textareaはインラインブロックのため、既定(ベースライン揃え)のままでは、行の下端との間に余白ができる
+    // FormControlの中などに置いた場合に、下に意図しない余白が出ないよう、下端で揃える
+    'shr-align-bottom',
     'shr-border-shorthand shr-my-[unset] shr-box-border shr-rounded-m shr-bg-white shr-p-0.5 shr-text-base shr-leading-normal shr-text-black shr-opacity-100',
     'contrast-more:shr-border-high-contrast',
     'placeholder:shr-text-grey',
@@ -201,7 +204,8 @@ const MaxLettersTextarea: FC<
         id={maxLettersId}
         announceDelay={1000}
         skipInitialAnnounce={true}
-        className={`smarthr-ui-Textarea-counter shr-block shr-text-sm shr-text-black ${countError ? 'shr-text-danger' : ''}`}
+        // HINT: textareaを下端で揃えると、textareaと文字数の表示の間の余白(行の下端との間にできていたもの)も無くなるため、余白を明示する
+        className={`smarthr-ui-Textarea-counter shr-mt-0.25 shr-block shr-text-sm shr-text-black ${countError ? 'shr-text-danger' : ''}`}
       >
         {count > maxLetters ? (
           <Localizer

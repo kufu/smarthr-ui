@@ -428,6 +428,8 @@ export const ListBox = memo(
     // eslint-disable-next-line smarthr/best-practice-for-unstable-dependencies
     const items = useMemo(() => options.slice(0, currentItemLength), [currentItemLength, options])
 
+    const hasVisibleOptions = isExpanded && !isLoading && options.length > 0
+
     const styles = useMemo(() => {
       const { top, left, height } = listBoxRect
       const dropdownListWidth = dropdownWidth || triggerWidth
@@ -499,8 +501,6 @@ export const ListBox = memo(
       <Portal ref={callbackRef} className={CLASS_NAMES.wrapper} style={styles.wrapper}>
         <Scroller
           ref={listBoxRef}
-          role="listbox"
-          id={listBoxId}
           className={CLASS_NAMES.dropdownList}
           style={styles.dropdownList}
           aria-hidden={!isExpanded}
@@ -516,21 +516,27 @@ export const ListBox = memo(
               {dropdownHelpMessage}
             </Text>
           )}
-          {isExpanded ? (
-            isLoading ? (
-              <div className={CLASS_NAMES.loaderWrapper}>
-                <Loader />
-              </div>
-            ) : options.length === 0 ? (
-              <LiveRegion className={CLASS_NAMES.noItems}>
-                {noResultText ?? (
-                  <Localizer
-                    id="smarthr-ui/Combobox/noResultsText"
-                    defaultText="一致する選択肢がありません。"
-                  />
-                )}
-              </LiveRegion>
-            ) : (
+          {isExpanded && isLoading && (
+            <div className={CLASS_NAMES.loaderWrapper}>
+              <Loader />
+            </div>
+          )}
+          {isExpanded && !isLoading && options.length === 0 && (
+            <LiveRegion className={CLASS_NAMES.noItems}>
+              {noResultText ?? (
+                <Localizer
+                  id="smarthr-ui/Combobox/noResultsText"
+                  defaultText="一致する選択肢がありません。"
+                />
+              )}
+            </LiveRegion>
+          )}
+          {/* HINT: listboxの子にできるのはoptionだけのため、選択肢だけを含む要素をlistboxにする
+              (補足のメッセージ・読み込み中・該当なしの表示は、listboxの外に配置する)
+              表示する選択肢が無い場合は、空のlistboxが支援技術に伝わらないよう非表示にする
+              入力要素のaria-controlsが参照するため、要素自体は常に出力する */}
+          <div role="listbox" id={listBoxId} hidden={!hasVisibleOptions}>
+            {hasVisibleOptions &&
               items.map(({ item: { label, disabled }, id, ...optionRest }) => (
                 <ItemButton
                   {...optionRest}
@@ -540,9 +546,8 @@ export const ListBox = memo(
                   active={id === activeOptionId}
                   label={label}
                 />
-              ))
-            )
-          ) : null}
+              ))}
+          </div>
           {currentItemLength < options.length && (
             <Intersection callbackRef={functions.intersectCallbackRef} />
           )}

@@ -2,6 +2,7 @@ import { type ComponentPropsWithoutRef, useRef, useState } from 'react'
 import { action } from 'storybook/actions'
 
 import { Button } from '../../../Button'
+import { Fieldset, FormControl } from '../../../FormGroup'
 import { Input } from '../../../Input'
 import { Cluster } from '../../../Layout'
 import { RadioButton } from '../../../RadioButton'
@@ -319,29 +320,32 @@ export const ResponseStatus: StoryObj<typeof ControlledStepFormDialog> = {
           onClickClose={handleClose}
           onSubmit={handleSubmit}
         >
-          <Cluster gap={1.25}>
-            <RadioButton
-              name="responseStatus"
-              checked={responseStatus?.status === 'success'}
-              onChange={() => setResponseStatus({ status: 'success', text: '成功メッセージ' })}
-            >
-              success
-            </RadioButton>
-            <RadioButton
-              name="responseStatus"
-              checked={responseStatus?.status === 'error'}
-              onChange={() => setResponseStatus({ status: 'error', text: 'エラーメッセージ' })}
-            >
-              error
-            </RadioButton>
-            <RadioButton
-              name="responseStatus"
-              checked={responseStatus?.status === 'processing'}
-              onChange={() => setResponseStatus({ status: 'processing' })}
-            >
-              processing
-            </RadioButton>
-          </Cluster>
+          {/* HINT: ラジオボタンは、グループの名前を持つFieldsetの中で使う */}
+          <Fieldset legend="responseStatus">
+            <Cluster gap={1.25}>
+              <RadioButton
+                name="responseStatus"
+                checked={responseStatus?.status === 'success'}
+                onChange={() => setResponseStatus({ status: 'success', text: '成功メッセージ' })}
+              >
+                success
+              </RadioButton>
+              <RadioButton
+                name="responseStatus"
+                checked={responseStatus?.status === 'error'}
+                onChange={() => setResponseStatus({ status: 'error', text: 'エラーメッセージ' })}
+              >
+                error
+              </RadioButton>
+              <RadioButton
+                name="responseStatus"
+                checked={responseStatus?.status === 'processing'}
+                onChange={() => setResponseStatus({ status: 'processing' })}
+              >
+                processing
+              </RadioButton>
+            </Cluster>
+          </Fieldset>
         </ControlledStepFormDialog>
       </>
     )
@@ -383,10 +387,9 @@ export const FirstFocusTarget: StoryObj<typeof ControlledStepFormDialog> = {
           onClickClose={handleClose}
           onSubmit={handleSubmit}
         >
-          <label>
-            入力要素
+          <FormControl label="入力要素">
             <Input ref={inputRef} name="stepformdialog_input" />
-          </label>
+          </FormControl>
         </ControlledStepFormDialog>
       </>
     )

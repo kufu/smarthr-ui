@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 
 import { Button } from '../../Button'
 import { Checkbox } from '../../Checkbox'
+import { FormControl } from '../../FormGroup'
 import { Input } from '../../Input'
 import { Dialog } from '../Dialog'
 
@@ -75,10 +76,9 @@ export const FirstFocusTarget: StoryObj<typeof Dialog> = {
       <>
         <Button onClick={() => setOpen(true)}>ダイアログを開く</Button>
         <Dialog {...args} firstFocusTarget={inputRef} isOpen={open} onPressEscape={handleClose}>
-          <label>
-            入力要素
+          <FormControl label="入力要素">
             <Input ref={inputRef} name="dialog_input" />
-          </label>
+          </FormControl>
         </Dialog>
       </>
     )

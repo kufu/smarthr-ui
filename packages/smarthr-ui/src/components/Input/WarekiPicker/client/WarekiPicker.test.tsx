@@ -28,7 +28,7 @@ describe('WarekiPicker', () => {
       'ja',
     )
 
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
     act(() => textbox.click())
 
     expect(screen.getByText('令和6年9月25日')).toBeTruthy()
@@ -44,7 +44,7 @@ describe('WarekiPicker', () => {
       'en-us',
     )
 
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
     act(() => textbox.click())
 
     const warekiText = screen.getByText('September 25, 6 Reiwa')
@@ -59,7 +59,7 @@ describe('WarekiPicker', () => {
         </FormControl>
       </form>,
     )
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
 
     // カレンダーを開く
     act(() => textbox.click())
@@ -77,6 +77,28 @@ describe('WarekiPicker', () => {
     expect(textbox).toHaveProperty('ariaExpanded', 'false')
   })
 
+  it('入力要素がcomboboxとして、開いたカレンダー(dialog)と紐づくこと', () => {
+    renderWithIntl(
+      <form>
+        <FormControl label="WarekiPicker">
+          <WarekiPicker name="date" value="2024-09-25" onChange={vi.fn()} />
+        </FormControl>
+      </form>,
+    )
+    const combobox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
+
+    expect(combobox).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(combobox).toHaveAttribute('aria-expanded', 'false')
+
+    act(() => combobox.click())
+
+    // 表示中の年月が、カレンダーの名前になる
+    const calendar = screen.getByRole('dialog', { name: '2024年9月' })
+
+    expect(combobox).toHaveAttribute('aria-expanded', 'true')
+    expect(combobox).toHaveAttribute('aria-controls', calendar.id)
+  })
+
   it('showAlternativeにfalseを指定した場合、和暦の別表記を表示しない', () => {
     renderWithIntl(
       <form>
@@ -87,7 +109,7 @@ describe('WarekiPicker', () => {
       'ja',
     )
 
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
     act(() => textbox.click())
 
     expect(screen.queryByText('令和6年9月25日')).not.toBeInTheDocument()
@@ -108,7 +130,7 @@ describe('WarekiPicker', () => {
       'ja',
     )
 
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
     act(() => textbox.click())
 
     expect(screen.getByText('custom:2024')).toBeTruthy()
@@ -138,13 +160,13 @@ describe('WarekiPicker', () => {
 
     renderWithIntl(<Wrapper />)
 
-    const textboxBefore = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textboxBefore = screen.getByRole('combobox', { name: /^WarekiPicker/ })
 
     expect(screen.getByText('令和6年9月25日')).toBeTruthy()
 
     act(() => screen.getByRole('button', { name: 'toggle' }).click())
 
-    const textboxAfter = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textboxAfter = screen.getByRole('combobox', { name: /^WarekiPicker/ })
 
     expect(textboxAfter).toBe(textboxBefore)
     expect(textboxAfter).toHaveProperty('value', '2024/09/25')
@@ -188,7 +210,7 @@ describe('WarekiPicker', () => {
         </FormControl>
       </form>,
     )
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
     await userEvent.type(textbox, '平成4年5月29日{tab}')
     expect(textbox).toHaveProperty('value', '1992/05/29')
   })
@@ -201,7 +223,7 @@ describe('WarekiPicker', () => {
         </FormControl>
       </form>,
     )
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
     expect(textbox).toHaveProperty('value', '2024/09/25')
   })
 
@@ -213,7 +235,7 @@ describe('WarekiPicker', () => {
         </FormControl>
       </form>,
     )
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
 
     act(() => textbox.click())
 
@@ -228,7 +250,7 @@ describe('WarekiPicker', () => {
         </FormControl>
       </form>,
     )
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
     await userEvent.clear(textbox)
     await userEvent.type(textbox, '平成4年5月29日{tab}')
     expect(textbox).toHaveProperty('value', '1992/05/29')
@@ -242,7 +264,7 @@ describe('WarekiPicker', () => {
         </FormControl>
       </form>,
     )
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
 
     await userEvent.clear(textbox)
     await userEvent.type(textbox, '2024/10/15{tab}')
@@ -266,7 +288,7 @@ describe('WarekiPicker', () => {
         </FormControl>
       </form>,
     )
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
 
     rerender(
       <IntlProvider locale="ja">
@@ -304,7 +326,7 @@ describe('WarekiPicker', () => {
         </FormControl>
       </form>,
     )
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
 
     await userEvent.clear(textbox)
     await userEvent.type(textbox, '2024/10/15{tab}')
@@ -331,7 +353,7 @@ describe('WarekiPicker', () => {
         <button type="reset">リセット</button>
       </form>,
     )
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
 
     await userEvent.clear(textbox)
     await userEvent.type(textbox, '2024/10/15{tab}')
@@ -355,7 +377,7 @@ describe('WarekiPicker', () => {
         </FormControl>
       </form>,
     )
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
 
     expect(textbox).toHaveProperty('value', '2024/10/15')
     expect(screen.getByText('令和6年10月15日')).toBeVisible()
@@ -395,7 +417,7 @@ describe('WarekiPicker', () => {
         </FormControl>
       </form>,
     )
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
     expect(textbox).toHaveProperty('value', '2024/09/25')
   })
 
@@ -413,7 +435,7 @@ describe('WarekiPicker', () => {
         </FormControl>
       </form>,
     )
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
     expect(textbox).toHaveProperty('value', '')
     expect(screen.queryByText('alt:2020')).not.toBeInTheDocument()
   })
@@ -426,7 +448,7 @@ describe('WarekiPicker', () => {
         </FormControl>
       </form>,
     )
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
     expect(textbox).toHaveProperty('value', 'invalid-date-string')
   })
 
@@ -442,7 +464,7 @@ describe('WarekiPicker', () => {
         </FormControl>
       </form>,
     )
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
     expect(textbox).toHaveProperty('value', '')
   })
 
@@ -456,7 +478,7 @@ describe('WarekiPicker', () => {
       'ja',
     )
 
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
     act(() => textbox.click())
 
     expect(screen.queryByText('令和6年9月25日')).not.toBeInTheDocument()
@@ -477,7 +499,7 @@ describe('WarekiPicker', () => {
       'ja',
     )
 
-    const textbox = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textbox = screen.getByRole('combobox', { name: /^WarekiPicker/ })
     act(() => textbox.click())
 
     expect(screen.getByText('custom:2024')).toBeTruthy()
@@ -507,13 +529,13 @@ describe('WarekiPicker', () => {
 
     renderWithIntl(<Wrapper />)
 
-    const textboxBefore = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textboxBefore = screen.getByRole('combobox', { name: /^WarekiPicker/ })
 
     expect(screen.getByText('令和6年9月25日')).toBeTruthy()
 
     act(() => screen.getByRole('button', { name: 'toggle' }).click())
 
-    const textboxAfter = screen.getByRole('textbox', { name: /^WarekiPicker/ })
+    const textboxAfter = screen.getByRole('combobox', { name: /^WarekiPicker/ })
 
     expect(textboxAfter).toBe(textboxBefore)
     expect(textboxAfter).toHaveProperty('value', '2024/09/25')

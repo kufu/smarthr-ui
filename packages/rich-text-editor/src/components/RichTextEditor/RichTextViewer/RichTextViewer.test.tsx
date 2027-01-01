@@ -36,6 +36,22 @@ const attributesOf = (el: Element): Record<string, string> =>
     ]),
   )
 
+describe('YouTube の埋め込み', () => {
+  it('保存済みの HTML に名前が無くても、iframe に、支援技術が内容を判別するための名前を付ける', () => {
+    const { container } = render(
+      <RichTextViewer
+        content={{
+          format: 'html',
+          content:
+            '<div data-youtube-video><iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe></div>',
+        }}
+      />,
+    )
+
+    expect(container.querySelector('iframe')).toHaveAttribute('title', 'YouTube')
+  })
+})
+
 describe('RichTextViewer', () => {
   it('HTML content を正規化して描画する', () => {
     render(<RichTextViewer content={{ format: 'html', content: '<p>HTMLから表示</p>' }} />)

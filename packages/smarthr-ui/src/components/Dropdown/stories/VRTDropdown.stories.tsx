@@ -4,9 +4,16 @@ import { userEvent, within } from 'storybook/test'
 import { Button } from '../../Button'
 import { SingleCombobox } from '../../Combobox'
 import { ControlledActionDialog } from '../../Dialog'
+import { FormControl } from '../../FormGroup'
+import { Cluster } from '../../Layout'
 import { Dropdown, DropdownContent, DropdownTrigger } from '../client'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
+
+// HINT: 実際の使い方と同じく、入力要素をFormControlで囲んで検証する
+// ラベルを表示するとVRTの見た目が変わるため、VRTに限り、ラベルを視覚的に隠している
+// (unrecommendedHideは、通常のストーリーやプロダクトでは基本的に使わない)
+const HIDDEN_LABEL = { text: 'ラベル', unrecommendedHide: true }
 
 // DropdownContentはrequestAnimationFrame経由でフォーカスを当てるため、
 // スナップショット撮影前にその発火を待つ
@@ -64,14 +71,19 @@ export const VRTComboboxInDropdown: StoryObj<typeof Dropdown> = {
         <Button>ドロップダウンボタン</Button>
       </DropdownTrigger>
       <DropdownContent controllable>
-        <SingleCombobox
-          name="combobox"
-          selectedItem={null}
-          onSelect={() => {}}
-          onClearClick={() => {}}
-          items={_comboboxItems}
-        />
-        <Button>後続アイテム</Button>
+        {/* HINT: FormControlで囲んでも、これまでどおり後続のボタンと横に並ぶよう、Clusterで並べる */}
+        <Cluster inline gap={0}>
+          <FormControl label={HIDDEN_LABEL}>
+            <SingleCombobox
+              name="combobox"
+              selectedItem={null}
+              onSelect={() => {}}
+              onClearClick={() => {}}
+              items={_comboboxItems}
+            />
+          </FormControl>
+          <Button>後続アイテム</Button>
+        </Cluster>
       </DropdownContent>
     </Dropdown>
   ),
