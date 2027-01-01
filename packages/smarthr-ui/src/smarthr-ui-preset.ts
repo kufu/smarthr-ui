@@ -3,6 +3,7 @@ import plugin from 'tailwindcss/plugin'
 
 import {
   aiGradationColors,
+  colorTokens,
   createSpacingByChar,
   defaultColor,
   defaultFontSize,
@@ -21,11 +22,21 @@ type Spacing = {
 }
 const darkenColor = (color: string, amount: number = 0.05) => darken(amount, color)
 
+// HINT: utility 名とトークン名の頭が重なる場合は、重ねずに短くする（TEXT_MAIN は text-TEXT_MAIN ではなく text-MAIN）
+const omitTokenPrefix = (tokens: Record<string, string>, prefix: string) =>
+  Object.fromEntries(
+    Object.entries(tokens).map(([name, value]) => [
+      name.replace(new RegExp(`^${prefix}_`), ''),
+      value,
+    ]),
+  )
+
 // この preset を各プロダクトでも読み込んでもらう想定
 export default {
   content: [],
   theme: {
     backgroundColor: ({ theme }) => ({
+      ...colorTokens.background,
       black: defaultColor.GREY_100,
       white: defaultColor.WHITE,
       'white-darken': theme('colors.white-darken'),
@@ -153,6 +164,7 @@ export default {
       black: defaultColor.GREY_100,
     },
     textColor: ({ theme }) => ({
+      ...omitTokenPrefix(colorTokens.text, 'TEXT'),
       main: theme('colors.main'),
       black: theme('colors.black'),
       white: theme('colors.white'),
@@ -192,6 +204,9 @@ export default {
         6: '6px',
       },
       borderColor: ({ theme }) => ({
+        ...omitTokenPrefix(colorTokens.border, 'BORDER'),
+        // 選択中やエラーなど、状態を示す枠線
+        ...colorTokens.intent,
         default: theme('colors.grey.20'),
         disabled: theme('colors.grey.20 / 50%'),
         darken: darkenColor(theme('colors.grey.20')),
@@ -351,6 +366,38 @@ export default {
         },
         { values: { solid: 'solid', dashed: 'dashed', dotted: 'dotted' } },
       )
+
+      /**
+       * 背景色を上書きせず、その上に半透明の黒を重ねて暗くする（例: 'bg-ACCENT hover:bg-OVERLAY'）
+       * 重ねる色は、文字色(currentColor)の明度から決まる。
+       * - 白文字(= 濃い背景): 10%。濃い背景では、5%だと変化がわかりにくいため
+       * - それ以外: 5%。これ以上濃くすると、PLAIN に重ねた際に TEXT_ACCENT とのコントラスト比 4.5 を下回るため
+       */
+      const overlayImage = (color: string) => `linear-gradient(${color}, ${color})`
+
+      addUtilities({
+        /**
+         * hover:bg-transparent のように背景を透明で上書きしている場合は、OVERLAY も無効にする。
+         * 変数を介すことで、CSS の優先度どおりに後から上書きした側が効く（'[&&]:hover:' や親要素からの指定でも同様）
+         * 同じ条件で両方指定された場合に OVERLAY が優先されるよう、bg-OVERLAY より先に定義している
+         */
+        '.bg-transparent': {
+          '--shr-overlay-image': 'none',
+        },
+      })
+      addUtilities({
+        '.bg-OVERLAY': {
+          // currentColor を使った相対カラー構文に対応していないブラウザ向け
+          '--shr-overlay-image': overlayImage('rgb(0 0 0 / 0.05)'),
+          backgroundImage: 'var(--shr-overlay-image)',
+          // カスタムプロパティは未対応の値でも有効とみなされ、フォールバックが効かないため @supports で分岐する
+          '@supports (color: oklch(from currentColor 0 0 0 / clamp(0.05, l * 0.5 - 0.4, 0.1)))': {
+            '--shr-overlay-image': overlayImage(
+              'oklch(from currentColor 0 0 0 / clamp(0.05, l * 0.5 - 0.4, 0.1))',
+            ),
+          },
+        },
+      })
 
       addComponents({
         /**
