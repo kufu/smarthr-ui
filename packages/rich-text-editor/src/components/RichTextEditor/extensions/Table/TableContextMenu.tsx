@@ -292,6 +292,8 @@ export const TableContextMenu = ({
     [functions],
   )
 
+  // HINT: アンマウント時だけ取り消す。isOpen を見る下の effect の cleanup にまとめると、
+  // 閉じるときに予約した「フォーカスを戻す処理」まで取り消してしまう
   useEffect(() => functions.cancelFocus, [functions])
 
   useEffect(() => {
