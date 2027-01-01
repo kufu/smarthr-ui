@@ -47,6 +47,10 @@ const DEFAULT_PROPS = {
   InformationPanel: {
     type: 'info',
   },
+  LiveRegion: {
+    announceDelay: 100,
+    role: 'status',
+  },
   Loader: {
     size: 'M',
     type: 'primary',

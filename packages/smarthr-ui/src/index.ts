@@ -180,6 +180,8 @@ export { Scroller } from './components/Scroller'
 export { SafeBrowserTranslation } from './components/SafeBrowserTranslation'
 /** @public */
 export { List, ListItem, ListItemAnchor } from './components/List'
+/** @public */
+export { LiveRegion } from './components/LiveRegion'
 
 // layout components
 /** @public */

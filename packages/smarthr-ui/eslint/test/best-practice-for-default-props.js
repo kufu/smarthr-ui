@@ -54,6 +54,9 @@ ruleTester.run('best-practice-for-default-props', rule, {
       code: '<Button type="submit">Click</Button>',
     },
     {
+      code: '<LiveRegion announceDelay={1000} role="alert">content</LiveRegion>',
+    },
+    {
       code: '<Button size="S">Click</Button>',
     },
     {
@@ -203,6 +206,26 @@ ruleTester.run('best-practice-for-default-props', rule, {
         },
         {
           message: /prop "gap" はデフォルト値と同じため不要です/,
+        },
+      ],
+    },
+    // LiveRegion: announceDelay={100}
+    {
+      code: '<LiveRegion announceDelay={100}>content</LiveRegion>',
+      output: '<LiveRegion>content</LiveRegion>',
+      errors: [
+        {
+          message: /prop "announceDelay" はデフォルト値と同じため不要です/,
+        },
+      ],
+    },
+    // LiveRegion: role="status"
+    {
+      code: '<LiveRegion role="status">content</LiveRegion>',
+      output: '<LiveRegion>content</LiveRegion>',
+      errors: [
+        {
+          message: /prop "role" はデフォルト値と同じため不要です/,
         },
       ],
     },

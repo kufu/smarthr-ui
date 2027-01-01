@@ -1,6 +1,6 @@
 'use client'
 
-import { type FC, type ReactNode, useCallback, useState } from 'react'
+import { type AriaRole, type FC, type ReactNode, useCallback, useState } from 'react'
 
 import { VisuallyHiddenText } from '../../VisuallyHiddenText'
 
@@ -9,9 +9,29 @@ import type { ExtendElementPropsWithoutRef } from '../../../types'
 type Props = ExtendElementPropsWithoutRef<
   'span',
   {
+    /**
+     * 内容が変化してから、読み上げ用の要素に反映するまでの時間(ミリ秒)。
+     * この時間が経過する前に内容が再び変化した場合は、最後の変化から数え直す。
+     * @default 100
+     */
     announceDelay?: number
+    /**
+     * `true` の場合、マウントした時点の内容は通知しない。マウント後に内容が変化した場合は通知する。
+     */
     skipInitialAnnounce?: boolean
+    /**
+     * `true` の場合、内容を視覚的に隠す。画面には表示せず、通知だけを行う場合に指定する。
+     */
     visuallyHidden?: boolean
+    /**
+     * 読み上げ用の要素に設定する `role`。即座に伝える必要がある内容の場合は `alert` を指定する。
+     * @default 'status'
+     */
+    role?: AriaRole
+    /**
+     * 内容(`children`)を囲む要素に設定する `id`。読み上げ用の要素・もっとも外側の要素には設定されない。
+     */
+    id?: string
   }
 >
 
