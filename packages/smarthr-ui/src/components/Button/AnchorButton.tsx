@@ -22,6 +22,9 @@ type Props<T extends ElementType> = ExtendElementPropsWithRef<
 
 // HINT: hrefの無いa要素はリンクとして扱われないため、無効なリンクであることを支援技術に伝える
 const INACTIVE_ATTRIBUTES = { role: 'link', 'aria-disabled': true } as const
+// HINT: 遷移できない理由がある場合、理由を伝えるために、hrefが無くてもフォーカスできるようにする
+// (hrefの無いa要素はフォーカスできないため。理由はDisabledReasonのTooltipが、この要素にaria-describedbyで紐づける)
+const INACTIVE_WITH_REASON_ATTRIBUTES = { ...INACTIVE_ATTRIBUTES, tabIndex: 0 } as const
 
 export const AnchorButton = <T extends ElementType = 'a'>({
   size = 'M',
@@ -52,21 +55,25 @@ export const AnchorButton = <T extends ElementType = 'a'>({
     target === '_blank' && !prefix && suffix === undefined ? <OpenInNewTabIcon /> : suffix
 
   const Component = elementAs || 'a'
-  // HINT: 出力されるa要素がhref属性を持たない場合に限る。空文字列はhref属性として出力され、有効なリンクになるため対象にしない
-  // elementAsを指定した場合、遷移先をhref以外の属性で受け取るコンポーネントがありうるため、a要素の場合に限る
+  // HINT: 無効なリンクとして扱うのは、href属性を出力しない場合に限る。
+  // 空文字列はhref属性として出力され、有効なリンクになるため対象にしない
   const hasHrefAttribute = href !== undefined && href !== null
-  const inactiveAttributes =
-    !hasHrefAttribute && Component === 'a' ? INACTIVE_ATTRIBUTES : undefined
+  const inactive = !hasHrefAttribute && Boolean(inactiveReason)
+  // HINT: 遷移できない理由を指定している場合は、利用者が無効であることを明示しているため、elementAsの指定に関わらず属性を付ける。
+  // 理由が無い場合、elementAsで指定したコンポーネントは遷移先をhref以外の属性で受け取ることがありうるため、a要素の場合に限る
+  let inactiveAttributes:
+    typeof INACTIVE_ATTRIBUTES | typeof INACTIVE_WITH_REASON_ATTRIBUTES | undefined
 
-  const inactive = !href && Boolean(inactiveReason)
+  if (inactive) {
+    inactiveAttributes = INACTIVE_WITH_REASON_ATTRIBUTES
+  } else if (!hasHrefAttribute && Component === 'a') {
+    inactiveAttributes = INACTIVE_ATTRIBUTES
+  }
 
   const button = (
     <Component
       {...inactiveAttributes}
       {...rest}
-      // HINT: 遷移できない理由がある場合、理由を伝えるために、hrefが無くてもフォーカスできるようにする
-      // (hrefの無いa要素はリンクとして扱われず、フォーカスもできないため、無効なリンクであることを明示する)
-      {...(inactive ? { role: 'link', 'aria-disabled': true, tabIndex: 0 } : undefined)}
       href={href}
       target={target}
       rel={rel === undefined && target === '_blank' ? 'noopener noreferrer' : rel}

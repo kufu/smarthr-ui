@@ -76,9 +76,40 @@ describe('AnchorButton', () => {
 
       const anchor = screen.getByText('新規作成').closest('a')!
 
+      // 無効なリンクであることは伝えるが、伝える理由が無いため、フォーカスはできないままにする
       expect(anchor).not.toHaveAttribute('tabindex')
-      expect(anchor).not.toHaveAttribute('role')
+      expect(anchor).toHaveAttribute('role', 'link')
+      expect(anchor).toHaveAttribute('aria-disabled', 'true')
+    })
+
+    it('href が空文字列の場合、有効なリンクとして出力されるため、inactiveReason を指定しても無効化ラッパーが描画されない', () => {
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <AnchorButton href="" inactiveReason="遷移できない理由">
+            新規作成
+          </AnchorButton>
+        </IntlProvider>,
+      )
+
+      const anchor = screen.getByText('新規作成').closest('a')!
+
+      expect(anchor).toHaveAttribute('href', '')
       expect(anchor).not.toHaveAttribute('aria-disabled')
+      expect(anchor).not.toHaveAttribute('tabindex')
+      expect(container.querySelector('.smarthr-ui-Button-disabledWrapper')).not.toBeInTheDocument()
+      expect(screen.queryByText('遷移できない理由')).not.toBeInTheDocument()
+    })
+
+    it('tabIndex を明示的に指定した場合、指定した値を優先する', () => {
+      render(
+        <IntlProvider locale="ja">
+          <AnchorButton inactiveReason="遷移できない理由" tabIndex={-1}>
+            新規作成
+          </AnchorButton>
+        </IntlProvider>,
+      )
+
+      expect(screen.getByRole('link', { name: '新規作成' })).toHaveAttribute('tabindex', '-1')
     })
 
     it('href を指定している場合、inactiveReason を指定しても無効化ラッパーが描画されない', () => {

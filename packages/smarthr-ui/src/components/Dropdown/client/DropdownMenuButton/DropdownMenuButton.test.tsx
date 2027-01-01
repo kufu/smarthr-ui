@@ -160,6 +160,41 @@ describe('DropdownMenuButton', () => {
     })
   })
 
+  describe('hrefを持たず、遷移できない理由を持つAnchorButtonがある場合', () => {
+    it('矢印キーで、理由を持つAnchorButtonに移動でき、理由がその説明として紐づくこと', async () => {
+      const user = userEvent.setup()
+      render(
+        <IntlProvider locale="ja">
+          <DropdownMenuButton trigger="その他の操作">
+            <Button>操作1</Button>
+            <AnchorButton inactiveReason="遷移できない理由">操作2</AnchorButton>
+            <AnchorButton>操作3</AnchorButton>
+            <Button>操作4</Button>
+          </DropdownMenuButton>
+        </IntlProvider>,
+      )
+
+      await user.click(screen.getByRole('button', { name: /その他の操作/ }))
+      await waitForAnimationFrame()
+
+      const withReason = screen.getByText('操作2').closest('a')!
+
+      act(() => screen.getByRole('menuitem', { name: '操作1' }).focus())
+
+      await user.keyboard('{ArrowDown}')
+      expect(withReason).toHaveFocus()
+      expect(withReason).toHaveAccessibleDescription('遷移できない理由')
+      expect(withReason).toHaveAttribute('aria-disabled', 'true')
+
+      // 理由を持たないAnchorButton(操作3)はフォーカスできないため、飛ばして次の項目へ移動する
+      await user.keyboard('{ArrowDown}')
+      expect(screen.getByRole('menuitem', { name: '操作4' })).toHaveFocus()
+
+      await user.keyboard('{ArrowUp}')
+      expect(withReason).toHaveFocus()
+    })
+  })
+
   describe('trigger.onlyIcon を指定した場合', () => {
     it('クリックでメニューを開くと、トリガのツールチップが閉じる', async () => {
       const user = userEvent.setup()
