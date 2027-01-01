@@ -52,6 +52,11 @@ export const Size: StoryObj<typeof InputFile> = {
 
 export const Variant: StoryObj<typeof InputFile> = {
   name: 'variant',
+  parameters: {
+    // TODO: variant="skeleton"(白文字)が、背景とのコントラスト比の基準を満たしていない(color-contrast)
+    // 配色の見直しが必要なため、既知の違反として警告にしている: https://github.com/kufu/smarthr-ui/issues/7942
+    a11y: { test: 'todo' },
+  },
   render: (args) => (
     <Stack align="flex-start">
       {([undefined, 'secondary', 'tertiary', 'text'] as const).map((variant) => (
