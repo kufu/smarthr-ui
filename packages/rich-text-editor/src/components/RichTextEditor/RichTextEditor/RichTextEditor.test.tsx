@@ -382,6 +382,126 @@ describe('RichTextEditor', () => {
       expect(onChangeSpy).not.toHaveBeenCalled()
     })
 
+    describe('本文中のリンク', () => {
+      const LINK_HTML = '<p><a href="https://example.com">リンク</a></p>'
+      const linkValue = { format: 'html', content: LINK_HTML } as const
+
+      const findLink = async () => {
+        const textbox = await findTextbox()
+
+        return waitFor(() => {
+          const link = textbox.querySelector('a')
+          expect(link).not.toBeNull()
+
+          return link!
+        })
+      }
+
+      it('disabled のとき、フォーカス・遷移ができない無効なリンクとして伝わる', async () => {
+        render(
+          <FormControl label="エディタのラベル">
+            <RichTextEditor disabled defaultValue={linkValue} />
+          </FormControl>,
+          { wrapper: Wrapper },
+        )
+        const link = await findLink()
+
+        await waitFor(() => expect(link).toHaveAttribute('aria-disabled', 'true'))
+        expect(link).toHaveAttribute('tabindex', '-1')
+
+        const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+        link.dispatchEvent(click)
+
+        expect(click.defaultPrevented).toBe(true)
+      })
+
+      it('disabled を解除すると、通常のリンクに戻る', async () => {
+        const { rerender } = render(
+          <FormControl label="エディタのラベル">
+            <RichTextEditor disabled defaultValue={linkValue} />
+          </FormControl>,
+          { wrapper: Wrapper },
+        )
+        const link = await findLink()
+        await waitFor(() => expect(link).toHaveAttribute('aria-disabled', 'true'))
+
+        rerender(
+          <FormControl label="エディタのラベル">
+            <RichTextEditor defaultValue={linkValue} />
+          </FormControl>,
+        )
+
+        await waitFor(() => expect(link).not.toHaveAttribute('aria-disabled'))
+        expect(link).not.toHaveAttribute('tabindex')
+      })
+
+      it('readOnly のとき、リンクは操作できるまま', async () => {
+        render(
+          <FormControl label="エディタのラベル">
+            <RichTextEditor readOnly defaultValue={linkValue} />
+          </FormControl>,
+          { wrapper: Wrapper },
+        )
+        const textbox = await findTextbox()
+        await waitFor(() => expect(textbox).toHaveAttribute('aria-readonly', 'true'))
+        const link = await findLink()
+
+        expect(link).not.toHaveAttribute('aria-disabled')
+        expect(link).not.toHaveAttribute('tabindex')
+
+        // jsdom は遷移を実装していないため、既定の動作が止められていないことだけを確かめる
+        const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+        link.dispatchEvent(click)
+
+        expect(click.defaultPrevented).toBe(false)
+      })
+
+      it('disabled の間に本文が差し替わっても、新しいリンクを無効にする', async () => {
+        render(
+          <FormControl label="エディタのラベル">
+            <RichTextEditor disabled defaultValue={linkValue} />
+          </FormControl>,
+          { wrapper: Wrapper },
+        )
+        await findLink()
+
+        act(() => {
+          getEditor().commands.setContent(
+            '<p><a href="https://example.com/a">1つめ</a></p><p><a href="https://example.com/b">2つめ</a></p>',
+          )
+        })
+
+        const textbox = await findTextbox()
+
+        await waitFor(() => {
+          const links = Array.from(textbox.querySelectorAll('a'))
+
+          expect(links).toHaveLength(2)
+          links.forEach((link) => expect(link).toHaveAttribute('aria-disabled', 'true'))
+        })
+      })
+
+      it('disabled でも、出力する値には無効を表す属性を含めない', async () => {
+        const ref = createRef<RichTextEditorController>()
+
+        render(
+          <FormControl label="エディタのラベル">
+            <RichTextEditor ref={ref} disabled defaultValue={linkValue} />
+          </FormControl>,
+          { wrapper: Wrapper },
+        )
+        const link = await findLink()
+        await waitFor(() => expect(link).toHaveAttribute('aria-disabled', 'true'))
+
+        const html = ref.current!.getHTML()
+
+        expect(html).toContain('href="https://example.com"')
+        expect(html).not.toContain('aria-disabled')
+        expect(html).not.toContain('tabindex')
+        expect(JSON.stringify(ref.current!.getJSON())).not.toContain('aria-disabled')
+      })
+    })
+
     it('disabled を解除すると aria-disabled が外れる', async () => {
       const { rerender } = render(
         <FormControl label="エディタのラベル">
