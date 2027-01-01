@@ -286,7 +286,7 @@ Table/
     └── useTableHeadCellCount.ts   'use client' 無。client component（AutoColSpanTd）からしか呼ばれない
 ```
 
-hook を含め `client/` 配下のモジュールは、すべて `client/` 内の component 経由でしか到達されないのが通常です。この場合、component 自身がすでに client グラフに属しているため、隣に hook を置いても「`client/index.ts` を作ってはいけない」（後述）の転記問題は起きません。したがって `components/` `hooks/` に分ける理由がなく、フラットに置きます。
+hook を含め `client/` 配下のモジュールは、すべて `client/` 内の component 経由でしか到達されないのが通常です。この場合、component 自身がすでに client グラフに属しているため、隣に hook を置いても「`components/` と `hooks/` を合流させる `client/index.ts` を作ってはいけない」（後述）の転記問題は起きません。したがって `components/` `hooks/` に分ける理由がなく、フラットに置きます。
 
 **例外: `components/` `hooks/` の下位区分が必要になるケース**
 
@@ -318,11 +318,13 @@ Foo/                              ※ 仮の例。実在しない
 - hook が `client/` 内の component を経由しない独立した参照経路を持つ（Server Component から直接 import されうる）→ `components/` `hooks/` に分ける（現時点で該当するコンポーネントは無い）
 
 - `client/` 配下で `'use client'` を持つファイル・持たないファイルが混在してよい。ファイル自身が client 専用 API を使っているかどうかで個別に判断する（前述の原則どおり）
-- **`client/index.ts`（および `client/components/index.ts` 相当のバレルを分けた場合の集約バレル）は作らない**（後述）
+- **`components/` `hooks/` に分けた場合は、両者を合流させる `client/index.ts`（分けたバレルをまとめる集約バレル）を作らない**（後述）。フラットに置く場合は、`client/index.ts` を一つ置いてよい（後述の例外）
 
 `'use client'` を外せたコンポーネントは「Server Component になる」わけではありません。ディレクティブを持たないモジュールは server / client 双方のグラフで評価されるため、**Server Component からも Client Component からも使える**状態になります。制約が減るだけで、利用者側の使い方は変わりません。
 
-**`client/index.ts` を作ってはいけない**
+**`components/` と `hooks/` を合流させる `client/index.ts` を作ってはいけない**
+
+対象は、前述の例外（`components/` `hooks/` に分ける構成）で、両方を re-export する `client/index.ts` です。`client/index.ts` という名前のファイルすべてを禁止するものではありません。現在リポジトリにある `client/index.ts` は、いずれも後述のフラット配置のもので、この禁止の対象ではありません。
 
 rollup は `preserveModules: true` でもバレルを平坦化し、import 元を実体へ直リンクします。このとき**バレルが依存する他モジュールの外部依存が、呼び出し側へ副作用 import として転記されます。**
 
@@ -348,7 +350,7 @@ import 'styled-components';    // ← hooks 側の依存が転記される
 
 **例外: `client/index.ts` が component のみを re-export する場合**
 
-`client/index.ts` が re-export する対象は component のみです。`client/` 内で宣言した hook は client 専用の内部実装であり、同じ `client/` 内の component から相対 import で直接参照されるだけで、`client/` の外から参照されることは原則ありません（例外は、前述の hook が `client/` 内の component を経由せず Server Component からも直接 import されうる場合のみ）。対象が公開 component か非公開 component かは無関係で、component をいくつ re-export しても構いません。
+`client/index.ts` が re-export する対象は、原則として component のみです。`client/` 内で宣言した hook は client 専用の内部実装であり、同じ `client/` 内の component から相対 import で直接参照されるだけで、`client/` の外から参照されることは原則ありません（例外は、前述の hook が `client/` 内の component を経由せず Server Component からも直接 import されうる場合のみ）。対象が公開 component か非公開 component かは無関係で、component をいくつ re-export しても構いません。
 
 `DefinitionListItem` の `client/ItemWrapper.tsx`（非公開 component、`useTheme` を使うため `'use client'` あり）が実例です。
 
@@ -363,13 +365,18 @@ DefinitionList/
 
 rollup ビルド出力で `DefinitionListItem.js` が `client/index.js` を経由せず `client/ItemWrapper.js` に直リンクされること、`node --conditions react-server` での評価が成功することを実測済みです。
 
+この原則の例外として、現在、component 以外を re-export している `client/index.ts` が次の2つあります。どちらも、re-export しているファイル自身が `'use client'` を持っています。
+
+- `src/intl/client/index.ts` — component（`Localizer`・`IntlProvider` など）に加えて、公開 hook（`useIntl`・`useLocalize`・`useDateFormat`・`useAvailableLocales`）を re-export している。これらの hook は `src/index.ts` から公開しているため、`client/` の外から参照できる必要がある
+- `SectioningContent/client/index.ts` — `SectioningFragment` に加えて、`LevelContext`（`createContext` の戻り値）を re-export している。`LevelContext` は `Heading/client/Heading.tsx` からも参照されている
+
 **component を複数 re-export すると副作用 import が転記されることがあるが、実害はない**
 
 `client/index.ts` が component を複数 re-export している場合、ある component のモジュールスコープの副作用（`createContext` 呼び出しなど）が、それを使っていない呼び出し側にまで副作用 import として転記されることがあります。`Portal`（`client/Portal.tsx`）と `NestablePortal`（`client/NestablePortal.tsx`、`createContext` をモジュールスコープで呼ぶ）を同じ `client/index.ts` から re-export していた際、`Portal` だけを使う `LoadingStatus.tsx` の rollup ビルド出力に `import '../Portal/client/NestablePortal.js';` という副作用 import が転記されることを実測しました（`NestablePortal` は現在は存在しません）。
 
 現在の構成では、`SectioningContent` で同じ転記を確認できます。`SectioningContent.tsx` は `./client` から `SectioningFragment` だけを import していますが、`client/index.ts` が `LevelContext`（`client/LevelContext.ts`、`createContext` をモジュールスコープで呼ぶ）も re-export しているため、rollup ビルド出力の `SectioningContent.js` に `import './client/LevelContext.js';` という副作用 import が転記されます。
 
-この転記に実害はありません。`package.json` の `sideEffects` 宣言（`lib/*.js` を side-effect-free と宣言）により、Next.js 等のバンドラ（Turbopack/webpack）が副作用 import をツリーシェイクで除去するためです。`sandbox/next`（`smarthr-ui: workspace:*`）で実測したところ、`client/index.ts` を作った状態でも `next build` / `next dev` は問題なく成功し、対象コンポーネントは Server Component として描画され、RSC 側の依存一覧（`page.js.nft.json`）に余分な依存は含まれませんでした。
+この転記に実害はありません。`package.json` の `sideEffects` 宣言（副作用を持つファイルとして列挙しているのは CSS・`configureTwMerge`・`lib/index.js`・`lib/index.cjs` だけで、それ以外の `lib/` 配下のモジュールは side-effect-free として扱われる）により、Next.js 等のバンドラ（Turbopack/webpack）が副作用 import をツリーシェイクで除去するためです。`sandbox/next`（`smarthr-ui: workspace:*`）で実測したところ、`client/index.ts` を作った状態でも `next build` / `next dev` は問題なく成功し、対象コンポーネントは Server Component として描画され、RSC 側の依存一覧（`page.js.nft.json`）に余分な依存は含まれませんでした。
 
 素の `node --conditions react-server` で当該ファイルを直接評価すると転記された依存でエラーになることがありますが、これはバンドラを経由しない直接評価でのみ顕在化するものであり、Next.js 等の実利用環境では問題になりません。したがって `client/index.ts` は component をいくつ re-export しても構わず、転記の有無を気にしてバレルを分割する必要はありません。
 
@@ -603,13 +610,14 @@ export const SortDropdown: FC<Props> = (props) => {
 
 **例外1:** 複数のコンポーネント・ファイルから実際に利用されているカスタムフック（例: `useLatest`, `useMergeRefs`, `useOnce` など `src/hooks/` 配下の汎用フック）はこの限りではありません。
 
-**例外2:** 同ディレクトリ内の複数コンポーネントから利用されるカスタムフックも対象外です。例えば `Disclosure/useDisclosure.ts` は `DisclosureContent.tsx` と `DisclosureTrigger.tsx` の両方から利用されているため、切り出しが妥当です。
+**例外2:** 同ディレクトリ内の複数コンポーネントから利用されるカスタムフックも対象外です。例えば `Disclosure/client/useDisclosure.ts` は、同じディレクトリの `DisclosureContent.tsx` と `DisclosureTrigger.tsx` の両方から利用されているため、切り出しが妥当です。
 
 **テストについて:** ロジックにテストが必要な場合、フック単体をテストするのではなく、まず利用元のコンポーネント経由でテストできないか検討します。コンポーネント経由のテストは実際の利用形態（DOM操作やユーザー操作）に近く、フック単体のテストより実体に即した検証ができます。
 
 ### コミット
 - Conventional Commits 形式。commitlint (`@commitlint/config-conventional`) で検証される
-  - type: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `ci`, `perf`, `style`, `build`, `revert`
+  - commitlint が受け付ける type: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `ci`, `perf`, `style`, `build`, `revert`
+  - **PR タイトルに使える type は `feat`, `fix`, `docs`, `chore`, `style`, `refactor`, `perf`, `test` のみ**。PR タイトルは `.github/workflows/titleCheck.yml` で検査され、`ci`・`build`・`revert` は commitlint を通っても、この検査で失敗する。squash merge では PR タイトルがコミットタイトルになり、release-please はそれを読むため、`ci`・`build` にあたる変更の PR タイトルは `chore` にする
   - scope: 任意。コンポーネント名を入れる（例: `fix(DropZone):`, `feat(StepFormDialog)!:`）
   - `!` 付きで破壊的変更を示す（例: `refactor!:`, `refactor(InformationPanel)!:`）
   - subject は日本語で記述（`subject-case` ルールは無効化されている）
@@ -995,7 +1003,7 @@ const functions = useMemo(() => ({
 
 #### useMergeRefs
 
-複数の ref（`RefObject` や callback ref）を1つの callback ref に統合したい場合は `useMergeRefs`（`src/hooks/useMergeRefs.ts`）を使います。
+複数の ref（`RefObject` や callback ref）を1つの callback ref に統合したい場合は `useMergeRefs`（`src/hooks/client/useMergeRefs/useMergeRefs.ts`）を使います。
 
 ```typescript
 const mergedRef = useMergeRefs(innerRef, functions.callbackRef, ref)
@@ -1169,7 +1177,7 @@ const mergedRef = useMergeRefs(layoutEffectRef, outerRef)
 
 #### useOnce
 
-渡した callback を初回の呼び出しでのみ実行し、2回目以降は何もしない（`undefined` を返す）ようにラップするフックです（`src/hooks/useOnce.ts`）。callback ref のように複数回呼び出される可能性がある処理を、マウント時に一度だけ実行したい場合に使います。
+渡した callback を初回の呼び出しでのみ実行し、2回目以降は何もしない（`undefined` を返す）ようにラップするフックです（`src/hooks/client/useOnce/useOnce.ts`）。callback ref のように複数回呼び出される可能性がある処理を、マウント時に一度だけ実行したい場合に使います。
 
 ```tsx
 const callbackRef = useOnce((node: HTMLInputElement | null) => {
