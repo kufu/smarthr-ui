@@ -6,7 +6,7 @@ import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { useLatest } from '../../../../hooks/useLatest'
 import { type RelativeRect, getControlOrigin, isSameRect } from '../floatingGeometry'
 
-import { TableContextMenu } from './TableContextMenu'
+import { TableContextMenu, type TableContextMenuHandle } from './TableContextMenu'
 import { type TableScope, getTableTarget } from './tableTarget'
 
 import type { RichTextFeature } from '../../types'
@@ -43,11 +43,10 @@ const isSameGeometry = (a: Geometry, b: Geometry) =>
 
 export const TableCellControls = ({ editor, containerRef, features }: Props) => {
   const lockedTarget = useRef<{ scope: TableScope; pos: number } | null>(null)
-  const openTableMenu = useRef<((pos?: number) => void) | null>(null)
-  const openColumnMenu = useRef<((pos?: number) => void) | null>(null)
-  const openRowMenu = useRef<((pos?: number) => void) | null>(null)
-  const openCellMenu = useRef<((pos?: number) => void) | null>(null)
-  const dismissMenu = useRef<(() => void) | null>(null)
+  const tableMenu = useRef<TableContextMenuHandle>(null)
+  const columnMenu = useRef<TableContextMenuHandle>(null)
+  const rowMenu = useRef<TableContextMenuHandle>(null)
+  const cellMenu = useRef<TableContextMenuHandle>(null)
   const updateGeometry = useRef<(() => void) | null>(null)
   const handleTargetLock = useCallback((scope: TableScope, pos: number | null) => {
     if (pos !== null) lockedTarget.current = { scope, pos }
@@ -59,12 +58,17 @@ export const TableCellControls = ({ editor, containerRef, features }: Props) => 
   useEffect(() => {
     const container = latest.containerRef.current
     if (!container) return
+    const menus = { cell: cellMenu, table: tableMenu, column: columnMenu, row: rowMenu }
+    // 開いているメニューだけが反応する（閉じているメニューの dismissHidden は何もしない）
+    const dismissMenus = () => {
+      Object.values(menus).forEach((menu) => menu.current?.dismissHidden())
+    }
     let hovered: number | undefined
     const update = (keepIfSame: boolean) => {
       const target =
         getTableTarget(editor, lockedTarget.current?.pos ?? hovered) ?? getTableTarget(editor)
       if (!target) {
-        dismissMenu.current?.()
+        dismissMenus()
         setGeometry(null)
         return
       }
@@ -121,7 +125,7 @@ export const TableCellControls = ({ editor, containerRef, features }: Props) => 
       const left = Math.max(rect.left, clip.left)
       const right = Math.min(rect.right, clip.right)
       if (right <= left || bottom <= top) {
-        dismissMenu.current?.()
+        dismissMenus()
         setGeometry(null)
         return
       }
@@ -184,13 +188,7 @@ export const TableCellControls = ({ editor, containerRef, features }: Props) => 
       openFrame = requestAnimationFrame(() => {
         openFrame = requestAnimationFrame(() => {
           openFrame = null
-          const menus = {
-            cell: openCellMenu,
-            table: openTableMenu,
-            column: openColumnMenu,
-            row: openRowMenu,
-          }
-          menus[scope].current?.(target.pos)
+          menus[scope].current?.open(target.pos)
         })
       })
     }
@@ -231,8 +229,7 @@ export const TableCellControls = ({ editor, containerRef, features }: Props) => 
         aria-hidden="true"
       />
       <TableContextMenu
-        openMenuRef={openTableMenu}
-        dismissMenuRef={dismissMenu}
+        ref={tableMenu}
         features={features}
         editor={editor}
         cellPos={pos}
@@ -246,8 +243,7 @@ export const TableCellControls = ({ editor, containerRef, features }: Props) => 
         handleTargetLock={handleTargetLock}
       />
       <TableContextMenu
-        openMenuRef={openColumnMenu}
-        dismissMenuRef={dismissMenu}
+        ref={columnMenu}
         features={features}
         editor={editor}
         cellPos={pos}
@@ -256,8 +252,7 @@ export const TableCellControls = ({ editor, containerRef, features }: Props) => 
         handleTargetLock={handleTargetLock}
       />
       <TableContextMenu
-        openMenuRef={openRowMenu}
-        dismissMenuRef={dismissMenu}
+        ref={rowMenu}
         features={features}
         editor={editor}
         cellPos={pos}
@@ -266,8 +261,7 @@ export const TableCellControls = ({ editor, containerRef, features }: Props) => 
         handleTargetLock={handleTargetLock}
       />
       <TableContextMenu
-        openMenuRef={openCellMenu}
-        dismissMenuRef={dismissMenu}
+        ref={cellMenu}
         features={features}
         editor={editor}
         cellPos={cellPos}
