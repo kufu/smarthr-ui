@@ -27,6 +27,33 @@ describe('Button', () => {
     expect(translated).not.toBeInTheDocument()
   })
 
+  describe('loading', () => {
+    it('ボタンの名前が「元の名前 + 処理中」になること', () => {
+      render(
+        <IntlProvider locale="ja">
+          <Button loading>button</Button>
+        </IntlProvider>,
+      )
+
+      expect(screen.getByRole('button', { name: /^button\s*処理中$/ })).toBeInTheDocument()
+    })
+
+    it('ボタンの中にlive regionが無く、ボタンの外に1つだけあること', () => {
+      render(
+        <IntlProvider locale="ja">
+          <Button loading>button</Button>
+        </IntlProvider>,
+      )
+
+      const button = screen.getByRole('button')
+      // HINT: live regionは、ボタンの外(LoadingStatus)の1つだけになる
+      const status = screen.getByRole('status', { hidden: true })
+
+      expect(button.querySelector('[class*="smarthr-ui-LiveRegion"]')).not.toBeInTheDocument()
+      expect(button).not.toContainElement(status)
+    })
+  })
+
   describe('アイコンのみのボタンのloading', () => {
     it('アイコンの代替テキストが、ボタンの名前として残ること', () => {
       render(
