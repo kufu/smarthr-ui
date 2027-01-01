@@ -1,6 +1,7 @@
 import dayjs from 'dayjs'
 import { userEvent, within } from 'storybook/test'
 
+import { FormControl } from '../../../FormGroup'
 import { WarekiPicker } from '../client'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
@@ -8,7 +9,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 export default {
   title: 'Components/WarekiPicker',
   component: WarekiPicker,
-  render: (args) => <WarekiPicker {...args} />,
+  // HINT: 入力要素は、ラベルを持つFormControlの中で使う
+  render: (args) => (
+    <FormControl label="ラベル">
+      <WarekiPicker {...args} />
+    </FormControl>
+  ),
   args: {},
   argTypes: {
     value: {
@@ -66,7 +72,7 @@ export const From: StoryObj<typeof WarekiPicker> = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(canvas.getByRole('textbox'))
+    await userEvent.click(canvas.getByRole('combobox'))
   },
 }
 
@@ -77,7 +83,7 @@ export const To: StoryObj<typeof WarekiPicker> = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(canvas.getByRole('textbox'))
+    await userEvent.click(canvas.getByRole('combobox'))
   },
 }
 
@@ -100,7 +106,9 @@ export const FormReset: StoryObj<typeof WarekiPicker> = {
   name: 'form.reset()の挙動確認(非制御)',
   render: () => (
     <form>
-      <WarekiPicker name="wareki" defaultValue="2024-09-25" />
+      <FormControl label="ラベル">
+        <WarekiPicker name="wareki" defaultValue="2024-09-25" />
+      </FormControl>
       <button type="reset">リセット</button>
     </form>
   ),
@@ -110,7 +118,9 @@ export const FormResetWithPreventDefault: StoryObj<typeof WarekiPicker> = {
   name: 'form.reset()がキャンセルされた場合の挙動確認(非制御)',
   render: () => (
     <form onReset={(e) => e.preventDefault()}>
-      <WarekiPicker name="wareki" defaultValue="2024-09-25" />
+      <FormControl label="ラベル">
+        <WarekiPicker name="wareki" defaultValue="2024-09-25" />
+      </FormControl>
       <button type="reset">リセット(キャンセルされるはず)</button>
     </form>
   ),

@@ -27,6 +27,44 @@ describe('Button', () => {
     expect(translated).not.toBeInTheDocument()
   })
 
+  describe('アイコンのみのボタンのloading', () => {
+    it('アイコンの代替テキストが、ボタンの名前として残ること', () => {
+      render(
+        <IntlProvider locale="ja">
+          <Button loading>
+            <FaCircleInfoIcon alt="情報" />
+          </Button>
+        </IntlProvider>,
+      )
+
+      const button = screen.getByRole('button', { name: /^情報/ })
+
+      // 表示上は、アイコンがloaderに差し替わる
+      const body = button.querySelector('.smarthr-ui-Button-body')!
+
+      expect(body.querySelector('.smarthr-ui-Loader')).toBeInTheDocument()
+      expect(body.querySelector('.smarthr-ui-Icon')).not.toBeInTheDocument()
+
+      // 「元の名前 + 処理中」の順になる
+      const text = button.textContent
+
+      expect(text.indexOf('情報')).toBeGreaterThanOrEqual(0)
+      expect(text.indexOf('情報')).toBeLessThan(text.indexOf('処理中'))
+    })
+
+    it('ボタンの外に、処理中であることが通知されること', () => {
+      render(
+        <IntlProvider locale="ja">
+          <Button loading>
+            <FaCircleInfoIcon alt="情報" />
+          </Button>
+        </IntlProvider>,
+      )
+
+      expect(screen.getAllByText('処理中').some((element) => !element.closest('button'))).toBe(true)
+    })
+  })
+
   describe('disabled時のアイコン色', () => {
     it('固定colorを持つprefixアイコンでも、aria-disabled時に無効化色へ揃えるクラスが付与される', () => {
       render(

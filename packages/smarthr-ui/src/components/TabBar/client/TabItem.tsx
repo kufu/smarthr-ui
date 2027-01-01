@@ -22,6 +22,8 @@ const classNameGenerator = tv({
       'aria-disabled:shr-cursor-not-allowed aria-disabled:shr-bg-transparent',
       'aria-selected:before:shr-absolute aria-selected:before:shr-inset-x-0 aria-selected:before:shr-bottom-0 aria-selected:before:shr-z-1 aria-selected:before:shr-block aria-selected:before:shr-h-0.25 aria-selected:before:shr-bg-main aria-selected:before:shr-content-[""]',
       'forced-colors:aria-selected:before:shr-bg-[Highlight]',
+      // HINT: 選択中かつ無効な場合は、無効のスタイルを優先し、選択中の下線を表示しない
+      'aria-selected:aria-disabled:before:shr-hidden',
     ],
     label: [
       'shr-text-center shr-font-bold shr-leading-tight shr-text-grey',
@@ -30,6 +32,8 @@ const classNameGenerator = tv({
       'group-hover/tabitem:shr-text-black',
       'group-aria-disabled/tabitem:shr-text-grey/50 group-aria-disabled/tabitem:forced-colors:shr-text-[GrayText]',
       'group-aria-selected/tabitem:shr-text-black',
+      // HINT: 選択中かつ無効な場合は、無効のスタイルを優先し、選択中の文字色にしない
+      'group-aria-selected/tabitem:group-aria-disabled/tabitem:shr-text-grey/50 group-aria-selected/tabitem:group-aria-disabled/tabitem:forced-colors:shr-text-[GrayText]',
     ],
     suffixWrapper: [
       // Badge など内包要素に依って高さが変わらないようにするため、ネガティブマージンを指定
@@ -104,15 +108,16 @@ export const TabItem: FC<Props> = ({
 
   if (disabled && disabledReason.text) {
     return (
+      // HINT: tabのroleと状態は、Tooltipではなくボタンに設定する
+      // Tooltipは渡されたroleを出力しないため、Tooltipに設定するとtabとして扱われない
       <Tooltip
-        {...tabAttrs}
         // HINT: TabBar の grow 指定時にボタンが Tooltip の幅・高さいっぱいに広がるよう flex にする
         className="shr-inline-flex focus-visible:shr-focus-indicator"
-        aria-disabled={disabled}
         message={disabledReason.text}
       >
         <TabButton
           {...rest}
+          {...tabAttrs}
           {...buttonAttrs}
           suffix={disabledReason.icon || <FaCircleInfoIcon color="TEXT_GREY" />}
         >

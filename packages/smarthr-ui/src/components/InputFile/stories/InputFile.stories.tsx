@@ -10,7 +10,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 export default {
   title: 'Components/InputFile',
   component: InputFile,
-  render: (args) => <InputFile {...args} />,
+  // HINT: 入力要素は、ラベルを持つFormControlの中で使う
+  render: (args) => (
+    <FormControl label="ラベル">
+      <InputFile {...args} />
+    </FormControl>
+  ),
   argTypes: {
     label: { control: 'text' },
     multiple: { control: 'boolean' },
@@ -37,7 +42,9 @@ export const Size: StoryObj<typeof InputFile> = {
   render: (args) => (
     <Stack>
       {([undefined, 'M', 'S'] as const).map((size) => (
-        <InputFile {...args} key={String(size)} size={size} />
+        <FormControl key={String(size)} label={`size: ${size}`}>
+          <InputFile {...args} size={size} />
+        </FormControl>
       ))}
     </Stack>
   ),
@@ -48,10 +55,14 @@ export const Variant: StoryObj<typeof InputFile> = {
   render: (args) => (
     <Stack align="flex-start">
       {([undefined, 'secondary', 'tertiary', 'text'] as const).map((variant) => (
-        <InputFile {...args} key={String(variant)} variant={variant} />
+        <FormControl key={String(variant)} label={`variant: ${variant}`}>
+          <InputFile {...args} variant={variant} />
+        </FormControl>
       ))}
       <Groupbox bgColor="GREY_20">
-        <InputFile {...args} variant="skeleton" />
+        <FormControl label="variant: skeleton">
+          <InputFile {...args} variant="skeleton" />
+        </FormControl>
       </Groupbox>
     </Stack>
   ),
@@ -115,12 +126,9 @@ export const HasFileList: StoryObj<typeof InputFile> = {
   render: (args) => (
     <Stack>
       {[true, false].map((hasFileList) => (
-        <InputFile
-          {...args}
-          key={String(hasFileList)}
-          hasFileList={hasFileList as any}
-          label={`hasFileList: ${hasFileList}`}
-        />
+        <FormControl key={String(hasFileList)} label={`hasFileList: ${hasFileList}`}>
+          <InputFile {...args} hasFileList={hasFileList as any} />
+        </FormControl>
       ))}
     </Stack>
   ),

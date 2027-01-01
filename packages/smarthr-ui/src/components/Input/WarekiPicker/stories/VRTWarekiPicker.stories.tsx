@@ -1,10 +1,16 @@
 import dayjs from 'dayjs'
 import { userEvent, within } from 'storybook/test'
 
+import { FormControl } from '../../../FormGroup'
 import { Cluster } from '../../../Layout'
 import { WarekiPicker } from '../client'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
+
+// HINT: 実際の使い方と同じく、入力要素をFormControlで囲んで検証する
+// ラベルを表示するとVRTの見た目が変わるため、VRTに限り、ラベルを視覚的に隠している
+// (unrecommendedHideは、通常のストーリーやプロダクトでは基本的に使わない)
+const HIDDEN_LABEL = { text: 'ラベル', unrecommendedHide: true }
 
 export default {
   title: 'Components/WarekiPicker/VRT',
@@ -25,39 +31,50 @@ export default {
       <Cluster>
         {matrices.map((m) => (
           <>
-            <WarekiPicker
-              {...args}
-              name="warekipicker_default"
-              disabled={m.disabled}
-              error={m.error}
-            />
-            <WarekiPicker
-              name="warekipicker_value"
-              disabled={m.disabled}
-              value={value}
-              error={m.error}
-            />
-            <WarekiPicker
-              name="warekipicker_width"
-              disabled={m.disabled}
-              error={m.error}
-              width={width}
-            />
-            <WarekiPicker
-              name="warekipicker_formatdate"
-              disabled={m.disabled}
-              value={value}
-              error={m.error}
-              formatDate={formatDate}
-            />
-            <WarekiPicker
-              name="warekipicker_narrow"
-              disabled={m.disabled}
-              value={value}
-              error={m.error}
-              formatDate={formatDate}
-              width="240px"
-            />
+            <FormControl label={HIDDEN_LABEL}>
+              <WarekiPicker
+                {...args}
+                name="warekipicker_default"
+                disabled={m.disabled}
+                error={m.error}
+              />
+            </FormControl>
+            <FormControl label={HIDDEN_LABEL}>
+              <WarekiPicker
+                name="warekipicker_value"
+                disabled={m.disabled}
+                value={value}
+                error={m.error}
+              />
+            </FormControl>
+            {/* HINT: width="100%" の基準が変わらないよう、FormControlも幅いっぱいにする */}
+            <FormControl className="shr-w-full" label={HIDDEN_LABEL}>
+              <WarekiPicker
+                name="warekipicker_width"
+                disabled={m.disabled}
+                error={m.error}
+                width={width}
+              />
+            </FormControl>
+            <FormControl label={HIDDEN_LABEL}>
+              <WarekiPicker
+                name="warekipicker_formatdate"
+                disabled={m.disabled}
+                value={value}
+                error={m.error}
+                formatDate={formatDate}
+              />
+            </FormControl>
+            <FormControl label={HIDDEN_LABEL}>
+              <WarekiPicker
+                name="warekipicker_narrow"
+                disabled={m.disabled}
+                value={value}
+                error={m.error}
+                formatDate={formatDate}
+                width="240px"
+              />
+            </FormControl>
           </>
         ))}
       </Cluster>
@@ -79,13 +96,17 @@ export const VRTForcedColors: StoryObj = {
 }
 
 export const VRTExpanded: StoryObj = {
-  render: (args) => <WarekiPicker {...args} className="shr-h-[500px] shr-min-w-[500px]" />,
+  render: (args) => (
+    <FormControl label={HIDDEN_LABEL}>
+      <WarekiPicker {...args} className="shr-h-[500px] shr-min-w-[500px]" />
+    </FormControl>
+  ),
   args: {
     value: '2024/11/06',
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(canvas.getByRole('textbox'))
+    await userEvent.click(canvas.getByRole('combobox'))
     const calendarHeader = await within(canvasElement.ownerDocument.body).findByText('2024年11月')
     await userEvent.click(calendarHeader)
   },
@@ -118,7 +139,9 @@ export const VRTExpandedBottom: StoryObj = {
   ...VRTExpanded,
   render: (args) => (
     <div className="shr-relative shr-h-[100vh] shr-w-full">
-      <WarekiPicker {...args} className="shr-absolute shr-bottom-0" />
+      <FormControl label={HIDDEN_LABEL}>
+        <WarekiPicker {...args} className="shr-absolute shr-bottom-0" />
+      </FormControl>
     </div>
   ),
 }

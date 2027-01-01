@@ -26,6 +26,7 @@ export default {
     </Stack>
   ),
   args: {
+    // eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- FormControlのchildrenとして、render でFormControlの中に描画される
     children: <Input name="formcontrol_input" />,
     label: {
       text: 'フォームコントロール',
