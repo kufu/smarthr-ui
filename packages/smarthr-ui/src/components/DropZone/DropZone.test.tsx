@@ -1,5 +1,6 @@
-import { fireEvent, render } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 
 import { IntlProvider } from '../../intl'
 
@@ -345,6 +346,119 @@ describe('DropZone', () => {
         expect.anything(),
         expect.objectContaining({ length: 2 }),
       )
+    })
+  })
+
+  describe('除外したファイルの通知', () => {
+    const filesSetter = vi.fn()
+    stubInputFilesSetter(filesSetter)
+
+    beforeEach(() => {
+      filesSetter.mockReset()
+      vi.stubGlobal(
+        'DataTransfer',
+        class {
+          files: File[] = []
+          items = { add: (file: File) => this.files.push(file) }
+        },
+      )
+    })
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    const MESSAGE = '対応していない形式のファイル1件を選択から外しました。'
+    const validFile = new File(['content'], 'test.pdf', { type: 'application/pdf' })
+    const invalidFile = new File(['content'], 'test.msg', { type: 'application/vnd.ms-outlook' })
+    const drop = (files: File[]) => {
+      fireEvent.drop(document.querySelector('.smarthr-ui-DropZone')!, {
+        dataTransfer: { files: createFileList(files), types: ['Files'] },
+      })
+    }
+    const renderDropZone = () =>
+      render(
+        <IntlProvider locale="ja">
+          <DropZone
+            name="test_file"
+            accept=".pdf"
+            aria-describedby="external"
+            onSelectFiles={vi.fn()}
+          >
+            <p>説明</p>
+          </DropZone>
+        </IntlProvider>,
+      )
+
+    it('除外した件数が枠の先頭で通知され、入力要素のaria-describedbyに関連付けられること', () => {
+      renderDropZone()
+      drop([validFile, invalidFile])
+
+      const input = document.querySelector('input[type="file"]')
+      const message = screen.getByText(MESSAGE)
+
+      expect(document.querySelector('.smarthr-ui-DropZone')!.firstElementChild).toContainElement(
+        message,
+      )
+      expect(input).toHaveAttribute('aria-describedby', `external ${message.id}`)
+      expect(input).not.toHaveAttribute('aria-invalid')
+    })
+
+    it('閉じるボタンで消え、ファイル選択ボタンにフォーカスが移ること', async () => {
+      renderDropZone()
+      drop([invalidFile])
+
+      await userEvent.click(screen.getByRole('button', { name: '閉じる' }))
+
+      expect(screen.queryByText(MESSAGE)).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'ファイルを選択' })).toHaveFocus()
+      expect(document.querySelector('input[type="file"]')).toHaveAttribute(
+        'aria-describedby',
+        'external',
+      )
+    })
+
+    it('除外のないドロップ、またはファイルの選択で消えること', () => {
+      renderDropZone()
+
+      drop([invalidFile])
+      expect(screen.getByText(MESSAGE)).toBeInTheDocument()
+      drop([validFile])
+      expect(screen.queryByText(MESSAGE)).not.toBeInTheDocument()
+
+      drop([invalidFile])
+      expect(screen.getByText(MESSAGE)).toBeInTheDocument()
+      fireEvent.change(document.querySelector('input[type="file"]')!)
+      expect(screen.queryByText(MESSAGE)).not.toBeInTheDocument()
+    })
+
+    it('multiple.appendable: input.files の同期で change が発火しても通知が消えないこと', () => {
+      // Safari の input.files 代入時の挙動を再現する
+      filesSetter.mockImplementation(function (this: HTMLInputElement) {
+        fireEvent.change(this)
+      })
+      const Target = () => {
+        const [files, setFiles] = useState<File[]>([])
+
+        return (
+          <IntlProvider locale="ja">
+            <DropZone
+              name="test_file"
+              accept=".pdf"
+              multiple={{ appendable: true }}
+              files={files}
+              onSelectFiles={(_, newFiles) => setFiles(newFiles)}
+            >
+              {files.map(({ name }) => name).join()}
+            </DropZone>
+          </IntlProvider>
+        )
+      }
+      render(<Target />)
+
+      drop([validFile, invalidFile])
+
+      expect(screen.getByText('test.pdf')).toBeInTheDocument()
+      expect(screen.getByText(MESSAGE)).toBeInTheDocument()
     })
   })
 
