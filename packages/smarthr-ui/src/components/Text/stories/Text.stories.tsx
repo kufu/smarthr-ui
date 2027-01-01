@@ -67,11 +67,22 @@ export const Color: StoryObj<typeof Text> = {
       <Text {...args} color="TEXT_BLACK" />
       <Text {...args} color="TEXT_WHITE" className="shr-bg-black" />
       <Text {...args} color="TEXT_GREY" />
-      <Text {...args} color="TEXT_DISABLED" />
       <Text {...args} color="TEXT_LINK" />
       <Text {...args} color="inherit" />
     </Stack>
   ),
+}
+
+// HINT: 無効な状態の文字色は、コントラスト比の基準の対象外。
+// 他の色のコントラスト比は検査したいため、colorのストーリーから分けて、このストーリーだけ検査の対象から外している
+export const ColorDisabled: StoryObj<typeof Text> = {
+  name: 'color: TEXT_DISABLED',
+  args: {
+    color: 'TEXT_DISABLED',
+  },
+  parameters: {
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
+  },
 }
 
 export const Italic: StoryObj<typeof Text> = {

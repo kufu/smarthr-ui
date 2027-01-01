@@ -110,6 +110,8 @@ export default {
   },
   parameters: {
     chromatic: { disableSnapshot: false },
+    // 無効な状態の文字色(TEXT_DISABLED)を含む。無効な状態の文字色は、コントラスト比の基準の対象外
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
   },
   tags: ['!autodocs'],
 } satisfies Meta<typeof Text>
