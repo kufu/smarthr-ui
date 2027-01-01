@@ -225,11 +225,11 @@ CSS・SCSSなど、ESLintの対象にならないファイルは検出されま�
 | | 変更前 | 変更後 |
 |---|---|---|
 | `href=""`（`onClick` なし） | `href` 属性を出力しない（無効なリンクとして表示） | `href=""` を出力する（有効なリンク。クリックすると現在のURLへ遷移する） |
-| `href=""`（`onClick` あり） | `href=""` を出力し、クリック時の遷移を止める | `href=""` を出力し、クリック時の遷移を止めない |
+| `href=""`（`onClick` あり） | `href=""` を出力し、クリック時の遷移を止める | `href=""` を出力し、クリック時の遷移を止めない（`onClick` の実行後に現在のURLへ遷移する。実質、ページが再読み込みされる） |
 
 `href` を指定しない場合（`undefined`）の扱いは変わりません。`onClick` が無ければ無効なリンクとして表示し、`onClick` があればクリック時の遷移を止めます。
 
-変更前は、空文字列の `href` は「指定していない」場合と同じ扱いでした。そのため、空文字列の `href` を取り除くと、変更前と同じ動作になります。
+変更前は、空文字列の `href` は「指定していない」場合と同じ扱いでした。そのため、空文字列の `href` を `undefined` に置き換えると、変更前と同じ動作になります。
 
 ```tsx
 // Before
@@ -237,21 +237,16 @@ CSS・SCSSなど、ESLintの対象にならないファイルは検出されま�
 <TextLink href="" onClick={handleClick}>リンク</TextLink>
 
 // After
-<TextLink>リンク</TextLink>
-<TextLink onClick={handleClick}>リンク</TextLink>
+<TextLink href={undefined}>リンク</TextLink>
+<TextLink href={undefined} onClick={handleClick}>リンク</TextLink>
 ```
 
-**自動修正:** ✅ 可能（`href=""`・`href={''}`・`` href={``} `` のように、空文字列を直接指定している場合に、`href` を取り除きます）
+**自動修正:** ✅ 可能（`href=""`・`href={''}`・`` href={``} `` のように、空文字列を直接指定している場合に、`href={undefined}` に置き換えます）
 
-`href` より前にスプレッドがある場合は、取り除くとスプレッドに含まれる `href` が有効になるため、`href={undefined}` に置き換えます。
+`href` を取り除かずに `undefined` を指定するのは、次の理由からです。
 
-```tsx
-// Before
-<TextLink {...props} href="">リンク</TextLink>
-
-// After
-<TextLink {...props} href={undefined}>リンク</TextLink>
-```
+- `href` を持たないリンクを指摘するlintルール（`smarthr/a11y-anchor-has-href-attribute`）は、`href` が無い場合は指摘しますが、`undefined` を指定した場合は指摘しません
+- `href` より前にスプレッドがある場合（`<TextLink {...props} href="">`）、取り除くとスプレッドに含まれる `href` が有効になります
 
 **検出されないケース:** 変数や式で指定している場合は、空文字列になるかを判定できないため、検出されません。空文字列になりうる場合は、`undefined` になるよう手動で修正してください。
 
@@ -266,6 +261,8 @@ CSS・SCSSなど、ESLintの対象にならないファイルは検出されま�
 `AnchorButton` は、以前から空文字列を `href` 属性として出力しているため、対象外です。
 
 なお、クリック時に遷移しない処理のきっかけとして使っている場合（`href` が無く `onClick` だけを指定している場合）は、リンクではなく `Button` などのボタンを使うことを検討してください。
+
+名前空間でimportしている場合（`<UI.TextLink href="">`）も、検出されません。
 
 ## 対象外の変更（このルールでは対応しません）
 

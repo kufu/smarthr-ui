@@ -69,6 +69,30 @@ describe('TextLink', () => {
       expect(anchor).not.toHaveAttribute('role')
     })
 
+    it('elementAs を指定している場合、空文字列のhrefをそのまま渡す', () => {
+      const received: Array<string | undefined> = []
+      const CustomLink = ({ href, children, ...rest }: ComponentPropsWithoutRef<'a'>) => {
+        received.push(href)
+
+        return (
+          <a {...rest} href={href}>
+            {children}
+          </a>
+        )
+      }
+
+      render(
+        <IntlProvider locale="ja">
+          <TextLink elementAs={CustomLink} href="">
+            リンク
+          </TextLink>
+        </IntlProvider>,
+      )
+
+      expect(received).toEqual([''])
+      expect(screen.getByText('リンク').closest('a')).toHaveAttribute('href', '')
+    })
+
     it('onClick を指定していても、遷移を抑止しない', () => {
       const onClick = vi.fn()
 
@@ -133,6 +157,20 @@ describe('TextLink', () => {
       const link = screen.getByRole('link', { name: 'リンク' })
       expect(link).toHaveAttribute('aria-disabled', 'true')
       expect(link).not.toHaveAttribute('tabindex')
+    })
+
+    it('href に null を指定した場合も、指定していない場合と同じく無効なリンクとして扱う', () => {
+      render(
+        <IntlProvider locale="ja">
+          {/* @ts-expect-error 型では許容していないが、JavaScriptから渡された場合の動作を検証する */}
+          <TextLink href={null}>リンク</TextLink>
+        </IntlProvider>,
+      )
+
+      const link = screen.getByRole('link', { name: 'リンク' })
+
+      expect(link).not.toHaveAttribute('href')
+      expect(link).toHaveAttribute('aria-disabled', 'true')
     })
 
     it('onClick を指定している場合、無効なリンクとして扱わない', () => {

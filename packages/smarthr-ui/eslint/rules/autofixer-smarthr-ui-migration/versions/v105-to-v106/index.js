@@ -9,7 +9,7 @@
  * 3. AccordionPanel系コンポーネントのリネーム: 新しい名前に置き換えます（COMPONENT_RENAMES を参照）
  * 4. Base・BaseColumn の削除: Panel・Groupbox に置き換えます（COMPONENT_RENAMES を参照）
  * 5. 上記に伴うescape hatch用classNameの変更: 文字列内のclassNameを置き換えます（CLASS_NAME_RENAMES を参照）
- * 6. TextLink系コンポーネントのhrefに指定した空文字列の扱いの変更: 空文字列のhrefを取り除きます（EMPTY_HREF_COMPONENTS を参照）
+ * 6. TextLink系コンポーネントのhrefに指定した空文字列の扱いの変更: 空文字列のhrefをundefinedに置き換えます（EMPTY_HREF_COMPONENTS を参照）
  *
  * 参考: https://github.com/kufu/smarthr-ui/releases/tag/smarthr-ui-v106.0.0
  */
@@ -191,7 +191,7 @@ module.exports = {
     removedIcon:
       'smarthr-ui {{to}} では {{oldName}} が削除されました。代替のアイコンは無いため、別のアイコンを使用するか、アイコンを使わない表現に変更してください。詳細: {{readmeUrl}}',
     emptyHref:
-      'smarthr-ui {{to}} では {{name}} のhrefに指定した空文字列が、href属性として出力されるようになりました（有効なリンクとして扱われます）。これまでと同じく無効なリンクとして扱う場合は、hrefを指定しないでください。詳細: {{readmeUrl}}',
+      'smarthr-ui {{to}} では {{name}} のhrefに指定した空文字列が、href属性として出力されるようになりました（有効なリンクとして扱われます）。これまでと同じ動作にする場合は、hrefにundefinedを指定してください。詳細: {{readmeUrl}}',
   },
 
   createCheckers(context, sourceCode, options) {
@@ -334,7 +334,11 @@ module.exports = {
     }
 
     /**
-     * TextLink系コンポーネントの、空文字列のリテラルを指定したhrefを取り除く
+     * TextLink系コンポーネントの、空文字列のリテラルを指定したhrefを、undefinedに置き換える
+     * HINT: 属性を取り除かず、値だけを置き換える。取り除くと次の問題があるため
+     *  - hrefより前にスプレッドがある場合、スプレッド内のhrefが有効になる
+     *  - hrefを持たないa要素を指摘するlintルール（a11y-anchor-has-href-attribute）に該当する（undefinedの指定は許容される）
+     *  - 手前のコメントや、属性の間の区切りまで取り除いてしまう
      */
     const checkEmptyHref = (specifier) => {
       const [variable] = sourceCode.getDeclaredVariables(specifier)
@@ -351,7 +355,7 @@ module.exports = {
           return
         }
 
-        element.attributes.forEach((attribute, index) => {
+        element.attributes.forEach((attribute) => {
           if (
             attribute.type !== 'JSXAttribute' ||
             attribute.name.name !== 'href' ||
@@ -360,21 +364,11 @@ module.exports = {
             return
           }
 
-          // HINT: hrefより前にスプレッドがある場合、hrefを取り除くとスプレッド内のhrefが有効になってしまう。
-          // 空文字列で上書きしていた（無効なリンクにしていた）状態を保つため、undefinedを指定する
-          const hasPrecedingSpread = element.attributes
-            .slice(0, index)
-            .some(({ type }) => type === 'JSXSpreadAttribute')
-
           context.report({
             node: attribute,
             messageId: 'emptyHref',
             data: { name: getName(specifier.imported), to: TARGET_VERSION, readmeUrl: README_URL },
-            fix: (fixer) =>
-              hasPrecedingSpread
-                ? fixer.replaceText(attribute.value, '{undefined}')
-                : // 属性の手前の空白ごと取り除く
-                  fixer.removeRange([sourceCode.getTokenBefore(attribute).range[1], attribute.range[1]]),
+            fix: (fixer) => fixer.replaceText(attribute.value, '{undefined}'),
           })
         })
       })
