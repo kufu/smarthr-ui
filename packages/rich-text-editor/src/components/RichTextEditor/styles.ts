@@ -34,7 +34,7 @@ export const editorContentClasses = [
   // horizontal rule
   '[&_.ProseMirror_hr]:shr-rte-my-1 [&_.ProseMirror_hr]:shr-rte-border-t-shorthand',
   // link
-  '[&_.ProseMirror_a]:shr-rte-text-main [&_.ProseMirror_a]:shr-rte-underline',
+  '[&_.ProseMirror_a]:shr-rte-text-link [&_.ProseMirror_a]:shr-rte-underline',
   // image
   // inline のままだと下にディセンダ分の隙間ができ、リサイズハンドル（wrapper の下端基準）が
   // 画像の下端よりずれる。RichTextViewer 側も block で揃えている
@@ -159,7 +159,7 @@ export const staticContentClasses = [
   // horizontal rule
   '[&_hr]:shr-rte-border-t-shorthand',
   // link
-  '[&_a]:shr-rte-text-main [&_a]:shr-rte-underline',
+  '[&_a]:shr-rte-text-link [&_a]:shr-rte-underline',
   // image
   '[&_img]:shr-rte-block [&_img]:shr-rte-max-w-full',
   // youtube iframe
