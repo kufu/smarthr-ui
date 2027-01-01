@@ -31,6 +31,19 @@ AGENTS.md 側で各ルールがカバーしない設計判断（ルールでは�
 
 `useLayoutEffectRef`（`src/hooks/client/useLayoutEffectRef.ts`）の依存配列が空の場合、より軽量な `useCallback` への変更を促します（`preferUseCallback`）。依存配列が空ということは「dependencies 変化時に再実行する」という `useLayoutEffectRef` 本来の利点を使っていないということなので、`useRef` + `useLayoutEffect` を内部で使う分のコストに見合いません。
 
+## prohibit-namespace-import-export
+
+`export *`・`export * as`・`import * as` を禁止します。何を公開・利用しているかを、コード上で明示するためです。
+
+- `export * from '...'` は使えません。明示的な export を使ってください（`exportAll`）
+- `export * as ns from '...'` は使えません。個別に import してオブジェクトを構築してください（`exportNamespace`）
+- `import * as ns from '...'` は使えません。個別に import してください（`importNamespace`）
+
+以前は ESLint の `no-restricted-syntax` で指定していた内容で、セレクタとメッセージはそのまま移しています。oxlint には `no-restricted-syntax` が無いため、ESLint でも oxlint でも同じ検査を実行できるよう、自前のルールにしています。
+
+- espree・typescript-eslint の AST では `export * as ns from '...'` も `ExportAllDeclaration` になるため、`exportAll` として検知されます（`no-restricted-syntax` で指定していたときと同じ挙動です）
+- アイコンのように大量の対象をまとめて扱う必要がある場合は、理由を書いた上で `eslint-disable-next-line` してください
+
 ## require-client
 
 `'use client'` ディレクティブの要否をチェックします（AGENTS.md の「'use client' を付けるべきかの判定」参照）。

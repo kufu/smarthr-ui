@@ -63,10 +63,10 @@ export { AnchorButton, Button, UnstyledButton } from './components/Button'
 export { StatusLabel, RequiredLabel } from './components/StatusLabel'
 /** @public */
 export { Panel, Groupbox } from './components/Panel'
-/* eslint-disable no-restricted-syntax -- Iconから200以上のアイコンをexport */
+/* eslint-disable local-rules/prohibit-namespace-import-export -- Iconから200以上のアイコンをexport */
 /** @public */
 export * from './components/Icon'
-/* eslint-enable no-restricted-syntax */
+/* eslint-enable local-rules/prohibit-namespace-import-export */
 /** @public */
 export { SmartHRAILogo } from './components/SmartHRAILogo'
 /** @public */

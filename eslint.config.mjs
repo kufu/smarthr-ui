@@ -5,6 +5,7 @@ import storybook from 'eslint-plugin-storybook'
 import bestPracticeForFunctionsDeps from './eslint-local-rules/best-practice-for-functions-deps.js'
 import bestPracticeForUseLatest from './eslint-local-rules/best-practice-for-use-latest.js'
 import bestPracticeForUseLayoutEffectRef from './eslint-local-rules/best-practice-for-use-layout-effect-ref.js'
+import prohibitNamespaceImportExport from './eslint-local-rules/prohibit-namespace-import-export.js'
 import requireClient from './eslint-local-rules/require-client.js'
 import smarthrUi from './packages/smarthr-ui/eslint/index.js'
 
@@ -24,6 +25,7 @@ export default [
           'best-practice-for-functions-deps': bestPracticeForFunctionsDeps,
           'best-practice-for-use-latest': bestPracticeForUseLatest,
           'best-practice-for-use-layout-effect-ref': bestPracticeForUseLayoutEffectRef,
+          'prohibit-namespace-import-export': prohibitNamespaceImportExport,
           'require-client': requireClient,
         },
       },
@@ -33,6 +35,7 @@ export default [
       'local-rules/best-practice-for-functions-deps': 'error',
       'local-rules/best-practice-for-use-latest': 'error',
       'local-rules/best-practice-for-use-layout-effect-ref': 'error',
+      'local-rules/prohibit-namespace-import-export': 'error',
       'local-rules/require-client': 'error',
       'perfectionist/sort-jsx-props': [
         'error',
@@ -174,21 +177,6 @@ export default [
       // HINT: 将来eslint-config-smarthr側にデフォルトで含まれる予定。
       //  正式に取り込まれたタイミングでこの行は削除する
       'no-implicit-coercion': 'error',
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: 'ExportAllDeclaration',
-          message: 'export * は使用できません。明示的なexportを使用してください。',
-        },
-        {
-          selector: 'ExportNamedDeclaration[specifiers.0.type="ExportNamespaceSpecifier"]',
-          message: 'export * as は使用できません。個別にimportしてオブジェクトを構築してください。',
-        },
-        {
-          selector: 'ImportNamespaceSpecifier',
-          message: 'import * as は使用できません。個別にimportしてください。',
-        },
-      ],
       'no-restricted-imports': [
         'error',
         {
