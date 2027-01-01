@@ -1,6 +1,6 @@
 /* eslint-disable smarthr/a11y-anchor-has-href-attribute -- href未指定時の挙動を検証するテストのため */
 
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 
 import { IntlProvider } from '../../intl'
 import { FaCircleInfoIcon } from '../Icon'
@@ -51,6 +51,74 @@ describe('TextLink', () => {
         </IntlProvider>,
       )
       expect(screen.getByRole('link', { name: 'リンク' })).toHaveAttribute('href', '/path')
+    })
+  })
+
+  describe('href に空文字列を指定した場合', () => {
+    it('href属性として出力し、無効なリンクとして扱わない', () => {
+      render(
+        <IntlProvider locale="ja">
+          <TextLink href="">リンク</TextLink>
+        </IntlProvider>,
+      )
+
+      const anchor = screen.getByText('リンク').closest('a')!
+
+      expect(anchor).toHaveAttribute('href', '')
+      expect(anchor).not.toHaveAttribute('aria-disabled')
+      expect(anchor).not.toHaveAttribute('role')
+    })
+
+    it('onClick を指定していても、遷移を抑止しない', () => {
+      const onClick = vi.fn()
+
+      render(
+        <IntlProvider locale="ja">
+          <TextLink href="" onClick={onClick}>
+            リンク
+          </TextLink>
+        </IntlProvider>,
+      )
+
+      // HINT: fireEventは、preventDefaultが呼ばれた場合にfalseを返す
+      const notPrevented = fireEvent.click(screen.getByText('リンク').closest('a')!)
+
+      expect(onClick).toHaveBeenCalledTimes(1)
+      expect(notPrevented).toBe(true)
+    })
+  })
+
+  describe('onClick の遷移の抑止', () => {
+    it('href が未指定の場合、擬似的に設定したhrefで遷移しないよう抑止する', () => {
+      const onClick = vi.fn()
+
+      render(
+        <IntlProvider locale="ja">
+          <TextLink onClick={onClick}>リンク</TextLink>
+        </IntlProvider>,
+      )
+
+      const notPrevented = fireEvent.click(screen.getByText('リンク').closest('a')!)
+
+      expect(onClick).toHaveBeenCalledTimes(1)
+      expect(notPrevented).toBe(false)
+    })
+
+    it('href を指定している場合、遷移を抑止しない', () => {
+      const onClick = vi.fn()
+
+      render(
+        <IntlProvider locale="ja">
+          <TextLink href="#section" onClick={onClick}>
+            リンク
+          </TextLink>
+        </IntlProvider>,
+      )
+
+      const notPrevented = fireEvent.click(screen.getByRole('link', { name: 'リンク' }))
+
+      expect(onClick).toHaveBeenCalledTimes(1)
+      expect(notPrevented).toBe(true)
     })
   })
 
