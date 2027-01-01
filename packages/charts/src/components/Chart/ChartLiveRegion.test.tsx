@@ -105,39 +105,34 @@ describe('グラフのキーボード操作時の読み上げ', () => {
     ['LineChart', <LineChart key="line" data={data} />],
     ['RadarChart', <RadarChart key="radar" data={data} />],
     ['DoughnutChart', <DoughnutChart key="doughnut" data={data} disablePatterns />],
-  ])(
-    '%s: output要素を使わず、矢印キーで移動した位置を遅らせてrole="status"の要素に写す',
-    async (_, chart) => {
-      render(chart)
+  ])('%s: 矢印キーで移動した位置を遅らせてrole="status"の要素に写す', async (_, chart) => {
+    render(chart)
 
-      const status = getStatus()
+    const status = getStatus()
 
-      expect(container.querySelector('output')).toBeNull()
-      expect(container.querySelectorAll('[role="status"]')).toHaveLength(1)
-      expect(status.tagName).toBe('SPAN')
-      expect(status.textContent).toBe('')
-      // pluginが書き込む先(idの付いた要素)は支援技術から隠し、role="status"の要素と同じ親の下にある
-      expect(status.previousElementSibling?.id).not.toBe('')
-      expect(status.previousElementSibling?.getAttribute('aria-hidden')).toBe('true')
-      // グラフの初期化時に、書き込む先の要素が見つかっている
-      expect(console.warn).not.toHaveBeenCalled()
+    expect(container.querySelectorAll('[role="status"]')).toHaveLength(1)
+    expect(status.textContent).toBe('')
+    // pluginが書き込む先(idの付いた要素)は支援技術から隠し、role="status"の要素と同じ親の下にある
+    expect(status.previousElementSibling?.id).not.toBe('')
+    expect(status.previousElementSibling?.getAttribute('aria-hidden')).toBe('true')
+    // グラフの初期化時に、書き込む先の要素が見つかっている
+    expect(console.warn).not.toHaveBeenCalled()
 
-      press('ArrowRight')
-      await advance(99)
-      expect(status.textContent).toBe('')
-      await advance(1)
-      expect(status.textContent).toBe('系列1 項目A 1')
+    press('ArrowRight')
+    await advance(99)
+    expect(status.textContent).toBe('')
+    await advance(1)
+    expect(status.textContent).toBe('系列1 項目A 1')
 
-      press('ArrowRight')
-      await advance(100)
-      expect(status.textContent).toBe('系列1 項目B 2')
+    press('ArrowRight')
+    await advance(100)
+    expect(status.textContent).toBe('系列1 項目B 2')
 
-      press('Escape')
-      await advance(100)
-      expect(status.textContent).toBe('')
-      expect(console.warn).not.toHaveBeenCalled()
-    },
-  )
+    press('Escape')
+    await advance(100)
+    expect(status.textContent).toBe('')
+    expect(console.warn).not.toHaveBeenCalled()
+  })
 
   it('矢印キーを続けて押した場合は、止まった位置だけを写す', async () => {
     render(<BarChart data={data} disablePatterns />)

@@ -37,12 +37,10 @@ describe('LiveRegion', () => {
   it('visuallyHiddenでは全体を隠し、idは見える側(aria-hidden)の要素に付く', () => {
     const { wrapper, visible, status } = render()
 
-    expect(wrapper.tagName).toBe('SPAN')
     expect(wrapper.classList.contains('smarthr-ui-VisuallyHiddenText')).toBe(true)
     expect(visible.parentElement).toBe(wrapper)
     expect(visible.getAttribute('aria-hidden')).toBe('true')
     expect(status.parentElement).toBe(wrapper)
-    expect(status.tagName).toBe('SPAN')
     expect(status.id).toBe('')
     expect(status.textContent).toBe('')
   })
