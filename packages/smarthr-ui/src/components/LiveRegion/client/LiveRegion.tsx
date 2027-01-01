@@ -35,6 +35,14 @@ type Props = ExtendElementPropsWithoutRef<
   }
 >
 
+/**
+ * 内容(`children`)の変化を、スクリーンリーダーに通知するコンポーネント。
+ * 内容の文字列を、視覚的に隠した読み上げ用の要素(`role="status"`)に、遅延して反映する。
+ *
+ * 文字列の取得には `innerText` を使っている。jsdom は `innerText` を実装していないため、
+ * jsdom 上のテスト(Vitest・Jest)では、読み上げ用の要素に文字列が反映されない。
+ * 反映後の文字列を検証する場合は、テスト側で `innerText` を `textContent` で代用する定義が必要になる。
+ */
 export const LiveRegion: FC<Props> = ({
   announceDelay = 100,
   skipInitialAnnounce,
