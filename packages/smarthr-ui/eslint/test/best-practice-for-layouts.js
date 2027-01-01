@@ -42,6 +42,9 @@ ruleTester.run('best-practice-for-layouts', rule, {
     { code: `<AnyStack>{a || <><Hoge /><Hoge /></>}</AnyStack>` },
     { code: `<AnyStack>{a || a.map(action)}</AnyStack>` },
     { code: `<AnyStack>{a ? a.b.map(action) : <Hoge />}</AnyStack>` },
+    { code: `<AnyStack>{Array.from(a, action)}</AnyStack>` },
+    { code: `<AnyStack>{Array.from({ length: 3 }, (_, i) => <Hoge key={i} />)}</AnyStack>` },
+    { code: `<AnyCluster>{a && Array.from(a, action)}</AnyCluster>` },
     { code: `<AnyCluster><Tuck>{a.map(action)}</Tuck></AnyCluster>` },
     { code: `<AnyStack><Tuck>{a.map(action)}</Tuck></AnyStack>` },
     { code: `<Tuck>{a.map(action)}</Tuck>` },
@@ -68,6 +71,9 @@ ruleTester.run('best-practice-for-layouts', rule, {
   invalid: [
     { code: `<Stack><Hoge /></Stack>`, errors: [ { message: errorMessage('Stack', 'Stack') } ] },
     { code: `<AnyStack>{a.hoge(action)}</AnyStack>`, errors: [ { message: errorMessage('Stack', 'AnyStack') } ] },
+    { code: `<AnyStack>{hoge.from(a, action)}</AnyStack>`, errors: [ { message: errorMessage('Stack', 'AnyStack') } ] },
+    // 第2引数(map関数)の無い Array.from は、map・flatMap 以外の呼び出しと同じく検知する
+    { code: `<AnyStack>{Array.from(a)}</AnyStack>`, errors: [ { message: errorMessage('Stack', 'AnyStack') } ] },
     { code: `<AnyStack>{a && <><Hoge /></>}</AnyStack>`, errors: [ { message: errorMessage('Stack', 'AnyStack') } ] },
     { code: `<AnyStack>{a && a.hoge(action)}</AnyStack>`, errors: [ { message: errorMessage('Stack', 'AnyStack') } ] },
     { code: `<AnyStack>{a || <><Hoge /></>}</AnyStack>`, errors: [ { message: errorMessage('Stack', 'AnyStack') } ] },
