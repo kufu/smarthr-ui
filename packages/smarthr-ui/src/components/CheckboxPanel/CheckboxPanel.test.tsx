@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 
+// HINT: classNameの衝突の解決(shr-プレフィックス)を、利用時と同じ設定で確認する
+import '../../configureTwMerge'
 import { Fieldset } from '../FormGroup'
 
 import { CheckboxPanel } from './CheckboxPanel'
@@ -118,5 +120,24 @@ describe('CheckboxPanel', () => {
     await user.click(container.querySelector('.smarthr-ui-CheckboxPanel')!)
 
     expect(screen.getByRole('checkbox', { name: '選択肢A' })).not.toBeChecked()
+  })
+
+  it('bordered に false を指定した場合、枠線と角丸を表示しない', () => {
+    const { container } = render(
+      <form>
+        <Fieldset legend="CheckboxPanel">
+          <CheckboxPanel name="checkbox" value="a" label="選択肢A" />
+          <CheckboxPanel name="checkbox" value="b" bordered={false} label="選択肢B" />
+        </Fieldset>
+      </form>,
+    )
+
+    const [bordered, borderless] = container.querySelectorAll('.smarthr-ui-CheckboxPanel')
+
+    expect(bordered).toHaveClass('shr-border-shorthand', 'shr-rounded-l')
+    expect(bordered).not.toHaveClass('shr-rounded-none')
+    expect(borderless).toHaveClass('shr-rounded-none', 'forced-colors:shr-border-none')
+    expect(borderless).not.toHaveClass('shr-border-shorthand')
+    expect(borderless).not.toHaveClass('shr-rounded-l')
   })
 })

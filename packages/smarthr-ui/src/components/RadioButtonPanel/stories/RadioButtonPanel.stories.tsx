@@ -21,6 +21,9 @@ export default {
     disabled: {
       control: 'boolean',
     },
+    bordered: {
+      control: 'boolean',
+    },
     as: {
       control: 'radio',
       options: Object.keys(_asOptions),
@@ -66,6 +69,14 @@ export const As: StoryObj<typeof RadioButtonPanel> = {
 export const Children: StoryObj<typeof RadioButtonPanel> = {
   name: 'children',
   args: {
+    children: '説明のテキストです。',
+  },
+}
+
+export const Bordered: StoryObj<typeof RadioButtonPanel> = {
+  name: 'bordered',
+  args: {
+    bordered: false,
     children: '説明のテキストです。',
   },
 }

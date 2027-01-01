@@ -15,6 +15,9 @@ export default {
     disabled: {
       control: 'boolean',
     },
+    bordered: {
+      control: 'boolean',
+    },
     as: {
       control: 'radio',
       options: Object.keys(_asOptions),
@@ -60,6 +63,14 @@ export const As: StoryObj<typeof CheckboxPanel> = {
 export const Children: StoryObj<typeof CheckboxPanel> = {
   name: 'children',
   args: {
+    children: '説明のテキストです。',
+  },
+}
+
+export const Bordered: StoryObj<typeof CheckboxPanel> = {
+  name: 'bordered',
+  args: {
+    bordered: false,
     children: '説明のテキストです。',
   },
 }

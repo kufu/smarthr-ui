@@ -10,6 +10,13 @@ type Props = ExtendElementPropsWithRef<
   typeof RadioButton,
   {
     label: ReactNode
+    /**
+     * `false` のとき、枠線と角丸を表示しない。
+     * 一覧の行として並べる場合など、区切りの線を並べる側で表示するときに指定する
+     *
+     * @default true
+     */
+    bordered?: boolean
   },
   { as: ElementType }
 >
@@ -18,7 +25,7 @@ const classNameGenerator = tv({
   slots: {
     base: [
       'smarthr-ui-RadioButtonPanel',
-      'shr-border-shorthand shr-cursor-pointer shr-list-none shr-shadow-none',
+      'shr-cursor-pointer shr-list-none shr-shadow-none',
       'has-[:disabled]:shr-cursor-default',
       // FIX: なぜか storybook 上で :has が動作しないので重ねて書いている
       'has-[:focus-visible]:shr-focus-indicator [&:has(:focus-visible)]:shr-focus-indicator',
@@ -32,6 +39,15 @@ const classNameGenerator = tv({
     description: ['smarthr-ui-RadioButtonPanel-description', 'shr-ms-[1.75em] shr-mt-0.5'],
   },
   variants: {
+    bordered: {
+      true: {
+        base: 'shr-border-shorthand',
+      },
+      // HINT: Panelが設定する角丸と、強制カラーモードで表示する枠線を打ち消す
+      false: {
+        base: 'shr-rounded-none forced-colors:shr-border-none',
+      },
+    },
     hasDescription: {
       true: {
         base: 'shr-flex shr-flex-col',
@@ -41,18 +57,18 @@ const classNameGenerator = tv({
   },
 })
 
-export const RadioButtonPanel: FC<Props> = ({ children, className, ...rest }) => {
+export const RadioButtonPanel: FC<Props> = ({ bordered = true, children, className, ...rest }) => {
   const hasDescription = Boolean(children)
 
   const classNames = useMemo(() => {
     const { base, description, radio } = classNameGenerator()
 
     return {
-      base: base({ className, hasDescription }),
+      base: base({ className, bordered, hasDescription }),
       description: description(),
       radio: radio({ hasDescription }),
     }
-  }, [hasDescription, className])
+  }, [bordered, hasDescription, className])
 
   return hasDescription ? (
     <DescriptionRadioButtonPanel {...rest} classNames={classNames}>

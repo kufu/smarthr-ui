@@ -55,8 +55,22 @@ export const VRT: StoryObj<typeof CheckboxPanel> = {
   },
 }
 
+export const VRTBorderless: StoryObj<typeof CheckboxPanel> = {
+  ...VRT,
+  args: {
+    bordered: false,
+  },
+}
+
 export const VRTForcedColors: StoryObj<typeof CheckboxPanel> = {
   ...VRT,
+  parameters: {
+    chromatic: { forcedColors: 'active' },
+  },
+}
+
+export const VRTBorderlessForcedColors: StoryObj<typeof CheckboxPanel> = {
+  ...VRTBorderless,
   parameters: {
     chromatic: { forcedColors: 'active' },
   },
