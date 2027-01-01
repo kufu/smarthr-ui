@@ -42,6 +42,7 @@
     "lint": "run-p lint:*",
     "lint:eslint": "eslint './src/**/*.ts{,x}'",
     "lint:knip": "knip --exclude duplicates",
+    "lint:oxlint": "oxlint -c ../../oxlint.config.mts src",
     "lint:prettier": "prettier --check './src/**/*.ts{,x}'",
     "lint:tsc": "tsc --noEmit -p tsconfig.build.json",
     "prepublishOnly": "run-s clean build",
