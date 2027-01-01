@@ -1,6 +1,7 @@
 import { action } from 'storybook/actions'
 
 import { Badge } from '../../Badge'
+import { TabBar } from '../TabBar'
 import { TabItem } from '../client'
 
 import type { Meta, StoryObj } from '@storybook/react-vite'
@@ -9,6 +10,14 @@ export default {
   title: 'Components/TabBar/TabItem',
   component: TabItem,
   render: (args) => <TabItem {...args} />,
+  // HINT: TabItem(tab)は、TabBar(tablist)の中で使う
+  decorators: [
+    (Story) => (
+      <TabBar>
+        <Story />
+      </TabBar>
+    ),
+  ],
   args: {
     children: 'タブ',
     id: 'tab1',

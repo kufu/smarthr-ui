@@ -59,6 +59,7 @@ export const Calendar: FC<Props> = ({
   to,
   onSelectDate,
   value,
+  id,
   className,
   ...rest
 }) => {
@@ -78,7 +79,11 @@ export const Calendar: FC<Props> = ({
     }
   }, [className])
 
-  const yearPickerId = useId()
+  const baseId = useId()
+  const yearPickerId = `${baseId}-year-picker`
+  // HINT: 利用側(WarekiPickerなど)が、表示中の年月をカレンダーの名前として参照(aria-labelledby)できるよう、
+  // idが指定された場合は、年月の表示にidから派生させたidを設定する
+  const yearMonthId = id ? `${id}-year-month` : undefined
 
   const formattedFrom = useMemo(() => {
     const date = getFromDate(from)
@@ -187,9 +192,9 @@ export const Calendar: FC<Props> = ({
   )
 
   return (
-    <div {...rest} className={classNames.container}>
+    <div {...rest} id={id} className={classNames.container}>
       <header className={classNames.header}>
-        <YearMonthRender className={classNames.yearMonth}>
+        <YearMonthRender id={yearMonthId} className={classNames.yearMonth}>
           {calculatedCurrentMonth.yearMonthText}
         </YearMonthRender>
         <YearSelectButton
