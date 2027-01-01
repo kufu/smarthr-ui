@@ -13,6 +13,10 @@ overrides:
   # @storybook/react-viteが、globに依存しないバージョン(0.9.1以降)を使うようになったら削除できる
   '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=14.0.9'
 minimumReleaseAgeExclude:
+  # storybook-a11y-config-smarthr@0.1.0: Storybookのアクセシビリティ検査の共通設定(自社のパッケージ)。
+  # 公開直後に導入するため、minimumReleaseAge(7日)の待機を一時解除する
+  # (2027-01-08以降は自然に満たすため、このエントリ自体は削除可)
+  - storybook-a11y-config-smarthr@0.1.0
   # eslint-config-smarthr@15.0.0とその依存のeslint-plugin-smarthr@7.0.0: ユーザー指示により
   # minimumReleaseAge(7日)の待機を一時解除する(2027-01-04以降は自然に満たすため、このエントリ自体は削除可)
   - eslint-config-smarthr@15.0.0
