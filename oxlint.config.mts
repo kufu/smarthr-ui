@@ -50,6 +50,16 @@ const config: OxlintConfig = {
   //   下の jsPlugins で、リポジトリ内の実装へのパスを指定している
   extends: [smarthr, { ...smarthrUi, jsPlugins: [] }],
   plugins: ['typescript', 'import', 'react', 'jsx-a11y'],
+  // HINT: oxlint-config-smarthr が指定している env は、extends では引き継がれないため、同じ内容を指定している
+  // - 指定しないと builtin だけが有効になり、ブラウザのグローバル変数を前提にするルールが検知しない
+  //   (例: no-implied-eval は、setTimeout('...') のように文字列を実行する書き方を検知しなくなる)
+  // - ESLint(eslint-config-smarthr)が指定しているグローバル変数(browser・commonjs・ES2015 以降)に相当する
+  env: {
+    builtin: true,
+    browser: true,
+    commonjs: true,
+    es2016: true,
+  },
   // HINT: oxlint が既定で有効にするルール(correctness)は、無効にせずそのまま使う(ESLint では検査していないルールを含む)
   // - 既定の重大度は warn で、検知があっても lint は成功する。見落とさないよう error にしている
   // - 意図した実装が検知される場合は、ルールを無効にせず、その箇所に理由を書いて oxlint-disable する
