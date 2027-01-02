@@ -50,7 +50,7 @@ describe('DraggableArea', () => {
     )
 
     // 閉じるボタン押下でエリアが閉じること
-    await act(() => screen.getByRole('button', { name: '閉じる' }).click())
+    await act(async () => screen.getByRole('button', { name: '閉じる' }).click())
     await waitFor(
       () => {
         expect(screen.queryByRole('dialog', { name: '座標指定表示' })).toBeNull()
@@ -194,7 +194,7 @@ describe('DraggableArea', () => {
     dragVertically(-500)
     expect(area.getBoundingClientRect().top).toBe(0)
 
-    await act(() => screen.getByRole('button', { name: '閉じる' }).click())
+    await act(async () => screen.getByRole('button', { name: '閉じる' }).click())
     await waitFor(
       () => {
         expect(screen.queryByRole('dialog', { name: '位置指定' })).toBeNull()
