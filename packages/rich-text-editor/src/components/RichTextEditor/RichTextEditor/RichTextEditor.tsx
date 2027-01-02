@@ -601,6 +601,45 @@ export const RichTextEditor = memo(
         if (disabled && proseMirrorEl === root.activeElement) {
           proseMirrorEl.blur()
         }
+
+        if (!disabled) return
+
+        // disabled の本文中のリンクは、無効な見た目になる。href を持つ a 要素のままだと、
+        // キーボードではフォーカス・遷移ができてしまうため、操作もできないようにする。
+        // a 要素は ProseMirror が描画するが、mark の要素の属性の変化は ProseMirror に無視されるため、
+        // 属性を足しても描き直されない。本文が差し替わって a 要素が作り直された場合は、監視して付け直す
+        const disableLinks = () => {
+          proseMirrorEl.querySelectorAll('a[href]:not([aria-disabled="true"])').forEach((link) => {
+            link.setAttribute('aria-disabled', 'true')
+            link.setAttribute('tabindex', '-1')
+          })
+        }
+        // tabindex="-1" でも、支援技術の操作やスクリプトからは実行できるため、遷移そのものを止める
+        const preventLinkNavigation = (e: Event) => {
+          if ((e.target as Element | null)?.closest?.('a[aria-disabled="true"]')) {
+            e.preventDefault()
+          }
+        }
+
+        disableLinks()
+
+        const linkObserver = new MutationObserver(disableLinks)
+        linkObserver.observe(proseMirrorEl, { childList: true, subtree: true })
+        proseMirrorEl.addEventListener('click', preventLinkNavigation)
+
+        const activeLink = root.activeElement?.closest?.('a')
+        if (activeLink && proseMirrorEl.contains(activeLink)) {
+          activeLink.blur()
+        }
+
+        return () => {
+          linkObserver.disconnect()
+          proseMirrorEl.removeEventListener('click', preventLinkNavigation)
+          proseMirrorEl.querySelectorAll('a[aria-disabled="true"]').forEach((link) => {
+            link.removeAttribute('aria-disabled')
+            link.removeAttribute('tabindex')
+          })
+        }
       }, [editor, disabled, readOnly])
 
       const wrapperStyle = useMemo(
