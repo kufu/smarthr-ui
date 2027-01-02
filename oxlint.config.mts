@@ -45,13 +45,17 @@ const STORIES = ['**/*.stories.tsx', 'packages/smarthr-ui/.storybook/**']
 const config: OxlintConfig = {
   // HINT: smarthr-ui のコンポーネントを前提にしたルールは、このリポジトリが公開している推奨設定(smarthr-ui/oxlint)を使う
   // - oxlint-config-smarthr より後に指定する(同名の smarthr/xxx を無効にするため)
-  extends: [smarthr, smarthrUi],
+  // - 推奨設定は plugin を 'smarthr-ui/eslint' という名前で指定しているが、ルートの package.json は smarthr-ui を依存に持たないため、
+  //   設定ファイルの場所(ルート)からは解決できない。そのため、推奨設定からは plugin の指定を外し、
+  //   下の jsPlugins で、リポジトリ内の実装へのパスを指定している
+  extends: [smarthr, { ...smarthrUi, jsPlugins: [] }],
   plugins: ['typescript', 'import', 'react', 'jsx-a11y'],
   // HINT: oxlint が既定で有効にするルール(correctness)は、無効にせずそのまま使う(ESLint では検査していないルールを含む)
   // - 既定の重大度は warn で、検知があっても lint は成功する。見落とさないよう error にしている
   // - 意図した実装が検知される場合は、ルールを無効にせず、その箇所に理由を書いて oxlint-disable する
   categories: { correctness: 'error' },
   jsPlugins: [
+    { name: 'smarthr-ui', specifier: './packages/smarthr-ui/eslint/index.js' },
     { name: 'local-rules', specifier: './eslint-local-rules/index.js' },
     { name: 'perfectionist', specifier: 'eslint-plugin-perfectionist' },
     { name: 'storybook', specifier: 'eslint-plugin-storybook' },
