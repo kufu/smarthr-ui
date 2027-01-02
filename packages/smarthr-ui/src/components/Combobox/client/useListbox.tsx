@@ -328,6 +328,7 @@ export const useListbox = <T,>({
   useLayoutEffect(() => {
     // 閉じたときに activeOption を初期化
     if (!isExpanded) {
+      // oxlint-disable-next-line react/set-state-in-effect -- 開閉に合わせたstateのリセット。見直しは #7967 で扱う
       return setActiveOption(null)
     }
 
@@ -535,6 +536,7 @@ export const ListBox = memo(
               (補足のメッセージ・読み込み中・該当なしの表示は、listboxの外に配置する)
               表示する選択肢が無い場合は、空のlistboxが支援技術に伝わらないよう非表示にする
               入力要素のaria-controlsが参照するため、要素自体は常に出力する */}
+          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 選択肢をボタンなどで表示し、見た目とキーボード操作を独自に実装しているリストのため、select・option要素では実現できない */}
           <div role="listbox" id={listBoxId} hidden={!hasVisibleOptions}>
             {hasVisibleOptions &&
               items.map(({ item: { label, disabled }, id, ...optionRest }) => (

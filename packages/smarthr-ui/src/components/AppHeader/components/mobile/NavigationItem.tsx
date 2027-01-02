@@ -138,6 +138,7 @@ const NavigationGroupMenuButton: FC<{ navigation: NavigationGroup }> = ({ naviga
 
         return child.childNavigations.some((c) => c.current)
       }),
+    // oxlint-disable-next-line react/preserve-manual-memoization -- React Compilerがこのメモ化を同じ形で保てない、という検知。React Compilerは利用しておらず、手書きのメモ化は意図どおり動作している
     [navigation],
   )
 

@@ -498,6 +498,7 @@ export const BlockHandle: FC<Props> = memo(({ editor, containerRef }) => {
 
     if (!container || !storage) return undefined
 
+    // oxlint-disable-next-line react/immutability -- tiptapのstorage(エディタごとの共有領域)に、拡張側から呼び出す関数を登録するための、意図した書き換え
     storage.handleDropTargetChange = functions.handleDropTargetChange
     storage.focusGrip = functions.focusGrip
     container.addEventListener('mousemove', functions.handlePointerMove)
@@ -548,6 +549,7 @@ export const BlockHandle: FC<Props> = memo(({ editor, containerRef }) => {
           {/* eslint-disable-next-line smarthr-ui/best-practice-for-interactive-element, smarthr-ui/a11y-scroller-has-tabindex */}
           <div
             ref={gripRef}
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- button要素にしないのは、Firefoxがbutton要素からのドラッグを開始しないため(上のコメントを参照)
             role="button"
             draggable
             tabIndex={-1}

@@ -46,6 +46,7 @@ export const DownloadAnchorButton: FC<{ file: File | ExistingFile }> = ({ file }
     }
 
     const url = URL.createObjectURL(file)
+    // oxlint-disable-next-line react/set-state-in-effect -- blob URLの生成・破棄(外部リソースとの同期)に合わせてstateを更新する、意図したeffect
     setBlob({ file, url })
 
     return () => {

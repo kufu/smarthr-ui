@@ -22,6 +22,7 @@ describe('Calendar', () => {
 
     renderWithIntl(
       <Calendar
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Calendarは利用側(WarekiPicker)からroleを受け取るコンポーネントで、実際の使われ方に合わせて指定している
         role="dialog"
         id="calendar"
         value={new Date(2020, 0, 15)}

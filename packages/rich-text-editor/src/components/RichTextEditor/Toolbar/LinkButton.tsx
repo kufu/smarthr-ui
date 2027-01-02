@@ -167,6 +167,7 @@ export const LinkButton: FC<Props> = memo(
         setIsOpen(true)
       }
 
+      // oxlint-disable-next-line react/immutability -- tiptapのstorage(エディタごとの共有領域)に、拡張側から呼び出す関数を登録するための、意図した書き換え
       editor.storage.linkShortcut.openLinkPopover = handler
 
       return () => {
@@ -186,6 +187,7 @@ export const LinkButton: FC<Props> = memo(
         const { from, to } = editor.state.selection
         const selectedText = editor.state.doc.textBetween(from, to, '')
         const currentHref = (editor.getAttributes('link').href as string | undefined) ?? ''
+        // oxlint-disable-next-line react/set-state-in-effect -- 開閉に合わせたstateの初期化とリセット。見直しは #7967 で扱う
         setText(selectedText)
         setUrl(currentHref)
         setError('')
@@ -218,6 +220,7 @@ export const LinkButton: FC<Props> = memo(
           label={label}
         />
         {renderDropdown(
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- dialog要素は要素のAPI(show()・showModal())で開閉する前提で、開閉・配置・フォーカスの管理を独自に行うこの実装とは仕組みが異なるため
           <div ref={popupRef} role="dialog" className="shr-rte-p-1" aria-label={label}>
             <form
               noValidate

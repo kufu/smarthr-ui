@@ -232,6 +232,7 @@ export const ColorPickerPalette: FC<Props> = memo(
       // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
       <div
         ref={paletteRef}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- dialog要素は要素のAPI(show()・showModal())で開閉する前提で、開閉・配置・フォーカスの管理を独自に行うこの実装とは仕組みが異なるため
         role="dialog"
         className={CLASS_NAMES.palette}
         aria-label={dialogLabel}
@@ -239,6 +240,7 @@ export const ColorPickerPalette: FC<Props> = memo(
       >
         {header}
         {/* 標準パレットセクション */}
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 意味上のまとまりを伝えるためのrole。置き換え先として挙がる要素(fieldset・detailsなど)は、用途や既定の見た目・挙動が異なるため */}
         <div role="group" className={CLASS_NAMES.section} aria-label={standardSectionLabel}>
           <div className={CLASS_NAMES.swatchRow}>
             {firstRow.map((color) => {
@@ -290,6 +292,7 @@ export const ColorPickerPalette: FC<Props> = memo(
         </div>
 
         {/* カスタムセクション */}
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 意味上のまとまりを伝えるためのrole。置き換え先として挙がる要素(fieldset・detailsなど)は、用途や既定の見た目・挙動が異なるため */}
         <div role="group" className={CLASS_NAMES.section} aria-label={customSectionLabel}>
           <span className={CLASS_NAMES.sectionTitle}>{customSectionLabel}</span>
           <div className={CLASS_NAMES.customRow}>
@@ -323,6 +326,7 @@ export const ColorPickerPalette: FC<Props> = memo(
 
         {/* 履歴セクション（0件のとき非表示） */}
         {recentColors.length > 0 && (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 意味上のまとまりを伝えるためのrole。置き換え先として挙がる要素(fieldset・detailsなど)は、用途や既定の見た目・挙動が異なるため
           <div role="group" className={CLASS_NAMES.section} aria-label={recentSectionLabel}>
             <span className={CLASS_NAMES.sectionTitle}>{recentSectionLabel}</span>
             <div className={CLASS_NAMES.swatchRow}>

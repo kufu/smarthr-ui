@@ -59,6 +59,7 @@ export const NodeFloatingToolbar: FC<Props> = ({
       // 先頭ではなく、矢印キーで最後に選んでいたボタン（tabindex=0）へ戻す
       const focusToolbar = () => node.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
 
+      // oxlint-disable-next-line react/immutability -- tiptapのstorage(エディタごとの共有領域)に、拡張側から呼び出す関数を登録するための、意図した書き換え
       if (handlers) handlers[nodeName] = focusToolbar
 
       return () => {

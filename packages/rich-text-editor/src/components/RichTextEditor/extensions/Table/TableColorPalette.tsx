@@ -27,6 +27,7 @@ export const TableColorPalette = ({
   const current = getSelectedCellColor(editor, attribute)
   const normalizedCurrent = current === null ? null : normalizeHex(current, '')
   return (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 意味上のまとまりを伝えるためのrole。置き換え先として挙がる要素(fieldset・detailsなど)は、用途や既定の見た目・挙動が異なるため
     <div role="group" className="shr-rte-px-1 shr-rte-py-0.75" aria-label={title}>
       <div className="shr-rte-mb-0.5 shr-rte-text-sm shr-rte-font-bold shr-rte-text-grey">
         {title}

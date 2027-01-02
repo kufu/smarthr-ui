@@ -481,6 +481,7 @@ export const WarekiPicker: FC<Props> = ({
         ref={mergedRef}
         // HINT: aria-expandedは、role指定のないinput(textbox)には指定できないため、comboboxにする
         // 開く対象はカレンダー(dialog)のため、aria-haspopupにはdialogを指定する
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 既にinput要素(Inputコンポーネント)で、ポップアップを開く入力欄であることを伝えるためにroleが必要なため
         role="combobox"
         disabled={disabled}
         defaultValue={initialInputValue}
@@ -507,6 +508,7 @@ export const WarekiPicker: FC<Props> = ({
             ref={mergedCalendarRef}
             // HINT: 入力要素(combobox)のaria-haspopup="dialog"と対応させるため、dialogにする
             // 名前には、カレンダーが表示中の年月を使う
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- dialog要素は要素のAPI(show()・showModal())で開閉する前提で、開閉・配置・フォーカスの管理を独自に行うこの実装とは仕組みが異なるため
             role="dialog"
             id={calenderId}
             value={selectedDate || undefined}

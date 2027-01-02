@@ -111,7 +111,8 @@ export const useRovingToolbar = ({ count, disabledKeys, onEscape }: UseRovingToo
   const effectiveActive =
     activeIndex >= 0 && activeIndex < count && !(disabledKeys?.has(activeIndex) ?? false)
       ? activeIndex
-      : functions.findFirstEnabled()
+      : // oxlint-disable-next-line react/refs -- findFirstEnabledはrefを読まない(latestの値だけを見る)。refを扱う関数と同じuseMemoで作っているため検知される
+        functions.findFirstEnabled()
 
   const getButtonProps = (index: number) => ({
     ...functions.getHandlers(index),

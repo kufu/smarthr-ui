@@ -57,6 +57,7 @@ const handleMouseDown = (e: MouseEvent<HTMLButtonElement>) => {
 
 export const ItemButton = memo<Props>(({ id, label, disabled, selected, isNew, active }) => (
   <button
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 選択肢をボタンなどで表示し、見た目とキーボード操作を独自に実装しているリストのため、select・option要素では実現できない
     role="option"
     type="button"
     id={id}

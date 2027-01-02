@@ -50,6 +50,7 @@ export const useLayoutEffectRef = <T extends HTMLElement>(
     committedDeps: undefined,
     runAction: NOOP,
   })
+  /* oxlint-disable react/refs -- 最新の値をrefに保持するための基盤のフックで、レンダー中にrefを書き換えるのは意図した実装 */
   state.current.action = action
   state.current.runAction = () => {
     if (typeof state.current.cleanup === 'function') {
@@ -58,6 +59,7 @@ export const useLayoutEffectRef = <T extends HTMLElement>(
     state.current.cleanup = state.current.action(state.current.node)
     state.current.committedDeps = dependencies
   }
+  /* oxlint-enable react/refs */
 
   useLayoutEffect(
     () => {

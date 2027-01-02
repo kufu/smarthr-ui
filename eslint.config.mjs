@@ -2,27 +2,13 @@ import smarthr from 'eslint-config-smarthr'
 import perfectionist from 'eslint-plugin-perfectionist'
 import storybook from 'eslint-plugin-storybook'
 
-import bestPracticeForFunctionsDeps from './eslint-local-rules/best-practice-for-functions-deps.js'
-import bestPracticeForUseLatest from './eslint-local-rules/best-practice-for-use-latest.js'
-import bestPracticeForUseLayoutEffectRef from './eslint-local-rules/best-practice-for-use-layout-effect-ref.js'
-import prohibitNamespaceImportExport from './eslint-local-rules/prohibit-namespace-import-export.js'
-import requireClient from './eslint-local-rules/require-client.js'
+import localRules from './eslint-local-rules/index.js'
+import {
+  SORT_IMPORTS_OPTIONS,
+  SORT_JSX_PROPS_OPTIONS,
+  SORT_NAMED_IMPORTS_OPTIONS,
+} from './lint-shared-options.mjs'
 import smarthrUi from './packages/smarthr-ui/eslint/index.js'
-
-// HINT: importの並びを、これまで使っていた import/order・sort-imports と同じ順に保つための指定
-// - 文字コード順に比べる(大文字が小文字より先に来る。perfectionist の 'alphabetical'・'natural' ではこの順にならない)
-// - '/' だけは、もっとも小さい文字として扱う。import/order はパスを '/' で区切った要素ごとに比べていたため、
-//   そのままの文字コード順では 'react/jsx-runtime' と 'react-dom' などの順が入れ替わってしまう。
-//   型のimportで './x' を '../x' より先に書いている既存の並びも、この指定で保たれる
-const IMPORT_SORT_OPTIONS = {
-  type: 'custom',
-  alphabet: `/${Array.from({ length: 0x7f - 0x20 }, (_, i) => String.fromCharCode(i + 0x20))
-    .join('')
-    .replace('/', '')}`,
-  order: 'asc',
-  ignoreCase: false,
-  specialCharacters: 'keep',
-}
 
 /**
  * @type {import('eslint').Linter.Config[]}
@@ -35,15 +21,7 @@ export default [
   ...storybook.configs['flat/recommended'],
   {
     plugins: {
-      'local-rules': {
-        rules: {
-          'best-practice-for-functions-deps': bestPracticeForFunctionsDeps,
-          'best-practice-for-use-latest': bestPracticeForUseLatest,
-          'best-practice-for-use-layout-effect-ref': bestPracticeForUseLayoutEffectRef,
-          'prohibit-namespace-import-export': prohibitNamespaceImportExport,
-          'require-client': requireClient,
-        },
-      },
+      'local-rules': localRules,
       perfectionist,
     },
     rules: {
@@ -55,125 +33,9 @@ export default [
       // HINT: importの並びは perfectionist で検査する(import/order は oxlint に無く、sort-imports は oxlint で自動修正できないため)
       'import/order': 'off',
       'sort-imports': 'off',
-      'perfectionist/sort-imports': [
-        'error',
-        {
-          ...IMPORT_SORT_OPTIONS,
-          // HINT: '@/' で始まるaliasは、親階層のimportの前に、独立したグループとして置く(import/order の pathGroups と同じ)
-          internalPattern: ['^@/.+'],
-          newlinesBetween: 1,
-          sortSideEffects: false,
-          groups: [
-            'value-builtin',
-            'value-external',
-            'value-internal',
-            'value-parent',
-            'value-sibling',
-            'value-index',
-            'type-import',
-            // HINT: package.json の imports で定義した '#xxx' は、型のimportより後ろに置く(import/order での位置と同じ)
-            'value-subpath',
-            'unknown',
-            // HINT: 副作用のためのimport(import './x.css' など)は並べ替えない(sortSideEffects: false)。
-            // グループとして指定しておかないと、副作用のためのimportが続く箇所でも、パスの種類(親・同階層など)が変わるたびに空行を求められる
-            { group: 'side-effect', newlinesInside: 'ignore' },
-          ],
-        },
-      ],
-      'perfectionist/sort-named-imports': ['error', IMPORT_SORT_OPTIONS],
-      'perfectionist/sort-jsx-props': [
-        'error',
-        {
-          type: 'unsorted',
-          groups: [
-            'key',
-            'as',
-            'namedAs',
-            'ref',
-            'namedRef',
-            'role',
-            'type',
-            'id',
-            'htmlFor',
-            'form',
-            'name',
-            'required',
-            'disabled',
-            'readOnly',
-            'value',
-            'checked',
-            'linkAttribute',
-            'unknown',
-            'tabIndex',
-            'title',
-            'styleType',
-            'size',
-            'width',
-            'decoration',
-            'className',
-            'style',
-            'ariaAttribute',
-            'dataAttribute',
-            'functions',
-            'setCallback',
-            'onCallback',
-            'handleCallback',
-            'prefix',
-            'headerLike',
-            'trigger',
-            'children',
-            'items',
-            'button',
-            'suffix',
-          ],
-          customGroups: [
-            { groupName: 'key', elementNamePattern: '^key$' },
-            { groupName: 'as', elementNamePattern: '^as$' },
-            { groupName: 'namedAs', elementNamePattern: '^.+As$' },
-            { groupName: 'ref', elementNamePattern: '^ref$' },
-            { groupName: 'namedRef', elementNamePattern: '^.+Ref$' },
-            { groupName: 'role', elementNamePattern: '^role$' },
-            { groupName: 'type', elementNamePattern: '^type$' },
-            { groupName: 'id', elementNamePattern: '(^id|Id)$' },
-            { groupName: 'htmlFor', elementNamePattern: '^htmlFor$' },
-            { groupName: 'form', elementNamePattern: '^form$' },
-            { groupName: 'name', elementNamePattern: '^name$' },
-            { groupName: 'required', elementNamePattern: '^required$' },
-            { groupName: 'disabled', elementNamePattern: '^disabled(Reason)?$' },
-            { groupName: 'readOnly', elementNamePattern: '^readOnly$' },
-            { groupName: 'value', elementNamePattern: '^(value|defaultValue)$' },
-            { groupName: 'checked', elementNamePattern: '^(checked|selected(.+)?)$' },
-            { groupName: 'linkAttribute', elementNamePattern: '^(href|target|rel)$' },
-            { groupName: 'tabIndex', elementNamePattern: '^tabIndex$' },
-            { groupName: 'title', elementNamePattern: '^title$' },
-            { groupName: 'styleType', elementNamePattern: '^(styleType|variant)$' },
-            { groupName: 'size', elementNamePattern: '^size$' },
-            { groupName: 'setCallback', elementNamePattern: '^set[A-Z]' },
-            { groupName: 'width', elementNamePattern: '((^w|W)idth|(^h|H)eight)$' },
-            {
-              groupName: 'decoration',
-              elementNamePattern: '^(color|wide|weight|leading|triggerType|innerMargin|padding)$',
-            },
-            { groupName: 'className', elementNamePattern: '(^c|C)lassName(s)?$' },
-            { groupName: 'style', elementNamePattern: '^style$' },
-            { groupName: 'ariaAttribute', elementNamePattern: '^aria' },
-            { groupName: 'dataAttribute', elementNamePattern: '^data-' },
-            { groupName: 'functions', elementNamePattern: '^functions$' },
-            { groupName: 'onCallback', elementNamePattern: '^on[A-Z]' },
-            { groupName: 'handleCallback', elementNamePattern: '^handle[A-Z]' },
-            { groupName: 'prefix', elementNamePattern: '^(prefix|icon)$' },
-            { groupName: 'headerLike', elementNamePattern: '^(header|heading|label|legend)$' },
-            { groupName: 'trigger', elementNamePattern: '^trigger$' },
-            { groupName: 'children', elementNamePattern: '^(children|message)$' },
-            { groupName: 'items', elementNamePattern: '((^i|I)tems|(^o|O)ptions)$' },
-            { groupName: 'button', elementNamePattern: 'Button$' },
-            {
-              groupName: 'suffix',
-              elementNamePattern: '(^suffix|^footer|^subActionArea|Message)$',
-            },
-          ],
-        },
-      ],
+      'perfectionist/sort-imports': ['error', SORT_IMPORTS_OPTIONS],
+      'perfectionist/sort-named-imports': ['error', SORT_NAMED_IMPORTS_OPTIONS],
+      'perfectionist/sort-jsx-props': ['error', SORT_JSX_PROPS_OPTIONS],
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
       '@typescript-eslint/consistent-type-imports': [
         'error',

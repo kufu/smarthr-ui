@@ -588,6 +588,7 @@ export const RichTextEditorToolbar: FC = memo(() => {
       {/* eslint-disable-next-line smarthr-ui/a11y-scroller-has-tabindex -- 横スクロールする要素で、はみ出している場合のみtabIndexを設定している。はみ出しの検知を折り返しの切り替えにも使うため、smarthr-uiのScrollerを使わず自前で行っている */}
       <div
         ref={rowRef}
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- 横スクロールする要素を、はみ出している場合だけキーボードで操作できるようにするためのtabIndex
         tabIndex={isOverflowing && !isWrapped ? 0 : undefined}
         className={`${CLASS_NAMES.row} ${ROW_OVERFLOW_CLASS_NAME}`}
         data-wrapped={isWrapped || undefined}

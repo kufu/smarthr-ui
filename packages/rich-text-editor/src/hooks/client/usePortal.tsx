@@ -75,6 +75,7 @@ export function usePortal({ rootId }: { rootId?: string } = {}) {
   useEnhancedEffect(() => {
     if (!portalRoot) return
 
+    // oxlint-disable-next-line react/immutability -- effectの中で、ポータル用のDOM要素のdata属性を更新するための、意図した書き換え
     portalRoot.dataset.portalChildOf = calculatedSeqs.portalChildOf
 
     if (rootId) {

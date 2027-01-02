@@ -185,6 +185,7 @@ export const usePDFSearch = (fileUrl: string) => {
   useEffect(() => {
     pageTextsRef.current.clear()
     queryRef.current = ''
+    // oxlint-disable-next-line react/set-state-in-effect -- ファイルの切り替えに合わせたstateのリセット。見直しは #7967 で扱う
     setQueryState('')
     functions.resetMatchState()
   }, [fileUrl, functions])
