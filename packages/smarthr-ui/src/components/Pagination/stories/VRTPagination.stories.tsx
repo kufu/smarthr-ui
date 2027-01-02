@@ -63,7 +63,7 @@ export const VRTNarrowView: StoryObj<typeof Pagination> = {
     const scrollableParents = await canvas.findAllByRole('navigation')
     scrollableParents.forEach(async (scrollableParent) => {
       // nav の直下の div がスクロールする要素
-      fireEvent.scroll(scrollableParent.firstElementChild!, { target: { scrollLeft: 1000 } })
+      await fireEvent.scroll(scrollableParent.firstElementChild!, { target: { scrollLeft: 1000 } })
     })
   },
 }

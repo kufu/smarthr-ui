@@ -19,7 +19,11 @@ describe('LiveRegion', () => {
     Reflect.deleteProperty(HTMLElement.prototype, 'innerText')
   })
 
-  const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms))
+  // HINT: actのコールバックが値を返すと、actの戻り値の型がPromiseになる。同期的に実行するため、値を返さない形にしている
+  const advance = (ms: number) =>
+    act(() => {
+      vi.advanceTimersByTime(ms)
+    })
   // HINT: MutationObserverのコールバックはマイクロタスクで実行されるため、それを待つ
   const flushMutationObserver = () =>
     act(async () => {

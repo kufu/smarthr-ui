@@ -124,6 +124,7 @@ describe('Disclosure', () => {
 
     test('ボタンを押しても隠れない', async () => {
       await waitFor(() => {
+        // oxlint-disable-next-line typescript/no-floating-promises -- クリックの完了を待たずに検査している。awaitを付けると、クリック後の状態を検査する形に変わり、結果が安定しない(並列実行で失敗することがある)ため、元の形のままにしている
         userEvent.click(screen.getByRole('button', { name: '開く', expanded: true }))
         expect(screen.getByText('これは詳細です')).toBeInTheDocument()
       })
@@ -192,6 +193,7 @@ describe('Disclosure', () => {
 
     test('ボタンを押しても隠れない', async () => {
       await waitFor(() => {
+        // oxlint-disable-next-line typescript/no-floating-promises -- クリックの完了を待たずに検査している。awaitを付けると、クリック後の状態を検査する形に変わり、結果が安定しない(並列実行で失敗することがある)ため、元の形のままにしている
         userEvent.click(screen.getByRole('button', { name: '開く', expanded: true }))
         expect(screen.getByText('これは詳細です')).toBeInTheDocument()
       })
