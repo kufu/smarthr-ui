@@ -21,6 +21,16 @@ export type ObjectLabelType = {
   id?: string
 }
 
+export type ObjectErrorMessageType = {
+  text: ReactNode
+  /**
+   * メッセージを表示する先の、祖先の `Fieldset` の `errorMessagesGroup` と同じ値。
+   * 未指定の場合は、指定された `FormControl` / `Fieldset` 自身に表示する
+   */
+  group?: string
+}
+export type ErrorMessageType = ReactNode | ObjectErrorMessageType
+
 export type CommonProps = ExtendElementPropsWithoutRef<
   'div',
   {
@@ -34,8 +44,11 @@ export type CommonProps = ExtendElementPropsWithoutRef<
     helpMessage?: ReactNode
     /** タイトルの下に表示する入力例 */
     exampleMessage?: ReactNode
-    /** タイトルの下に表示するエラーメッセージ */
-    errorMessages?: ReactNode | ReactNode[]
+    /**
+     * タイトルの下に表示するエラーメッセージ。
+     * `{ text, group }` 形式で、祖先の `Fieldset` のタイトルの下に表示できる
+     */
+    errorMessages?: ErrorMessageType | ErrorMessageType[]
     /** エラーがある場合に自動的に入力要素を error にするかどうか */
     autoBindErrorInput?: boolean
     /** フォームコントロールの下に表示する補足メッセージ */
