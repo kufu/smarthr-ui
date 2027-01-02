@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 
@@ -824,7 +824,7 @@ describe('SingleCombobox', () => {
       expect(Array.from(new Set(formData.keys()))).toEqual(['department'])
     })
 
-    it('選択済みの場合、選択値を持つhidden inputがnameでFormDataから取得できること', () => {
+    it('選択済みの場合、選択値を持つ値を表すselectがnameでFormDataから取得できること', () => {
       const { container } = render(template({ name: 'department' }))
 
       const formData = new FormData(container.querySelector('form')!)
@@ -854,7 +854,7 @@ describe('SingleCombobox', () => {
       expect(formData.get('default')).toBe('')
     })
 
-    it('未選択の場合、hidden inputの値が空文字でFormDataから取得できること', () => {
+    it('未選択の場合、値を表すselectの値が空文字でFormDataから取得できること', () => {
       const { container } = render(template({ name: 'department', selectedItem: null }))
 
       const formData = new FormData(container.querySelector('form')!)
@@ -862,7 +862,7 @@ describe('SingleCombobox', () => {
       expect(formData.get('department')).toBe('')
     })
 
-    it('name を指定しない場合、hidden inputがレンダリングされないこと', () => {
+    it('name を指定しない場合、値を表すselectがレンダリングされないこと', () => {
       const { container } = render(
         <IntlProvider locale="ja">
           <form>
@@ -877,15 +877,15 @@ describe('SingleCombobox', () => {
         </IntlProvider>,
       )
 
-      expect(container.querySelectorAll('input[type="hidden"]')).toHaveLength(0)
+      expect(container.querySelectorAll('select')).toHaveLength(0)
     })
 
-    it('disabledの場合、hidden inputにもdisabledが反映されること', () => {
+    it('disabledの場合、値を表すselectにもdisabledが反映されること', () => {
       const { container } = render(template({ name: 'department', disabled: true }))
 
-      const hiddenInput = container.querySelector('input[type="hidden"][name="department"]')
+      const formValueSelect = container.querySelector('select[name="department"]')
 
-      expect(hiddenInput).toBeDisabled()
+      expect(formValueSelect).toBeDisabled()
     })
 
     it('requiredかつ未選択の場合、検索文字列を入力しただけではフォームの妥当性を満たさないこと', async () => {
@@ -914,7 +914,7 @@ describe('SingleCombobox', () => {
       expect(combobox()).toHaveProperty('validationMessage', '選択してください')
     })
 
-    it('form属性で外部のformと関連付けた場合、hidden input・検索用inputともにその外部formに関連付けられること', () => {
+    it('form属性で外部のformと関連付けた場合、値を表すselect・検索用inputともにその外部formに関連付けられること', () => {
       const { container } = render(
         <IntlProvider locale="ja">
           <form id="external-form" />
@@ -935,6 +935,106 @@ describe('SingleCombobox', () => {
 
       expect(formData.get('department')).toBe('value-1')
       expect(combobox()).toHaveAttribute('form', 'external-form')
+    })
+
+    it('値を表すselectは、hidden inputではなくselect要素として描画され、form.elementsからnameで取得できること', () => {
+      const { container } = render(template({ name: 'department' }))
+
+      const form = container.querySelector('form')!
+      const formValueSelect = form.elements.namedItem('department')
+
+      expect(formValueSelect).toBeInstanceOf(HTMLSelectElement)
+      expect(formValueSelect).toHaveProperty('type', 'select-one')
+      expect(formValueSelect).toHaveValue('value-1')
+      expect(container.querySelector('input[type="hidden"]')).not.toBeInTheDocument()
+    })
+
+    it('値を表すselectは、Tabキーでの移動と支援技術の対象から外れていること', () => {
+      const { container } = render(template({ name: 'department' }))
+
+      const formValueSelect = container.querySelector('select[name="department"]')
+
+      expect(formValueSelect).toHaveAttribute('tabindex', '-1')
+      expect(formValueSelect).toHaveAttribute('aria-hidden', 'true')
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    })
+
+    it('forの無いlabelで包んだ場合、labelが値を表すselectではなく、検索用テキストボックスに関連付けられること', () => {
+      const { container } = render(
+        <IntlProvider locale="ja">
+          <form>
+            <label>
+              部署
+              {/* eslint-disable-next-line smarthr-ui/a11y-input-in-form-control -- labelで直接包んだ場合の関連付けを確認する */}
+              <SingleCombobox
+                name="department"
+                selectedItem={null}
+                items={[{ label: 'option 1', value: 'value-1' }]}
+              />
+            </label>
+          </form>
+        </IntlProvider>,
+      )
+
+      expect(container.querySelector('label')!.control).toBe(screen.getByRole('combobox'))
+    })
+
+    it('値を表すselectのfocus()を呼び出した場合、検索用テキストボックスにフォーカスが移ること', () => {
+      const { container } = render(template({ name: 'department' }))
+
+      act(() => container.querySelector<HTMLSelectElement>('select[name="department"]')!.focus())
+
+      expect(combobox()).toHaveFocus()
+    })
+
+    it('値を表すselectのfocus()を呼び出した場合、select自身はフォーカスを受けず、selectからfocusoutが発火しないこと', () => {
+      const { container } = render(template({ name: 'department' }))
+
+      const formValueSelect = container.querySelector<HTMLSelectElement>(
+        'select[name="department"]',
+      )!
+      const onFocusIn = vi.fn()
+      const onFocusOut = vi.fn()
+      formValueSelect.addEventListener('focusin', onFocusIn)
+      formValueSelect.addEventListener('focusout', onFocusOut)
+
+      act(() => formValueSelect.focus())
+
+      expect(combobox()).toHaveFocus()
+      expect(onFocusIn).not.toHaveBeenCalled()
+      expect(onFocusOut).not.toHaveBeenCalled()
+    })
+
+    it('値を表すselectのfocus()に渡したオプションが、検索用テキストボックスのfocus()に渡されること', () => {
+      const { container } = render(template({ name: 'department' }))
+
+      const focus = vi.spyOn(combobox(), 'focus')
+
+      act(() =>
+        container
+          .querySelector<HTMLSelectElement>('select[name="department"]')!
+          .focus({ preventScroll: true }),
+      )
+
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+    })
+
+    it('focus()を経由せずに値を表すselectがフォーカスを受けた場合も、検索用テキストボックスにフォーカスが移ること', () => {
+      const { container } = render(template({ name: 'department' }))
+
+      fireEvent.focus(container.querySelector('select[name="department"]')!)
+
+      expect(combobox()).toHaveFocus()
+    })
+
+    it('制御(controlled)でform.reset()を実行しても、選択値がFormDataから取得できること', () => {
+      const { container } = render(template({ name: 'department' }))
+
+      const form = container.querySelector('form')!
+
+      act(() => form.reset())
+
+      expect(new FormData(form).get('department')).toBe('value-1')
     })
   })
 })

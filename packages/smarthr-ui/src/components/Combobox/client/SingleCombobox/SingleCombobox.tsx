@@ -23,6 +23,7 @@ import { Localizer, useLocalize } from '../../../../intl'
 import { UnstyledButton } from '../../../Button'
 import { FaCaretDownIcon, FaCircleXmarkIcon } from '../../../Icon'
 import { Input } from '../../../Input'
+import { FormValueSelect } from '../FormValueSelect'
 import { areItemsEqual, getSelectedLabelText } from '../helper'
 import { ListBox, useListbox } from '../useListbox'
 import { useSingleOptions } from '../useOptions'
@@ -391,6 +392,11 @@ export const SingleCombobox = <T,>({
           setIsExpanded(true)
         }
       },
+      // HINT: フォームライブラリなどが、nameを持つ要素(FormValueSelect)のfocus()を呼び出した場合に、
+      // 検索用のテキストボックスへフォーカスを移す
+      handleFocusFormValue: (focusOptions?: FocusOptions) => {
+        inputNode?.focus(focusOptions)
+      },
       handleClickClear: (e: MouseEvent) => {
         e.stopPropagation()
 
@@ -513,6 +519,11 @@ export const SingleCombobox = <T,>({
 
   const mergedRef = useMergeRefs(functions.inputCallbackRef, inputValidityEffectRef, ref)
 
+  const formValues = useMemo(
+    () => (actualSelectedItem ? [actualSelectedItem.value] : []),
+    [actualSelectedItem],
+  )
+
   const classNames = useMemo(() => {
     const { wrapper, input, caretDownLayout, caretDownIcon, clearButton, clearButtonIcon } =
       classNameGenerator()
@@ -539,16 +550,6 @@ export const SingleCombobox = <T,>({
       }}
       data-clear-button-hidden={actualSelectedItem === null || disabled || readOnly || false}
     >
-      {name && (
-        <input
-          type="hidden"
-          form={form}
-          name={name}
-          disabled={disabled}
-          value={actualSelectedItem?.value ?? ''}
-        />
-      )}
-
       <Input
         {...rest}
         ref={mergedRef}
@@ -556,7 +557,7 @@ export const SingleCombobox = <T,>({
         role="combobox"
         type="text"
         form={form}
-        // HINT: 検索文字列はフォームの送信対象ではないため、nameは設定しない。選択値はhidden inputで送信する
+        // HINT: 検索文字列はフォームの送信対象ではないため、nameは設定しない。選択値はFormValueSelectで送信する
         // nameが無くてもa11y上の不利益は無い。ラベルとの関連付けや必須・入力検証はnameに依存せず、
         // ブラウザの入力補完はautoComplete="off"を既定値にしており前提にしていない
         // HINT: 選択済みならInputにはラベル文字が入っている
@@ -592,6 +593,17 @@ export const SingleCombobox = <T,>({
           />
         }
       />
+      {/* HINT: forの無いlabelで包まれた場合、labelは最初のラベル付け可能な要素に関連付けられる
+          selectが検索用のテキストボックスより前にあると、labelがselectに関連付けられてしまうため、後ろに置く */}
+      {name && (
+        <FormValueSelect
+          form={form}
+          name={name}
+          disabled={disabled}
+          values={formValues}
+          handleFocus={functions.handleFocusFormValue}
+        />
+      )}
       {!readOnly && <ListBox {...listBoxProps} callbackRef={listBoxCallbackRef} />}
     </div>
   )
