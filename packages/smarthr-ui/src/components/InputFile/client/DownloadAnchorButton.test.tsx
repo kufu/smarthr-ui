@@ -8,6 +8,7 @@ import { IntlProvider } from '../../../intl'
 import { DownloadAnchorButton } from './DownloadAnchorButton'
 
 import type { ExistingFile } from '../types'
+import type { MockInstance } from 'vitest'
 
 describe('DownloadAnchorButton', () => {
   const fileA = new File(['a'], 'a.txt', { type: 'text/plain' })
@@ -15,29 +16,25 @@ describe('DownloadAnchorButton', () => {
   const crossOriginFile: ExistingFile = { name: 'cross.txt', url: 'https://example.com/cross.txt' }
   const sameOriginFile: ExistingFile = { name: 'same.txt', url: '/fixtures/same.txt' }
 
-  const originalCreateObjectURL = URL.createObjectURL
-  const originalRevokeObjectURL = URL.revokeObjectURL
-  const createObjectURL = vi.fn<(file: Blob) => string>()
-  const revokeObjectURL = vi.fn<(url: string) => void>()
+  let createObjectURL: MockInstance<typeof URL.createObjectURL>
+  let revokeObjectURL: MockInstance<typeof URL.revokeObjectURL>
   let revokedUrls: Set<string>
 
   beforeEach(() => {
     let count = 0
     revokedUrls = new Set()
-    // HINT: jsdomはURL.createObjectURL・URL.revokeObjectURLを実装していないため差し込む
-    createObjectURL.mockImplementation((file) => `blob:mock/${(file as File).name}/${++count}`)
-    revokeObjectURL.mockImplementation((url) => {
+    // HINT: 実際のオブジェクトURLを作らずに、作成・破棄の呼び出しを記録できるよう差し替える
+    createObjectURL = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockImplementation((file) => `blob:mock/${(file as File).name}/${++count}`)
+    revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation((url) => {
       revokedUrls.add(url)
     })
-    URL.createObjectURL = createObjectURL
-    URL.revokeObjectURL = revokeObjectURL
   })
 
   afterEach(() => {
-    URL.createObjectURL = originalCreateObjectURL
-    URL.revokeObjectURL = originalRevokeObjectURL
-    createObjectURL.mockReset()
-    revokeObjectURL.mockReset()
+    createObjectURL.mockRestore()
+    revokeObjectURL.mockRestore()
   })
 
   const link = () => screen.getByRole('link')
