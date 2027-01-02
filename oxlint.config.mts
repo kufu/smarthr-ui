@@ -67,7 +67,8 @@ const config: OxlintConfig = {
     { name: 'storybook', specifier: 'eslint-plugin-storybook' },
   ],
   ignorePatterns: [
-    // HINT: ESLint の検査対象(各パッケージの lint:eslint が指定している .ts・.tsx)に合わせ、JavaScript のファイルは対象外にする
+    // HINT: 検査の対象は TypeScript のファイル(.ts・.tsx)だけにし、JavaScript のファイルは対象外にする
+    // (ESLint で検査していたときの対象と同じ。eslint.config.mjs も同じ対象にしている)
     '**/*.{js,cjs,mjs,jsx}',
     'sandbox/',
     'storybook-static/',
