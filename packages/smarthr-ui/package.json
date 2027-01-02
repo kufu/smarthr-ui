@@ -100,7 +100,7 @@
   "license": "MIT",
   "lint-staged": {
     "*.{ts,tsx}": [
-      "eslint --fix",
+      "node scripts/oxlintFix.mjs --cwd packages/smarthr-ui",
       "prettier --write"
     ]
   },
@@ -158,10 +158,9 @@
     "build-storybook": "storybook build --quiet",
     "clean": "rimraf ./lib ./esm ./smarthr-ui.css ./metadata.json",
     "format": "run-s -c format:*",
-    "format:eslint": "eslint --fix './**/*.ts{,x}'",
+    "format:oxlint": "node ../../scripts/oxlintFix.mjs .",
     "format:prettier": "prettier --write './src/**/*.ts{,x}'",
     "lint": "run-p lint:*",
-    "lint:eslint": "eslint './**/*.ts{,x}'",
     "lint:knip": "knip --exclude duplicates",
     "lint:oxlint": "oxlint -c ../../oxlint.config.mts .",
     "lint:prettier": "prettier --check './src/**/*.ts{,x}'",
