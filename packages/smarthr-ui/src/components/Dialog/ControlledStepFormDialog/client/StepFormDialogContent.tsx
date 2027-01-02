@@ -155,7 +155,7 @@ export const StepFormDialogContent: FC<Props> = ({
             id={heading.id}
             // TODO: 文字列・数値以外(要素など)が渡された場合も、見出しとして表示されるように直す
             // - heading.sub・heading.text は ReactNode で、文字列以外を渡されると、次の2箇所は [object Object] になる
-            // - 直すと公開コンポーネントの出力が変わるため、別に対応する(https://github.com/kufu/smarthr-ui/issues/7986)
+            // - 直すと公開コンポーネントの出力が変わるため、別に対応する(https://github.com/kufu/smarthr-ui/issues/7995)
             // oxlint-disable-next-line typescript/no-base-to-string, typescript/restrict-template-expressions -- 上記のTODOのとおり。文字列・数値が渡された場合は、意図どおりに連結される
             sub={heading.sub ? `${heading.sub}${stepText}` : undefined}
             // oxlint-disable-next-line typescript/no-base-to-string, typescript/restrict-template-expressions -- 同上(上記のTODOのとおり)
