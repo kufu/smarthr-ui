@@ -22,6 +22,7 @@ const STEP_ITEMS = STEPS.map(({ id, stepNumber }) => (
 
 describe('ControlledStepFormDialog', () => {
   // HINT: ステップの切り替え時にスクロール位置を戻す処理が呼ぶ Element.prototype.scroll は、jsdomに実装されていない
+  // oxlint-disable-next-line typescript/unbound-method -- 退避した値は、afterAll で同じプロパティに代入して元に戻すだけで、関数として呼び出さない(jsdomでは undefined)
   const originalScroll = Element.prototype.scroll
 
   beforeAll(() => {

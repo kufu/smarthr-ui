@@ -28,7 +28,10 @@ let editor: Editor
 let container: HTMLDivElement
 let offscreen = false
 let horizontalOffset = 0
+// HINT: どちらも jsdom に実装が無い(undefined)ため、vi.spyOn では差し替えられない
+// oxlint-disable-next-line typescript/unbound-method -- 退避した値は、afterEach で同じプロパティに戻すだけで、関数として呼び出さない
 const originalElementFromPoint = document.elementFromPoint
+// oxlint-disable-next-line typescript/unbound-method -- 退避した値は、afterEach で同じプロパティに戻すだけで、関数として呼び出さない
 const originalScrollIntoView = HTMLElement.prototype.scrollIntoView
 const scrollIntoView = vi.fn(() => {
   offscreen = false
