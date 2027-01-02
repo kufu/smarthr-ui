@@ -89,9 +89,12 @@ lint は **oxlint** で行っています（設定はルートの `oxlint.config
 - 共通の設定として `oxlint-config-smarthr`、smarthr-ui のコンポーネントを前提にしたルールとして、このリポジトリが公開している推奨設定（`smarthr-ui/oxlint`）を取り込んでいる
 - リポジトリ専用のルール（`eslint-local-rules/`）、`eslint-plugin-smarthr`、`eslint-plugin-perfectionist`（importの並び・JSXの属性の並び）、`eslint-plugin-storybook` は、ESLintのルールの形式のまま、oxlintのJS pluginとして実行している
 - 型情報が必要なルール（`typescript/dot-notation` など）は、`oxlint-tsgolint` で実行している（`oxlint-config-smarthr` が有効にしている）
-- コード中の `eslint-disable` コメントは、oxlintがそのまま解釈する。oxlintにしか無いルール（`react/set-state-in-effect` など）を無効にする場合は、`oxlint-disable` コメントを使う。いずれも、理由を `--` のあとに書くこと
+- コード中で検知を無効にするコメントは、次のように使い分ける。いずれも、理由を `--` のあとに書くこと
+  - `smarthr-ui/xxx` のルール: `eslint-disable`（`eslint-disable-next-line` など）。ESLintでも実行しているため（後述）。oxlintは `eslint-disable` コメントも解釈するので、両方に効く
+  - それ以外のルール（`jsx-a11y/xxx`・`react-hooks/xxx`・`@typescript-eslint/xxx`・`smarthr/xxx`・`local-rules/xxx` など）: `oxlint-disable`（`oxlint-disable-next-line` など）。ESLintでは `smarthr-ui/xxx` しか実行しておらず、ESLintは、定義の無いルールを `eslint-disable` コメントで指定すると「Definition for rule … was not found」のエラーにするため
+  - `smarthr-ui/xxx` とそれ以外を同じ箇所で無効にする場合は、コメントを2つに分ける。`-next-line` のコメントを2行重ねると、上のコメントは下のコメントの行を指してしまい効かないため、片方を行末の `-line` にする（例: `Tooltip/client/Tooltip.tsx`）
 - oxlintが既定で有効にするルール（correctness）は、無効にしない。意図した実装が検知される場合は、ルールを無効にせず、その箇所に理由を書いて無効にする
-- 自動修正（`pnpm ui format`、コミット時の lint-staged）は、`scripts/oxlintFix.mjs` で `oxlint --fix` を繰り返している（oxlintの `--fix` は、1回の実行で1巡しか修正しないため）
+- 自動修正（`pnpm ui format`、コミット時の lint-staged）は、`scripts/oxlintFix.mjs` で `oxlint --fix` を繰り返している（oxlintの `--fix` は、1回の実行で1巡しか修正しないため）。修正が別のルールの違反を新しく作る場合があるため、最後に `--fix` なしで検査し直し、自動では修正できない違反が残った場合は、その内容を表示して失敗する（コミットは中断される）。残った違反は手で直す
 
 **ESLintを残している箇所**
 
@@ -1011,7 +1014,7 @@ const functions = useMemo(() => ({
 
 ```tsx
 // ✅ spanはインタラクティブでない。children側の操作をこのspanが代理で受け取っている
-// eslint-disable-next-line jsx-a11y/no-static-element-interactions
+// oxlint-disable-next-line jsx-a11y/no-static-element-interactions
 <span
   onPointerEnter={functions.handleDelegatePointerEnter}
   onFocus={functions.handleDelegateFocus}

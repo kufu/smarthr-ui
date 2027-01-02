@@ -31,7 +31,7 @@ pnpm test:eslint-local-rules
 
 - 依存配列に含められるのは `latest`、`hasXxxx` 形式の変数（外部から受け取る関数 prop の有無を示す boolean など安定した値）、または依存配列が空の `useCallback` の戻り値のみ（`invalidDependency`）。それ以外の変数を直接含めると、不要な再生成の原因になります
 - `functions` と同一スコープ（`functions` が宣言されている関数スコープそのもの。祖先スコープは辿らない）に `useCallback` が個別に宣言されている場合、依存配列の中身を問わず検知します（`noCallbackInFunctionsScope`）。これは「`functions` 自体は安定している」という前提に立てば、同スコープの個別 `useCallback` も基本的には `functions` 内に統合できるはず、という考え方に基づきます
-  - 統合できない正当な理由がある場合（ref callback の detach/attach を利用した設計など）は、理由を書いた上で `eslint-disable-next-line` してください
+  - 統合できない正当な理由がある場合（ref callback の detach/attach を利用した設計など）は、理由を書いた上で `oxlint-disable-next-line` してください
 
 「`hasXxxx` という名前の変数が本当に安定しているか」「依存配列をどう設計すべきか」といった、名前パターンだけでは機械的に判定できない基準は AGENTS.md の該当セクションを参照してください。
 
@@ -50,7 +50,7 @@ pnpm test:eslint-local-rules
 以前は ESLint の `no-restricted-syntax` で指定していた内容です。oxlint には `no-restricted-syntax` が無いため、自前のルールにしています。
 
 - `export * from '...'` と `export * as ns from '...'` は、AST ではどちらも `ExportAllDeclaration` です。`exported`（`as` の後ろの名前）の有無で区別し、1つの宣言につき1件だけ報告します
-- アイコンのように大量の対象をまとめて扱う必要がある場合は、理由を書いた上で `eslint-disable-next-line` してください
+- アイコンのように大量の対象をまとめて扱う必要がある場合は、理由を書いた上で `oxlint-disable-next-line` してください
 
 ## require-client
 
