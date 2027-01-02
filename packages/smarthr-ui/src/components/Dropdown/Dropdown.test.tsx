@@ -688,7 +688,9 @@ describe('Dropdown', () => {
       // 参照しないため、トリガ基準の固定値のまま変わらないこと
       // (transform: translateY(-100%) によって実際のレンダリング後の高さ分だけ描画位置がずれる)
       contentHeight = 600
-      act(() => window.dispatchEvent(new Event('resize')))
+      act(() => {
+        window.dispatchEvent(new Event('resize'))
+      })
       expect(content.style.insetBlockStart).toBe('705px')
     })
   })

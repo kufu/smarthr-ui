@@ -138,6 +138,7 @@ export const ImageInsertButton: FC<Props> = memo(
             latest.editor.isEditable &&
             matchesMimeType(file.type, latest.mimeTypes)
           ) {
+            // oxlint-disable-next-line typescript/no-floating-promises -- 完了を待たずに処理を続ける。失敗は、uploadAndInsertImageの中でonImageUploadErrorに通知している
             uploadAndInsertImage(latest.editor, file, null, onImageUpload, onImageUploadError)
           }
           if (e.target) {
