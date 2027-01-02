@@ -22,16 +22,18 @@ type Spacing = {
 const darkenColor = (color: string, amount: number = 0.05) => darken(amount, color)
 
 // この preset を各プロダクトでも読み込んでもらう想定
+// HINT: theme の関数・plugin の引数は、分割代入せずに utils.theme(…)・api.addComponents(…) の形で呼ぶ
+// (tailwindcss の型定義がメソッドの記法で書かれており、分割代入で取り出すと typescript/unbound-method に検知されるため)
 export default {
   content: [],
   theme: {
-    backgroundColor: ({ theme }) => ({
+    backgroundColor: (utils) => ({
       black: defaultColor.GREY_100,
       white: defaultColor.WHITE,
-      'white-darken': theme('colors.white-darken'),
+      'white-darken': utils.theme('colors.white-darken'),
       background: defaultColor.BACKGROUND,
-      border: theme('colors.grey.20'),
-      brand: theme('colors.brand'),
+      border: utils.theme('colors.grey.20'),
+      brand: utils.theme('colors.brand'),
       column: defaultColor.COLUMN,
       'column-darken': darkenColor(defaultColor.COLUMN),
       'base-grey': defaultColor.BASE_GREY,
@@ -40,17 +42,17 @@ export default {
       'head-darken': darkenColor(defaultColor.HEAD),
       'action-background': defaultColor.ACTION_BACKGROUND,
       main: defaultColor.MAIN,
-      'main-darken': theme('colors.main-darken'),
+      'main-darken': utils.theme('colors.main-darken'),
       danger: defaultColor.DANGER,
-      'danger-darken': theme('colors.danger-darken'),
+      'danger-darken': utils.theme('colors.danger-darken'),
       'warning-yellow': defaultColor.WARNING_YELLOW,
-      'warning-yellow-darken': theme('colors.warning-yellow-darken'),
+      'warning-yellow-darken': utils.theme('colors.warning-yellow-darken'),
       overlay: defaultColor.OVERLAY,
       scrim: defaultColor.SCRIM,
-      green: theme('colors.green'),
+      green: utils.theme('colors.green'),
       grey: {
-        9: theme('colors.grey.9'),
-        '9-darken': darkenColor(theme('colors.grey.9')),
+        9: utils.theme('colors.grey.9'),
+        '9-darken': darkenColor(utils.theme('colors.grey.9')),
       },
       inherit: 'inherit',
       transparent: 'transparent',
@@ -152,18 +154,18 @@ export default {
     stroke: {
       black: defaultColor.GREY_100,
     },
-    textColor: ({ theme }) => ({
-      main: theme('colors.main'),
-      black: theme('colors.black'),
-      white: theme('colors.white'),
-      'white-darken': theme('colors.white-darken'),
-      disabled: theme('colors.grey.30'),
-      link: theme('colors.link'),
+    textColor: (utils) => ({
+      main: utils.theme('colors.main'),
+      black: utils.theme('colors.black'),
+      white: utils.theme('colors.white'),
+      'white-darken': utils.theme('colors.white-darken'),
+      disabled: utils.theme('colors.grey.30'),
+      link: utils.theme('colors.link'),
       // ACTION_BACKGROUND とコントラスト比 4.5 を達成するために調整
-      'link-darken': darkenColor(theme('colors.link'), 0.062),
-      grey: theme('colors.grey.65'),
-      danger: theme('colors.danger'),
-      green: theme('colors.green'),
+      'link-darken': darkenColor(utils.theme('colors.link'), 0.062),
+      grey: utils.theme('colors.grey.65'),
+      danger: utils.theme('colors.danger'),
+      green: utils.theme('colors.green'),
       'color-inherit': 'inherit',
       transparent: 'transparent',
     }),
@@ -185,25 +187,25 @@ export default {
       flexBasis: {
         ...defaultWidth,
       },
-      minHeight: ({ theme }) => ({
-        ...theme('spacing'),
+      minHeight: (utils) => ({
+        ...utils.theme('spacing'),
       }),
       borderWidth: {
         6: '6px',
       },
-      borderColor: ({ theme }) => ({
-        default: theme('colors.grey.20'),
-        disabled: theme('colors.grey.20 / 50%'),
-        darken: darkenColor(theme('colors.grey.20')),
-        'high-contrast': theme('colors.grey.100'),
-        link: theme('colors.link'),
-        orange: theme('colors.orange'),
-        green: theme('colors.green'),
+      borderColor: (utils) => ({
+        default: utils.theme('colors.grey.20'),
+        disabled: utils.theme('colors.grey.20 / 50%'),
+        darken: darkenColor(utils.theme('colors.grey.20')),
+        'high-contrast': utils.theme('colors.grey.100'),
+        link: utils.theme('colors.link'),
+        orange: utils.theme('colors.orange'),
+        green: utils.theme('colors.green'),
       }),
       strokeWidth: {
         '0.5': '0.5',
       },
-      keyframes: ({ theme }) => ({
+      keyframes: (utils) => ({
         'loader-fade-in': {
           '0%': {
             opacity: '0',
@@ -321,7 +323,7 @@ export default {
           from: {
             opacity: '0',
             /* 1行の場合の高さ分だけスライドさせる */
-            transform: `translateY(calc(-1 * calc(${theme('fontSize.base')} * ${theme('lineHeight.tight')} + ${theme('spacing')[1.5]})))`,
+            transform: `translateY(calc(-1 * calc(${utils.theme('fontSize.base')} * ${utils.theme('lineHeight.tight')} + ${utils.theme('spacing')[1.5]})))`,
           },
           to: {
             opacity: '1',
@@ -342,8 +344,8 @@ export default {
     textDecorationColor: false,
   },
   plugins: [
-    plugin(({ matchUtilities, addComponents, addUtilities, addBase, addVariant, theme }) => {
-      matchUtilities(
+    plugin((api) => {
+      api.matchUtilities(
         {
           'border-t': (value) => ({ 'border-top-style': value }),
           'border-l': (value) => ({ 'border-left-style': value }),
@@ -352,7 +354,7 @@ export default {
         { values: { solid: 'solid', dashed: 'dashed', dotted: 'dotted' } },
       )
 
-      addComponents({
+      api.addComponents({
         /**
          * box-shadow や ring を使った仕組みでは Firefox で欠陥があるため、独自定義している
          * via https://github.com/tailwindlabs/tailwindcss/issues/10226
@@ -366,8 +368,8 @@ export default {
            * CSS 変数にしているのは、[&&]:border-none のような variant 付きの指定にも追従させるため
            * （セレクタで .border-none を除外する方法では、variant 付きのクラス名に一致しない）
            */
-          boxShadow: `inset 0 0 0 calc(4px - var(--shr-focus-indicator-border-width, 0px)) ${theme<string>('colors.white')}`,
-          outline: `2px solid ${theme<string>('colors.outline')}`,
+          boxShadow: `inset 0 0 0 calc(4px - var(--shr-focus-indicator-border-width, 0px)) ${api.theme<string>('colors.white')}`,
+          outline: `2px solid ${api.theme<string>('colors.outline')}`,
           outlineOffset: '-2px',
 
           /**
@@ -376,13 +378,13 @@ export default {
            * box-shadow 系 utility を併用している場合（例: RadioButtonPanel）に box-shadow が負けて白い縁が消えてしまう
            */
           '&.border-shorthand:not(.border-none)': {
-            boxShadow: `inset 0 0 0 calc(4px - var(--shr-focus-indicator-border-width, 0px)) ${theme<string>('colors.white')}`,
+            boxShadow: `inset 0 0 0 calc(4px - var(--shr-focus-indicator-border-width, 0px)) ${api.theme<string>('colors.white')}`,
           },
         },
         ':where(.focus-indicator--outer)': {
           isolation: 'isolate',
-          boxShadow: `0 0 0 2px ${theme<string>('colors.white')}`,
-          outline: `2px solid ${theme<string>('colors.outline')}`,
+          boxShadow: `0 0 0 2px ${api.theme<string>('colors.white')}`,
+          outline: `2px solid ${api.theme<string>('colors.outline')}`,
           outlineOffset: '2px',
         },
         '.focus-indicator-none': {
@@ -390,34 +392,34 @@ export default {
           outline: 'none',
         },
         '.border-shorthand': {
-          '--shr-focus-indicator-border-width': theme('borderWidth.DEFAULT'),
-          borderWidth: theme('borderWidth.DEFAULT'),
+          '--shr-focus-indicator-border-width': api.theme('borderWidth.DEFAULT'),
+          borderWidth: api.theme('borderWidth.DEFAULT'),
           borderStyle: 'solid',
-          borderColor: theme('borderColor.default'),
+          borderColor: api.theme('borderColor.default'),
         },
         '.border-t-shorthand': {
           borderWidth: '0',
-          borderTopWidth: theme('borderWidth.DEFAULT'),
+          borderTopWidth: api.theme('borderWidth.DEFAULT'),
           borderTopStyle: 'solid',
-          borderTopColor: theme('borderColor.default'),
+          borderTopColor: api.theme('borderColor.default'),
         },
         '.border-r-shorthand': {
           borderWidth: '0',
-          borderRightWidth: theme('borderWidth.DEFAULT'),
+          borderRightWidth: api.theme('borderWidth.DEFAULT'),
           borderRightStyle: 'solid',
-          borderRightColor: theme('borderColor.default'),
+          borderRightColor: api.theme('borderColor.default'),
         },
         '.border-b-shorthand': {
           borderWidth: '0',
-          borderBottomWidth: theme('borderWidth.DEFAULT'),
+          borderBottomWidth: api.theme('borderWidth.DEFAULT'),
           borderBottomStyle: 'solid',
-          borderBottomColor: theme('borderColor.default'),
+          borderBottomColor: api.theme('borderColor.default'),
         },
         '.border-l-shorthand': {
           borderWidth: '0',
-          borderLeftWidth: theme('borderWidth.DEFAULT'),
+          borderLeftWidth: api.theme('borderWidth.DEFAULT'),
           borderLeftStyle: 'solid',
-          borderLeftColor: theme('borderColor.default'),
+          borderLeftColor: api.theme('borderColor.default'),
         },
         '.bg-ai-gradation': {
           backgroundImage: `linear-gradient(135deg, ${aiGradationColors.start} 10%, ${aiGradationColors.mid} 66%, ${aiGradationColors.end} 100%)`,
@@ -433,7 +435,7 @@ export default {
             position: 'absolute',
             inset: '0',
             borderRadius: 'inherit',
-            padding: theme('borderWidth.DEFAULT'),
+            padding: api.theme('borderWidth.DEFAULT'),
             backgroundImage: `linear-gradient(135deg, ${aiGradationColors.start} 10%, ${aiGradationColors.mid} 66%, ${aiGradationColors.end} 100%)`,
             WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
             WebkitMaskComposite: 'xor',
@@ -446,14 +448,14 @@ export default {
       // 疑似要素を無効化しシステムカラーの単色枠線に差し替える。
       // tailwindcssのprefix機能が、@media内に複数セレクタを含むaddComponentsの呼び出しを
       // 重複出力してしまう既知の問題を回避するため、addComponentsの呼び出しとセレクタを分けている
-      addComponents({
+      api.addComponents({
         '@media (forced-colors: active)': {
           '.border-ai-gradation': {
-            border: `${theme<string>('borderWidth.DEFAULT')} solid CanvasText`,
+            border: `${api.theme<string>('borderWidth.DEFAULT')} solid CanvasText`,
           },
         },
       })
-      addComponents({
+      api.addComponents({
         '@media (forced-colors: active)': {
           '.border-ai-gradation::before': {
             display: 'none',
@@ -462,12 +464,12 @@ export default {
       })
       // HINT: tailwindcss 標準の border-none を拡張し、focus-indicator に border が無いことを伝える。
       // 同名の utility として追加することで、[&&]:border-none などの variant 付きでも同じ宣言が出力される
-      addUtilities({
+      api.addUtilities({
         '.border-none': {
           '--shr-focus-indicator-border-width': '0px',
         },
       })
-      addBase({
+      api.addBase({
         // HINT: border を持つ要素の値が、border を持たない子孫の focus-indicator に継承されないよう初期化する
         '*, ::before, ::after': {
           '--shr-focus-indicator-border-width': '0px',
@@ -475,8 +477,8 @@ export default {
         body: {
           overflowWrap: 'break-word',
           fontFamily: 'system-ui, sans-serif',
-          lineHeight: theme('lineHeight.normal'),
-          color: theme('colors.black'),
+          lineHeight: api.theme('lineHeight.normal'),
+          color: api.theme('colors.black'),
           // Windows 環境で Yu Gothic が不用意に記号を詰めてしまうのを避ける
           textSpacingTrim: 'space-all',
         },
@@ -511,7 +513,7 @@ export default {
           color: 'inherit',
         },
       })
-      addVariant('forced-colors', '@media (forced-colors: active)')
+      api.addVariant('forced-colors', '@media (forced-colors: active)')
     }),
   ],
   prefix: 'shr-',
