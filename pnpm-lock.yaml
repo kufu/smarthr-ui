@@ -222,8 +222,8 @@ importers:
         specifier: ^1.99.0
         version: 1.99.0(oxlint-tsgolint@7.1.2000)
       oxlint-config-smarthr:
-        specifier: ^0.3.0
-        version: 0.3.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))
+        specifier: ^0.4.0
+        version: 0.4.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))
       prettier:
         specifier: ^3.10.3
         version: 3.10.3
@@ -4543,10 +4543,10 @@ packages:
   oxc-resolver@11.24.2:
     resolution: {integrity: sha512-FY91FiDBj7ls5MsFS9jN3tjz2o0/zsdSsymlakySaBwVJZorHhkWyICLZMKxlu1R9vYo+sd3z1jwb4J8x7bNDw==}
 
-  oxlint-config-smarthr@0.3.0:
-    resolution: {integrity: sha512-3jjpxMxkBe20xGUuHtE6Q08EpOjSVNbyygRzEJoCBeRVczNo+QZHuPEVPIQqn+8TMNhc/60sKKLmRlPFcHEW8A==}
+  oxlint-config-smarthr@0.4.0:
+    resolution: {integrity: sha512-A5GSF9SWvLKcwO/gMkrIkO6DdsBktqFkIb4p5R6J4WB+ubKKmLGfzj/sx6FZHlUvAUvo67YhsYZNuiUJlV701Q==}
     peerDependencies:
-      oxlint: '>=1.55.0'
+      oxlint: '>=1.66.0'
       oxlint-tsgolint: '>=7.0.2008'
 
   oxlint-tsgolint@7.1.2000:
@@ -9246,7 +9246,7 @@ snapshots:
       '@oxc-resolver/binding-win32-arm64-msvc': 11.24.2
       '@oxc-resolver/binding-win32-x64-msvc': 11.24.2
 
-  oxlint-config-smarthr@0.3.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000)):
+  oxlint-config-smarthr@0.4.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000)):
     dependencies:
       eslint-plugin-smarthr: 7.0.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))
       oxlint: 1.99.0(oxlint-tsgolint@7.1.2000)

@@ -117,15 +117,11 @@ const config: OxlintConfig = {
       'error',
       { depth: 3, controlComponents: ['Button', 'UnstyledButton', 'AnchorButton', 'TextLink'] },
     ],
-    // HINT: ここから5つは、eslint-config-smarthr では有効だが、oxlint-config-smarthr ではまだ有効になっていないルール
-    // - oxlint に実装された時期が新しいため、oxlint-config-smarthr が oxlint の下限を引き上げる際に追加される予定。対応されたら、ここでの指定は削除する
-    // - import/no-useless-path-segments は oxlint に実装が無く、ESLint だけが検査している
-    // - react/require-render-return(クラスコンポーネントだけが対象)も、ESLint だけが検査している(oxlint-config-smarthr には追加されない)
-    'object-shorthand': ['error', 'properties'],
-    'prefer-arrow-callback': 'warn',
-    'prefer-regex-literals': 'error',
-    'no-implicit-globals': 'error',
-    'no-implied-eval': 'error',
+    // HINT: 次のルールは、eslint-config-smarthr では有効だが、oxlint では検査していない
+    // - import/no-useless-path-segments: oxlint に実装が無い
+    // - react/require-render-return(クラスコンポーネントだけが対象): oxlint-config-smarthr には追加されない
+    // - no-implicit-globals: oxlint-config-smarthr には追加されていない。import・export を持たないファイルだけが対象で、検査する意味が薄いため、
+    //   このリポジトリでも指定していない(ESLint も、すべてのファイルをモジュールとして扱うため、実質的に検知しない)
     // HINT: oxlint-config-smarthr は sort-imports を有効にしているが、このリポジトリでは import の並びを perfectionist で検査している
     // (ESLint でも sort-imports を無効にしている)
     'sort-imports': 'off',
