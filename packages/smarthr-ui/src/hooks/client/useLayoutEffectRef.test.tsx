@@ -89,7 +89,7 @@ describe('useLayoutEffectRef', () => {
     const Component = ({ label }: { label: string }) => {
       const ref = useLayoutEffectRef(() => {
         results.push(label)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
       }, [])
       return <div ref={ref} />
     }
@@ -159,7 +159,7 @@ describe('useLayoutEffectRef', () => {
     const Sibling = ({ onMount }: { onMount: () => void }) => {
       useLayoutEffect(() => {
         onMount()
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- mount時のみ実行する挙動を検証するテストのため意図的に空配列にする
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- mount時のみ実行する挙動を検証するテストのため意図的に空配列にする
       }, [])
       return null
     }

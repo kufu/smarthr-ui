@@ -1,4 +1,4 @@
-// eslint-disable-next-line smarthr/require-barrel-import -- Storybook 専用。本番の tailwind.config と同じプリセットを参照する。
+// oxlint-disable-next-line smarthr/require-barrel-import -- Storybook 専用。本番の tailwind.config と同じプリセットを参照する。
 import preset from '../src/smarthr-ui-preset'
 
 import type { Config } from 'tailwindcss'

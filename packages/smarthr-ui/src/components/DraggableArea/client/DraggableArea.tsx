@@ -216,7 +216,7 @@ const overlapClassNameGenerator = tv({
 const OVERLAP_CLASS_NAME = overlapClassNameGenerator()
 
 const Overlap: FC<PropsWithChildren<{ isOpen: boolean }>> = ({ isOpen, children }) => {
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
   const childrenBuffer = useMemo(() => children, [isOpen])
 
   const nodeRef = useRef<HTMLElement>(null)

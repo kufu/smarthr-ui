@@ -1,4 +1,4 @@
-'use client' // eslint-disable-line local-rules/require-client
+'use client' // oxlint-disable-line local-rules/require-client
 
 import { type FC, type PropsWithChildren, memo, useCallback, useId, useMemo } from 'react'
 import { tv } from 'tailwind-variants'

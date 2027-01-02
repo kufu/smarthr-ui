@@ -262,7 +262,7 @@ export const BlockMenu: FC<Props> = memo(({ editor }) => {
 
   return renderDropdown(
     // フォーカスは項目に置き、menu 自身には置かない
-    // eslint-disable-next-line jsx-a11y/interactive-supports-focus
+    // oxlint-disable-next-line jsx-a11y/interactive-supports-focus
     <div
       ref={menuRef}
       role="menu"

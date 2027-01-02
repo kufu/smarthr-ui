@@ -13,7 +13,9 @@ import type { OxlintConfig } from 'oxlint'
 // HINT: 以前は ESLint(eslint-config-smarthr)で行っていた検査を、oxlint に移したもの
 // - overrides の files は、このファイルの場所(リポジトリのルート)からのパスで判定される。そのため、各パッケージではなくルートに置いている
 // - ルール名の接頭辞は、ESLint と異なるものがある(@typescript-eslint/ → typescript/、react-hooks/ → react/)。
-//   コード中の eslint-disable コメントは、ESLint での名前のままでも、oxlint が解釈する
+//   コード中の oxlint-disable コメントは、ESLint での名前(@typescript-eslint/xxx・react-hooks/xxx)のままでも、oxlint が解釈する
+// - コード中で検知を無効にするコメントは、oxlint-disable で書く。smarthr-ui/xxx を指すものだけは eslint-disable で書く
+//   (ESLint でも実行しているため。oxlint は eslint-disable も解釈する。理由は eslint.config.mjs のコメントを参照)
 // - ESLint(eslint.config.mjs)は、smarthr-ui が公開しているルール(smarthr-ui/xxx)を ESLint 上でも実行して確かめるためだけに残している。
 //   smarthr-ui/xxx のオプションや、ファイルごとの無効化を変更する際は、eslint.config.mjs にも同じ変更を加えること
 

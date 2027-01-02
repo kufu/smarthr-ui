@@ -89,6 +89,6 @@ export const useLocalize = <T extends { [key: string]: LocalizeProps }>(
     return result
     // HINT: 利用方法としてpropsはliteral objectになる
     // 依存配列からは意図的に排除している
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [localize])
 }

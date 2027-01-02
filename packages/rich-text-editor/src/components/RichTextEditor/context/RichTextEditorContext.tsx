@@ -82,7 +82,7 @@ export const RichTextEditorProvider: FC<ProviderProps> = ({
       hasVideoSource,
       getVideoHandlers: () => ({ loadVideos: latest.loadVideos }),
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
     [
       editor,
       disabled,

@@ -878,7 +878,7 @@ describe('SingleCombobox', () => {
 
       expect(formData.getAll('department[]')).toEqual(['value-1'])
 
-      // eslint-disable-next-line smarthr/best-practice-for-nested-attributes-array-index -- 二重に[]が付かないことを確認するテスト用セレクタであり、実際のname属性ではない
+      // oxlint-disable-next-line smarthr/best-practice-for-nested-attributes-array-index -- 二重に[]が付かないことを確認するテスト用セレクタであり、実際のname属性ではない
       const doubledNameSelector = 'input[type="hidden"][name="department[][]"]'
       expect(container.querySelector(doubledNameSelector)).not.toBeInTheDocument()
     })

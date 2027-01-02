@@ -60,7 +60,7 @@ export const ImageViewer: FC<ViewerProps> = memo(
     // callbackRefはdetach/attachされてもnodeは変わらず実害が無いため、依存配列変化時に
     // ref参照ごと差し替えて再アタッチさせる軽量な手段としてuseCallbackを意図的に使っている。
     // useLayoutEffectRefはuseRef+useLayoutEffectを使う分この用途には重く、不要
-    // eslint-disable-next-line local-rules/best-practice-for-functions-deps
+    // oxlint-disable-next-line local-rules/best-practice-for-functions-deps
     const callbackRef = useCallback(
       (node: HTMLImageElement | null) => {
         if (node) {
@@ -68,7 +68,7 @@ export const ImageViewer: FC<ViewerProps> = memo(
         }
       },
       // scale, rotation, widthの変化時にもcallbackRefを再実行し、updateViewConfigを再計算させるために必要
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      // oxlint-disable-next-line react-hooks/exhaustive-deps
       [scale, rotation, width, functions],
     )
 

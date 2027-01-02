@@ -117,7 +117,7 @@ const classNameGenerator = tv({
 
 export const LoaderSpinner: FC<Props> = ({ size = 'M', alt, type = 'primary' }) => {
   const classNames = (() => {
-    // eslint-disable-next-line smarthr/best-practice-for-tailwind-variants -- 再レンダリングされる可能性はほぼないため
+    // oxlint-disable-next-line smarthr/best-practice-for-tailwind-variants -- 再レンダリングされる可能性はほぼないため
     const { spinner, line, cog, cogInner } = classNameGenerator({
       type,
       size,

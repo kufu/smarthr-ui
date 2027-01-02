@@ -200,7 +200,7 @@ export const LinkButton: FC<Props> = memo(
         setError('')
       }
       // editor は実体変わらないため依存に含めない（YouTube 実装と同じ方針）
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen])
 
     return (

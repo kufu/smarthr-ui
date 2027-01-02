@@ -345,7 +345,7 @@ export const useListbox = <T,>({
     // HINT: optionsが変わる場合メニューのサイズが変わる可能性がある
     // triggerWidthが変わるとリストボックスの幅が変わり、折り返しによって高さや幅が変わる。
     // 特に初回に開いたときは幅0のwrapper内で測っているため、反映後の幅で測り直さないと位置がずれる
-    // eslint-disable-next-line smarthr/best-practice-for-unstable-dependencies
+    // oxlint-disable-next-line smarthr/best-practice-for-unstable-dependencies
   }, [isExpanded, options, triggerWidth, functions])
 
   return {
@@ -413,7 +413,7 @@ export const ListBox = memo(
     const minLength = useMemo(
       () =>
         (activeOptionId === undefined ? 0 : options.findIndex((o) => o.id === activeOptionId)) + 1,
-      // eslint-disable-next-line smarthr/best-practice-for-unstable-dependencies
+      // oxlint-disable-next-line smarthr/best-practice-for-unstable-dependencies
       [activeOptionId, options],
     )
     const [prevMinLength, setPrevMinLength] = useState(minLength)
@@ -426,7 +426,7 @@ export const ListBox = memo(
       setCurrentItemLength((current) => Math.max(current, minLength))
     }
 
-    // eslint-disable-next-line smarthr/best-practice-for-unstable-dependencies
+    // oxlint-disable-next-line smarthr/best-practice-for-unstable-dependencies
     const items = useMemo(() => options.slice(0, currentItemLength), [currentItemLength, options])
 
     const hasVisibleOptions = isExpanded && !isLoading && options.length > 0

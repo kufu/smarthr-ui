@@ -3,7 +3,7 @@
  * このファイルはJSONファイルからデータをimportし、型定義のためにja.tsからのみ型をexportする特殊なファイルです。
  * barrel patternには該当しないため、require-barrel-importルールを無効化します。
  */
-/* eslint-disable smarthr/require-barrel-import */
+/* oxlint-disable smarthr/require-barrel-import */
 import enUs from './en_us.json'
 import idId from './id_id.json'
 import ja from './ja.json'

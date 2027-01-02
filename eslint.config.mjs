@@ -8,26 +8,9 @@ import smarthrUi from './packages/smarthr-ui/eslint/index.js'
 // - このリポジトリのコードに対して、意図どおりに検知する(検知が無い)ことを確かめる
 // そのため、smarthr-ui/xxx 以外のルール(eslint-config-smarthr など)は読み込んでいない
 // - smarthr-ui/xxx のオプションと、ファイルごとの無効化は、oxlint.config.mts と同じ内容にしている。変更する際は、両方に同じ変更を加えること
-
-// HINT: コード中の eslint-disable コメントの多くは、oxlint で検査しているルール(この設定では読み込んでいない plugin のルール)を指している。
-// ESLint は、定義の無いルールを eslint-disable コメントで指定するとエラーにするため、名前だけを持つ、何も検査しない plugin を登録している
-// - eslint-disable コメントで新しい plugin のルールを指定して、ESLint が「Definition for rule … was not found」と報告した場合は、ここに追加する
-const PLUGIN_NAMES_ONLY_FOR_DISABLE_COMMENTS = [
-  '@typescript-eslint',
-  'import',
-  'jsx-a11y',
-  'local-rules',
-  'perfectionist',
-  'react',
-  'react-hooks',
-  'smarthr',
-  'storybook',
-]
-const NOOP_RULE = { create: () => ({}) }
-const NOOP_PLUGIN = {
-  // どの名前のルールを参照されても、何も検査しないルールを返す
-  rules: new Proxy({}, { get: () => NOOP_RULE, has: () => true }),
-}
+// - コード中で検知を無効にするコメントは、smarthr-ui/xxx を指すものだけ eslint-disable で書く(oxlint も eslint-disable を解釈するため、両方に効く)。
+//   それ以外のルールは oxlint-disable で書く。ESLint は、定義の無いルールを eslint-disable コメントで指定すると
+//   「Definition for rule … was not found」のエラーにするため
 
 /**
  * @type {import('eslint').Linter.Config[]}
@@ -48,13 +31,6 @@ export default [
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: { ecmaFeatures: { jsx: true } },
-    },
-    plugins: Object.fromEntries(
-      PLUGIN_NAMES_ONLY_FOR_DISABLE_COMMENTS.map((name) => [name, NOOP_PLUGIN]),
-    ),
-    linterOptions: {
-      // HINT: oxlint で検査しているルールのための eslint-disable コメントは、この設定では使われない。不要なコメントとして報告しない
-      reportUnusedDisableDirectives: 'off',
     },
   },
   // HINT: 推奨設定は、eslint-plugin-smarthr の同名のルール(smarthr/xxx)を無効にする指定を含む(この設定では、もともと何も検査しない)

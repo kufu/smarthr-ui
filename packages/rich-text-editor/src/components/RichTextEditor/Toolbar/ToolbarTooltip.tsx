@@ -179,7 +179,7 @@ export const ToolbarTooltip: FC<Props> = memo(
 
     return (
       // フォーカス由来の表示を諦めるとキーボード操作でツールチップが読めなくなる
-      // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+      // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
       <span
         ref={wrapperRef}
         className={CLASS_NAMES.wrapper}
