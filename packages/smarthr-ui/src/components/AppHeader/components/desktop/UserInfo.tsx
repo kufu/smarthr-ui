@@ -230,6 +230,7 @@ const DropdownMenuLabel = memo<
     }
 
     if (body.length === 2) {
+      // oxlint-disable-next-line typescript/no-floating-promises -- spliceの戻り値(取り除いた要素の配列)は使わない。要素の型(ReactNode)がPromiseを含むため、Promiseの配列を放置していると判定される
       body.splice(1, 0, <br />)
     }
 
