@@ -12,7 +12,7 @@ type MergeableRefType<T> = Ref<T> | undefined
  * const mergedRef = useMergeRefs(externalRef, internalRef)
  * return <input ref={mergedRef} />
  */
-// eslint-disable-next-line smarthr/best-practice-for-rest-parameters
+// oxlint-disable-next-line smarthr/best-practice-for-rest-parameters
 export const useMergeRefs = <T>(...refs: Array<MergeableRefType<T>>) =>
   useCallback(
     (node: T | null) => {
@@ -30,7 +30,7 @@ export const useMergeRefs = <T>(...refs: Array<MergeableRefType<T>>) =>
         }
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
     refs, // oxlint-disable-line react/use-memo -- 引数で受け取ったrefの配列そのものを依存配列にする、意図した実装(refの数が可変のため、配列リテラルでは書けない)
   )
 

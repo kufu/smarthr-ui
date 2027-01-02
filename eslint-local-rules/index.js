@@ -1,5 +1,5 @@
 // リポジトリ専用のルールをまとめた plugin
-// HINT: ESLint(eslint.config.mjs)と oxlint(oxlint.config.mts の jsPlugins)の両方から、local-rules/xxx として使う
+// HINT: oxlint(oxlint.config.mts の jsPlugins)から、local-rules/xxx として使う。ルールは ESLint のルールの形式で書いている
 module.exports = {
   meta: { name: 'local-rules' },
   rules: {

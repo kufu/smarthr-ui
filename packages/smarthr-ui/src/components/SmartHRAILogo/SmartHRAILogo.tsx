@@ -55,7 +55,7 @@ export const SmartHRAILogo = memo<Props>(
         // HINT: 単色の場合はclassNameのfillを継承させる
         fill={monochrome ? undefined : 'none'}
         xmlns="http://www.w3.org/2000/svg"
-        // eslint-disable-next-line smarthr/best-practice-for-tailwind-variants -- 再レンダリングされる可能性はほぼないため
+        // oxlint-disable-next-line smarthr/best-practice-for-tailwind-variants -- 再レンダリングされる可能性はほぼないため
         className={classNameGenerator({ className, compact, fill })}
         style={width ? { width: convertValue(width) } : { height: convertValue(height || '1.5em') }}
         aria-label={alt || 'SmartHR（スマートHR） AI'}

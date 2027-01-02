@@ -14,7 +14,6 @@
     "vitest-setup.js"
   ],
   "ignoreBinaries": [
-    "eslint",
     "oxlint",
     "prettier",
     "knip"

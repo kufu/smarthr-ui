@@ -1,4 +1,4 @@
-'use client' // eslint-disable-line local-rules/require-client
+'use client' // oxlint-disable-line local-rules/require-client
 
 import { type MouseEvent, memo, useCallback, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
@@ -86,10 +86,10 @@ const SelectorHeading = memo<
   Pick<Props, 'onClickClose'> & { wrapperClassName: string; className: string }
 >(({ onClickClose, wrapperClassName, className }) => (
   <div className={wrapperClassName}>
-    {/* eslint-disable-next-line smarthr/require-i18n-text */}
+    {/* oxlint-disable-next-line smarthr/require-i18n-text */}
     <Heading className={className}>Language</Heading>
     <Button size="S" onClick={onClickClose}>
-      {/* eslint-disable-next-line smarthr/require-i18n-text */}
+      {/* oxlint-disable-next-line smarthr/require-i18n-text */}
       <FaXmarkIcon alt="close" />
     </Button>
   </div>

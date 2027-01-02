@@ -36,13 +36,16 @@ pnpm ui test -- --run src/components/Button/Button.test.tsx
 # パターンに一致するテストの実行
 pnpm ui test -- --run -t "Button"
 
-# リポジトリ専用のESLintルール（eslint-local-rules/）のテスト実行
+# リポジトリ専用のlintルール（eslint-local-rules/）のテスト実行
 pnpm test:eslint-local-rules
 
-# Lint（eslint, knip, prettier, tsc を並列実行）
+# Lint（oxlint, knip, prettier, tsc を並列実行）
 pnpm ui lint
 
-# フォーマット（自動修正）
+# smarthr-ui が公開しているルール（packages/smarthr-ui/eslint/）を、ESLint で実行（CIでも実行される。後述の「lintの構成」を参照）
+pnpm lint:eslint-smarthr-ui-rules
+
+# フォーマット（自動修正。oxlint の --fix と prettier）
 pnpm ui format
 
 # ビルド
@@ -79,9 +82,35 @@ pnpm ui scaffold:storybook
 - **ライブラリ**: @testing-library/react, @testing-library/user-event, @testing-library/jest-dom
 - **ビジュアルリグレッション**: Chromatic（VRT ストーリーは `VRT` プレフィックス付き）
 
+## lintの構成
+
+lint は **oxlint** で行っています（設定はルートの `oxlint.config.mts`。各パッケージの `lint:oxlint`）。
+
+- 共通の設定として `oxlint-config-smarthr`、smarthr-ui のコンポーネントを前提にしたルールとして、このリポジトリが公開している推奨設定（`smarthr-ui/oxlint`）を取り込んでいる
+- リポジトリ専用のルール（`eslint-local-rules/`）、`eslint-plugin-smarthr`、`eslint-plugin-perfectionist`（importの並び・JSXの属性の並び）、`eslint-plugin-storybook` は、ESLintのルールの形式のまま、oxlintのJS pluginとして実行している
+- 型情報が必要なルール（`typescript/dot-notation` など）は、`oxlint-tsgolint` で実行している（`oxlint-config-smarthr` が有効にしている）
+- コード中で検知を無効にするコメントは、次のように使い分ける。いずれも、理由を `--` のあとに書くこと
+  - `smarthr-ui/xxx` のルール: `eslint-disable`（`eslint-disable-next-line` など）。ESLintでも実行しているため（後述）。oxlintは `eslint-disable` コメントも解釈するので、両方に効く
+  - それ以外のルール（`jsx-a11y/xxx`・`react-hooks/xxx`・`@typescript-eslint/xxx`・`smarthr/xxx`・`local-rules/xxx` など）: `oxlint-disable`（`oxlint-disable-next-line` など）。ESLintでは `smarthr-ui/xxx` しか実行しておらず、ESLintは、定義の無いルールを `eslint-disable` コメントで指定すると「Definition for rule … was not found」のエラーにするため
+  - `smarthr-ui/xxx` とそれ以外を同じ箇所で無効にする場合は、コメントを2つに分ける。`-next-line` のコメントを2行重ねると、上のコメントは下のコメントの行を指してしまい効かないため、片方を行末の `-line` にする（例: `Tooltip/client/Tooltip.tsx`）
+- oxlintが既定で有効にするルール（correctness）は、無効にしない。意図した実装が検知される場合は、ルールを無効にせず、その箇所に理由を書いて無効にする
+- 自動修正（`pnpm ui format`、コミット時の lint-staged）は、`oxlint --fix` を1回だけ実行する。oxlintの `--fix` は、1回の実行で1巡しか修正しない（ESLintは、修正が無くなるまで内部で繰り返していた）。そのため、ある修正によって別の違反が生まれる場合（`import { FC } from 'react'` を `import { type FC } from 'react'` に直した結果、`typescript/no-import-type-side-effects` に違反する、など）は、1回では直りきらない。これはoxlintの仕様として受け入れ、繰り返す仕組みは持たない
+  - コミット時は、`oxlint --fix` のあとに、`--fix` なしでもう一度検査している。`--fix` つきの実行が報告するのは修正前のコードに対する検知だけで、直りきっていなくても成功で終わることがあるため。違反が残っていれば、その内容を表示してコミットが中断される
+  - コミットが中断された場合、lint-stagedは途中までの修正を元に戻す。`pnpm ui format` を実行する（1回で直りきらなければ、もう一度実行する）か、表示された違反を手で直してから、コミットし直す
+  - 自動では修正されない、よく起きる例
+    - 型だけを import する行（`import { type FC } from 'react'`）: `typescript/no-import-type-side-effects` に違反する。ESLintでは自動で修正されていたが、oxlintでは提案扱いの修正で、`--fix-suggestions` を付けないと適用されない（提案扱いの修正は、意図と違う書き換えになりうるため、適用していない）。`import type { FC } from 'react'` と書く
+    - 同じモジュールからの import の重複: `import/no-duplicates` が検知するが、oxlintは自動ではまとめない。1つの import にまとめる
+
+**ESLintを残している箇所**
+
+ESLintは、次の2つのためだけに残しています。
+
+- `pnpm lint:eslint-smarthr-ui-rules`（設定は `eslint.config.mjs`）: smarthr-ui が公開しているルール（`packages/smarthr-ui/eslint/`）を、ESLint上でも実行する。利用プロダクトの多くは、このルールをESLintで使うため、ESLint上で実際に動くことと、このリポジトリのコードに対して意図どおりに検知することを確かめている。`smarthr-ui/xxx` 以外のルールは実行しない
+- ルールのテスト（`pnpm ui test:eslint-rules`、`pnpm test:eslint-local-rules`）: ESLintの `RuleTester` で実行している
+
 ## コード規約
 
-以下のうちESLintカスタムルール（`eslint-local-rules/`）で機械的に検知されるものは、エラーメッセージ自体に理由と対処法が書かれています。各ルールの検知範囲・設計意図は`eslint-local-rules/README.md`にまとめてあるので、違反した時点でそちらを参照してください。本書では、ルールでは検知できない設計判断（何が安定した値か、どう分割すべきかなど）を中心に解説します。
+以下のうちリポジトリ専用のlintルール（`eslint-local-rules/`。ESLintのルールの形式で書き、oxlintで実行している）で機械的に検知されるものは、エラーメッセージ自体に理由と対処法が書かれています。各ルールの検知範囲・設計意図は`eslint-local-rules/README.md`にまとめてあるので、違反した時点でそちらを参照してください。本書では、ルールでは検知できない設計判断（何が安定した値か、どう分割すべきかなど）を中心に解説します。
 
 ### 命名規則
 
@@ -170,6 +199,10 @@ pnpm ui test:eslint-rules
 ```
 
 `eslint/` 配下はCommonJSで、テストは `node:test` で実行する（`eslint/test/<rule-name>.js`）。
+
+**このリポジトリ自身のコードへの適用**
+
+`packages/smarthr-ui/eslint/` のルールは、このリポジトリのコードに対して、oxlint（`pnpm ui lint` など）と ESLint（`pnpm lint:eslint-smarthr-ui-rules`）の両方で実行している。オプションや、ファイルごとの無効化を変更する場合は、`oxlint.config.mts` と `eslint.config.mjs` の両方を変更すること。
 
 #### `'use client'` を付けるべきかの判定
 
@@ -986,7 +1019,7 @@ const functions = useMemo(() => ({
 
 ```tsx
 // ✅ spanはインタラクティブでない。children側の操作をこのspanが代理で受け取っている
-// eslint-disable-next-line jsx-a11y/no-static-element-interactions
+// oxlint-disable-next-line jsx-a11y/no-static-element-interactions
 <span
   onPointerEnter={functions.handleDelegatePointerEnter}
   onFocus={functions.handleDelegateFocus}
@@ -1500,7 +1533,7 @@ CI の `ci/circleci: audit` が失敗した場合、以下の手順で対応す�
    - 修正済みバージョンのうち `minimumReleaseAge` を満たす最も古いバージョンへ、`devDependencies` なら `pnpm add -D <package>@<version>`、`dependencies` なら `pnpm add <package>@<version>` のようにバージョンを明示して更新する（`--latest` は age 制限で弾かれた場合に無言で古いバージョンへ据え置かれることがあるため、age を満たすバージョンが分かっている場合はバージョン指定が確実）
    - どうしても最新版が必要な場合のみ、`minimumReleaseAgeExclude` に `パッケージ名@バージョン` を追記して個別に除外する。その際は「`minimumReleaseAge` 経過後に削除可」のコメントを添える
 4. 全ワークスペースで `pnpm audit` を再実行し、対象の脆弱性が解消されたことを確認する（`braces` など既知の `ignoreGhsas` 登録済みのものは解消確認の対象外）
-5. 更新後、影響を受けた各ワークスペースで通常の検証（`eslint`、`tsc --noEmit -p tsconfig.build.json`、`vitest run`、`prettier --check`、`knip --exclude duplicates`）を行う
+5. 更新後、影響を受けた各ワークスペースで通常の検証（`oxlint`（`lint:oxlint`）、`tsc --noEmit -p tsconfig.build.json`、`vitest run`、`prettier --check`、`knip --exclude duplicates`）を行う
    - `tsc --noEmit` はプロジェクト引数（`-p tsconfig.build.json` 等）を省略するとルートの `tsconfig.json` を使ってしまい、依存先ワークスペースのソースまで型チェック対象に含めて誤ったエラーを出すことがある。各ワークスペースの `package.json` の `lint:tsc` スクリプトに書かれたコマンドをそのまま使うこと
    - 依存更新時に無関係な既存ファイルの prettier 崩れが検出されることがあるが、今回の対応スコープ外であれば修正せず据え置く
 6. `minimumReleaseAgeExclude` に、今回の対応で不要になった（`minimumReleaseAge` を経過した）過去のエントリが残っていないか確認し、不要なら削除する

@@ -56,7 +56,7 @@ export const useSV = <T extends Omit<Parameters<typeof tv>[0], 'base'>>(
     return tv(config)
   }, [f, environment])
 
-  // eslint-disable-next-line smarthr/best-practice-for-tailwind-variants -- propsがanyでunstableな値になるためuseMemoはしない
+  // oxlint-disable-next-line smarthr/best-practice-for-tailwind-variants -- propsがanyでunstableな値になるためuseMemoはしない
   const classNames = classNameGenerator(props)
 
   if (typeof classNames === 'object' && classNames !== null && !Array.isArray(classNames)) {

@@ -13,9 +13,8 @@ overrides:
   # @storybook/react-viteが、globに依存しないバージョン(0.9.1以降)を使うようになったら削除できる
   '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=15.0.12'
 minimumReleaseAgeExclude:
-  # eslint-config-smarthr@15.0.0とその依存のeslint-plugin-smarthr@7.0.0: ユーザー指示により
+  # eslint-plugin-smarthr@7.0.0: ユーザー指示により
   # minimumReleaseAge(7日)の待機を一時解除する(2027-01-04以降は自然に満たすため、このエントリ自体は削除可)
-  - eslint-config-smarthr@15.0.0
   - eslint-plugin-smarthr@7.0.0
   # oxlint-config-smarthr@0.4.0: 自分たちで公開しているパッケージのため、ユーザー指示により
   # minimumReleaseAge(7日)の待機を一時解除する(2027-01-09以降は自然に満たすため、このエントリ自体は削除可)

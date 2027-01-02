@@ -206,7 +206,7 @@ export const MultiCombobox = <T,>({
   const deleteFrame = useAnimationFrame()
   const selectFrame = useAnimationFrame()
 
-  // eslint-disable-next-line local-rules/best-practice-for-use-latest
+  // oxlint-disable-next-line local-rules/best-practice-for-use-latest
   const latestForListBox = useLatest({
     onDelete,
     onChangeSelected,
@@ -623,7 +623,7 @@ export const MultiCombobox = <T,>({
   const errorAttr = error || undefined
 
   return (
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       ref={triggerRef}
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 意味上のまとまりを伝えるためのrole。置き換え先として挙がる要素(fieldset・detailsなど)は、用途や既定の見た目・挙動が異なるため

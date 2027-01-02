@@ -53,7 +53,7 @@ vi.mock('react-chartjs-2', () => {
 
       return () => keyboardNavigationPlugin.beforeDestroy(chart)
       // HINT: react-chartjs-2と同じく、初期化はマウント時の1回だけ行う
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      // oxlint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
     return <canvas {...rest} ref={canvasRef} />

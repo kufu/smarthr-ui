@@ -69,7 +69,7 @@ export const useLayoutEffectRef = <T extends HTMLElement>(
         state.current.runAction()
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
     dependencies,
   )
 
