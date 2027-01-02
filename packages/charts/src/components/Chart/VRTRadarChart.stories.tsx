@@ -9,9 +9,11 @@ import {
 
 import { RadarChart } from './RadarChart'
 
+import type { ComponentPropsWithoutRef } from 'react'
+
 export default {
   title: 'Charts/Chart/RadarChart/VRT',
-  render: (args) => (
+  render: (args: ComponentPropsWithoutRef<typeof Stack>) => (
     <Stack {...args}>
       {/* パターン1: 単一データセット、タイトルなし */}
       <div className="shr-h-[400px]">

@@ -64,7 +64,9 @@ const generateLegendOptions = <TType extends ChartType>(
       pointStyleWidth: 48,
       generateLabels: (chart) =>
         chart.data.datasets.map((dataset, index) => ({
-          text: dataset.label,
+          // HINT: 系列名(label)を指定していないデータセットでは undefined になる。
+          // Chart.js の既定の generateLabels も同じ値をそのまま渡しているため、値は変えずに、型の指定だけを合わせている
+          text: dataset.label as string,
           fontColor: SMARTHR_DEFAULT_COLORS.TEXT_BLACK,
           strokeStyle: colors[index % colors.length],
           lineDash: BORDER_DASHES[index % BORDER_DASHES.length],
@@ -94,7 +96,9 @@ const createBaseChartOptions = <T extends ChartType>({
   options = {},
 }: {
   chartType: T
-  options?: Partial<ChartOptions<T>>
+  // HINT: T が型引数のままだと ChartOptions<T> は解決されず、plugins を参照できない。
+  // この関数が参照する範囲(plugins と plugins.tooltip)だけを交差型で示している。どのチャートの種類のオプションも、この形を満たす
+  options?: Partial<ChartOptions<T>> & { plugins?: { tooltip?: object } }
 }): CreateBaseChartOptionsReturn<T> => {
   // 内部で保護する設定を定義
   const internalTooltipConfig = {
