@@ -139,6 +139,7 @@ const config: OxlintConfig = {
     'typescript/no-redundant-type-constituents': 'error',
     'typescript/no-unsafe-unary-minus': 'error',
     'typescript/require-array-sort-compare': 'error',
+    'typescript/no-floating-promises': 'error',
     'no-implicit-coercion': 'error',
     'no-restricted-imports': [
       'error',
