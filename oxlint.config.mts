@@ -131,13 +131,13 @@ const config: OxlintConfig = {
     //   このリポジトリでも指定していない
     // HINT: oxlint-config-smarthr は sort-imports を有効にしているが、このリポジトリでは import の並びを perfectionist で検査している
     'sort-imports': 'off',
-    // HINT: ここから14個は、oxlint が既定で有効にするルール(correctness)のうち、型情報が必要なもの
+    // HINT: ここから15個は、oxlint が既定で有効にするルール(correctness)のうち、型情報が必要なもの
     // - 型情報つきの実行(oxlint-tsgolint)は、oxlint-config-smarthr が有効にしている(options.typeAware)。
     //   ESLint の dot-notation・no-return-await に相当する typescript/dot-notation・typescript/return-await も、oxlint-config-smarthr の指定で検査される
     // - oxlint-config-smarthr は、oxlint が既定で有効にする型情報つきのルールをすべて無効にしている(https://github.com/kufu/tamatebako/issues/1880)。
     //   このリポジトリでは、検知が無いもの・検知に対応したものから、先に有効にしている
     // - TODO: oxlint-config-smarthr で有効化されたら、この記述を削除する
-    // - 残りのルール(typescript/unbound-method)は、https://github.com/kufu/smarthr-ui/issues/7986 で1つずつ有効にする
+    // - 型情報が必要なルールは、すべて有効にした(https://github.com/kufu/smarthr-ui/issues/7986)
     'typescript/no-array-delete': 'error',
     'typescript/no-duplicate-type-constituents': 'error',
     'typescript/no-for-in-array': 'error',
@@ -165,6 +165,12 @@ const config: OxlintConfig = {
     // 既定値を指定しても使われることが無い箇所(型のうえで undefined にならない引数・分割代入の既定値)を検知する。
     // tsconfig の strictNullChecks が有効であることを前提にしている(無効だと、すべてのファイルでエラーになる)
     'typescript/no-useless-default-assignment': 'error',
+    // メソッドを、オブジェクトから切り離して参照している箇所(分割代入・変数への代入など)を検知する。呼び出したときに this が失われるため。
+    // - 自前の型は、this を使わない関数を、メソッドの記法(f(): void)ではなく関数のプロパティの記法(f: () => void)で書く
+    // - 公開している型で、すでにメソッドの記法で書かれているものは、記法を変えずに this: void を明示する(f(this: void): void)。
+    //   関数のプロパティの記法に変えると、引数の型の比較が厳密になり、利用側で引数の型を狭めて書いたモックなどが型エラーになるため
+    // - 外部の型定義がメソッドの記法の場合は、切り離さずに obj.f(…) の形で呼ぶ
+    'typescript/unbound-method': 'error',
     'no-implicit-coercion': 'error',
     'no-restricted-imports': [
       'error',
