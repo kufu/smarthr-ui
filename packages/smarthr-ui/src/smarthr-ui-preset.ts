@@ -366,8 +366,8 @@ export default {
            * CSS 変数にしているのは、[&&]:border-none のような variant 付きの指定にも追従させるため
            * （セレクタで .border-none を除外する方法では、variant 付きのクラス名に一致しない）
            */
-          boxShadow: `inset 0 0 0 calc(4px - var(--shr-focus-indicator-border-width, 0px)) ${theme('colors.white')}`,
-          outline: `2px solid ${theme('colors.outline')}`,
+          boxShadow: `inset 0 0 0 calc(4px - var(--shr-focus-indicator-border-width, 0px)) ${theme<string>('colors.white')}`,
+          outline: `2px solid ${theme<string>('colors.outline')}`,
           outlineOffset: '-2px',
 
           /**
@@ -376,13 +376,13 @@ export default {
            * box-shadow 系 utility を併用している場合（例: RadioButtonPanel）に box-shadow が負けて白い縁が消えてしまう
            */
           '&.border-shorthand:not(.border-none)': {
-            boxShadow: `inset 0 0 0 calc(4px - var(--shr-focus-indicator-border-width, 0px)) ${theme('colors.white')}`,
+            boxShadow: `inset 0 0 0 calc(4px - var(--shr-focus-indicator-border-width, 0px)) ${theme<string>('colors.white')}`,
           },
         },
         ':where(.focus-indicator--outer)': {
           isolation: 'isolate',
-          boxShadow: `0 0 0 2px ${theme('colors.white')}`,
-          outline: `2px solid ${theme('colors.outline')}`,
+          boxShadow: `0 0 0 2px ${theme<string>('colors.white')}`,
+          outline: `2px solid ${theme<string>('colors.outline')}`,
           outlineOffset: '2px',
         },
         '.focus-indicator-none': {
@@ -449,7 +449,7 @@ export default {
       addComponents({
         '@media (forced-colors: active)': {
           '.border-ai-gradation': {
-            border: `${theme('borderWidth.DEFAULT')} solid CanvasText`,
+            border: `${theme<string>('borderWidth.DEFAULT')} solid CanvasText`,
           },
         },
       })

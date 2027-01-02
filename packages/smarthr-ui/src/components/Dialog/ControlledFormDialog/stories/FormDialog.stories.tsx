@@ -203,6 +203,7 @@ export const FormAction: StoryObj<typeof ControlledFormDialog> = {
     const [validationError, setValidationError] = useState<string>()
     const [state, formAction, pending] = useActionState(
       async (_prev: FormActionState, formData: FormData): Promise<FormActionState> => {
+        // oxlint-disable-next-line typescript/no-base-to-string -- FormData.get の型は File を含むが、name は下の Input(テキスト入力)の値で、文字列しか来ない
         const name = String(formData.get('name'))
 
         // server action を模して、1秒後に結果を返す
