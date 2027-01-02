@@ -1,4 +1,4 @@
-/* eslint-disable smarthr/a11y-anchor-has-href-attribute -- href未指定時の挙動を検証するテストのため */
+/* oxlint-disable smarthr/a11y-anchor-has-href-attribute -- href未指定時の挙動を検証するテストのため */
 
 import { fireEvent, render, screen } from '@testing-library/react'
 

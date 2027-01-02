@@ -28,7 +28,7 @@ import type { EditorView } from '@tiptap/pm/view'
 
 declare module '@tiptap/core' {
   // declaration merging が必要なため interface を使用
-  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+  // oxlint-disable-next-line @typescript-eslint/consistent-type-definitions
   interface Commands<ReturnType> {
     blockActions: {
       /** range を省くと、選択がまたぐ最上位のブロックを動かす */
@@ -40,7 +40,7 @@ declare module '@tiptap/core' {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+  // oxlint-disable-next-line @typescript-eslint/consistent-type-definitions
   interface Storage {
     blockActions?: BlockActionsStorage
   }

@@ -50,7 +50,7 @@ const isLiveRole = (role: Props['role']): role is 'status' | 'alert' =>
 export const Loader = memo<Props>(
   ({ size = 'M', alt, text, type = 'primary', role, className, ...rest }) => {
     const classNames = (() => {
-      // eslint-disable-next-line smarthr/best-practice-for-tailwind-variants -- 再レンダリングされる可能性はほぼないため
+      // oxlint-disable-next-line smarthr/best-practice-for-tailwind-variants -- 再レンダリングされる可能性はほぼないため
       const { wrapper, textSlot } = classNameGenerator({
         type,
       })

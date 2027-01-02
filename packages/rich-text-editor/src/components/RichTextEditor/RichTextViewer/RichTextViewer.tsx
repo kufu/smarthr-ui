@@ -53,7 +53,7 @@ export const RichTextViewer: FC<RichTextViewerProps> = memo(({ content, classNam
       return null
     }
     // content の参照で再計算しないのは、包みを描画のたびに作ると中身が同じでも作り直すため
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [format, contentKey])
   const actualClassName = useMemo(
     () => classNameGenerator({ uniformGap: gap !== undefined, gap, className }),

@@ -15,7 +15,7 @@ export type LineHeightOptions = {
 
 declare module '@tiptap/core' {
   // declaration merging が必要なため interface を使用
-  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+  // oxlint-disable-next-line @typescript-eslint/consistent-type-definitions
   interface Commands<ReturnType> {
     lineHeight: {
       setLineHeight: (lineHeight: string) => ReturnType

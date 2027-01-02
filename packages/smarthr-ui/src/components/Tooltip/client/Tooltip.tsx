@@ -267,8 +267,8 @@ export const Tooltip: FC<Props> = ({
   }
 
   return (
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, smarthr-ui/a11y-scroller-has-tabindex -- フォーカス可能な要素を含まない場合に、Tooltip自体にフォーカスできるようにしている
-    <span
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- フォーカス可能な要素を含まない場合に、Tooltip自体にフォーカスできるようにしている
+    <span // eslint-disable-line smarthr-ui/a11y-scroller-has-tabindex -- 理由は上の行と同じ(ESLintで実行するルールのため、コメントを分けている)
       {...rest}
       ref={functions.callbackRef}
       // HINT: presentation roleとaria-describedbyはARIA仕様上の衝突関係にあり、UAが

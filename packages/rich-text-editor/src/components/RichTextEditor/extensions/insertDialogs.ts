@@ -10,7 +10,7 @@ export type InsertDialogOpener = (anchor: DropdownAnchor) => void
 
 declare module '@tiptap/core' {
   // declaration merging が必要なため interface を使用
-  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+  // oxlint-disable-next-line @typescript-eslint/consistent-type-definitions
   interface Storage {
     insertDialogs?: {
       openers: Partial<Record<InsertDialogKind, InsertDialogOpener>>

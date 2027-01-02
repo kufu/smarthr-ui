@@ -41,7 +41,7 @@ We use [conventional commit messages](https://www.conventionalcommits.org/en/v1.
 The SmartHR UI uses [CircleCI](https://circleci.com/).
 
 - lint
-  - Grammar check with ESLint
+  - Grammar check with oxlint
   - TypeScript grammar check with `tsc --noEmit`
 - Unit test
   - Unit and component testing with [Vitest](https://vitest.dev/)

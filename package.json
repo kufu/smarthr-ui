@@ -7,7 +7,6 @@
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "eslint": "^9.39.5",
-    "eslint-config-smarthr": "^15.0.0",
     "eslint-plugin-perfectionist": "^5.14.0",
     "eslint-plugin-smarthr": "^7.0.0",
     "eslint-plugin-storybook": "^11.1.0",
@@ -20,12 +19,21 @@
     "prettier-config-smarthr": "^1.0.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tsx": "^4.23.16",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.73.0"
+  },
+  "lint-staged": {
+    "packages/smarthr-ui/**/*.{ts,tsx}": [
+      "oxlint -c oxlint.config.mts --fix",
+      "oxlint -c oxlint.config.mts",
+      "prettier --write"
+    ]
   },
   "scripts": {
     "ui": "pnpm -F smarthr-ui",
     "charts": "pnpm -F @smarthr/smarthr-ui-charts",
     "rte": "pnpm -F @smarthr-ui/rich-text-editor",
+    "lint:eslint-smarthr-ui-rules": "eslint packages/smarthr-ui packages/charts/src packages/rich-text-editor/src",
     "test:eslint-local-rules": "node --test 'eslint-local-rules/*.test.js'",
     "commitmsg": "commitlint -e $GIT_PARAMS",
     "prepare": "husky"

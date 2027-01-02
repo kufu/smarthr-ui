@@ -1,4 +1,4 @@
-'use client' // eslint-disable-line local-rules/require-client
+'use client' // oxlint-disable-line local-rules/require-client
 
 import { type FC, memo, useMemo, useState } from 'react'
 import { tv } from 'tailwind-variants'
@@ -106,9 +106,9 @@ const ActualUserInfo: FC<Pick<Props, 'accountUrl' | 'locale'> & { displayName: s
                   handleClick={functions.dialogOpen}
                   prefix={<FaGlobeIcon />}
                 >
-                  {/* eslint-disable smarthr/require-i18n-text */}
+                  {/* oxlint-disable smarthr/require-i18n-text */}
                   Language
-                  {/* eslint-enable smarthr/require-i18n-text */}
+                  {/* oxlint-enable smarthr/require-i18n-text */}
                 </CommonButton>
               )}
 

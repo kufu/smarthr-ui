@@ -1,5 +1,5 @@
 import { Cluster, Stack } from '../../Layout'
-// eslint-disable-next-line local-rules/prohibit-namespace-import-export -- 200個以上のアイコンを一覧表示するため
+// oxlint-disable-next-line local-rules/prohibit-namespace-import-export -- 200個以上のアイコンを一覧表示するため
 import * as Icons from '../FaIcon'
 import { FilterIcon } from '../FilterIcon'
 import { LanguageIcon } from '../LanguageIcon'

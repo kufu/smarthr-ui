@@ -26,7 +26,7 @@ type Props = ExtendElementPropsWithRef<
 export const Td: FC<Props> = memo(
   ({ align, vAlign, nullable, fixed, contentWidth, className, style, children, ...rest }) => {
     const actualClassName = useMemo(() => {
-      // eslint-disable-next-line smarthr/best-practice-for-tailwind-variants
+      // oxlint-disable-next-line smarthr/best-practice-for-tailwind-variants
       const base = classNameGenerator({ align, vAlign, nullable, className })
 
       return fixed ? `${base} ${reelShadowClassNameGenerator({ direction: fixed })}` : base

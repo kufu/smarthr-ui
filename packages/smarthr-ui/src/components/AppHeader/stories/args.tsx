@@ -1,4 +1,4 @@
-/* eslint-disable smarthr/require-i18n-text */
+/* oxlint-disable smarthr/require-i18n-text */
 
 import { action } from 'storybook/actions'
 

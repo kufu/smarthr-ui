@@ -421,7 +421,7 @@ describe('CurrencyInput', () => {
     render(
       <form>
         <FormControl label="CurrencyInput">
-          {/* eslint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため */}
+          {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため */}
           <CurrencyInput name="currency" defaultValue="1000" autoFocus />
         </FormControl>
       </form>,
@@ -447,7 +447,7 @@ describe('CurrencyInput', () => {
     render(
       <form>
         <FormControl label="CurrencyInput">
-          {/* eslint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため */}
+          {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため */}
           <CurrencyInput name="currency" defaultValue="1,000" autoFocus />
         </FormControl>
       </form>,
@@ -469,7 +469,7 @@ describe('CurrencyInput', () => {
       <StrictMode>
         <form>
           <FormControl label="CurrencyInput">
-            {/* eslint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため */}
+            {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため */}
             <CurrencyInput name="currency" defaultValue="1000" autoFocus />
           </FormControl>
         </form>
@@ -494,7 +494,7 @@ describe('CurrencyInput', () => {
             <CurrencyInput
               name="currency"
               value={value}
-              // eslint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため
+              // oxlint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため
               autoFocus
               onChange={(e) => setValue(e.currentTarget.value)}
             />
@@ -531,7 +531,7 @@ describe('CurrencyInput', () => {
               <CurrencyInput
                 name="currency"
                 value={value}
-                // eslint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため
+                // oxlint-disable-next-line jsx-a11y/no-autofocus -- autoFocus時の挙動を検証するため
                 autoFocus
                 onChange={(e) => setValue(e.currentTarget.value)}
                 onFormatValue={(formatted) => {

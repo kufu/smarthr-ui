@@ -39,7 +39,7 @@ type Props = ExtendElementPropsWithRef<
 >
 
 export const Browser: FC<Props> = ({ value, items, onSelectItem, className, ...rest }) => {
-  // eslint-disable-next-line smarthr/best-practice-for-unstable-dependencies
+  // oxlint-disable-next-line smarthr/best-practice-for-unstable-dependencies
   const rootNode = useMemo(() => RootNode.from({ children: items }), [items])
   const selectedNode = useMemo(
     () => (value && rootNode.findByValue(value)) || rootNode.getFirstChild(),
@@ -122,7 +122,7 @@ export const Browser: FC<Props> = ({ value, items, onSelectItem, className, ...r
   }, [hasOnSelectItem, latest])
 
   return (
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       {...rest}
       role="application"
