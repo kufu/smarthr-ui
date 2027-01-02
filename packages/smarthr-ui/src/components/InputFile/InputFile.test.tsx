@@ -29,7 +29,7 @@ describe('InputFile', () => {
 
   it('ファイル選択時にonChangeが発火すること', async () => {
     const onChange = vi.fn()
-    await render(
+    render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
           <form>
@@ -50,7 +50,7 @@ describe('InputFile', () => {
     ['multiple未指定', undefined],
     ['multiple.appendable', { appendable: true }],
   ] as const)('%s: variantはinput要素の属性として出力されないこと', async (_, multiple) => {
-    await render(
+    render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
           <form>
@@ -66,7 +66,7 @@ describe('InputFile', () => {
 
   it('multipleでファイル選択時にonChangeが発火すること', async () => {
     const onChange = vi.fn()
-    await render(
+    render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
           <form>
@@ -85,7 +85,7 @@ describe('InputFile', () => {
 
   it('multiple.appendableでファイル選択時にonChangeが発火すること', async () => {
     const onChange = vi.fn()
-    await render(
+    render(
       <IntlProvider locale="ja">
         <form>
           <FormControl label="input file">
@@ -106,7 +106,7 @@ describe('InputFile', () => {
   })
 
   it('ファイル選択後、ファイルリストが表示されること', async () => {
-    await render(
+    render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
           <form>
@@ -126,7 +126,7 @@ describe('InputFile', () => {
     vi.spyOn(window, 'requestAnimationFrame').mockRestore()
 
     const onChange = vi.fn()
-    const { container } = await render(
+    const { container } = render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
           <form>
@@ -166,7 +166,7 @@ describe('InputFile', () => {
     vi.spyOn(window, 'requestAnimationFrame').mockRestore()
 
     const onChange = vi.fn()
-    const { container } = await render(
+    const { container } = render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
           <form>
@@ -204,7 +204,7 @@ describe('InputFile', () => {
     vi.spyOn(window, 'requestAnimationFrame').mockRestore()
 
     const onChange = vi.fn()
-    const { container } = await render(
+    const { container } = render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
           <form onReset={(e) => e.preventDefault()}>
@@ -234,7 +234,7 @@ describe('InputFile', () => {
   })
 
   it('ファイル選択後、削除するとinputのvalueには存在しないこと', async () => {
-    await render(
+    render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
           <form>
@@ -254,7 +254,7 @@ describe('InputFile', () => {
   })
 
   it('multipleで複数ファイル選択後、1つ削除すると削除したもののみinputのvalueには存在しないこと', async () => {
-    await render(
+    render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
           <form>
@@ -274,7 +274,7 @@ describe('InputFile', () => {
   })
 
   it('ファイル削除後、ファイルリストに存在しないこと', async () => {
-    await render(
+    render(
       <IntlProvider locale="ja">
         <EnvironmentProvider>
           <form>
@@ -298,7 +298,7 @@ describe('InputFile', () => {
     const existingFile2 = { name: 'existing2.pdf', url: 'https://example.com/existing2.pdf' }
 
     it('マウント時点でファイルリストに表示されること', async () => {
-      await render(
+      render(
         <IntlProvider locale="ja">
           <form>
             <FormControl label="input file">
@@ -311,7 +311,7 @@ describe('InputFile', () => {
     })
 
     it('新規選択ファイルと同一リストに混在表示され、表示順が既存→新規になること', async () => {
-      await render(
+      render(
         <IntlProvider locale="ja">
           <form>
             <FormControl label="input file">
@@ -335,7 +335,7 @@ describe('InputFile', () => {
     })
 
     it('multipleでない場合、ファイルを選択すると既存ファイルが置き換わること', async () => {
-      await render(
+      render(
         <IntlProvider locale="ja">
           <form>
             <FormControl label="input file">
@@ -353,7 +353,7 @@ describe('InputFile', () => {
     })
 
     it('multipleでない場合、defaultExistingFilesに複数件渡しても1件のみ表示されること', async () => {
-      await render(
+      render(
         <IntlProvider locale="ja">
           <form>
             <FormControl label="input file">
@@ -373,7 +373,7 @@ describe('InputFile', () => {
 
     it('削除ボタンをクリックすると一覧から消え、onDeleteExistingFileが正しい引数で呼ばれること', async () => {
       const onDeleteExistingFile = vi.fn()
-      await render(
+      render(
         <IntlProvider locale="ja">
           <form>
             <FormControl label="input file">
@@ -397,7 +397,7 @@ describe('InputFile', () => {
 
     it('複数件ある場合、2件目を削除しても正しいindexで処理されること', async () => {
       const onDeleteExistingFile = vi.fn()
-      await render(
+      render(
         <IntlProvider locale="ja">
           <form>
             <FormControl label="input file">
@@ -423,7 +423,7 @@ describe('InputFile', () => {
 
     it('削除してもonChangeが呼ばれないこと', async () => {
       const onChange = vi.fn()
-      await render(
+      render(
         <IntlProvider locale="ja">
           <form>
             <FormControl label="input file">
@@ -444,7 +444,7 @@ describe('InputFile', () => {
     })
 
     it('hasFileList={false}の場合、リストが表示されないこと', async () => {
-      await render(
+      render(
         <IntlProvider locale="ja">
           <form>
             <FormControl label="input file">
@@ -463,7 +463,7 @@ describe('InputFile', () => {
 
     it('multiple={{ appendable: true }}でも表示・削除が機能すること', async () => {
       const onDeleteExistingFile = vi.fn()
-      await render(
+      render(
         <IntlProvider locale="ja">
           <form>
             <FormControl label="input file">
@@ -488,7 +488,7 @@ describe('InputFile', () => {
     })
 
     it('previewable指定時、contentType未指定の項目はダウンロードリンクとして表示されること', async () => {
-      await render(
+      render(
         <IntlProvider locale="ja">
           <EnvironmentProvider>
             <form>
@@ -511,7 +511,7 @@ describe('InputFile', () => {
     })
 
     it('クロスオリジンのURLの場合、ダウンロードリンクにtarget="_blank"が設定されること', async () => {
-      await render(
+      render(
         <IntlProvider locale="ja">
           <EnvironmentProvider>
             <form>
@@ -536,7 +536,7 @@ describe('InputFile', () => {
 
     it('同一オリジンのURLの場合、ダウンロードリンクにtarget属性が設定されないこと', async () => {
       const sameOriginFile = { name: 'same-origin.pdf', url: '/fixtures/sample.pdf' }
-      await render(
+      render(
         <IntlProvider locale="ja">
           <EnvironmentProvider>
             <form>
@@ -560,7 +560,7 @@ describe('InputFile', () => {
 
     it('data URLの場合、ダウンロードリンクにtarget属性が設定されないこと', async () => {
       const dataUrlFile = { name: 'data-url.txt', url: 'data:text/plain,hello' }
-      await render(
+      render(
         <IntlProvider locale="ja">
           <EnvironmentProvider>
             <form>
@@ -588,7 +588,7 @@ describe('InputFile', () => {
         url: 'https://example.com/image.png',
         contentType: 'image/png',
       }
-      await render(
+      render(
         <IntlProvider locale="ja">
           <EnvironmentProvider>
             <form>
@@ -617,7 +617,7 @@ describe('InputFile', () => {
       }
       const onPassword = vi.fn()
 
-      await render(
+      render(
         <IntlProvider locale="ja">
           <EnvironmentProvider>
             <form>

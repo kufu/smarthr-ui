@@ -33,6 +33,10 @@ export default {
     resolve: {
       ...config.resolve,
       alias: {
+        // 型のうえでは alias は配列のこともあり、配列をオブジェクトに展開すると、添字がキーになって壊れる。
+        // Storybook 11.1.0 では、ここに渡される config に resolve.alias が無い(undefined)ことを、build・dev の両方で確認している。
+        // 既存の alias を引き継ぐ書き方として残している。配列が渡されるようになった場合は、vite の mergeConfig などで合成する形に直す
+        // oxlint-disable-next-line typescript/no-misused-spread -- 上記のとおり、現状は配列が渡されないため
         ...config.resolve?.alias,
         '@': join(import.meta.dirname, '../src'),
         'smarthr-ui': join(import.meta.dirname, '../src/index.ts'),

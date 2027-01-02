@@ -118,7 +118,7 @@ const playSingle = async ({ canvasElement }: { canvasElement: HTMLElement }) => 
   const canvas = within(canvasElement)
   const textboxes = await canvas.findAllByRole('combobox')
 
-  await textboxes[textboxes.length - 1].click()
+  textboxes[textboxes.length - 1].click()
 
   const body = canvasElement.ownerDocument.body
   const option = await within(body).findByText('option 1')

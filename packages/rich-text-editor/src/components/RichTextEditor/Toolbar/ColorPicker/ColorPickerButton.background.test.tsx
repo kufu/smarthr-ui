@@ -132,11 +132,11 @@ describe('ColorPickerButton（幅全体に適用）', () => {
     return found
   }
   const caretIn = (value: string) =>
-    act(() => {
+    act(async () => {
       getEditor().commands.setTextSelection(textPos(value) + 1)
     })
   const selectText = (from: string, to = from) =>
-    act(() => {
+    act(async () => {
       getEditor().commands.setTextSelection({ from: textPos(from), to: textPos(to) + to.length })
     })
   const bands = () =>
