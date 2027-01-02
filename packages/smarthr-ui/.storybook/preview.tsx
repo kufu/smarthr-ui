@@ -9,6 +9,7 @@ import {
 import { useEffect } from 'react'
 import { ReactGAImplementation } from 'react-ga4'
 import { INITIAL_VIEWPORTS } from 'storybook/viewport'
+import { createA11yParameters } from 'storybook-a11y-config-smarthr'
 import resolveConfig from 'tailwindcss/resolveConfig'
 
 // tv() が shr- プレフィックスを認識するために必要。
@@ -40,6 +41,11 @@ if (isProduction) {
 
 const preview: Preview = {
   parameters: {
+    // 描画したHTMLのアクセシビリティの検査(axe)の判定基準。WCAG 2.0・2.1 の A・AA に対応するルールだけを検査する。
+    // 違反はエラーとして扱う(テストが失敗する)。
+    // 解消できていない違反があるストーリーは、理由を書いたうえで、個別に警告(a11y: { test: 'todo' })にする。
+    // 基準の対象外の表示(無効な状態など)は、該当のストーリーで、該当のルールだけを検査の対象から外す
+    a11y: createA11yParameters(),
     viewport: {
       options: {
         ...INITIAL_VIEWPORTS,

@@ -36,6 +36,11 @@ pnpm ui test -- --run src/components/Button/Button.test.tsx
 # パターンに一致するテストの実行
 pnpm ui test -- --run -t "Button"
 
+# 全ストーリーを実際のブラウザで描画し、play の実行とアクセシビリティの検査（axe）を行う
+# 初回のみ、先にブラウザを取得する（pnpm ui exec はルートでも実行されて失敗するため、ディレクトリを指定する）
+pnpm --dir packages/smarthr-ui exec playwright install chromium-headless-shell
+pnpm ui test:storybook
+
 # リポジトリ専用のESLintルール（eslint-local-rules/）のテスト実行
 pnpm test:eslint-local-rules
 
