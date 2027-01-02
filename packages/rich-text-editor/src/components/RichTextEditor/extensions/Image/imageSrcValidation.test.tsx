@@ -23,7 +23,8 @@ const pickSrcs = (names: ReadonlyArray<(typeof UNUSABLE_SRCS)[number][0]>) => {
   const picked = UNUSABLE_SRCS.filter(([name]) => names.includes(name))
 
   // テストは型チェックの CI 対象外のため、ラベルの変更でケースが黙って減らないよう実行時に止める
-  if (picked.length !== names.length) throw new Error(`UNUSABLE_SRCS に無いラベル: ${names}`)
+  if (picked.length !== names.length)
+    throw new Error(`UNUSABLE_SRCS に無いラベル: ${names.join(',')}`)
 
   return picked
 }

@@ -366,7 +366,9 @@ export default {
            * CSS 変数にしているのは、[&&]:border-none のような variant 付きの指定にも追従させるため
            * （セレクタで .border-none を除外する方法では、variant 付きのクラス名に一致しない）
            */
+          // oxlint-disable-next-line typescript/no-base-to-string, typescript/restrict-template-expressions -- themeの戻り値の型は設定全体の型になるが、colors.white・colors.outlineは、このpresetが文字列で定義している
           boxShadow: `inset 0 0 0 calc(4px - var(--shr-focus-indicator-border-width, 0px)) ${theme('colors.white')}`,
+          // oxlint-disable-next-line typescript/no-base-to-string, typescript/restrict-template-expressions -- themeの戻り値の型は設定全体の型になるが、colors.white・colors.outlineは、このpresetが文字列で定義している
           outline: `2px solid ${theme('colors.outline')}`,
           outlineOffset: '-2px',
 
@@ -376,12 +378,15 @@ export default {
            * box-shadow 系 utility を併用している場合（例: RadioButtonPanel）に box-shadow が負けて白い縁が消えてしまう
            */
           '&.border-shorthand:not(.border-none)': {
+            // oxlint-disable-next-line typescript/no-base-to-string, typescript/restrict-template-expressions -- themeの戻り値の型は設定全体の型になるが、colors.white・colors.outlineは、このpresetが文字列で定義している
             boxShadow: `inset 0 0 0 calc(4px - var(--shr-focus-indicator-border-width, 0px)) ${theme('colors.white')}`,
           },
         },
         ':where(.focus-indicator--outer)': {
           isolation: 'isolate',
+          // oxlint-disable-next-line typescript/no-base-to-string, typescript/restrict-template-expressions -- themeの戻り値の型は設定全体の型になるが、colors.white・colors.outlineは、このpresetが文字列で定義している
           boxShadow: `0 0 0 2px ${theme('colors.white')}`,
+          // oxlint-disable-next-line typescript/no-base-to-string, typescript/restrict-template-expressions -- themeの戻り値の型は設定全体の型になるが、colors.white・colors.outlineは、このpresetが文字列で定義している
           outline: `2px solid ${theme('colors.outline')}`,
           outlineOffset: '2px',
         },
@@ -449,6 +454,7 @@ export default {
       addComponents({
         '@media (forced-colors: active)': {
           '.border-ai-gradation': {
+            // oxlint-disable-next-line typescript/no-base-to-string, typescript/restrict-template-expressions -- themeの戻り値の型は設定全体の型になるが、borderWidth.DEFAULTは、Tailwind CSSの既定の設定にある文字列(1px)
             border: `${theme('borderWidth.DEFAULT')} solid CanvasText`,
           },
         },
