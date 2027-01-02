@@ -10,9 +10,7 @@
     "module": "ES2020",
     "lib": ["ES2020", "DOM", "ES2021.Intl"],
     "moduleResolution": "bundler",
-    // HINT: TypeScript 6 から strict の既定値が true になった。これまでと同じ検査の内容・型定義の出力を保つため、明示している
-    // TODO: strict を有効にする(src/config/chartConfig.ts に型エラーが 4 件ある。公開する型定義も変わるため、別途対応する)
-    "strict": false,
+    "strict": true,
     "skipLibCheck": true,
     "paths": {}
   },

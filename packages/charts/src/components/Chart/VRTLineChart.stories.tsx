@@ -9,9 +9,11 @@ import {
 
 import { LineChart } from './LineChart'
 
+import type { ComponentPropsWithoutRef } from 'react'
+
 export default {
   title: 'Charts/Chart/LineChart/VRT',
-  render: (args) => (
+  render: (args: ComponentPropsWithoutRef<typeof Stack>) => (
     <Stack {...args}>
       {/* パターン1: 単一データセット、タイトルなし、ラベルなし、標準サイズ、少データ */}
       <div className="shr-h-[400px]">
