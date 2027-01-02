@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.6.2](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-charts-v0.6.1...smarthr-ui-charts-v0.6.2) (2027-01-02)
+
+
+### Features
+
+* peerDependenciesのreact-intlに、12系を追加 ([#7960](https://github.com/kufu/smarthr-ui/issues/7960)) ([2b7c2e1](https://github.com/kufu/smarthr-ui/commit/2b7c2e11080a00a369565629e25b16f314a3a2de))
+
+
+### Bug Fixes
+
+* **Chart:** キーボード操作時の読み上げに「出力」と付く場合がある問題を修正 ([#7975](https://github.com/kufu/smarthr-ui/issues/7975)) ([07fdc15](https://github.com/kufu/smarthr-ui/commit/07fdc15f275decd0bef2e040107764c4ffabe562))
+
 ## [0.6.1](https://github.com/kufu/smarthr-ui/compare/smarthr-ui-charts-v0.6.0...smarthr-ui-charts-v0.6.1) (2026-12-18)
 
 

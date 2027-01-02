@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.3.0](https://github.com/kufu/smarthr-ui/compare/rich-text-editor-v0.2.4...rich-text-editor-v0.3.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **Icon:** FaChevron系・FaPen・FaPenToSquare・FaUserLarge・FaFloppyDiskのアイコンを削除する ([#7841](https://github.com/kufu/smarthr-ui/issues/7841))
+
+### Features
+
+* **eslint:** a11y-input-in-form-controlで、RichTextEditorを入力要素として扱う ([#7934](https://github.com/kufu/smarthr-ui/issues/7934)) ([b954272](https://github.com/kufu/smarthr-ui/commit/b954272df9d8fa1cd285390b1c1def38f9e7372b))
+* **eslint:** label・legend要素の中に操作可能な要素を配置することを禁止するルールを追加 ([#7893](https://github.com/kufu/smarthr-ui/issues/7893)) ([7b8892e](https://github.com/kufu/smarthr-ui/commit/7b8892e4669f3384ff3c88e4d5ef944006b667a7))
+* peerDependenciesのreact-intlに、12系を追加 ([#7960](https://github.com/kufu/smarthr-ui/issues/7960)) ([2b7c2e1](https://github.com/kufu/smarthr-ui/commit/2b7c2e11080a00a369565629e25b16f314a3a2de))
+
+
+### Bug Fixes
+
+* **RichTextEditor:** 埋め込んだYouTube動画のiframeに、支援技術が内容を判別するための名前が無い問題を修正 ([#7909](https://github.com/kufu/smarthr-ui/issues/7909)) ([14644f1](https://github.com/kufu/smarthr-ui/commit/14644f1136294a7d66d76563ef3ac077bac0989c))
+* **RichTextEditor:** 本文中のリンクの文字色を、TextLinkの表示に揃える ([#7950](https://github.com/kufu/smarthr-ui/issues/7950)) ([cb464a6](https://github.com/kufu/smarthr-ui/commit/cb464a6e0e365a77fe0a6f71ed3dd591f1a5876b))
+
+
+### Code Refactoring
+
+* **Icon:** FaChevron系・FaPen・FaPenToSquare・FaUserLarge・FaFloppyDiskのアイコンを削除する ([#7841](https://github.com/kufu/smarthr-ui/issues/7841)) ([18ce115](https://github.com/kufu/smarthr-ui/commit/18ce115c06019865f7f83f378ecb44d35115bbe9))
+
 ## [0.2.4](https://github.com/kufu/smarthr-ui/compare/rich-text-editor-v0.2.3...rich-text-editor-v0.2.4) (2026-12-28)
 
 
