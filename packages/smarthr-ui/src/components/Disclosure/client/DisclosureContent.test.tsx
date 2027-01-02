@@ -122,16 +122,15 @@ describe('Disclosure', () => {
       })
     })
 
-    test('ボタンを押しても隠れない', async () => {
+    test('isOpenを指定していても、ボタンを押すと閉じる', async () => {
+      // HINT: isOpen は、値が変わったときに開閉状態へ反映される指定で、開いた状態を固定するものではない。
+      // 利用者がトリガーを押すと、開閉が切り替わる(反映は、useDisclosure が animation frame を待ってから行う)
+      await userEvent.click(await screen.findByRole('button', { name: '開く', expanded: true }))
+
       await waitFor(() => {
-        // FIXME: このテストは、テスト名の内容(押しても隠れない)を確かめられていない。
-        // クリックの完了を待たずに検査しているため、クリックによる開閉が反映される前(useDisclosure は animation frame を待って反映する)に検査が通っている。
-        // 実際には、isOpen を指定していても、トリガーを押すと閉じる(isOpen は、値が変わったときに開閉状態へ反映されるだけで、開いた状態を固定しない)。
-        // await を付けると、クリックの間に開閉が反映された場合に失敗する(処理が混んでいるときだけ失敗する、不安定なテストになる)
-        // oxlint-disable-next-line typescript/no-floating-promises -- 上記のとおり、待つ形にするとテストが成り立たないため。テストの見直しは別途行う
-        userEvent.click(screen.getByRole('button', { name: '開く', expanded: true }))
-        expect(screen.getByText('これは詳細です')).toBeInTheDocument()
+        expect(screen.queryByText('これは詳細です')).toBeNull()
       })
+      expect(screen.getByRole('button', { name: '開く', expanded: false })).toBeInTheDocument()
     })
   })
 
@@ -195,16 +194,15 @@ describe('Disclosure', () => {
       })
     })
 
-    test('ボタンを押しても隠れない', async () => {
+    test('isOpenを指定していても、ボタンを押すと閉じる', async () => {
+      // HINT: isOpen は、値が変わったときに開閉状態へ反映される指定で、開いた状態を固定するものではない。
+      // 利用者がトリガーを押すと、開閉が切り替わる(反映は、useDisclosure が animation frame を待ってから行う)
+      await userEvent.click(await screen.findByRole('button', { name: '開く', expanded: true }))
+
       await waitFor(() => {
-        // FIXME: このテストは、テスト名の内容(押しても隠れない)を確かめられていない。
-        // クリックの完了を待たずに検査しているため、クリックによる開閉が反映される前(useDisclosure は animation frame を待って反映する)に検査が通っている。
-        // 実際には、isOpen を指定していても、トリガーを押すと閉じる(isOpen は、値が変わったときに開閉状態へ反映されるだけで、開いた状態を固定しない)。
-        // await を付けると、クリックの間に開閉が反映された場合に失敗する(処理が混んでいるときだけ失敗する、不安定なテストになる)
-        // oxlint-disable-next-line typescript/no-floating-promises -- 上記のとおり、待つ形にするとテストが成り立たないため。テストの見直しは別途行う
-        userEvent.click(screen.getByRole('button', { name: '開く', expanded: true }))
-        expect(screen.getByText('これは詳細です')).toBeInTheDocument()
+        expect(screen.queryByText('これは詳細です')).toBeNull()
       })
+      expect(screen.getByRole('button', { name: '開く', expanded: false })).toBeInTheDocument()
     })
   })
 
