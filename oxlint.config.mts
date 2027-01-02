@@ -111,7 +111,8 @@ const config: OxlintConfig = {
     'react/exhaustive-deps': ['error', { additionalHooks: 'useLayoutEffectRef' }],
     // HINT: td・th は操作要素として扱われるため、中身からラベルを探せるよう設定している
     // - depth: 中身を探す深さ。td > Button > Icon のような構造を辿れるよう、既定(2)より深くしている
-    // - controlComponents: それ自身がラベル(テキスト)を持つものとして扱うコンポーネント
+    // - controlComponents: 操作要素として扱うコンポーネント。それ自身が検査の対象になる(中身の無い <Button /> などが検知される)。
+    //   td・th の中身を探すときには、ラベルとして数えられなくなる(指定しない場合は、中身のコンポーネントがラベルとして数えられ、<td><Button /></td> が検知されない)
     'jsx-a11y/control-has-associated-label': [
       'error',
       { depth: 3, controlComponents: ['Button', 'UnstyledButton', 'AnchorButton', 'TextLink'] },
