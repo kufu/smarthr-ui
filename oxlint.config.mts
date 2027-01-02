@@ -9,11 +9,13 @@ import smarthrUi from './packages/smarthr-ui/eslint/oxlint.js'
 
 import type { OxlintConfig } from 'oxlint'
 
-// ESLint(eslint.config.mjs)と並走させるための oxlint の設定
-// HINT: 検査の内容は eslint.config.mjs に合わせている。ルールを追加・変更する際は、両方に同じ変更を加えること
+// このリポジトリの lint(oxlint)の設定
+// HINT: 以前は ESLint(eslint-config-smarthr)で行っていた検査を、oxlint に移したもの
 // - overrides の files は、このファイルの場所(リポジトリのルート)からのパスで判定される。そのため、各パッケージではなくルートに置いている
-// - ルール名の接頭辞は、ESLint と異なるものがある(@typescript-eslint/ → typescript/、react-hooks/ → react/)
-// - oxlint に無いルール(import/order・no-restricted-syntax など)は、ESLint だけが検査する
+// - ルール名の接頭辞は、ESLint と異なるものがある(@typescript-eslint/ → typescript/、react-hooks/ → react/)。
+//   コード中の eslint-disable コメントは、ESLint での名前のままでも、oxlint が解釈する
+// - ESLint(eslint.config.mjs)は、smarthr-ui が公開しているルール(smarthr-ui/xxx)を ESLint 上でも実行して確かめるためだけに残している。
+//   smarthr-ui/xxx のオプションや、ファイルごとの無効化を変更する際は、eslint.config.mjs にも同じ変更を加えること
 
 const STATIC_ELEMENT_INTERACTION_HANDLERS = [
   'onFocus',
@@ -50,7 +52,7 @@ const config: OxlintConfig = {
   //   下の jsPlugins で、リポジトリ内の実装へのパスを指定している
   extends: [smarthr, { ...smarthrUi, jsPlugins: [] }],
   plugins: ['typescript', 'import', 'react', 'jsx-a11y'],
-  // HINT: oxlint が既定で有効にするルール(correctness)は、無効にせずそのまま使う(ESLint では検査していないルールを含む)
+  // HINT: oxlint が既定で有効にするルール(correctness)は、無効にせずそのまま使う
   // - 既定の重大度は warn で、検知があっても lint は成功する。見落とさないよう error にしている
   // - 意図した実装が検知される場合は、ルールを無効にせず、その箇所に理由を書いて oxlint-disable する
   categories: { correctness: 'error' },
@@ -117,13 +119,12 @@ const config: OxlintConfig = {
       'error',
       { depth: 3, controlComponents: ['Button', 'UnstyledButton', 'AnchorButton', 'TextLink'] },
     ],
-    // HINT: 次のルールは、eslint-config-smarthr では有効だが、oxlint では検査していない
-    // - import/no-useless-path-segments: oxlint に実装が無い
-    // - react/require-render-return(クラスコンポーネントだけが対象): oxlint-config-smarthr には追加されない
+    // HINT: 次のルールは、eslint-config-smarthr では有効だが、このリポジトリでは検査していない(以前は ESLint で検査していた)
+    // - import/no-useless-path-segments: oxlint に実装が無い。冗長なパス(./../x など)が書かれることはまれなため、検査しないことを受け入れている
+    // - react/require-render-return など、クラスコンポーネントや古い API だけが対象のルール: oxlint-config-smarthr には追加されていない
     // - no-implicit-globals: oxlint-config-smarthr には追加されていない。import・export を持たないファイルだけが対象で、検査する意味が薄いため、
-    //   このリポジトリでも指定していない(ESLint も、すべてのファイルをモジュールとして扱うため、実質的に検知しない)
+    //   このリポジトリでも指定していない
     // HINT: oxlint-config-smarthr は sort-imports を有効にしているが、このリポジトリでは import の並びを perfectionist で検査している
-    // (ESLint でも sort-imports を無効にしている)
     'sort-imports': 'off',
     // HINT: ここから7つは、oxlint が既定で有効にするルール(correctness)のうち、型情報が必要なもの
     // - 型情報つきの実行(oxlint-tsgolint)は、oxlint-config-smarthr が有効にしている(options.typeAware)。

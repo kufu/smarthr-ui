@@ -1,5 +1,4 @@
-// ESLint(eslint.config.mjs)と oxlint(oxlint.config.ts)の両方で使う、ルールのオプション
-// HINT: 同じ検査にするため、長いオプションは二重に書かず、ここから両方の設定に渡す
+// oxlint の設定(oxlint.config.mts)で使う、ルールのオプションのうち長いもの(import の並び、JSX の属性の並び)
 
 // HINT: importの並びを、これまで使っていた import/order・sort-imports と同じ順に保つための指定
 // - 文字コード順に比べる(大文字が小文字より先に来る。perfectionist の 'alphabetical'・'natural' ではこの順にならない)
