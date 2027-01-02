@@ -117,15 +117,15 @@ const config: OxlintConfig = {
       'error',
       { depth: 3, controlComponents: ['Button', 'UnstyledButton', 'AnchorButton', 'TextLink'] },
     ],
-    // HINT: ここから5つは、eslint-config-smarthr では有効だが、oxlint-config-smarthr ではまだ有効になっていないルール
-    // - oxlint に実装された時期が新しいため、oxlint-config-smarthr が oxlint の下限を引き上げる際に追加される予定。対応されたら、ここでの指定は削除する
-    // - import/no-useless-path-segments は oxlint に実装が無く、ESLint だけが検査している
-    // - react/require-render-return(クラスコンポーネントだけが対象)も、ESLint だけが検査している(oxlint-config-smarthr には追加されない)
-    'object-shorthand': ['error', 'properties'],
-    'prefer-arrow-callback': 'warn',
-    'prefer-regex-literals': 'error',
+    // HINT: eslint-config-smarthr では有効だが、oxlint-config-smarthr では追加が見送られたルール
+    // - 見送られた理由: oxlint は、import・export を持たない CommonJS の .js のファイルをスクリプトとして扱い、
+    //   トップレベルの function・var の宣言を誤って検知する(CommonJS では、これらはグローバルにならない)
+    // - このリポジトリは .js を oxlint の検査の対象外にしているため(ignorePatterns)、誤検知は起きない
+    // - oxlint-config-smarthr で追加されたら、ここでの指定は削除する
     'no-implicit-globals': 'error',
-    'no-implied-eval': 'error',
+    // HINT: 次のルールは、oxlint では検査されず、ESLint だけが検査している
+    // - import/no-useless-path-segments: oxlint に実装が無い
+    // - react/require-render-return(クラスコンポーネントだけが対象): oxlint-config-smarthr には追加されない
     // HINT: oxlint-config-smarthr は sort-imports を有効にしているが、このリポジトリでは import の並びを perfectionist で検査している
     // (ESLint でも sort-imports を無効にしている)
     'sort-imports': 'off',
