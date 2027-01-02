@@ -117,26 +117,32 @@ const config: OxlintConfig = {
       'error',
       { depth: 3, controlComponents: ['Button', 'UnstyledButton', 'AnchorButton', 'TextLink'] },
     ],
-    // HINT: ここから2つは、eslint-config-smarthr での設定に合わせるための指定(oxlint-config-smarthr の設定が、ESLint での実際の検査と異なるもの)
-    // - no-redeclare: ESLint では TypeScript のファイルで無効になっている(型と値を同じ名前で宣言している箇所が検知されるため)
-    'no-redeclare': 'off',
-    // - jsx-curly-brace-presence: ESLint では children を検査しない(children: 'ignore')
-    'react/jsx-curly-brace-presence': [
-      'error',
-      { props: 'never', children: 'ignore', propElementValues: 'always' },
-    ],
-    // HINT: ここから9つは、eslint-config-smarthr では有効(または error)だが、oxlint-config-smarthr では有効になっていない(または warn の)ルール
-    // - oxlint-config-smarthr 側で対応されたら、ここでの指定は削除する
-    // - dot-notation・no-return-await・import/no-useless-path-segments は oxlint に実装が無く、ESLint だけが検査している
-    'arrow-body-style': ['error', 'as-needed'],
+    // HINT: ここから5つは、eslint-config-smarthr では有効だが、oxlint-config-smarthr ではまだ有効になっていないルール
+    // - oxlint に実装された時期が新しいため、oxlint-config-smarthr が oxlint の下限を引き上げる際に追加される予定。対応されたら、ここでの指定は削除する
+    // - import/no-useless-path-segments は oxlint に実装が無く、ESLint だけが検査している
+    // - react/require-render-return(クラスコンポーネントだけが対象)も、ESLint だけが検査している(oxlint-config-smarthr には追加されない)
     'object-shorthand': ['error', 'properties'],
     'prefer-arrow-callback': 'warn',
     'prefer-regex-literals': 'error',
     'no-implicit-globals': 'error',
     'no-implied-eval': 'error',
-    'react/require-render-return': 'error',
-    'prefer-const': ['error', { destructuring: 'all', ignoreReadBeforeAssign: true }],
-    'prefer-spread': 'error',
+    // HINT: oxlint-config-smarthr は sort-imports を有効にしているが、このリポジトリでは import の並びを perfectionist で検査している
+    // (ESLint でも sort-imports を無効にしている)
+    'sort-imports': 'off',
+    // HINT: ここから7つは、oxlint が既定で有効にするルール(correctness)のうち、型情報が必要なもの
+    // - 型情報つきの実行(oxlint-tsgolint)は、oxlint-config-smarthr が有効にしている(options.typeAware)。
+    //   ESLint の dot-notation・no-return-await に相当する typescript/dot-notation・typescript/return-await も、oxlint-config-smarthr の指定で検査される
+    // - oxlint-config-smarthr は、oxlint が既定で有効にする型情報つきのルールをすべて無効にしている(https://github.com/kufu/tamatebako/issues/1880)。
+    //   このリポジトリでは検知が無いため、先に有効にしている
+    // - TODO: oxlint-config-smarthr で有効化されたら、この記述を削除する
+    // - 残りのルール(typescript/no-floating-promises など)は、https://github.com/kufu/smarthr-ui/issues/7986 で1つずつ有効にする
+    'typescript/no-array-delete': 'error',
+    'typescript/no-duplicate-type-constituents': 'error',
+    'typescript/no-for-in-array': 'error',
+    'typescript/no-meaningless-void-operator': 'error',
+    'typescript/no-redundant-type-constituents': 'error',
+    'typescript/no-unsafe-unary-minus': 'error',
+    'typescript/require-array-sort-compare': 'error',
     'no-implicit-coercion': 'error',
     'no-restricted-imports': [
       'error',
