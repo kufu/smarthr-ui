@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 import smarthr from 'oxlint-config-smarthr'
 
 import {
@@ -219,10 +221,22 @@ const config: OxlintConfig = {
         'storybook/use-storybook-testing-library': 'error',
       },
     },
-    {
-      files: ['**/.storybook/main.{js,cjs,mjs,ts}'],
-      rules: { 'storybook/no-uninstalled-addons': 'error' },
-    },
+    // HINT: storybook/no-uninstalled-addons は、既定では「oxlint を実行したディレクトリの package.json」を見る。
+    // lint-staged はリポジトリのルートで、各パッケージの lint はパッケージのディレクトリで oxlint を実行するため、
+    // どこから実行しても同じ結果になるように、パッケージごとに package.json の場所を絶対パスで指定している
+    ...['smarthr-ui', 'charts'].map((name) => ({
+      files: [`packages/${name}/.storybook/main.{js,cjs,mjs,ts}`],
+      rules: {
+        'storybook/no-uninstalled-addons': [
+          'error',
+          {
+            packageJsonLocation: fileURLToPath(
+              new URL(`./packages/${name}/package.json`, import.meta.url),
+            ),
+          },
+        ],
+      },
+    })),
     {
       files: ['packages/charts/**', 'packages/rich-text-editor/**'],
       rules: {

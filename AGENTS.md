@@ -94,8 +94,10 @@ lint は **oxlint** で行っています（設定はルートの `oxlint.config
   - それ以外のルール（`jsx-a11y/xxx`・`react-hooks/xxx`・`@typescript-eslint/xxx`・`smarthr/xxx`・`local-rules/xxx` など）: `oxlint-disable`（`oxlint-disable-next-line` など）。ESLintでは `smarthr-ui/xxx` しか実行しておらず、ESLintは、定義の無いルールを `eslint-disable` コメントで指定すると「Definition for rule … was not found」のエラーにするため
   - `smarthr-ui/xxx` とそれ以外を同じ箇所で無効にする場合は、コメントを2つに分ける。`-next-line` のコメントを2行重ねると、上のコメントは下のコメントの行を指してしまい効かないため、片方を行末の `-line` にする（例: `Tooltip/client/Tooltip.tsx`）
 - oxlintが既定で有効にするルール（correctness）は、無効にしない。意図した実装が検知される場合は、ルールを無効にせず、その箇所に理由を書いて無効にする
-- 自動修正（`pnpm ui format`、コミット時の lint-staged）は、`scripts/oxlintFix.mjs` で `oxlint --fix` を繰り返している（oxlintの `--fix` は、1回の実行で1巡しか修正しないため）。修正が別のルールの違反を新しく作る場合があるため、最後に `--fix` なしで検査し直し、自動では修正できない違反が残った場合は、その内容を表示して失敗する（コミットは中断される）。残った違反は手で直す
-  - よく起きる例: 型だけを import する行（`import { type FC } from 'react'`）は、`typescript/no-import-type-side-effects` に違反し、自動では修正されない（ESLintでは自動で修正されていた。oxlintでは提案扱いの修正で、`--fix-suggestions` を付けないと適用されない。提案扱いの修正は、意図と違う書き換えになりうるため、適用していない）。`import type { FC } from 'react'` と書く
+- 自動修正（`pnpm ui format`、コミット時の lint-staged）は、`oxlint --fix` を1回だけ実行する。oxlintの `--fix` は、1回の実行で1巡しか修正しない（ESLintは、修正が無くなるまで内部で繰り返していた）。そのため、ある修正によって別の修正が必要になる場合（importをまとめたあとに並べ替える、など）は、1回では直りきらない。これはoxlintの仕様として受け入れ、繰り返す仕組みは持たない
+  - コミット時は、`oxlint --fix` のあとに、`--fix` なしでもう一度検査している。`--fix` つきの実行が報告するのは修正前のコードに対する検知だけで、直りきっていなくても成功で終わることがあるため。違反が残っていれば、その内容を表示してコミットが中断される
+  - コミットが中断された場合、lint-stagedは途中までの修正を元に戻す。`pnpm ui format` を実行する（1回で直りきらなければ、もう一度実行する）か、表示された違反を手で直してから、コミットし直す
+  - 自動では修正されない、よく起きる例: 型だけを import する行（`import { type FC } from 'react'`）は、`typescript/no-import-type-side-effects` に違反し、自動では修正されない（ESLintでは自動で修正されていた。oxlintでは提案扱いの修正で、`--fix-suggestions` を付けないと適用されない。提案扱いの修正は、意図と違う書き換えになりうるため、適用していない）。`import type { FC } from 'react'` と書く
 
 **ESLintを残している箇所**
 

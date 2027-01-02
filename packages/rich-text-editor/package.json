@@ -37,7 +37,7 @@
     "build:css": "tailwindcss -i ./src/styles/index.css -o ./styles.css",
     "clean": "rimraf ./lib ./styles.css",
     "format": "run-s -c format:*",
-    "format:oxlint": "node ../../scripts/oxlintFix.mjs src",
+    "format:oxlint": "oxlint -c ../../oxlint.config.mts --fix src",
     "format:prettier": "prettier --write './src/**/*.ts{,x}'",
     "lint": "run-p lint:*",
     "lint:knip": "knip --exclude duplicates",
