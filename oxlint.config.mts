@@ -125,13 +125,13 @@ const config: OxlintConfig = {
     // HINT: oxlint-config-smarthr は sort-imports を有効にしているが、このリポジトリでは import の並びを perfectionist で検査している
     // (ESLint でも sort-imports を無効にしている)
     'sort-imports': 'off',
-    // HINT: ここから7つは、oxlint が既定で有効にするルール(correctness)のうち、型情報が必要なもの
+    // HINT: ここから8つは、oxlint が既定で有効にするルール(correctness)のうち、型情報が必要なもの
     // - 型情報つきの実行(oxlint-tsgolint)は、oxlint-config-smarthr が有効にしている(options.typeAware)。
     //   ESLint の dot-notation・no-return-await に相当する typescript/dot-notation・typescript/return-await も、oxlint-config-smarthr の指定で検査される
     // - oxlint-config-smarthr は、oxlint が既定で有効にする型情報つきのルールをすべて無効にしている(https://github.com/kufu/tamatebako/issues/1880)。
-    //   このリポジトリでは検知が無いため、先に有効にしている
+    //   このリポジトリでは、検知が無いもの・検知に対応したものから、先に有効にしている
     // - TODO: oxlint-config-smarthr で有効化されたら、この記述を削除する
-    // - 残りのルール(typescript/no-floating-promises など)は、https://github.com/kufu/smarthr-ui/issues/7986 で1つずつ有効にする
+    // - 残りのルール(typescript/no-base-to-string など)は、https://github.com/kufu/smarthr-ui/issues/7986 で1つずつ有効にする
     'typescript/no-array-delete': 'error',
     'typescript/no-duplicate-type-constituents': 'error',
     'typescript/no-for-in-array': 'error',
@@ -139,6 +139,8 @@ const config: OxlintConfig = {
     'typescript/no-redundant-type-constituents': 'error',
     'typescript/no-unsafe-unary-minus': 'error',
     'typescript/require-array-sort-compare': 'error',
+    // 待っていない Promise を検知する。意図して待たない場合は、その箇所に理由を書いて oxlint-disable する
+    // (void を付ける書き方は、no-void で検知されるため使わない)
     'typescript/no-floating-promises': 'error',
     'no-implicit-coercion': 'error',
     'no-restricted-imports': [
