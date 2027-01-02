@@ -50,6 +50,9 @@ commands:
       - run: pnpm ui lint
       - run: pnpm charts lint
       - run: pnpm rte lint
+      # smarthr-ui が公開しているルール（packages/smarthr-ui/eslint/）を、ESLint でも実行して確かめる。
+      # このリポジトリの lint は oxlint で行っているが、利用プロダクトの多くは、このルールを ESLint で使うため
+      - run: pnpm lint:eslint-smarthr-ui-rules
   # moduleResolution: nodenext の利用側から、公開する型定義が正しく解決できることを確認する。
   # 各パッケージのビルド成果物を参照するため、先にビルドが必要（smarthr-ui は build-smarthr-ui でビルド済み）
   check-types-nodenext:
@@ -65,7 +68,7 @@ commands:
     steps:
       - run: pnpm ui test
       - run: pnpm ui test:eslint-rules
-      # リポジトリ専用のESLintルール（eslint-local-rules/）のテスト。ルート直下にあるため、ルートのスクリプトで実行する
+      # リポジトリ専用のlintルール（eslint-local-rules/）のテスト。ルート直下にあるため、ルートのスクリプトで実行する
       - run: pnpm test:eslint-local-rules
       - run: pnpm charts test
       - run: pnpm rte test
