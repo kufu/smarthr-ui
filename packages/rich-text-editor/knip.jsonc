@@ -15,6 +15,7 @@
   ],
   "ignoreBinaries": [
     "eslint",
+    "oxlint",
     "prettier",
     "knip"
   ],

@@ -14,6 +14,9 @@ Cluster, Stackは複数要素の間隔を調整するため、Tuckは複数ア�
 // aryのアイテムが一つだけの場合でもOK
 <Stack>{ary.map((i) => i)}</Stack>
 
+// flatMapや、Array.fromの第2引数(map関数)で子要素を生成する場合も同様にOK
+<Stack>{Array.from({ length: 3 }, (_, i) => <Item key={i} />)}</Stack>
+
 // 仮にMultipleItemsコンポーネントが複数要素を帰す場合でもNG
 <Stack><MultipleItems /></Stack>
 

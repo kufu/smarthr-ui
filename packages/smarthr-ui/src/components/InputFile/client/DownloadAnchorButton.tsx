@@ -1,6 +1,6 @@
 'use client'
 
-import { type FC, useLayoutEffect, useState } from 'react'
+import { type FC, useLayoutEffect, useState, useSyncExternalStore } from 'react'
 
 import { Localizer } from '../../../intl'
 import { AnchorButton } from '../../Button'
@@ -28,25 +28,48 @@ export const canUseDownloadAttribute = (url: string): boolean => {
   }
 }
 
+// HINT: canUseDownloadAttributeはwindowを参照するため、サーバでの描画時は判定できない。
+// useSyncExternalStoreを使い、サーバでの描画時とhydration中は未確定(hrefが空)の状態で描画し、
+// 直後に実際の値を反映する。hydrationを伴わない描画では、最初から実際の値が使われる
+const subscribe = () => () => {}
+const getSnapshot = () => true
+const getServerSnapshot = () => false
+
 export const DownloadAnchorButton: FC<{ file: File | ExistingFile }> = ({ file }) => {
-  const [anchorAttributes, setAnchorAttributes] = useState<AnchorAttributes>({ href: '' })
+  // HINT: stateに持つのはFileから生成したblob URLのみ。表示に使うhref・targetはレンダー中に導出する
+  const [blob, setBlob] = useState<{ file: File; url: string }>()
+  const isClient = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
   useLayoutEffect(() => {
     if (!(file instanceof File)) {
-      setAnchorAttributes({
-        href: file.url,
-        target: canUseDownloadAttribute(file.url) ? undefined : '_blank',
-      })
       return
     }
 
     const url = URL.createObjectURL(file)
-    setAnchorAttributes({ href: url })
+    // oxlint-disable-next-line react/set-state-in-effect -- blob URLの生成・破棄(外部リソースとの同期)に合わせてstateを更新する、意図したeffect
+    setBlob({ file, url })
 
     return () => {
       URL.revokeObjectURL(url)
+      // HINT: 同じFileに戻った際に、破棄済みのURLが使われないようにする
+      setBlob(undefined)
     }
   }, [file])
+
+  let anchorAttributes: AnchorAttributes = { href: '' }
+
+  if (file instanceof File) {
+    // HINT: fileが切り替わった直後のレンダーでは、stateに前のFileのblob URLが残っている。
+    // 生成元のFileが一致する場合のみ使うことで、別のファイルのURLを表示に使わない
+    if (blob?.file === file) {
+      anchorAttributes = { href: blob.url }
+    }
+  } else if (isClient) {
+    anchorAttributes = {
+      href: file.url,
+      target: canUseDownloadAttribute(file.url) ? undefined : '_blank',
+    }
+  }
 
   return (
     <AnchorButton

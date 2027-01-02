@@ -143,7 +143,7 @@ const tabStopsOf = (toolbar: HTMLElement) =>
     .filter((button) => button.getAttribute('tabindex') === '0')
 
 const heightClassNamesOf = (el: HTMLElement) =>
-  Array.from(el.classList).filter((className) => /^shr-rte-h-/.test(className))
+  Array.from(el.classList).filter((className) => className.startsWith('shr-rte-h-'))
 
 describe('RichTextEditorToolbar', () => {
   it('書式の状態が変わっても、変わったボタンだけを描画し直す', async () => {

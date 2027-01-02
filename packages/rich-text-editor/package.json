@@ -42,6 +42,7 @@
     "lint": "run-p lint:*",
     "lint:eslint": "eslint './src/**/*.ts{,x}'",
     "lint:knip": "knip --exclude duplicates",
+    "lint:oxlint": "oxlint -c ../../oxlint.config.mts src",
     "lint:prettier": "prettier --check './src/**/*.ts{,x}'",
     "lint:tsc": "tsc --noEmit -p tsconfig.build.json",
     "prepublishOnly": "run-s clean build",
@@ -50,7 +51,7 @@
   "peerDependencies": {
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-intl": "^7.0.4 || ^8.0.0 || ^10.0.0",
+    "react-intl": "^7.0.4 || ^8.0.0 || ^10.0.0 || ^12.0.0 || ^13.0.0",
     "smarthr-ui": "workspace:^"
   },
   "dependencies": {
@@ -71,7 +72,7 @@
     "@tiptap/static-renderer": "^3.35.3",
     "@tiptap/suggestion": "^3.35.3",
     "happy-dom": "^21.0.4",
-    "intl-messageformat": "^11.2.15",
+    "intl-messageformat": "^13.0.0",
     "tailwind-variants": "^0.3.1"
   },
   "devDependencies": {
@@ -84,7 +85,7 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
-    "@types/node": "^20.19.43",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.7.1",
@@ -94,14 +95,14 @@
     "postcss": "^8.5.35",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-intl": "^10.2.2",
+    "react-intl": "^13.0.0",
     "rimraf": "^6.1.6",
     "rollup": "^5.2.1",
     "rollup-plugin-preserve-directives": "^0.4.0",
     "smarthr-ui": "workspace:^",
     "storybook": "11.1.0",
     "tailwindcss": "^3.4.19",
-    "typescript": "^5.9.3",
+    "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   },
   "keywords": [

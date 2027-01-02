@@ -43,6 +43,7 @@ export const DropdownMenuGroup = (({ name, children, className, ...rest }) => {
   const actualClassName = useMemo(() => classNameGenerator({ className }), [className])
 
   const subMenu = (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 意味上のまとまりを伝えるためのrole。置き換え先として挙がる要素(fieldset・detailsなど)は、用途や既定の見た目・挙動が異なるため
     <menu role="group" className="shr-list-none" aria-labelledby={name ? subMenuId : undefined}>
       <ButtonList>{children}</ButtonList>
     </menu>

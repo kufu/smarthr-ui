@@ -134,6 +134,7 @@ export const YoutubeInsertButton: FC<Props> = memo(
           inputRef.current?.focus()
         })
       } else {
+        // oxlint-disable-next-line react/set-state-in-effect -- 開閉に合わせたstateのリセット。見直しは #7967 で扱う
         setUrl('')
         setError('')
       }
@@ -154,6 +155,7 @@ export const YoutubeInsertButton: FC<Props> = memo(
           label={label}
         />
         {renderDropdown(
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- dialog要素は要素のAPI(show()・showModal())で開閉する前提で、開閉・配置・フォーカスの管理を独自に行うこの実装とは仕組みが異なるため
           <div ref={popupRef} role="dialog" className="shr-rte-p-1" aria-label={label}>
             <form
               noValidate

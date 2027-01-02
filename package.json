@@ -9,20 +9,24 @@
     "eslint": "^9.39.5",
     "eslint-config-smarthr": "^15.0.0",
     "eslint-plugin-perfectionist": "^5.14.0",
+    "eslint-plugin-smarthr": "^7.0.0",
     "eslint-plugin-storybook": "^11.1.0",
     "husky": "^9.1.7",
     "knip": "^6.48.0",
     "lint-staged": "^17.7.1",
+    "oxlint": "^1.99.0",
+    "oxlint-config-smarthr": "^0.3.0",
     "prettier": "^3.10.3",
     "prettier-config-smarthr": "^1.0.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tsx": "^4.23.16",
-    "typescript": "^5.9.3"
+    "typescript": "~6.0.3"
   },
   "scripts": {
     "ui": "pnpm -F smarthr-ui",
     "charts": "pnpm -F @smarthr/smarthr-ui-charts",
     "rte": "pnpm -F @smarthr-ui/rich-text-editor",
+    "test:eslint-local-rules": "node --test 'eslint-local-rules/*.test.js'",
     "commitmsg": "commitlint -e $GIT_PARAMS",
     "prepare": "husky"
   },

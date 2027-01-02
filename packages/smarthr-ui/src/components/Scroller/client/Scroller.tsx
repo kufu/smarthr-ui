@@ -4,7 +4,7 @@ import { type ElementType, type ReactElement, useCallback, useMemo } from 'react
 import { tv } from 'tailwind-variants'
 
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
-import { useSectionWrapper } from '../../SectioningContent'
+import { SectioningFragment, isSectioningContent } from '../../SectioningContent'
 
 import type { ExtendElementPropsWithRef } from '../../../types'
 
@@ -137,12 +137,13 @@ export function Scroller<T extends ElementType>({
 
   const mergedRef = useMergeRefs(callbackRef, ref)
 
-  const Wrapper = useSectionWrapper(Component)
   const body = (
     <Component {...rest} ref={mergedRef} className={actualClassName}>
       {children}
     </Component>
   )
 
-  return Wrapper ? <Wrapper>{body}</Wrapper> : body
+  // HINT: 見出しはchildrenとして渡されるため、このファイル内にHeadingが無くても問題ない
+  // eslint-disable-next-line smarthr-ui/a11y-heading-in-sectioning-content
+  return isSectioningContent(Component) ? <SectioningFragment>{body}</SectioningFragment> : body
 }

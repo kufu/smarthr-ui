@@ -102,7 +102,8 @@ const SHORTCUT_CLASS_NAME = 'shr-rte-ml-auto shr-rte-pl-1 shr-rte-text-sm shr-rt
 const GROUP_LABEL_CLASS_NAME =
   'shr-rte-px-1 shr-rte-py-0.25 shr-rte-text-sm shr-rte-font-bold shr-rte-text-grey'
 const CHECK_CLASS_NAME = 'shr-rte-shrink-0 shr-rte-text-main'
-const SEPARATOR_CLASS_NAME = 'shr-rte-border-t-shorthand shr-rte-my-0.25'
+// hr の既定の左右の余白（auto）は、flex の子では幅が縮む原因になるため 0 にする
+const SEPARATOR_CLASS_NAME = 'shr-rte-border-t-shorthand shr-rte-mx-0 shr-rte-my-0.25'
 
 type Props = { editor: Editor }
 
@@ -214,6 +215,7 @@ export const BlockMenu: FC<Props> = memo(({ editor }) => {
 
     if (!storage) return undefined
 
+    // oxlint-disable-next-line react/immutability -- tiptapのstorage(エディタごとの共有領域)に、拡張側から呼び出す関数を登録するための、意図した書き換え
     storage.openMenu = functions.open
 
     if (isOpen) currentEditor.on('transaction', functions.handleTransaction)
@@ -273,6 +275,7 @@ export const BlockMenu: FC<Props> = memo(({ editor }) => {
     >
       {conversions.length > 0 && (
         <>
+          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 意味上のまとまりを伝えるためのrole。置き換え先として挙がる要素(fieldset・detailsなど)は、用途や既定の見た目・挙動が異なるため */}
           <div role="group" aria-labelledby={groupLabelId}>
             <div id={groupLabelId} className={GROUP_LABEL_CLASS_NAME}>
               {localize({ id: 'smarthr-ui/RichTextEditor/blockConvertGroup', defaultText: '変換' })}
@@ -293,7 +296,7 @@ export const BlockMenu: FC<Props> = memo(({ editor }) => {
               </TableMenuItemButton>
             ))}
           </div>
-          <div role="separator" className={SEPARATOR_CLASS_NAME} />
+          <hr className={SEPARATOR_CLASS_NAME} />
         </>
       )}
       {range &&

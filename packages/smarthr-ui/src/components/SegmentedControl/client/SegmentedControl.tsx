@@ -229,6 +229,7 @@ const SegmentedControlButton = memo<
       className: string
     }
 >(({ checked, content, handleClick, ...rest }) => (
+  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/role-has-required-aria-props -- 選択肢をボタンの見た目で表示するため、input要素(type="radio")では実現できない。aria-checkedは、restに含めて渡している(propsの型で必須にしている)
   <Button {...rest} role="radio" variant={checked ? 'primary' : 'secondary'} onClick={handleClick}>
     {content}
   </Button>

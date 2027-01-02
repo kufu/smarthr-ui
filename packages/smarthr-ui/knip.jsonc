@@ -45,6 +45,9 @@
     "@testing-library/jest-dom",
     // eslint/ 配下のルールが利用する
     "json5",
+    // lint:oxlint が利用する。ルートのdevDependenciesでインストールしている
+    // (このパッケージでは、oxlint用の推奨設定を利用する側のための、任意のpeerDependenciesとして宣言している)
+    "oxlint",
     "playwright",
     "rollup-plugin-preserve-directives",
     "rollup-plugin-rename-node-modules",

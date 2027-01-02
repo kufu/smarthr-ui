@@ -13,7 +13,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { Button, FaMagnifyingGlassIcon, Input, Scroller } from 'smarthr-ui'
+import { Button, FaMagnifyingGlassIcon, Input, LiveRegion, Scroller } from 'smarthr-ui'
 
 import { useMergeRefs } from '../../../hooks/client/useMergeRefs'
 import { useLatest } from '../../../hooks/useLatest'
@@ -37,7 +37,9 @@ const classNameGenerator = tv({
     picker:
       'shr-rte-flex shr-rte-min-h-0 shr-rte-w-[22rem] shr-rte-max-w-full shr-rte-flex-col shr-rte-gap-0.75 shr-rte-p-1',
     body: 'shr-rte-flex shr-rte-min-h-0 shr-rte-flex-col shr-rte-gap-0.5',
-    status: 'shr-rte-m-0 shr-rte-py-0.5 shr-rte-text-sm shr-rte-text-grey empty:shr-rte-p-0',
+    status: 'shr-rte-text-sm shr-rte-text-grey',
+    // 余白を文の側に持たせるのは、文が無いときに余白を残さないため
+    statusText: 'shr-rte-block shr-rte-py-0.5',
     list: 'shr-rte-m-0 shr-rte-max-h-[18rem] shr-rte-list-none shr-rte-p-0',
     option: [
       'shr-rte-grid shr-rte-w-full shr-rte-cursor-pointer shr-rte-grid-cols-[auto_1fr] shr-rte-items-center shr-rte-gap-x-0.75',
@@ -54,12 +56,14 @@ const classNameGenerator = tv({
 })
 
 const CLASS_NAMES = (() => {
-  const { picker, body, status, list, option, thumbnail, title, duration } = classNameGenerator()
+  const { picker, body, status, statusText, list, option, thumbnail, title, duration } =
+    classNameGenerator()
 
   return {
     picker: picker(),
     body: body(),
     status: status(),
+    statusText: statusText(),
     list: list(),
     option: option(),
     thumbnail: thumbnail(),
@@ -268,6 +272,7 @@ const VideoPickerPanel: FC<PickerPanelProps> = ({ label, handleDismiss, handleIn
   return (
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- dialog要素は要素のAPI(show()・showModal())で開閉する前提で、開閉・配置・フォーカスの管理を独自に行うこの実装とは仕組みが異なるため
       role="dialog"
       className={CLASS_NAMES.picker}
       aria-label={label}
@@ -287,9 +292,9 @@ const VideoPickerPanel: FC<PickerPanelProps> = ({ label, handleDismiss, handleIn
         prefix={SEARCH_ICON}
       />
       <div className={CLASS_NAMES.body}>
-        <p role="status" className={CLASS_NAMES.status}>
-          {statusText}
-        </p>
+        <LiveRegion className={CLASS_NAMES.status}>
+          {statusText && <span className={CLASS_NAMES.statusText}>{statusText}</span>}
+        </LiveRegion>
         {load.status === 'error' && (
           <Button size="S" onClick={functions.handleRetry}>
             {localize({ id: 'smarthr-ui/RichTextEditor/videoReload', defaultText: '再読み込み' })}

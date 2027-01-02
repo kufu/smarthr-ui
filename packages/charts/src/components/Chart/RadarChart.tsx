@@ -2,13 +2,7 @@
 
 import { useId, useMemo, useRef, useState } from 'react'
 import { Radar } from 'react-chartjs-2'
-import {
-  FaCircleNodesIcon,
-  FaTableIcon,
-  SegmentedControl,
-  Text,
-  VisuallyHiddenText,
-} from 'smarthr-ui'
+import { FaCircleNodesIcon, FaTableIcon, LiveRegion, SegmentedControl, Text } from 'smarthr-ui'
 
 import { createRadarChartOptions, registerChartComponents } from '../../config'
 import { getRadarChartColors } from '../../helper'
@@ -98,7 +92,7 @@ export const RadarChart: React.FC<Props> = ({
 
   return (
     <div className="shr-flex shr-h-full shr-w-full shr-flex-col">
-      <VisuallyHiddenText as="output" role="status" id={chartId}></VisuallyHiddenText>
+      <LiveRegion id={chartId} visuallyHidden />
       <div className="shr-grid shr-shrink-0 shr-grid-cols-[1fr_auto_1fr]">
         {title && (
           <Text styleType="blockTitle" className="shr-col-start-2 shr-self-center">

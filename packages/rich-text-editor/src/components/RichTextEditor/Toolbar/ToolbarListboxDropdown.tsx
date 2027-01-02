@@ -243,6 +243,7 @@ export const ToolbarListboxDropdown = ({
       {renderDropdown(
         <Scroller
           ref={listboxRef}
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 選択肢をボタンなどで表示し、見た目とキーボード操作を独自に実装しているリストのため、select・option要素では実現できない
           role="listbox"
           direction={isHorizontal ? 'horizontal' : 'vertical'}
           className={classNames.listbox}
@@ -257,6 +258,7 @@ export const ToolbarListboxDropdown = ({
               return (
                 <ToolbarTooltip key={option.key} shortcut={option.shortcut} label={option.label}>
                   <button
+                    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 選択肢をボタンなどで表示し、見た目とキーボード操作を独自に実装しているリストのため、select・option要素では実現できない
                     role="option"
                     type="button"
                     className={classNames.option}
@@ -277,6 +279,7 @@ export const ToolbarListboxDropdown = ({
             return (
               <button
                 key={option.key}
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 選択肢をボタンなどで表示し、見た目とキーボード操作を独自に実装しているリストのため、select・option要素では実現できない
                 role="option"
                 type="button"
                 className={classNames.option}

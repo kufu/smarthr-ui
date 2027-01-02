@@ -3,8 +3,9 @@
 import {
   type CSSProperties,
   type KeyboardEvent,
-  type MutableRefObject,
+  type Ref,
   useEffect,
+  useImperativeHandle,
   useMemo,
   useRef,
   useState,
@@ -48,10 +49,14 @@ const LABEL_MESSAGES = {
   cell: { id: 'smarthr-ui/RichTextEditor/cellActions', defaultText: 'セルの操作' },
 } as const
 
+export type TableContextMenuHandle = {
+  open: (pos?: number) => void
+  dismissHidden: () => void
+}
+
 type Props = {
   features: readonly RichTextFeature[]
-  openMenuRef?: MutableRefObject<((pos?: number) => void) | null>
-  dismissMenuRef?: MutableRefObject<(() => void) | null>
+  ref?: Ref<TableContextMenuHandle>
   handleTargetLock: (scope: TableScope, pos: number | null) => void
   editor: Editor
   cellPos: number
@@ -68,8 +73,7 @@ export const TableContextMenu = ({
   scope,
   style,
   features,
-  openMenuRef,
-  dismissMenuRef,
+  ref,
   handleTargetLock,
 }: Props) => {
   const { localize } = useIntl()
@@ -95,8 +99,7 @@ export const TableContextMenu = ({
     cellPos,
     scope,
     showColors,
-    openMenuRef,
-    dismissMenuRef,
+    isOpen,
     handleTargetLock,
     setIsOpen,
     triggerRef,
@@ -171,7 +174,10 @@ export const TableContextMenu = ({
       dismiss,
       // キーボードで操作していないときは本文へ戻さない。タッチ端末ではソフトキーボードが出て、
       // セルの位置へスクロールし直されるため
-      dismissHidden: () => dismiss(latest.keyboardNavigation),
+      dismissHidden: () => {
+        // HINT: 親は4つのメニューすべてのハンドルを呼ぶため、開いているメニューだけが反応するようにする
+        if (latest.isOpen) dismiss(latest.keyboardNavigation)
+      },
       open: (requestedPos = latest.cellPos, last = false, fromTrigger = false, keyboard = true) => {
         // 文書が変わってから再描画されるまでの間に押されると、位置がセルの外や別のセルの中を指す
         const pos = getTableTarget(latest.editor, requestedPos)?.pos
@@ -280,16 +286,15 @@ export const TableContextMenu = ({
     }
   }, [latest])
 
-  useEffect(() => {
-    const { openMenuRef: menuOpener } = latest
+  useImperativeHandle(
+    ref,
+    () => ({ open: functions.open, dismissHidden: functions.dismissHidden }),
+    [functions],
+  )
 
-    if (menuOpener) menuOpener.current = functions.open
-
-    return () => {
-      functions.cancelFocus()
-      if (menuOpener) menuOpener.current = null
-    }
-  }, [functions, latest])
+  // HINT: アンマウント時だけ取り消す。isOpen を見る下の effect の cleanup にまとめると、
+  // 閉じるときに予約した「フォーカスを戻す処理」まで取り消してしまう
+  useEffect(() => functions.cancelFocus, [functions])
 
   useEffect(() => {
     if (!isOpen) return
@@ -307,12 +312,9 @@ export const TableContextMenu = ({
       }
       if (transaction.docChanged) functions.dismiss()
     }
-    const { dismissMenuRef: menuDismisser } = latest
-    if (menuDismisser) menuDismisser.current = functions.dismissHidden
     window.addEventListener('resize', handleResize)
     editor.on('transaction', mapTarget)
     return () => {
-      if (menuDismisser?.current === functions.dismissHidden) menuDismisser.current = null
       window.removeEventListener('resize', handleResize)
       editor.off('transaction', mapTarget)
       latest.handleTargetLock(latest.scope, null)
@@ -380,6 +382,7 @@ export const TableContextMenu = ({
         // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
         <div
           ref={menuRef}
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- dialog要素は要素のAPI(show()・showModal())で開閉する前提で、開閉・配置・フォーカスの管理を独自に行うこの実装とは仕組みが異なるため
           role="dialog"
           className="shr-rte-group/table-menu shr-rte-flex shr-rte-flex-col shr-rte-py-0.5"
           style={{ minWidth: 280 }}

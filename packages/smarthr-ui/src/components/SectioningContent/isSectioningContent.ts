@@ -1,12 +1,12 @@
-import { type ComponentType, useMemo } from 'react'
-
-import { SectioningFragment } from './client'
+import type { ComponentType } from 'react'
 
 type AsType = string | ComponentType<any>
 
 const SECTIONING_CONTENTS_REGEX = /^(article|aside|nav|section)$/
 
-const isSectioningContent = (as: AsType) => {
+/** NOTE: Layout コンポーネントに変更がある場合、必ず [smarthr-ui/a11y-heading-in-sectioning-content](https://github.com/kufu/eslint-plugin-smarthr/tree/main/rules/a11y-heading-in-sectioning-content) を見直すこと
+ */
+export const isSectioningContent = (as: AsType) => {
   let target: unknown = as
 
   if (typeof target !== 'string') {
@@ -23,8 +23,3 @@ const isSectioningContent = (as: AsType) => {
 
   return SECTIONING_CONTENTS_REGEX.test(target)
 }
-
-/** NOTE: Layout コンポーネントに変更がある場合、必ず [smarthr-ui/a11y-heading-in-sectioning-content](https://github.com/kufu/eslint-plugin-smarthr/tree/main/rules/a11y-heading-in-sectioning-content) を見直すこと
- */
-export const useSectionWrapper = (as: AsType) =>
-  useMemo(() => (isSectioningContent(as) ? SectioningFragment : null), [as])

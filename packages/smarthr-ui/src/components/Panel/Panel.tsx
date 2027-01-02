@@ -2,7 +2,7 @@ import { type ElementType, useMemo } from 'react'
 import { tv } from 'tailwind-variants'
 
 import { backgroundColor, paddingBlock, paddingInline } from '../../tailwind'
-import { useSectionWrapper } from '../SectioningContent'
+import { SectioningFragment, isSectioningContent } from '../SectioningContent'
 
 import type { ExtendElementPropsWithRef, Gap } from '../../types'
 
@@ -93,16 +93,13 @@ export const Panel = <T extends ElementType = 'div'>({
     })
   }, [layer, overflow, padding, radius, bgColor, className])
 
-  const Wrapper = useSectionWrapper(Component)
   const body = (
     <Component {...rest} className={actualClassName}>
       {children}
     </Component>
   )
 
-  if (Wrapper) {
-    return <Wrapper>{body}</Wrapper>
-  }
-
-  return body
+  // HINT: 見出しはchildrenとして渡されるため、このファイル内にHeadingが無くても問題ない
+  // eslint-disable-next-line smarthr-ui/a11y-heading-in-sectioning-content
+  return isSectioningContent(Component) ? <SectioningFragment>{body}</SectioningFragment> : body
 }

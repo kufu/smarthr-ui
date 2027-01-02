@@ -31,6 +31,7 @@ export const useNodeRect = (
 
   useLayoutEffect(() => {
     if (pos === null) {
+      // oxlint-disable-next-line react/set-state-in-effect -- 対象のノードが無くなったときに、DOMから計算した位置のstateを消すための、意図したeffect
       setNodeRect(null)
 
       return

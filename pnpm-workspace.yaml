@@ -13,17 +13,14 @@ overrides:
   # @storybook/react-viteが、globに依存しないバージョン(0.9.1以降)を使うようになったら削除できる
   '@joshwooding/vite-plugin-react-docgen-typescript>glob': '>=15.0.12'
 minimumReleaseAgeExclude:
-  # storybook-a11y-config-smarthr@0.1.1: Storybookのアクセシビリティ検査の共通設定(自社のパッケージ)。
+  # storybook-a11y-config-smarthr@0.1.2: Storybookのアクセシビリティ検査の共通設定(自社のパッケージ)。
   # 公開直後に導入するため、minimumReleaseAge(7日)の待機を一時解除する
-  # (2027-01-08以降は自然に満たすため、このエントリ自体は削除可)
-  - storybook-a11y-config-smarthr@0.1.1
+  # (2027-01-09以降は自然に満たすため、このエントリ自体は削除可)
+  - storybook-a11y-config-smarthr@0.1.2
   # eslint-config-smarthr@15.0.0とその依存のeslint-plugin-smarthr@7.0.0: ユーザー指示により
   # minimumReleaseAge(7日)の待機を一時解除する(2027-01-04以降は自然に満たすため、このエントリ自体は削除可)
   - eslint-config-smarthr@15.0.0
   - eslint-plugin-smarthr@7.0.0
-  # glob@15.0.14とその依存(minimatch@11.0.26、@isaacs/nonrecursive-glob-match@1.1.13): GHSA-w4g8-mp59-hhc3の修正を
-  # 取り込むため、ユーザー指示によりminimumReleaseAge(7日)の待機を一時解除する
-  # (2027-01-02以降は自然に満たすため、このエントリ自体は削除可)
-  - glob@15.0.14
-  - minimatch@11.0.26
-  - '@isaacs/nonrecursive-glob-match@1.1.13'
+  # oxlint-config-smarthr@0.3.0: 自分たちで公開しているパッケージのため、ユーザー指示により
+  # minimumReleaseAge(7日)の待機を一時解除する(2027-01-09以降は自然に満たすため、このエントリ自体は削除可)
+  - oxlint-config-smarthr@0.3.0
