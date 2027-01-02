@@ -95,6 +95,7 @@ lint は **oxlint** で行っています（設定はルートの `oxlint.config
   - `smarthr-ui/xxx` とそれ以外を同じ箇所で無効にする場合は、コメントを2つに分ける。`-next-line` のコメントを2行重ねると、上のコメントは下のコメントの行を指してしまい効かないため、片方を行末の `-line` にする（例: `Tooltip/client/Tooltip.tsx`）
 - oxlintが既定で有効にするルール（correctness）は、無効にしない。意図した実装が検知される場合は、ルールを無効にせず、その箇所に理由を書いて無効にする
 - 自動修正（`pnpm ui format`、コミット時の lint-staged）は、`scripts/oxlintFix.mjs` で `oxlint --fix` を繰り返している（oxlintの `--fix` は、1回の実行で1巡しか修正しないため）。修正が別のルールの違反を新しく作る場合があるため、最後に `--fix` なしで検査し直し、自動では修正できない違反が残った場合は、その内容を表示して失敗する（コミットは中断される）。残った違反は手で直す
+  - よく起きる例: 型だけを import する行（`import { type FC } from 'react'`）は、`typescript/no-import-type-side-effects` に違反し、自動では修正されない（ESLintでは自動で修正されていた。oxlintでは提案扱いの修正で、`--fix-suggestions` を付けないと適用されない。提案扱いの修正は、意図と違う書き換えになりうるため、適用していない）。`import type { FC } from 'react'` と書く
 
 **ESLintを残している箇所**
 
