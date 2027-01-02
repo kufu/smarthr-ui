@@ -73,8 +73,8 @@ export const VRTHover = {
 export const VRTKeyboardFocus: StoryObj = {
   ...VRT,
   play: async () => {
-    userEvent.tab()
-    userEvent.tab()
+    await userEvent.tab()
+    await userEvent.tab()
   },
 }
 

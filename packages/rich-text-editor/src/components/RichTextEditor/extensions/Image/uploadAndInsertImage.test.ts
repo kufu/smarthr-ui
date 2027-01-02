@@ -427,6 +427,7 @@ describe('uploadAndInsertImage', () => {
       'table',
     ])
     const at = emptyParagraphPos(editor)
+    // oxlint-disable-next-line typescript/no-floating-promises -- アップロード中の状態を確かめるため、完了しないアップロードを渡している(待つと終わらない)
     uploadAndInsertImage(editor, file(), at, () => new Promise(() => {}))
 
     editor.chain().setTextSelection(at).deleteColumn().run()

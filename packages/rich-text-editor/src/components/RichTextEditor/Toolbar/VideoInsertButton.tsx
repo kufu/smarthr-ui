@@ -161,6 +161,7 @@ const VideoPickerPanel: FC<PickerPanelProps> = ({ label, handleDismiss, handleIn
       }
     }
 
+    // oxlint-disable-next-line typescript/no-floating-promises -- effectの中では完了を待てない。失敗は、runの中でstate(error)に反映している
     run()
 
     return () => controller.abort()

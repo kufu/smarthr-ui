@@ -122,11 +122,15 @@ describe('Disclosure', () => {
       })
     })
 
-    test('ボタンを押しても隠れない', async () => {
+    test('isOpenを指定していても、ボタンを押すと閉じる', async () => {
+      // HINT: isOpen は、値が変わったときに開閉状態へ反映される指定で、開いた状態を固定するものではない。
+      // 利用者がトリガーを押すと、開閉が切り替わる(反映は、useDisclosure が animation frame を待ってから行う)
+      await userEvent.click(await screen.findByRole('button', { name: '開く', expanded: true }))
+
       await waitFor(() => {
-        userEvent.click(screen.getByRole('button', { name: '開く', expanded: true }))
-        expect(screen.getByText('これは詳細です')).toBeInTheDocument()
+        expect(screen.queryByText('これは詳細です')).toBeNull()
       })
+      expect(screen.getByRole('button', { name: '開く', expanded: false })).toBeInTheDocument()
     })
   })
 
@@ -190,11 +194,15 @@ describe('Disclosure', () => {
       })
     })
 
-    test('ボタンを押しても隠れない', async () => {
+    test('isOpenを指定していても、ボタンを押すと閉じる', async () => {
+      // HINT: isOpen は、値が変わったときに開閉状態へ反映される指定で、開いた状態を固定するものではない。
+      // 利用者がトリガーを押すと、開閉が切り替わる(反映は、useDisclosure が animation frame を待ってから行う)
+      await userEvent.click(await screen.findByRole('button', { name: '開く', expanded: true }))
+
       await waitFor(() => {
-        userEvent.click(screen.getByRole('button', { name: '開く', expanded: true }))
-        expect(screen.getByText('これは詳細です')).toBeInTheDocument()
+        expect(screen.queryByText('これは詳細です')).toBeNull()
       })
+      expect(screen.getByRole('button', { name: '開く', expanded: false })).toBeInTheDocument()
     })
   })
 
