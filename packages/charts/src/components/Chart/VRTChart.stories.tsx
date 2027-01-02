@@ -4,9 +4,11 @@ import { multiSmall, radarMultiSmall, radarSingleSmall, singleSmall } from '../_
 
 import { Chart } from './Chart'
 
+import type { ComponentPropsWithoutRef } from 'react'
+
 export default {
   title: 'Charts/Chart/VRT',
-  render: (args) => (
+  render: (args: ComponentPropsWithoutRef<typeof Stack>) => (
     <Stack {...args}>
       {/* Bar型 パターン1: 単一データセット、タイトルあり、標準サイズ */}
       <Chart

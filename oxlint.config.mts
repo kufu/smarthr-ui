@@ -163,7 +163,7 @@ const config: OxlintConfig = {
     // 型から文字列と分かる値(変数・関数の戻り値など)を渡している箇所も検知する
     'typescript/no-implied-eval': 'error',
     // 既定値を指定しても使われることが無い箇所(型のうえで undefined にならない引数・分割代入の既定値)を検知する。
-    // charts は無効にしている(下の overrides を参照)
+    // tsconfig の strictNullChecks が有効であることを前提にしている(無効だと、すべてのファイルでエラーになる)
     'typescript/no-useless-default-assignment': 'error',
     // メソッドを、オブジェクトから切り離して参照している箇所(分割代入・変数への代入など)を検知する。呼び出したときに this が失われるため。
     // - 自前の型は、this を使わない関数を、メソッドの記法(f(): void)ではなく関数のプロパティの記法(f: () => void)で書く
@@ -265,16 +265,6 @@ const config: OxlintConfig = {
       files: ['packages/charts/**', 'packages/rich-text-editor/**'],
       rules: {
         'local-rules/require-client': 'off',
-      },
-    },
-    {
-      // HINT: typescript/no-useless-default-assignment は、tsconfig の strictNullChecks が有効であることを前提にしている。
-      // charts の tsconfig.json は strict: false のため、すべてのファイルで
-      // 「This rule requires the `strictNullChecks` compiler option to be turned on」というエラーになる(実際の違反ではない)
-      // - TODO: charts の tsconfig で strict(strictNullChecks)を有効にしたら、この指定を削除する
-      files: ['packages/charts/**'],
-      rules: {
-        'typescript/no-useless-default-assignment': 'off',
       },
     },
     {
