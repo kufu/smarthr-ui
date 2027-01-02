@@ -153,11 +153,12 @@ export const StepFormDialogContent: FC<Props> = ({
         <div className={CLASS_NAMES.wrapper}>
           <DialogHeading
             id={heading.id}
-            // HINT: heading.sub・heading.text は ReactNode で、文字列以外(要素など)を渡されると、次の2箇所は [object Object] になる。
-            // 直すと公開コンポーネントの出力が変わるため、ここでは元のままにしている(https://github.com/kufu/smarthr-ui/issues/7986)
-            // oxlint-disable-next-line typescript/no-base-to-string, typescript/restrict-template-expressions -- 上記のとおり。文字列・数値が渡された場合は、意図どおりに連結される
+            // TODO: 文字列・数値以外(要素など)が渡された場合も、見出しとして表示されるように直す
+            // - heading.sub・heading.text は ReactNode で、文字列以外を渡されると、次の2箇所は [object Object] になる
+            // - 直すと公開コンポーネントの出力が変わるため、別に対応する(https://github.com/kufu/smarthr-ui/issues/7986)
+            // oxlint-disable-next-line typescript/no-base-to-string, typescript/restrict-template-expressions -- 上記のTODOのとおり。文字列・数値が渡された場合は、意図どおりに連結される
             sub={heading.sub ? `${heading.sub}${stepText}` : undefined}
-            // oxlint-disable-next-line typescript/no-base-to-string, typescript/restrict-template-expressions -- 同上
+            // oxlint-disable-next-line typescript/no-base-to-string, typescript/restrict-template-expressions -- 同上(上記のTODOのとおり)
             text={heading.sub ? heading.text : `${heading.text}${stepText}`}
           />
           <DialogBody

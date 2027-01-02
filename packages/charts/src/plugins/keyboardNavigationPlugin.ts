@@ -203,9 +203,10 @@ export const keyboardNavigationPlugin = {
         // datasetLabel（系列名）や label（項目名）が無いチャート（例: 系列名を持たない
         // ProgressDoughnutChart）でも "undefined" を読み上げないよう、空要素を除いて連結する。
         // value は 0 も有効な値のため除外しない。
-        // HINT: label の型は unknown、value の型は数値以外({ x, y } の形など)を含む。オブジェクトが渡されると、読み上げる文字列が [object Object] になる。
-        // 直すと読み上げの内容が変わるため、ここでは元のままにしている(https://github.com/kufu/smarthr-ui/issues/7986)
-        // oxlint-disable-next-line typescript/no-base-to-string -- 上記のとおり。文字列・数値が渡された場合は、意図どおりに連結される
+        // TODO: オブジェクトが渡された場合も、読み上げられる文字列になるように直す
+        // - label の型は unknown、value の型は数値以外({ x, y } の形など)を含む。オブジェクトが渡されると、読み上げる文字列が [object Object] になる
+        // - 直すと読み上げの内容が変わるため、値の形ごとの読み上げ方を決めたうえで、別に対応する(https://github.com/kufu/smarthr-ui/issues/7986)
+        // oxlint-disable-next-line typescript/no-base-to-string -- 上記のTODOのとおり。文字列・数値が渡された場合は、意図どおりに連結される
         const liveRegionText = [datasetLabel, label, value]
           .filter((part) => part !== null && part !== undefined && part !== '')
           .join(' ')
