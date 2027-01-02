@@ -98,13 +98,6 @@
     "typescript"
   ],
   "license": "MIT",
-  "lint-staged": {
-    "*.{ts,tsx}": [
-      "oxlint -c oxlint.config.mts --fix",
-      "oxlint -c oxlint.config.mts",
-      "prettier --write"
-    ]
-  },
   "main": "lib/index.cjs",
   "module": "lib/index.js",
   "exports": {
