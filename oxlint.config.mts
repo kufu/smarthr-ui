@@ -54,6 +54,9 @@ const config: OxlintConfig = {
   // - 既定の重大度は warn で、検知があっても lint は成功する。見落とさないよう error にしている
   // - 意図した実装が検知される場合は、ルールを無効にせず、その箇所に理由を書いて oxlint-disable する
   categories: { correctness: 'error' },
+  // HINT: 型情報が必要なルールを実行する(oxlint-tsgolint を使う)。ファイルごとに、最寄りの tsconfig.json が使われる
+  // - 有効にしないと、型情報が必要なルールは、設定していても警告なしで実行されない
+  options: { typeAware: true },
   jsPlugins: [
     { name: 'smarthr-ui', specifier: './packages/smarthr-ui/eslint/index.js' },
     { name: 'local-rules', specifier: './eslint-local-rules/index.js' },
@@ -127,7 +130,7 @@ const config: OxlintConfig = {
     ],
     // HINT: ここから9つは、eslint-config-smarthr では有効(または error)だが、oxlint-config-smarthr では有効になっていない(または warn の)ルール
     // - oxlint-config-smarthr 側で対応されたら、ここでの指定は削除する
-    // - dot-notation・no-return-await・import/no-useless-path-segments は oxlint に実装が無く、ESLint だけが検査している
+    // - import/no-useless-path-segments は oxlint に実装が無く、ESLint だけが検査している
     'arrow-body-style': ['error', 'as-needed'],
     'object-shorthand': ['error', 'properties'],
     'prefer-arrow-callback': 'warn',
@@ -138,6 +141,22 @@ const config: OxlintConfig = {
     'prefer-const': ['error', { destructuring: 'all', ignoreReadBeforeAssign: true }],
     'prefer-spread': 'error',
     'no-implicit-coercion': 'error',
+    // HINT: ここから2つは、型情報が必要なルール(ESLint の dot-notation・no-return-await に相当する検査)
+    // - typescript/dot-notation は oxlint-config-smarthr が有効にしている。ここでは指定していないが、型情報つきの実行で検査される
+    // - typescript/return-await の 'in-try-catch' は、ESLint の no-return-await が検知する箇所をすべて検知する。
+    //   加えて、try の中で await せずに Promise を return している箇所も検知する(例外を catch できないため)
+    'typescript/return-await': ['error', 'in-try-catch'],
+    // HINT: ここから7つは、oxlint が既定で有効にするルール(correctness)のうち、型情報が必要なもの
+    // - 型情報つきの実行を導入した時点で検知があるため、一時的に無効にしている(件数は、導入時点での3パッケージの合計)
+    // - TODO: 1つずつ有効にする(https://github.com/kufu/smarthr-ui/issues/7986)
+    // - 検知が無かったルール(typescript/no-array-delete・no-for-in-array など)は、無効にせず、そのまま有効にしている
+    'typescript/no-floating-promises': 'off', // 21件
+    'typescript/no-base-to-string': 'off', // 10件
+    'typescript/restrict-template-expressions': 'off', // 9件
+    'typescript/await-thenable': 'off', // 57件
+    'typescript/no-misused-spread': 'off', // 1件
+    'typescript/unbound-method': 'off', // 60件
+    'typescript/no-useless-default-assignment': 'off', // 46件(chartsのみ。tsconfigでstrictNullChecksが無効のため、全ファイルでエラーになる)
     'no-restricted-imports': [
       'error',
       {

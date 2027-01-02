@@ -16,6 +16,7 @@
     "lint-staged": "^17.7.1",
     "oxlint": "^1.99.0",
     "oxlint-config-smarthr": "^0.2.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "prettier": "^3.10.3",
     "prettier-config-smarthr": "^1.0.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
