@@ -167,6 +167,8 @@ const config: OxlintConfig = {
     'typescript/no-useless-default-assignment': 'error',
     // メソッドを、オブジェクトから切り離して参照している箇所(分割代入・変数への代入など)を検知する。呼び出したときに this が失われるため。
     // - 自前の型は、this を使わない関数を、メソッドの記法(f(): void)ではなく関数のプロパティの記法(f: () => void)で書く
+    // - 公開している型で、すでにメソッドの記法で書かれているものは、記法を変えずに this: void を明示する(f(this: void): void)。
+    //   関数のプロパティの記法に変えると、引数の型の比較が厳密になり、利用側で引数の型を狭めて書いたモックなどが型エラーになるため
     // - 外部の型定義がメソッドの記法の場合は、切り離さずに obj.f(…) の形で呼ぶ
     'typescript/unbound-method': 'error',
     'no-implicit-coercion': 'error',
