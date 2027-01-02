@@ -131,13 +131,13 @@ const config: OxlintConfig = {
     //   このリポジトリでも指定していない
     // HINT: oxlint-config-smarthr は sort-imports を有効にしているが、このリポジトリでは import の並びを perfectionist で検査している
     'sort-imports': 'off',
-    // HINT: ここから12個は、oxlint が既定で有効にするルール(correctness)のうち、型情報が必要なもの
+    // HINT: ここから14個は、oxlint が既定で有効にするルール(correctness)のうち、型情報が必要なもの
     // - 型情報つきの実行(oxlint-tsgolint)は、oxlint-config-smarthr が有効にしている(options.typeAware)。
     //   ESLint の dot-notation・no-return-await に相当する typescript/dot-notation・typescript/return-await も、oxlint-config-smarthr の指定で検査される
     // - oxlint-config-smarthr は、oxlint が既定で有効にする型情報つきのルールをすべて無効にしている(https://github.com/kufu/tamatebako/issues/1880)。
     //   このリポジトリでは、検知が無いもの・検知に対応したものから、先に有効にしている
     // - TODO: oxlint-config-smarthr で有効化されたら、この記述を削除する
-    // - 残りのルール(typescript/unbound-method など)は、https://github.com/kufu/smarthr-ui/issues/7986 で1つずつ有効にする
+    // - 残りのルール(typescript/unbound-method)は、https://github.com/kufu/smarthr-ui/issues/7986 で1つずつ有効にする
     'typescript/no-array-delete': 'error',
     'typescript/no-duplicate-type-constituents': 'error',
     'typescript/no-for-in-array': 'error',
@@ -158,6 +158,13 @@ const config: OxlintConfig = {
     'typescript/await-thenable': 'error',
     // スプレッド構文で展開すると意図しない結果になりうる値(クラスのインスタンス・関数・Promise・文字列など)の展開を検知する
     'typescript/no-misused-spread': 'error',
+    // setTimeout・setInterval などに、文字列でコードを渡している箇所を検知する。
+    // 型情報を使わない no-implied-eval(oxlint-config-smarthr が有効にしている)とは別のルールで、
+    // 型から文字列と分かる値(変数・関数の戻り値など)を渡している箇所も検知する
+    'typescript/no-implied-eval': 'error',
+    // 既定値を指定しても使われることが無い箇所(型のうえで undefined にならない引数・分割代入の既定値)を検知する。
+    // charts は無効にしている(下の overrides を参照)
+    'typescript/no-useless-default-assignment': 'error',
     'no-implicit-coercion': 'error',
     'no-restricted-imports': [
       'error',
@@ -252,6 +259,16 @@ const config: OxlintConfig = {
       files: ['packages/charts/**', 'packages/rich-text-editor/**'],
       rules: {
         'local-rules/require-client': 'off',
+      },
+    },
+    {
+      // HINT: typescript/no-useless-default-assignment は、tsconfig の strictNullChecks が有効であることを前提にしている。
+      // charts の tsconfig.json は strict: false のため、すべてのファイルで
+      // 「This rule requires the `strictNullChecks` compiler option to be turned on」というエラーになる(実際の違反ではない)
+      // - TODO: charts の tsconfig で strict(strictNullChecks)を有効にしたら、この指定を削除する
+      files: ['packages/charts/**'],
+      rules: {
+        'typescript/no-useless-default-assignment': 'off',
       },
     },
     {
