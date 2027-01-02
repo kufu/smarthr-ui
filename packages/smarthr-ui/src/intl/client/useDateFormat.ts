@@ -103,7 +103,7 @@ export type UseDateFormatReturn = {
    * // 最初の文字を大文字化
    * formatDate({ date: new Date(), parts: ['weekday'], options: { capitalizeFirstLetter: true } }) // "Seg." (pt)（指定しなければ "seg."）
    */
-  formatDate(props: FormatDateProps): string
+  formatDate: (props: FormatDateProps) => string
 
   /**
    * 時刻をロケールに応じた形式でフォーマットする関数
@@ -125,7 +125,7 @@ export type UseDateFormatReturn = {
    * // 12時間形式で表示
    * formatTime({ date: new Date(), options: { hour12: true } }) // "午前10:30" (ja)
    */
-  formatTime(props: FormatTimeProps): string
+  formatTime: (props: FormatTimeProps) => string
 
   /**
    * タイムスタンプ（日付＋時刻）をフォーマットする関数
@@ -141,7 +141,7 @@ export type UseDateFormatReturn = {
    * // 秒を含めて表示
    * formatTimestamp({ date: new Date(), timeParts: ['hour', 'minute', 'second'] }) // "2024/01/15 10:30:45" (ja)
    */
-  formatTimestamp(props: FormatTimestampProps): string
+  formatTimestamp: (props: FormatTimestampProps) => string
 
   /**
    * 現在のロケールに基づいて週の開始日を決定する関数
