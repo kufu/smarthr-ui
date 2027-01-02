@@ -159,8 +159,9 @@ const config: OxlintConfig = {
     // スプレッド構文で展開すると意図しない結果になりうる値(クラスのインスタンス・関数・Promise・文字列など)の展開を検知する
     'typescript/no-misused-spread': 'error',
     // setTimeout・setInterval などに、文字列でコードを渡している箇所を検知する。
-    // 型情報を使わない no-implied-eval(oxlint-config-smarthr が有効にしている)とは別のルールで、
-    // 型から文字列と分かる値(変数・関数の戻り値など)を渡している箇所も検知する
+    // 型情報を使わない no-implied-eval(oxlint-config-smarthr が有効にしている)とは別のルール。
+    // - どちらも検知するもの: 文字列リテラル、文字列を代入した変数(型注釈の有無によらない)
+    // - このルールだけが検知するもの: 型から文字列と分かる値(string 型の引数、string を返す関数の戻り値など)
     'typescript/no-implied-eval': 'error',
     // 既定値を指定しても使われることが無い箇所(型のうえで undefined にならない引数・分割代入の既定値)を検知する。
     // tsconfig の strictNullChecks が有効であることを前提にしている(無効だと、すべてのファイルでエラーになる)
